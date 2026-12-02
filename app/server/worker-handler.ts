@@ -30,7 +30,7 @@ import type { CatalogApi } from "../src/data/api";
 import type { DataCache } from "../src/data/cache";
 import { buildErrorReport, own500Html, postErrorReport } from "../src/lib/error-report";
 import { scrubAdminFalsePositives } from "../src/server/admin-scrub";
-import { DETAIL_PATTERN, detailKey, edgeKey, isPageContextJsonPath, purgeEdge, type EdgeEntry } from "../src/server/edge-cache";
+import { DETAIL_PATTERN, detailKey, edgeKey, isPageContextJsonPath, purgeEdge, shouldBypassStaticAsset, type EdgeEntry } from "../src/server/edge-cache";
 import { headersFor, mergeHeaders, routeClassFor } from "../src/server/headers";
 import {
   fetchMe,
@@ -607,13 +607,19 @@ export async function handleWorkerRequest(request: Request, deps: WorkerDeps): P
     }
 
     if (method === "GET" || method === "HEAD") {
-      const asset = await deps.assets.fetch(request);
-      if (asset.status !== 404) {
-        const own: Record<string, string> = {};
-        asset.headers.forEach((value, name) => {
-          own[name] = value;
-        });
-        return respond(pathname, asset.status, own, asset.body, { method, preview });
+      // Quinn F1: filtered homepage requests bypass the static
+      // prerender — asset matching ignores the query string, so the
+      // resting index.html / index.pageContext.json would otherwise
+      // answer them. Everything else keeps today's behavior.
+      if (!shouldBypassStaticAsset(pathname, url.search)) {
+        const asset = await deps.assets.fetch(request);
+        if (asset.status !== 404) {
+          const own: Record<string, string> = {};
+          asset.headers.forEach((value, name) => {
+            own[name] = value;
+          });
+          return respond(pathname, asset.status, own, asset.body, { method, preview });
+        }
       }
       // Not a static file — fall through to the renderer.
     }

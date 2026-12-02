@@ -41,7 +41,7 @@ import { createCatalogApi } from "../src/data/api";
 import { createDataCache } from "../src/data/cache";
 import { buildErrorReport, own500Html, postErrorReport } from "../src/lib/error-report";
 import { scrubAdminFalsePositives } from "../src/server/admin-scrub";
-import { DETAIL_PATTERN, detailKey, edgeKey, isPageContextJsonPath, purgeEdge, type EdgeEntry } from "../src/server/edge-cache";
+import { DETAIL_PATTERN, detailKey, edgeKey, isPageContextJsonPath, purgeEdge, shouldBypassStaticAsset, type EdgeEntry } from "../src/server/edge-cache";
 import { headersFor, mergeHeaders, routeClassFor, shouldCompress } from "../src/server/headers";
 import {
   fetchMe,
@@ -592,14 +592,20 @@ async function main(): Promise<void> {
       }
 
       if (req.method === "GET" || req.method === "HEAD") {
-        const filePath = normalize(join(CLIENT_DIST, pathname === "/" ? "index.html" : `.${pathname}`));
-        if (filePath.startsWith(CLIENT_DIST)) {
-          try {
-            const body = await readFile(filePath);
-            respond(res, req, pathname, 200, { "Content-Type": CONTENT_TYPES[extname(filePath)] ?? "application/octet-stream" }, body);
-            return;
-          } catch {
-            // Not a static file — fall through to the renderer.
+        // Quinn F1: filtered homepage requests bypass the static
+        // prerender — file matching ignores the query string, so the
+        // resting index.html / index.pageContext.json would otherwise
+        // answer them. Everything else keeps today's behavior.
+        if (!shouldBypassStaticAsset(pathname, url.search)) {
+          const filePath = normalize(join(CLIENT_DIST, pathname === "/" ? "index.html" : `.${pathname}`));
+          if (filePath.startsWith(CLIENT_DIST)) {
+            try {
+              const body = await readFile(filePath);
+              respond(res, req, pathname, 200, { "Content-Type": CONTENT_TYPES[extname(filePath)] ?? "application/octet-stream" }, body);
+              return;
+            } catch {
+              // Not a static file — fall through to the renderer.
+            }
           }
         }
       }
