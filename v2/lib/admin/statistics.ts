@@ -389,6 +389,30 @@ export interface StatisticsSnapshot {
   cards: SiteCardData[];
 }
 
+/**
+ * The home snapshot band's card identities — keys, labels and tap targets,
+ * mirroring the live `snapshot()` cards below. The failure degradation and
+ * its labels/captions stay defined here, beside the live cards — never in
+ * the route that serves them.
+ */
+const SNAPSHOT_CARD_DEFS: { key: SiteCardKey; label: string; href: string }[] = [
+  { key: "visitors", label: "Visitors", href: "/admin/statistics" },
+  { key: "accounts", label: "New accounts", href: "/admin/statistics" },
+  { key: "waitlist", label: "Waitlist signups", href: "/admin/statistics?signal=waitlist" },
+  { key: "clicks", label: "Clicks to sellers", href: "/admin/statistics?signal=clicks" },
+];
+
+/**
+ * The home snapshot's failure degradation: four error cards in the standard
+ * card shape over the fixed 7-day window. A failed snapshot read degrades
+ * to these — never to an empty cards array, which the home band reads as
+ * "no band" and renders as nothing.
+ */
+export function snapshotErrorCards(today?: string): SiteCardData[] {
+  const caption = statPeriod(today ?? new Date().toISOString().slice(0, 10), "7d").caption;
+  return SNAPSHOT_CARD_DEFS.map((d) => ({ ...d, caption, total: null, delta: null, trend: null, thinLine: null, noData: null, error: true }));
+}
+
 // ─── Service ─────────────────────────────────────────────────────────────────
 
 /** Ranks by value desc, slug asc — ties share no rank number; every position is exact. */

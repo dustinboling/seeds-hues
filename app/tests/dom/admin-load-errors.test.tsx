@@ -75,7 +75,17 @@ const HOME_OK: MockRoute = {
   },
 };
 
-const HOME_ZERO: MockRoute = { status: 200, json: { data: { cards: [], totalWaiting: 0, decisions: [], wanted: [], snapshot: { cards: [] } } } };
+// The /home contract always carries four snapshot cards (live, no-data, or
+// error) — an empty cards array means the snapshot read failed, which the
+// band renders as its alert. The zero-queues fixture carries healthy cards.
+const HOME_ZERO_SNAPSHOT_CARDS = [
+  { key: "visitors", label: "Visitors", href: "/admin/statistics", caption: "Last 7 days", total: null, delta: null, trend: null, thinLine: null, noData: "Not connected yet — visitor counts come from Cloudflare Web Analytics.", error: false },
+  { key: "accounts", label: "New accounts", href: "/admin/statistics", caption: "Last 7 days", total: 18, delta: null, trend: null, thinLine: null, noData: null, error: false },
+  { key: "waitlist", label: "Waitlist signups", href: "/admin/statistics?signal=waitlist", caption: "Last 7 days", total: 4, delta: null, trend: null, thinLine: null, noData: null, error: false },
+  { key: "clicks", label: "Clicks to sellers", href: "/admin/statistics?signal=clicks", caption: "Last 7 days", total: 120, delta: null, trend: null, thinLine: null, noData: null, error: false },
+];
+
+const HOME_ZERO: MockRoute = { status: 200, json: { data: { cards: [], totalWaiting: 0, decisions: [], wanted: [], snapshot: { cards: HOME_ZERO_SNAPSHOT_CARDS } } } };
 
 const REVIEW_ROW = { ref: { kind: "review", id: 101 }, type: "listing_match", name: "Lonely Bloom", facts: "Blue Ridge Seeds", createdAt: "2026-11-20T09:00:00.000Z", source: null };
 const QUEUE_OK: MockRoute = { status: 200, json: { data: { rows: [REVIEW_ROW], total: 1 } } };

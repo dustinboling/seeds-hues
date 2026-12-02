@@ -42,14 +42,30 @@ export function QueueCard({ name, description, count, oldest, href }: { name: st
   );
 }
 
-export function StatsSnapshot({ cards }: { cards: HubSnapshotCard[] }) {
-  if (cards.length === 0) return null;
+export function StatsSnapshot({ cards, loaded }: { cards: HubSnapshotCard[]; loaded?: boolean }) {
+  if (cards.length === 0) {
+    // The /home read is still pending: the frame stays quiet — the alert may
+    // appear ONLY after a read that actually returned no snapshot cards.
+    if (loaded === false) return null;
+    return (
+      <div role="alert" className="admin-error-card">
+        <p className="admin-error-title">These stats didn’t load.</p>
+        <p className="admin-error-retry">
+          <a href="/admin" className="btn btn-secondary">
+            Try again
+          </a>
+        </p>
+      </div>
+    );
+  }
   return (
     <div className="admin-snapshot-grid">
       {cards.map((card) => (
         <section key={card.key} aria-label={card.label} className="card admin-stat-card">
           <h3 className="admin-stat-label">{card.label}</h3>
-          {card.noData ? (
+          {card.error ? (
+            <p className="admin-prose-muted">This card didn’t load.</p>
+          ) : card.noData ? (
             <p className="admin-stat-nodata">{card.noData}</p>
           ) : card.total !== null ? (
             <>
@@ -117,7 +133,7 @@ export function HubView({
           How the site is doing
         </h2>
         <div className="admin-section-body">
-          <StatsSnapshot cards={snapshot.cards} />
+          <StatsSnapshot cards={snapshot.cards} loaded={loaded} />
         </div>
       </section>
 

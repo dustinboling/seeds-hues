@@ -266,6 +266,35 @@ describe("home + review reads", () => {
     expect((data.snapshot as Record<string, unknown[]>).cards).toHaveLength(4);
   });
 
+  it("home degrades a failed snapshot read to four error cards, with queues intact", async () => {
+    const live = ctx.services as Services;
+    ctx.services = {
+      ...live,
+      adminStatistics: { ...live.adminStatistics, snapshot: async () => Promise.reject(new Error("statistics unavailable")) },
+    };
+    try {
+      const r = await get("/api/internal/admin/home", adminCookie);
+      expect(r.status).toBe(200);
+      const data = r.json.data!;
+      const cards = (data.snapshot as { cards: Record<string, unknown>[] }).cards;
+      expect(cards).toHaveLength(4);
+      expect(cards).toMatchObject([
+        { key: "visitors", label: "Visitors", href: "/admin/statistics" },
+        { key: "accounts", label: "New accounts", href: "/admin/statistics" },
+        { key: "waitlist", label: "Waitlist signups", href: "/admin/statistics?signal=waitlist" },
+        { key: "clicks", label: "Clicks to sellers", href: "/admin/statistics?signal=clicks" },
+      ]);
+      for (const c of cards) {
+        expect(c).toMatchObject({ total: null, delta: null, trend: null, thinLine: null, noData: null, error: true });
+        expect(c.caption).toEqual(expect.stringContaining("Last 7 days"));
+      }
+      expect(data.cards).toHaveLength(4);
+      expect(typeof data.totalWaiting).toBe("number");
+    } finally {
+      ctx.services = live;
+    }
+  });
+
   it("queue + detail + decided read back a fixture through the stub shapes", async () => {
     const id = await reviewRepo.insertReviewItem(t.db, {
       type: "seller_candidate",
