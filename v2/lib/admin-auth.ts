@@ -29,12 +29,21 @@ export const ADMIN_SESSION_DAYS = 7;
 const ADMIN_SESSION_MAX_AGE = ADMIN_SESSION_DAYS * 86_400;
 
 export function adminSessionCookie(token: string): string {
-  return `${ADMIN_SESSION_COOKIE}=${token}; Path=/admin; Max-Age=${ADMIN_SESSION_MAX_AGE}; HttpOnly; Secure; SameSite=Lax`;
+  return `${ADMIN_SESSION_COOKIE}=${token}; Path=/; Max-Age=${ADMIN_SESSION_MAX_AGE}; HttpOnly; Secure; SameSite=Lax`;
 }
 
-const ADMIN_COOKIE_CLEAR = `${ADMIN_SESSION_COOKIE}=; Path=/admin; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
+const ADMIN_COOKIE_CLEAR = `${ADMIN_SESSION_COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
 
 export const clearAdminSessionCookie = () => ADMIN_COOKIE_CLEAR;
+
+/**
+ * Legacy-scope clear for browsers that signed in while the session cookie was scoped to
+ * Path=/admin (pre-2026-12-02): a clear only deletes the cookie whose Path matches, so
+ * verify responses send this alongside the new Path=/ cookie and sign-out clears both.
+ */
+const ADMIN_COOKIE_LEGACY_CLEAR = `${ADMIN_SESSION_COOKIE}=; Path=/admin; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
+
+export const clearLegacyAdminSessionCookie = () => ADMIN_COOKIE_LEGACY_CLEAR;
 
 // ─── Admin sign-in codes (spec §7A): the account code mechanics, reused ───────
 

@@ -17,6 +17,7 @@ import {
   ADMIN_SESSION_DAYS,
   adminSessionCookie,
   clearAdminSessionCookie,
+  clearLegacyAdminSessionCookie,
   firstParam,
   formatAdminDate,
   isPrivilegedRole,
@@ -46,15 +47,17 @@ function dayIso(now: Date, offset: number): string {
 }
 
 describe("admin session cookie", () => {
-  it("is a distinct 7-day HttpOnly Secure SameSite=Lax cookie scoped to /admin", () => {
+  it("is a distinct 7-day HttpOnly Secure SameSite=Lax cookie scoped to / (the SPA reads it client-side from /api/internal/admin/*)", () => {
     expect(ADMIN_SESSION_DAYS).toBe(7);
     expect(ADMIN_SESSION_COOKIE).toBe("sf_admin_session");
     expect(ADMIN_SESSION_COOKIE).not.toBe(SESSION_COOKIE);
     // Slice D retired lib/admin-session.ts with the legacy key-paste gate — the isolation
     // property now pins against the literal legacy cookie name.
     expect(ADMIN_SESSION_COOKIE).not.toBe("sf_admin");
-    expect(adminSessionCookie("tok")).toBe("sf_admin_session=tok; Path=/admin; Max-Age=604800; HttpOnly; Secure; SameSite=Lax");
-    expect(clearAdminSessionCookie()).toBe("sf_admin_session=; Path=/admin; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
+    expect(adminSessionCookie("tok")).toBe("sf_admin_session=tok; Path=/; Max-Age=604800; HttpOnly; Secure; SameSite=Lax");
+    expect(adminSessionCookie("tok")).not.toContain("Path=/admin");
+    expect(clearAdminSessionCookie()).toBe("sf_admin_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
+    expect(clearLegacyAdminSessionCookie()).toBe("sf_admin_session=; Path=/admin; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
   });
 });
 

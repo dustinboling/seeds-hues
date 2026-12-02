@@ -5,12 +5,17 @@
  * session); anything else returns to the code step with the designed state.
  */
 import { getServices } from "@/lib/services/context";
-import { adminSessionCookie, safeAdminNext } from "@/lib/admin-auth";
+import { adminSessionCookie, clearLegacyAdminSessionCookie, safeAdminNext } from "@/lib/admin-auth";
 
 export const dynamic = "force-dynamic";
 
-const redirect = (to: string, cookie?: string) =>
-  new Response(null, { status: 303, headers: { Location: to, "Cache-Control": "no-store", "X-Robots-Tag": "noindex", ...(cookie ? { "Set-Cookie": cookie } : {}) } });
+const redirect = (to: string, cookie?: string) => {
+  const res = new Response(null, { status: 303, headers: { Location: to, "Cache-Control": "no-store", "X-Robots-Tag": "noindex", ...(cookie ? { "Set-Cookie": cookie } : {}) } });
+  // A fresh session also drops the pre-fix Path=/admin cookie, so the stale same-name
+  // cookie cannot shadow it on /admin/* (longest Path first).
+  if (cookie) res.headers.append("Set-Cookie", clearLegacyAdminSessionCookie());
+  return res;
+};
 
 export async function POST(req: Request): Promise<Response> {
   const url = new URL(req.url);
