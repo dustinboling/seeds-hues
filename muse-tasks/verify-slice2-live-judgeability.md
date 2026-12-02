@@ -69,12 +69,20 @@ not fail, and not silently pass either.
    on every run, including runs where the live comparison cannot judge.
    States are not in the snapshot; leave states in the live test only.
 
-4. **Build budget.** Raise the `beforeAll` build's `execFileSync` timeout
-   from 280_000 to 480_000 and the `beforeAll` hook timeout from 290_000 to
-   520_000, with a comment recording why: a healthy build is ~20–60s; the
-   budget absorbs production deploy/throttle windows during the build's
-   live reads (Mode 2), it does not mask a slow build. Do NOT add fetch
-   retries anywhere.
+4. **Hook budget.** The shared build helper (companion task
+   `verify-build-harness-hardening.md`, run 46950268185 — that run lands
+   FIRST; this brief is dispatched only after it merges) budgets the build
+   itself at 480_000. The slice2 `beforeAll` hook timeout is still 290_000,
+   which would kill the hook before the helper's budget can ever be used
+   and before the live reads that follow the build complete. Raise the
+   `beforeAll` hook timeout from 290_000 to 520_000, with a comment
+   recording why: a healthy build is ~20–60s; the budget absorbs production
+   deploy/throttle windows during the build's live reads (Mode 2), it does
+   not mask a slow build. If the harness run already raised the hook
+   timeout to at least the helper budget plus headroom, verify that and
+   say so in the PR body instead of changing it again. Do NOT add fetch
+   retries anywhere. Do NOT touch the shared build helper or
+   `pwa-build.test.ts` — they are the companion task's surface.
 
 ## Invariants
 
