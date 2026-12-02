@@ -1095,6 +1095,50 @@ export const waitlistPendingJoins = sqliteTable("waitlist_pending_joins", {
   createdAt: text("created_at").notNull(),
 });
 
+/**
+ * Visitor wishlists (migration 0020, wishlist-design/DATA-RULINGS C-1…C-8): named
+ * per-account lists of saved varieties. PRIVATE, like every other account table.
+ *
+ * Name uniqueness is service-layer enforced (see the migration header): there is NO unique
+ * index on (user_id, name_normalized) — the (user_id, updated_at) index's prefix serves the
+ * duplicate check (≤ 50 lists per account). variety_id is a plain integer with no FK (the
+ * 0008 precedent); the list_id FK is safe because wishlist_lists is never re-created.
+ */
+export const wishlistLists = sqliteTable(
+  "wishlist_lists",
+  {
+    id: integer("id").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id),
+    /** As typed, trimmed (§6.2). */
+    name: text("name").notNull(),
+    /** Trimmed + Unicode-lowercased in application code (C-2) — never SQL lower(). */
+    nameNormalized: text("name_normalized").notNull(),
+    /** Equals updated_at at creation (C-4). */
+    createdAt: text("created_at").notNull(),
+    /** Bumped on rename and on any item add/remove that changes a row (C-4). */
+    updatedAt: text("updated_at").notNull(),
+  },
+  (t) => [index("wishlist_lists_user_idx").on(t.userId, t.updatedAt)],
+);
+
+export const wishlistItems = sqliteTable(
+  "wishlist_items",
+  {
+    id: integer("id").primaryKey(),
+    listId: integer("list_id")
+      .notNull()
+      .references(() => wishlistLists.id),
+    /** NO foreign key: the catalog importer deletes and re-creates catalog rows with the same ids. */
+    varietyId: integer("variety_id").notNull(),
+    /** C-6: snapshot of the resolved survivor's name at add time, never refreshed; §7.5's terminal state. */
+    varietyName: text("variety_name").notNull(),
+    createdAt: text("created_at").notNull(),
+  },
+  (t) => [uniqueIndex("wishlist_items_list_variety_uq").on(t.listId, t.varietyId)],
+);
+
 export const notificationOutbox = sqliteTable(
   "notification_outbox",
   {
@@ -1194,6 +1238,8 @@ export const PRIVATE_ACCOUNT_TABLES = [
   "admin_signin_codes",
   "role_audit",
   "seller_notes",
+  "wishlist_lists",
+  "wishlist_items",
 ] as const;
 
 // ─── Future stubs (empty in Phase 1; no app code path reads or writes them) ──

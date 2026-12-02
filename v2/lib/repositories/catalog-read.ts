@@ -673,6 +673,8 @@ export interface ListingQuery {
   varietyId?: number;
   sellerId?: number;
   ids?: number[];
+  /** Visible listings of any of these varieties (the wishlist detail read's batched fetch). */
+  varietyIds?: number[];
   availability?: string[];
   plant?: string[];
   shipsTo?: string[];
@@ -746,6 +748,14 @@ export async function publicListingRows(db: Db, q: ListingQuery) {
     }
     return parts.flat().sort(listingComparator(q));
   }
+  if (q.varietyIds && q.varietyIds.length > 50) {
+    const ids = [...new Set(q.varietyIds)];
+    const parts: PublicListingRow[][] = [];
+    for (let i = 0; i < ids.length; i += 50) {
+      parts.push(await publicListingRowsQuery(db, { ...q, varietyIds: ids.slice(i, i + 50) }));
+    }
+    return parts.flat().sort(listingComparator(q));
+  }
   return publicListingRowsQuery(db, q);
 }
 
@@ -754,6 +764,7 @@ async function publicListingRowsQuery(db: Db, q: ListingQuery) {
   if (q.varietyId !== undefined) conds.push(eq(listings.varietyId, q.varietyId));
   if (q.sellerId !== undefined) conds.push(eq(listings.sellerId, q.sellerId));
   if (q.ids) conds.push(q.ids.length ? inArray(listings.id, q.ids) : sql`0 = 1`);
+  if (q.varietyIds) conds.push(q.varietyIds.length ? inArray(listings.varietyId, q.varietyIds) : sql`0 = 1`);
   if (q.availability?.length) conds.push(inArray(listings.availability, q.availability as ("in_stock" | "sold_out" | "preorder" | "shop_closed" | "unknown")[]));
   if (q.plant?.length) conds.push(inArray(plants.slug, q.plant));
   if (q.smallFarmOnly) conds.push(eq(sellers.isSmallFarm, true));

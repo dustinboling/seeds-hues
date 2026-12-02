@@ -17,6 +17,7 @@ import { createAdminStatisticsService } from "@/lib/admin/statistics";
 import { createFarmService } from "./farms";
 import { createNotificationService } from "./notifications";
 import { createVerificationService, type CodeChannel } from "./verification";
+import { createWishlistService } from "./wishlists";
 import { idempotentResponse, storeIdempotentResponse } from "@/lib/repositories/reports";
 import { NO_MAILER, type Mailer } from "@/lib/mail";
 import type { SmsProvider } from "@/lib/sms";
@@ -61,8 +62,9 @@ export function createServices(db: Db, deps: ServiceDeps = {}) {
   const now = deps.now ?? (() => new Date());
   const turnstile = { secret: deps.turnstileSecret ?? null, fetchFn: deps.turnstileFetch };
   const verification = createVerificationService(db, { mailer, sms, siteUrl, now, onCode: deps.onCode });
+  const catalog = createCatalogService(db);
   return {
-    catalog: createCatalogService(db),
+    catalog,
     clicks: createClickService(db),
     sync: createSyncService(db),
     admin: createAdminService(db, { now }),
@@ -70,6 +72,7 @@ export function createServices(db: Db, deps: ServiceDeps = {}) {
     ingest: createIngestService(db, { snapshots: deps.snapshots ?? null }),
     reports: createReportService(db, { turnstileSecret: deps.turnstileSecret ?? null, fetchFn: deps.turnstileFetch }),
     accounts: createAccountService(db, { turnstile, verification, unsubscribeKey: deps.unsubscribeKey ?? null, now }),
+    wishlists: createWishlistService(db, { catalog, now }),
     adminAuth: createAdminAuthService(db, { mailer, siteUrl, now, onAdminCode: deps.onAdminCode }),
     adminReview: createAdminReviewService(db, { now }),
     adminSellers: createAdminSellerService(db, { now }),

@@ -928,6 +928,40 @@ export function createCatalogService(db: Db) {
       return listings({ varietyId: row.id, ...q });
     },
 
+    /**
+     * Variety list items keyed by variety id (the wishlist detail read: resolved survivors need
+     * the existing summary shape with media for the list page's plate rail). Ids that resolve
+     * to no active variety are absent. One batched summaries fetch — never per-id queries.
+     */
+    async summariesByIds(ids: number[]): Promise<Map<number, VarietyListItem>> {
+      const out = new Map<number, VarietyListItem>();
+      const distinct = [...new Set(ids)];
+      if (distinct.length === 0) return out;
+      const { items, ids: found } = await summaries({ ids: distinct }, "name", { offset: 0, limit: distinct.length });
+      items.forEach((item, i) => out.set(found[i]!, item));
+      return out;
+    },
+
+    /**
+     * Published listings keyed by variety slug, each group in the shipped in-stock-first order
+     * (the wishlist detail read; the public shape carries the slug, not the numeric id). One
+     * batched rows fetch per ≤ 50-id chunk plus the shared packets/media loaders — never
+     * per-variety queries. Varieties with no visible listings are absent from the map.
+     */
+    async listingsByVarietyIds(ids: number[]): Promise<Map<string, PublicListing[]>> {
+      const out = new Map<string, PublicListing[]>();
+      const distinct = [...new Set(ids)];
+      if (distinct.length === 0) return out;
+      for (let i = 0; i < distinct.length; i += 50) {
+        for (const l of await listings({ varietyIds: distinct.slice(i, i + 50) })) {
+          const group = out.get(l.variety.slug);
+          if (group) group.push(l);
+          else out.set(l.variety.slug, [l]);
+        }
+      }
+      return out;
+    },
+
     async listSellers(page: Page, filters: repo.SellerFilters = {}): Promise<Paged<SellerListItem>> {
       const { rows, total } = await repo.listSellerRows(db, page, filters);
       const items = rows.map((r) =>

@@ -14,7 +14,7 @@ import { SNAPSHOT_ALLOWLIST } from "@/lib/repositories/snapshot-allowlist";
 import * as schema from "@/lib/db/schema";
 
 const read = (f: string) => readFileSync(join(process.cwd(), f), "utf8");
-const ACCOUNT_TABLE_EXPORTS = ["users", "sessions", "authAttempts", "emailVerificationCodes", "phoneVerificationCodes", "farmOwnerAudit", "waitlistEntries", "waitlistPendingJoins", "notificationOutbox", "farmSubmissions", "adminSessions", "adminSigninCodes", "roleAudit", "sellerNotes"] as const;
+const ACCOUNT_TABLE_EXPORTS = ["users", "sessions", "authAttempts", "emailVerificationCodes", "phoneVerificationCodes", "farmOwnerAudit", "waitlistEntries", "waitlistPendingJoins", "notificationOutbox", "farmSubmissions", "adminSessions", "adminSigninCodes", "roleAudit", "sellerNotes", "wishlistLists", "wishlistItems"] as const;
 
 describe("account tables are private", () => {
   it("PRIVATE_ACCOUNT_TABLES names every account table in the schema", () => {
@@ -33,7 +33,7 @@ describe("account tables are private", () => {
       const src = read(f);
       const imports = [...src.matchAll(/import\s*\{([^}]*)\}\s*from\s*"@\/lib\/db\/schema"/g)].flatMap((m) => m[1]!.split(",").map((x) => x.trim()));
       for (const t of ACCOUNT_TABLE_EXPORTS) expect(imports, `${f} imports ${t}`).not.toContain(t);
-      expect(src, f).not.toMatch(/waitlist_entries|notification_outbox|farm_submissions|email_verification_codes/);
+      expect(src, f).not.toMatch(/waitlist_entries|notification_outbox|farm_submissions|email_verification_codes|wishlist_lists|wishlist_items/);
     }
   });
 });
