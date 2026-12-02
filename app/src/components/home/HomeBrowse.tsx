@@ -111,6 +111,11 @@ export function HomeBrowse({ initial, navigateFn }: { initial: HomeBrowseInitial
                     <span aria-hidden="true" className="divider-stem-mini" />
                     <span className="packet-card-name-zone">
                       <span className="packet-card-name">{shortCommonName(c.commonName)}</span>
+                      {c.latinName ? (
+                        <span className="packet-card-latin">
+                          <i>{c.latinName}</i>
+                        </span>
+                      ) : null}
                     </span>
                   </a>
                 </li>
