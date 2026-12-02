@@ -43,6 +43,34 @@ export function isPageContextJsonPath(pathname: string): boolean {
 }
 
 /**
+ * Quinn F1 (the homepage is the first prerendered surface to gain
+ * query-driven data): requests that must bypass the static prerender and
+ * reach the renderer INSTEAD of the static asset, in both serving entries
+ * (server/serve.ts and server/worker-handler.ts — one implementation so
+ * the two can never disagree). Asset matching ignores the query string,
+ * so without this the resting index.html / index.pageContext.json would
+ * answer every filtered homepage request and the filter layer would be
+ * inert end-to-end.
+ *
+ * Two cases, and only these: a homepage request (`/` or `/index.html`)
+ * carrying a `season` or `method` parameter (any value — parsing stays
+ * forgiving downstream), and any `.pageContext.json` request carrying a
+ * query string (the data varies by the full query — the same principle
+ * the edge-cache bypass above applies via isPageContextJsonPath,
+ * extended to the asset step). Everything else keeps today's behavior:
+ * the unparameterized homepage and pageContext still serve the
+ * prerendered asset, and no other route's asset behavior changes.
+ */
+export function shouldBypassStaticAsset(pathname: string, search: string): boolean {
+  if (isPageContextJsonPath(pathname) && search.length > 0) return true;
+  if (pathname === "/" || pathname === "/index.html") {
+    const params = new URLSearchParams(search);
+    if (params.has("season") || params.has("method")) return true;
+  }
+  return false;
+}
+
+/**
  * Edge key for a shop/hub URL: the pathname plus the FULL query string.
  * Every filtered, searched, sorted, and paged view keys separately from
  * the clean page (and from each other), so a variant can never serve as

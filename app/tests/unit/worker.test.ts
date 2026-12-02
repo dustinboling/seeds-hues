@@ -543,6 +543,73 @@ describe("static assets", () => {
   });
 });
 
+describe("the static-prerender bypass for filtered homepage requests", () => {
+  // Quinn F1: the homepage is prerendered, so dist/client carries a
+  // resting index.html + index.pageContext.json — and asset matching
+  // ignores the query string. Filtered homepage requests must reach the
+  // renderer instead of the resting static, or the filter layer is inert
+  // end-to-end. The unparameterized homepage keeps serving its prerender.
+  const RESTING_HTML = "<!doctype html><html><body>resting prerender: 3 crops</body></html>";
+  const RESTING_JSON = '{"browse":{"state":{"season":null,"method":null},"total":3}}';
+  const FONT_BYTES = "font-bytes";
+
+  const prerenderDeps = (overrides: Partial<WorkerDeps> = {}) =>
+    testDeps({
+      assets: stubAssets({
+        "/": { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" }, body: RESTING_HTML },
+        "/index.html": { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" }, body: RESTING_HTML },
+        "/index.pageContext.json": { status: 200, headers: { "Content-Type": "application/json; charset=utf-8" }, body: RESTING_JSON },
+        "/fonts/fraunces-var.woff2": { status: 200, headers: { "Content-Type": "font/woff2" }, body: FONT_BYTES },
+      }),
+      ...overrides,
+    });
+
+  it("routes GET /?season=cool to the renderer, not the prerendered asset", async () => {
+    const { deps, vike } = prerenderDeps();
+    const res = await handleWorkerRequest(req("/?season=cool"), deps);
+    expect(res.status).toBe(200);
+    expect(vike.calls).toHaveLength(1);
+    expect(vike.calls[0]!.urlOriginal).toBe("/?season=cool");
+    const body = await textOf(res);
+    expect(body).toContain("stub page for /?season=cool");
+    expect(body).not.toBe(RESTING_HTML);
+  });
+
+  it("routes /index.html and ?method= homepage requests to the renderer too", async () => {
+    const { deps, vike } = prerenderDeps();
+    expect(await textOf(await handleWorkerRequest(req("/?method=direct"), deps))).toContain("stub page for /?method=direct");
+    expect(await textOf(await handleWorkerRequest(req("/index.html?season=cool"), deps))).toContain("stub page for /index.html?season=cool");
+    expect(vike.calls).toHaveLength(2);
+  });
+
+  it("routes a parameterized .pageContext.json request to the renderer", async () => {
+    const { deps, vike } = prerenderDeps();
+    const res = await handleWorkerRequest(req("/index.pageContext.json?season=cool"), deps);
+    expect(res.status).toBe(200);
+    expect(vike.calls).toHaveLength(1);
+    expect(vike.calls[0]!.urlOriginal).toBe("/index.pageContext.json?season=cool");
+    expect(await textOf(res)).not.toBe(RESTING_JSON);
+  });
+
+  it("keeps serving the prerender for the unparameterized homepage and pageContext", async () => {
+    const { deps, vike } = prerenderDeps();
+    expect(await textOf(await handleWorkerRequest(req("/"), deps))).toBe(RESTING_HTML);
+    expect(await textOf(await handleWorkerRequest(req("/index.pageContext.json"), deps))).toBe(RESTING_JSON);
+    // A homepage query without filter intent keeps today's behavior too.
+    expect(await textOf(await handleWorkerRequest(req("/?utm_source=x"), deps))).toBe(RESTING_HTML);
+    expect(vike.calls).toHaveLength(0);
+  });
+
+  it("keeps serving a non-homepage asset carrying an unrelated query string", async () => {
+    const { deps, vike } = prerenderDeps();
+    const res = await handleWorkerRequest(req("/fonts/fraunces-var.woff2?version=1"), deps);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toBe("font/woff2");
+    expect(await textOf(res)).toBe(FONT_BYTES);
+    expect(vike.calls).toHaveLength(0);
+  });
+});
+
 describe("the edge mock + Vike catch-all", () => {
   it("caches variety 200s per variant and bypasses floor states", async () => {
     const vike = stubVike((args) => ({
