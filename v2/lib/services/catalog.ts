@@ -998,6 +998,27 @@ export function createCatalogService(db: Db) {
       return (await repo.sellerRow(db, slug)) ? "ok" : "missing";
     },
 
+    /**
+     * The variety-status lookup (GET /api/internal/variety-status/[slug]): "active" for a
+     * live row, "merged" with the live survivor's slug, or "unknown" for everything else
+     * (absent, soft-deleted, draft/discontinued, or merged onto a non-live target). The
+     * exact ApiVarietyStatus classification the converted app validates — a merged answer
+     * without a valid target would 500 its lookup, so unresolvable merges are unknown.
+     */
+    async varietyStatus(slug: string): Promise<{ status: "active" | "merged" | "unknown"; mergedInto: string | null }> {
+      const unknown = { status: "unknown", mergedInto: null } as const;
+      const row = await repo.varietyStatusRow(db, slug);
+      if (!row) return unknown;
+      if (row.deletedAt !== null) return unknown;
+      if (row.status === "active") return { status: "active", mergedInto: null };
+      if (row.status === "merged") {
+        const target = await repo.mergedVarietyTarget(db, slug);
+        if (!target) return unknown;
+        return { status: "merged", mergedInto: target };
+      }
+      return unknown;
+    },
+
     async sellerListings(slug: string, q: Pick<ListingQuery, "availability" | "plant"> = {}): Promise<PublicListing[] | null> {
       const r = await repo.sellerRow(db, slug);
       if (!r) return null;
