@@ -15,10 +15,12 @@ import type { DataCache } from "../data/cache";
 import {
   getCatalogApi,
   getDataCache,
+  loadHomeData,
   loadSearchResults,
   loadSellerBrowse,
   loadSellerStates,
   loadVarietyBrowse,
+  type HomeData,
   type SearchBrowseData,
   type SellerBrowseData,
   type VarietyBrowseData,
@@ -69,6 +71,23 @@ export async function resolveSellerBrowse(
   const data = await loadSellerBrowse(readSellerBrowseFilters(sp, states), page, api, cache);
   if (!pageInRange(page, data.total)) return { kind: "notFound" };
   return { kind: "ok", data };
+}
+
+/**
+ * The home read: forgiving season/method parsing over the raw search
+ * string, served the full home data with its browse snapshot. Home never
+ * 404s (no page param; unknown filter values are ignored, never errors).
+ */
+export async function resolveHomeBrowse(
+  api: CatalogApi = getCatalogApi(),
+  cache: DataCache = getDataCache(),
+  request: { search: string },
+): Promise<HomeData> {
+  const sp: Record<string, RawParam> = searchToParams(request.search);
+  // The home surface renders season + method only — every other group
+  // stays at its resting value, so a hand-crafted ?color_family= is
+  // ignored (never a phantom remover), exactly as v2's home parsed.
+  return loadHomeData(api, cache, readBrowseFiltersForGroups(sp, ["season", "method"], "single"));
 }
 
 /** Search never 404s: an empty result set is a 200 with the zero-results state. */

@@ -525,10 +525,19 @@
 
 .recent-variety-link {
   font-weight: 500;
+  text-decoration: none;
 }
 
 .recent-context {
   color: var(--sys-color-text-muted);
+}
+
+/* Production renders the recent links unadorned (Tailwind's preflight
+   resets anchor decoration); the app carries no anchor reset, so without
+   this the browser default underline shows through. Neither link
+   underlines in any state. */
+.recent-context a {
+  text-decoration: none;
 }
 
 .home-section-head {

@@ -301,6 +301,86 @@ export function suggestCorrection(query: string, items: ApiVarietyListItem[], cr
   return pickDidYouMean(query, candidates);
 }
 
+/* ── Home "Browse by crop": read-side filtering over the crops list ── */
+
+/**
+ * True when the crop survives the state's season/method groups (the home
+ * surface's only groups — scoped parsing holds every other group at its
+ * resting value, so only season and method are tested, AND across).
+ */
+export function cropMatchesGroups(crop: ApiCrop, state: BrowseFilterState): boolean {
+  if (state.season && crop.season_class !== SEASON_PARAMS[state.season]) return false;
+  if (state.method && !crop.sowing_methods.includes(METHOD_PARAMS[state.method])) return false;
+  return true;
+}
+
+/**
+ * The crop payload order (v2's plantRows ORDER BY, verbatim logic):
+ * lower(commonName) ascending, slug breaking the tie. The filtered home
+ * grid keeps this order; the resting grid re-sorts into homeCropOrder.
+ */
+export function cropBrowseOrder(items: ApiCrop[]): ApiCrop[] {
+  const lower = (c: ApiCrop): string => c.commonName.toLowerCase();
+  return [...items].sort(
+    (a, b) =>
+      (lower(a) < lower(b) ? -1 : lower(a) > lower(b) ? 1 : 0) || (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0),
+  );
+}
+
+/**
+ * The home counts matrix over the full crop set: every rendered chip's
+ * count is the crop total under its mapped state — each group's "All"
+ * with that group cleared, each option with that option applied, the
+ * other group held (the exclude-own-group facet semantics). Groups the
+ * surface does not render carry their honest All — the result total,
+ * since the group is always cleared — and fail-closed 0 options (v2's
+ * assemblePartialBrowseCounts).
+ */
+export function cropBrowseCounts(crops: ApiCrop[], state: BrowseFilterState): ApiBrowseCounts {
+  const totalUnder = (s: BrowseFilterState): number => crops.filter((c) => cropMatchesGroups(c, s)).length;
+  const cells = new Map<string, number>();
+  for (const q of browseCountStates(state, ["season", "method"], "single")) {
+    cells.set(`${q.group}:${q.option ?? "all"}`, totalUnder(q.state));
+  }
+  const main = totalUnder(state);
+  const cell = (group: BrowseFilterGroup, option: string | null): number => {
+    const hit = cells.get(`${group}:${option ?? "all"}`);
+    if (hit !== undefined) return hit;
+    // Unqueried groups (lifeCycle, hue, smallFarm on the home surface):
+    // All is the honest result total; options fail closed to 0 (no chip
+    // reads them).
+    if (group === "lifeCycle" || group === "hue" || group === "smallFarm") return option === null ? main : 0;
+    throw new Error(`crop counts: ${group}:${option ?? "all"} missing from the count matrix`);
+  };
+  return {
+    season: { all: cell("season", null), options: { cool: cell("season", "cool"), warm: cell("season", "warm") } },
+    method: { all: cell("method", null), options: { direct: cell("method", "direct"), trays: cell("method", "trays") } },
+    lifeCycle: {
+      all: cell("lifeCycle", null),
+      options: { annual: cell("lifeCycle", "annual"), biennial: cell("lifeCycle", "biennial"), perennial: cell("lifeCycle", "perennial") },
+    },
+    hue: {
+      all: cell("hue", null),
+      options: {
+        white: cell("hue", "white"),
+        blush: cell("hue", "blush"),
+        pink: cell("hue", "pink"),
+        peach: cell("hue", "peach"),
+        orange: cell("hue", "orange"),
+        yellow: cell("hue", "yellow"),
+        red: cell("hue", "red"),
+        burgundy: cell("hue", "burgundy"),
+        purple: cell("hue", "purple"),
+        blue: cell("hue", "blue"),
+        green: cell("hue", "green"),
+        chocolate: cell("hue", "chocolate"),
+        mix: cell("hue", "mix"),
+      },
+    },
+    smallFarm: { all: cell("smallFarm", null), on: cell("smallFarm", "true") },
+  };
+}
+
 /* ── Sellers ── */
 
 /** Sellers narrowed to the state's region (null = all states). Walk order is the live order. */

@@ -12,6 +12,9 @@
 import { createCatalogApi, type CatalogApi } from "./api";
 import {
   compareVarietyAvailability,
+  cropBrowseCounts,
+  cropBrowseOrder,
+  cropMatchesGroups,
   filterSearchGroups,
   joinsFromCorpus,
   orderVarieties,
@@ -93,12 +96,25 @@ export function resetDataSingletons(): void {
   sharedCache = null;
 }
 
+/**
+ * The home "Browse by crop" snapshot: the filter state, the per-option
+ * counts matrix, and the filtered crops in payload A–Z order — the
+ * identical contract v2's server page and /api/browse/crops share,
+ * computed here read-side over the cached crops list (the /api/browse
+ * endpoints are internal Next routes, not public API).
+ */
+export interface HomeBrowseData {
+  state: BrowseFilterState;
+  counts: ApiBrowseCounts;
+  items: ApiCrop[];
+  total: number;
+}
+
 export interface HomeData {
   counts: CatalogCounts;
   coverage: ApiCoverageItem[];
   recent: ApiRecentItem[];
-  crops: ApiCrop[];
-  cropsTotal: number;
+  browse: HomeBrowseData;
 }
 
 async function loadSnapshot(api: CatalogApi, cache: DataCache): Promise<SyncSnapshotData> {
@@ -115,7 +131,11 @@ async function loadSnapshot(api: CatalogApi, cache: DataCache): Promise<SyncSnap
   );
 }
 
-export async function loadHomeData(api: CatalogApi = getCatalogApi(), cache: DataCache = getDataCache()): Promise<HomeData> {
+export async function loadHomeData(
+  api: CatalogApi = getCatalogApi(),
+  cache: DataCache = getDataCache(),
+  filters: BrowseFilterState,
+): Promise<HomeData> {
   const [crops, coverage, recent, counts] = await Promise.all([
     cache.get("crops", async () => {
       const { items, total } = await api.listCrops();
@@ -125,7 +145,17 @@ export async function loadHomeData(api: CatalogApi = getCatalogApi(), cache: Dat
     cache.get<ApiRecentItem[]>("recent", async () => ({ value: await api.recent(6), paths: ["/"] })),
     cache.get<CatalogCounts>("counts", async () => ({ value: await api.counts(() => loadSnapshot(api, cache)), paths: ["/", "/llms.txt"] })),
   ]);
-  return { counts, coverage, recent, crops: crops.items, cropsTotal: crops.total };
+  // The browse snapshot derives read-side from the SAME cached crop set
+  // every render reads — filtering and counts can never disagree with the
+  // grid. No per-state cache entry: the derivation is a ~124-item filter
+  // per call, and a query-blind cache key would be the F2 defect class.
+  const matching = cropBrowseOrder(crops.items.filter((c) => cropMatchesGroups(c, filters)));
+  return {
+    counts,
+    coverage,
+    recent,
+    browse: { state: filters, counts: cropBrowseCounts(crops.items, filters), items: matching, total: matching.length },
+  };
 }
 
 export async function loadCropIndexData(api: CatalogApi = getCatalogApi(), cache: DataCache = getDataCache()): Promise<{ crops: ApiCrop[]; total: number }> {
