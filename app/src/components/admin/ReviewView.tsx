@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { formatAdminDate } from "../../lib/admin/auth";
+import { formatAdminDate, timeAgo } from "../../lib/admin/auth";
 import { CORRECTION_FIELD_LABELS, LISTING_REJECT_REASONS, QUEUES, RETIRE_REASONS, itemRefParam, queueDef, verifiedLine, type ItemRef, type QueueKey, type StatusLine } from "../../lib/admin/review";
 import { useAdminViewport } from "./viewport";
 import { ErrorCard, StatusBanner, adminRetryHref } from "./Banner";
@@ -591,6 +591,7 @@ export function ReviewView({
   const show = "25";
   const rank = detail?.rank ?? null;
   const empty = queueDef(queue)?.empty ?? "Nothing waiting here.";
+  const decidedSelected = decided === true && selected ? ((decidedRows ?? []).find((r) => r.ref.kind === selected.kind && r.ref.id === selected.id) ?? null) : null;
   return (
     <div className="admin-stack">
       <header className="admin-page-head">
@@ -615,25 +616,53 @@ export function ReviewView({
                 <StatusBanner status={status} />
               </div>
             ) : null}
-            {!detail ? (
-              detailError ? (
-                <ErrorCard label="Details" message={detailError} retryHref={adminRetryHref("/admin/review")} />
+            {detailError ? (
+              <ErrorCard label="Details" message={detailError} retryHref={adminRetryHref("/admin/review")} />
+            ) : decided ? (
+              decidedSelected ? (
+                <article aria-labelledby="review-detail-title" className="card admin-panel-card">
+                  <h2 id="review-detail-title" className="admin-title-lg">
+                    {decidedSelected.name}
+                  </h2>
+                  <p className="admin-prose">{decidedSelected.outcome}</p>
+                  <p className="admin-muted-line">
+                    {decidedSelected.decider ? `${decidedSelected.decider} · ` : null}
+                    {timeAgo(decidedSelected.at)}
+                  </p>
+                </article>
               ) : (
                 <div className="card admin-panel-card">
                   <div aria-hidden="true" className="divider-stem" />
-                  <p className="admin-prose-lg">{empty}</p>
+                  <p className="admin-prose-lg">{(decidedTotal ?? 0) === 0 ? "No decisions in this queue yet." : "Select a decided item to read it."}</p>
                 </div>
               )
-            ) : detail.type === "listing_match" || detail.type === "new_variety" ? (
-              <ListingPane detail={detail} role={role} queue={queue} show={show} onDone={done} />
-            ) : detail.type === "seller_candidate" ? (
-              <CandidatePane detail={detail} queue={queue} show={show} onDone={done} />
-            ) : detail.type === "farm_submission" ? (
-              <FarmPane detail={detail} queue={queue} show={show} onDone={done} />
-            ) : detail.type === "duplicate_hold" ? (
-              <DuplicatePane detail={detail} queue={queue} show={show} onDone={done} />
+            ) : detail ? (
+              detail.type === "listing_match" || detail.type === "new_variety" ? (
+                <ListingPane detail={detail} role={role} queue={queue} show={show} onDone={done} />
+              ) : detail.type === "seller_candidate" ? (
+                <CandidatePane detail={detail} queue={queue} show={show} onDone={done} />
+              ) : detail.type === "farm_submission" ? (
+                <FarmPane detail={detail} queue={queue} show={show} onDone={done} />
+              ) : detail.type === "duplicate_hold" ? (
+                <DuplicatePane detail={detail} queue={queue} show={show} onDone={done} />
+              ) : (
+                <ReportPane detail={detail} role={role} queue={queue} show={show} onDone={done} />
+              )
+            ) : selected ? (
+              <div className="card admin-panel-card">
+                <div aria-hidden="true" className="divider-stem" />
+                <p className="admin-prose-lg">Loading…</p>
+              </div>
+            ) : total === 0 ? (
+              <div className="card admin-panel-card">
+                <div aria-hidden="true" className="divider-stem" />
+                <p className="admin-prose-lg">{empty}</p>
+              </div>
             ) : (
-              <ReportPane detail={detail} role={role} queue={queue} show={show} onDone={done} />
+              <div className="card admin-panel-card">
+                <div aria-hidden="true" className="divider-stem" />
+                <p className="admin-prose-lg">Pick an item from the queue to review it.</p>
+              </div>
             )}
           </section>
         ) : null}

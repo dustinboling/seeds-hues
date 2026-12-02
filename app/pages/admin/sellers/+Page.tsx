@@ -19,6 +19,16 @@ export default function Page() {
   const [detail, setDetail] = useState<SellerDetailData | null>(null);
   const [detailError, setDetailError] = useState<string | null>(null);
   const [reviewTotal, setReviewTotal] = useState(0);
+  // Row clicks are Vike client-side navigations: the SAME component
+  // re-renders with a fresh selection (no remount), so the pane adjusts
+  // during render when the selection changes — no stale detail survives
+  // a navigation (the effect below refires on the same key and refetches).
+  const [prevSelected, setPrevSelected] = useState(selected);
+  if (prevSelected !== selected) {
+    setPrevSelected(selected);
+    setDetail(null);
+    setDetailError(null);
+  }
 
   useEffect(() => {
     let live = true;
@@ -36,9 +46,8 @@ export default function Page() {
         setRowsError(r.message);
       }
     });
-    const slug = params.get("seller");
-    if (slug) {
-      void getAdmin<SellerDetailData>(`/api/internal/admin/sellers/${encodeURIComponent(slug)}`).then((r) => {
+    if (selected) {
+      void getAdmin<SellerDetailData>(`/api/internal/admin/sellers/${encodeURIComponent(selected)}`).then((r) => {
         if (!live) return;
         if (r.ok) {
           setDetail(r.data);
@@ -51,7 +60,7 @@ export default function Page() {
     return () => {
       live = false;
     };
-  }, []);
+  }, [selected]);
 
   if (!viewer) {
     return (
