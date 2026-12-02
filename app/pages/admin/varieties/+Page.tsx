@@ -22,6 +22,17 @@ export default function Page() {
   const [cropsError, setCropsError] = useState<string | null>(null);
   const [reviewTotal, setReviewTotal] = useState(0);
   const showCrops = tab === "crops";
+  // Row clicks and tab switches are Vike client-side navigations: the
+  // SAME component re-renders with a fresh tab + selection (no remount),
+  // so the pane adjusts during render when either changes — no stale
+  // detail survives a navigation (the effect below refires on the same
+  // keys and refetches).
+  const [prevKey, setPrevKey] = useState({ selected, tab });
+  if (prevKey.selected !== selected || prevKey.tab !== tab) {
+    setPrevKey({ selected, tab });
+    setDetail(null);
+    setDetailError(null);
+  }
 
   useEffect(() => {
     let live = true;
@@ -29,7 +40,7 @@ export default function Page() {
     void getAdmin<{ totalWaiting: number }>("/api/internal/admin/home").then((r) => {
       if (live && r.ok) setReviewTotal(r.data.totalWaiting);
     });
-    if (params.get("tab") === "crops") {
+    if (tab === "crops") {
       void getAdmin<{ slug: string; commonName: string; varietyCount: number }[]>("/api/internal/admin/crops").then((r) => {
         if (!live) return;
         if (r.ok) {
@@ -53,9 +64,8 @@ export default function Page() {
         setRowsError(r.message);
       }
     });
-    const slug = params.get("variety");
-    if (slug) {
-      void getAdmin<VarietyDetailData>(`/api/internal/admin/varieties/${encodeURIComponent(slug)}`).then((r) => {
+    if (selected) {
+      void getAdmin<VarietyDetailData>(`/api/internal/admin/varieties/${encodeURIComponent(selected)}`).then((r) => {
         if (!live) return;
         if (r.ok) {
           setDetail(r.data);
@@ -68,7 +78,7 @@ export default function Page() {
     return () => {
       live = false;
     };
-  }, []);
+  }, [selected, tab]);
 
   if (!viewer) {
     return (
