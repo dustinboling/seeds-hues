@@ -691,12 +691,17 @@ describe("crop hub SSR", () => {
     expectNoPrice(res.text);
   });
 
-  it("renders facts, hero, about, series links, and the grower guide", async () => {
+  it("renders facts, about, series links, and the grower guide with no hero", async () => {
     const html = decodeHtml((await get("/crop/sunflower")).text);
     expect(html).toContain("Season:");
     expect(html).toContain("Sowing method:");
     expect(html).toContain("Annual · Tolerates light frost once established.");
-    expect(html).toContain('data-testid="crop-hero"');
+    // Interim state: the tall portrait hero is removed so the page gets
+    // straight to the varieties — no hero markup is emitted either way.
+    expect(html).not.toContain('data-testid="crop-hero"');
+    expect(html).not.toContain("variety-hero");
+    expect(html).toContain("Sunflower seeds");
+    expect(html).toContain('href="/variety/');
     expect(html).toContain("About sunflower");
     expect(html).toContain("Sunflowers turn their faces to the sun");
     expect(html).toContain('href="/series/sunbeam"');

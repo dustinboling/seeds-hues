@@ -231,4 +231,51 @@ describe("HomeBrowse filter strips", () => {
       expect(list.querySelectorAll(":scope .sr-only").length).toBe(3);
     }
   });
+
+  describe("packet card Latin names", () => {
+    const withLatin = (latinBySlug: Record<string, string>) =>
+      HOME_CROP_FIXTURE.map((c) =>
+        latinBySlug[c.slug] === undefined ? c : { ...c, latinName: latinBySlug[c.slug]! },
+      );
+
+    it("renders the Latin name inside the card link, in the name zone after the common name", async () => {
+      const { renderBrowse, snapshotFor } = await setup(withLatin({ aster: "Callistephus chinensis" }));
+      const ui = renderBrowse(await snapshotFor(""));
+      const link = ui.container.querySelector('ul.packet-grid a[href="/crop/aster"]')!;
+      const zone = link.querySelector(".packet-card-name-zone")!;
+      // Common name first, Latin after — both real text inside the card link.
+      expect([...zone.children].map((el) => el.className)).toEqual(["packet-card-name", "packet-card-latin"]);
+      expect(zone.querySelector(".packet-card-name")!.textContent).toBe("Aster");
+      const latin = zone.querySelector(".packet-card-latin")!;
+      expect(latin.textContent).toBe("Callistephus chinensis");
+      // Mirrors the /crop index pattern: the Latin line wraps an <i>.
+      expect(latin.querySelector("i")!.textContent).toBe("Callistephus chinensis");
+    });
+
+    it("renders no Latin element when latinName is null, keeping the same name-zone structure", async () => {
+      const { renderBrowse, snapshotFor } = await setup(withLatin({ aster: "Callistephus chinensis" }));
+      const ui = renderBrowse(await snapshotFor(""));
+      const withLatinZone = ui.container.querySelector('ul.packet-grid a[href="/crop/aster"] .packet-card-name-zone')!;
+      const nullZone = ui.container.querySelector('ul.packet-grid a[href="/crop/kale"] .packet-card-name-zone')!;
+      expect(nullZone.querySelector(".packet-card-latin")).toBeNull();
+      // Same fixed-height structure: identical zone class, name only.
+      expect(nullZone.className).toBe(withLatinZone.className);
+      expect([...nullZone.children].map((el) => el.className)).toEqual(["packet-card-name"]);
+    });
+
+    it("renders long Latin names in full, never truncated", async () => {
+      const latins = {
+        aster: "Agastache foeniculum / A. rugosa hybrids",
+        kale: "Schizanthus × wisetonensis",
+        jasmine: "Tanacetum ptarmiciflorum",
+      };
+      expect(latins.aster.length).toBe(40); // The longest Latin name in the catalog.
+      const { renderBrowse, snapshotFor } = await setup(withLatin(latins));
+      const ui = renderBrowse(await snapshotFor(""));
+      for (const [slug, latin] of Object.entries(latins)) {
+        const el = ui.container.querySelector(`ul.packet-grid a[href="/crop/${slug}"] .packet-card-latin`)!;
+        expect(el.textContent).toBe(latin);
+      }
+    });
+  });
 });

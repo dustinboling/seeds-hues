@@ -1,12 +1,11 @@
 /**
  * The crop hub page (ported from v2/app/crop/[slug]/page.tsx): H1 + Latin
- * line, coverage counts, season/sowing/life-cycle facts, pod artwork and
- * hero where present, the about section, the filterable variety grid, the
- * grower guide, and the series links.
+ * line, coverage counts, season/sowing/life-cycle facts, pod artwork, the
+ * about section, the filterable variety grid, the grower guide, and the
+ * series links. No hero: the page goes straight to the varieties.
  */
 import { Breadcrumbs } from "../Breadcrumbs";
 import { PodDivider } from "../PodDivider";
-import { VarietyHeroImage } from "../variety/VarietyHeroImage";
 import { ResultsScrollClamp } from "../variety/ResultsScrollClamp";
 import { JsonLd } from "../../seo/JsonLd";
 import { breadcrumbJsonLd, itemListJsonLd } from "../../seo/jsonld";
@@ -90,7 +89,6 @@ export function CropView({ resolved }: { resolved: Extract<CropRouteResult, { ki
           </>
         ) : null}
       </div>
-      {c.media[0] ? <VarietyHeroImage media={{ url: c.media[0].url, licence: "", credit: "" }} label={c.commonName} testId="crop-hero" /> : null}
       {c.description || c.sowingNotes ? (
         <section className="card crop-about" aria-labelledby="crop-intro">
           <h2 id="crop-intro" className="crop-about-heading">

@@ -48,26 +48,26 @@ async function getJson<T>(url: string): Promise<T> {
   return (await res.json()) as T;
 }
 
-/**
- * Live /sitemap.xml is now a segmented index (seven segments); expand it so
- * slugsOf() sees the same URL set the single-file sitemap used to carry.
- * A single-file urlset passes through unchanged.
- */
-async function expandLiveSitemap(indexXml: string): Promise<string> {
-  if (!indexXml.includes("<sitemapindex")) return indexXml;
-  const locs = [...indexXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]!);
-  const segments = await Promise.all(
-    locs.map(async (url) => {
-      const res = await fetch(url, { headers: { "User-Agent": "seeds-hues-app-tests/0.1" } });
-      if (!res.ok) throw new Error(`GET ${url} -> HTTP ${res.status}`);
-      return res.text();
-    }),
-  );
-  return segments.join("\n");
+async function getText(url: string): Promise<string> {
+  const res = await fetch(url, { headers: { "User-Agent": "seeds-hues-app-tests/0.1" } });
+  if (!res.ok) throw new Error(`GET ${url} -> HTTP ${res.status}`);
+  return res.text();
 }
+
+// Live sitemap.xml is the seven-segment index (Bea 8.2); the detail URLs
+// live in the segment files, so the live-equality assertions read those.
+const LIVE_SITEMAP_SEGMENTS = [
+  "sitemap-varieties-listed.xml",
+  "sitemap-varieties-zero-seller.xml",
+  "sitemap-sellers.xml",
+  "sitemap-crops.xml",
+  "sitemap-series.xml",
+  "sitemap-states.xml",
+] as const;
 
 // Live-data reads, fetched once and shared by the live-equality assertions.
 let snapshot: SyncSnapshotData;
+/** Combined live segment XML (the index itself carries no detail URLs). */
 let liveSitemap: string;
 let cropsTotal = 0;
 let firstCrops: { slug: string; commonName: string }[] = [];
@@ -92,12 +92,9 @@ beforeAll(async () => {
       .join("\n");
     throw new Error(`npm run build failed:\n${output || String(error)}`);
   }
-  const [snap, sitemapText, crops, openapi, recent, varieties, sellers, coverage] = await Promise.all([
+  const [snap, sitemapIndex, crops, openapi, recent, varieties, sellers, coverage] = await Promise.all([
     getJson<SyncSnapshotData>(`${API}/sync/snapshot`),
-    fetch(`${SITE}/sitemap.xml`).then((r) => {
-      if (!r.ok) throw new Error(`GET /sitemap.xml -> HTTP ${r.status}`);
-      return r.text();
-    }),
+    Promise.all(LIVE_SITEMAP_SEGMENTS.map((seg) => getText(`${SITE}/${seg}`))).then((parts) => parts.join("\n")),
     getJson<{ data: { slug: string; commonName: string }[]; meta: { total?: number } }>(`${API}/crops?limit=100`),
     getJson<{ paths: Record<string, unknown> }>(`${API}/openapi.json`),
     getJson<{ data: { listing: { variety: { varietyName: string } } }[] }>(`${API}/recent?limit=6`),
@@ -106,7 +103,24 @@ beforeAll(async () => {
     getJson<{ data: { varieties_with_sellers: number }[] }>(`${API}/coverage`),
   ]);
   snapshot = snap;
-  liveSitemap = await expandLiveSitemap(sitemapText);
+  // Live /sitemap.xml is the segmented index since cutover (not the pre-cutover
+  // single-file urlset): follow it so the per-segment comparisons below see the
+  // live URLs. A single-file response still works unchanged.
+  if (sitemapIndex.includes("<sitemapindex")) {
+    const files = [...sitemapIndex.matchAll(new RegExp(`${SITE.replace(/\./g, "\\.")}/(sitemap-[a-z-]+\\.xml)`, "g"))].map(
+      (m) => m[1]!,
+    );
+    const segments = await Promise.all(
+      files.map(async (file) => {
+        const r = await fetch(`${SITE}/${file}`);
+        if (!r.ok) throw new Error(`GET /${file} -> HTTP ${r.status}`);
+        return r.text();
+      }),
+    );
+    liveSitemap = [sitemapIndex, ...segments].join("\n");
+  } else {
+    liveSitemap = sitemapIndex;
+  }
   cropsTotal = crops.meta.total ?? crops.data.length;
   firstCrops = crops.data.slice(0, 3);
   openapiPaths = Object.keys(openapi.paths);

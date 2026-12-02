@@ -32,8 +32,11 @@ export interface WriteOk {
   data: unknown;
   /** Public paths whose cached HTML must be revalidated after this write. */
   revalidate?: string[];
-  /** Extra response headers (e.g. Set-Cookie for the account session). */
-  headers?: Record<string, string>;
+  /**
+   * Extra response headers (e.g. Set-Cookie for the account session). An array value
+   * sends the header once per entry (Set-Cookie must never be comma-joined).
+   */
+  headers?: Record<string, string | string[]>;
   /**
    * POST-redirect-GET (Tranche 3.2 no-JS floor): when set, the router answers 303 See Other
    * to this location (plus `headers`, e.g. the session cookie) instead of the JSON envelope.
@@ -89,11 +92,18 @@ async function revalidateAll(paths: string[]): Promise<void> {
   }
 }
 
-function json(status: number, body: unknown, extra: Record<string, string> = {}): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": CACHE_NO_STORE, ...baseHeaders(), ...extra },
-  });
+/** Response headers for the envelope: array values append once per entry (multi Set-Cookie). */
+function responseHeaders(extra: Record<string, string | string[]>): Headers {
+  const headers = new Headers({ "Content-Type": "application/json; charset=utf-8", "Cache-Control": CACHE_NO_STORE, ...baseHeaders() });
+  for (const [k, v] of Object.entries(extra)) {
+    headers.delete(k);
+    for (const value of Array.isArray(v) ? v : [v]) headers.append(k, value);
+  }
+  return headers;
+}
+
+function json(status: number, body: unknown, extra: Record<string, string | string[]> = {}): Response {
+  return new Response(JSON.stringify(body), { status, headers: responseHeaders(extra) });
 }
 
 type RouteCtx = { params: Promise<Record<string, string | string[] | undefined>> };
@@ -190,10 +200,12 @@ export function writeRouter(prefix: string, routes: RouteSpec[]) {
       const out = await spec.handler({ req, url, params, services, env, principal, body });
       if (out.redirect) {
         await revalidateAll(out.revalidate ?? []);
-        return new Response(null, {
-          status: 303,
-          headers: { Location: out.redirect, "Cache-Control": CACHE_NO_STORE, ...baseHeaders(), ...(out.headers ?? {}) },
-        });
+        const headers = new Headers({ Location: out.redirect, "Cache-Control": CACHE_NO_STORE, ...baseHeaders() });
+        for (const [k, v] of Object.entries(out.headers ?? {})) {
+          headers.delete(k);
+          for (const value of Array.isArray(v) ? v : [v]) headers.append(k, value);
+        }
+        return new Response(null, { status: 303, headers });
       }
       const status = out.status ?? 200;
       const payload = { data: out.data, meta: { generated_at: new Date().toISOString() } };
@@ -206,7 +218,14 @@ export function writeRouter(prefix: string, routes: RouteSpec[]) {
         });
       }
       await revalidateAll(out.revalidate ?? []);
-      return req.method === "HEAD" ? new Response(null, { status, headers: out.headers }) : json(status, payload, out.headers ?? {});
+      if (req.method === "HEAD") {
+        const headers = new Headers();
+        for (const [k, v] of Object.entries(out.headers ?? {})) {
+          for (const value of Array.isArray(v) ? v : [v]) headers.append(k, value);
+        }
+        return new Response(null, { status, headers });
+      }
+      return json(status, payload, out.headers ?? {});
     } catch (err) {
       if (err instanceof Problem) return problemResponse(err.status, err.code, err.detail, err.headers);
       if (err instanceof ServiceError) return problemResponse(err.status, err.code, err.message);
