@@ -23,7 +23,7 @@ import { parseSellerListParams } from "@/lib/admin/sellers";
 import { parseVarietyListParams } from "@/lib/admin/varieties";
 import { listingEventWord, parseListingListParams } from "@/lib/admin/listings";
 import { parseAccountListParams, shownName } from "@/lib/admin/accounts";
-import { parseStatisticsParams } from "@/lib/admin/statistics";
+import { parseStatisticsParams, snapshotErrorCards } from "@/lib/admin/statistics";
 import { Problem } from "./problem";
 import { assertSameOrigin } from "./account-routes";
 import type { RouteSpec, WriteContext } from "./write-route";
@@ -147,7 +147,7 @@ export const INTERNAL_ADMIN_ROUTES: RouteSpec[] = [
           totalWaiting: queues.totalWaiting,
           decisions,
           wanted: demand.varieties.slice(0, 5).map((v) => ({ slug: v.slug, name: v.name, waiters: v.waiters })),
-          snapshot: snapshot ?? { cards: [] },
+          snapshot: snapshot ?? { cards: snapshotErrorCards() },
         },
       };
     },
