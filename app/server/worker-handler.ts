@@ -198,6 +198,25 @@ function respond(
 
 const jsonBody = (value: unknown): string => JSON.stringify(value);
 
+/**
+ * Slice 9 Phase C: true when a binding redirect is the directory-form
+ * redirect for this slash-less path — any 3xx whose Location is exactly
+ * the path plus a trailing slash (relative or same-origin absolute).
+ * Generic over the mechanism: no route list, so every prerendered page
+ * (/crop, /about, /about/data, /about/bot, /privacy, /terms, /api-docs,
+ * /offline) matches without being named.
+ */
+function isDirectoryRedirect(url: URL, pathname: string, location: string | null): boolean {
+  if (!location || pathname === "/" || pathname.endsWith("/")) return false;
+  let target: URL;
+  try {
+    target = new URL(location, url);
+  } catch {
+    return false;
+  }
+  return target.origin === url.origin && target.pathname === `${pathname}/`;
+}
+
 function serviceFetchFor(apiBase: string): ServiceFetch {
   return async (path, init) => {
     const target = `${new URL(apiBase).origin}${path}`;
@@ -614,6 +633,42 @@ export async function handleWorkerRequest(request: Request, deps: WorkerDeps): P
       if (!shouldBypassStaticAsset(pathname, url.search)) {
         const asset = await deps.assets.fetch(request);
         if (asset.status !== 404) {
+          // Slice 9 Phase C: the binding's directory redirect never
+          // reaches the client. A slash-less request for a prerendered
+          // directory answers the binding's redirect to the slash form —
+          // refetch the slash form internally and serve THAT response at
+          // the original canonical URL instead (the homepage and real
+          // files never redirect, so they cannot match).
+          if (asset.status >= 300 && asset.status < 400 && isDirectoryRedirect(url, pathname, asset.headers.get("location"))) {
+            const slashUrl = new URL(request.url);
+            slashUrl.pathname = `${pathname}/`;
+            const page = await deps.assets.fetch(new Request(slashUrl, request));
+            if (page.status >= 200 && page.status < 300) {
+              const refetched: Record<string, string> = {};
+              page.headers.forEach((value, name) => {
+                refetched[name] = value;
+              });
+              return respond(pathname, page.status, refetched, page.body, { method, preview });
+            }
+            // The refetch missed — pass the binding's answer through,
+            // exactly today's behavior.
+          }
+          // Slice 9 Phase C: the slash form of a page that exists in
+          // slash-less form is its duplicate — 301 to the canonical
+          // (query intact), one hop. The app's canonical redirects are
+          // uniformly 301 (v2 uses 308 here; ruled delta, as in §8.4).
+          // A 404 on the slash-less probe means no page lives there, so
+          // the slash-form asset serves as today.
+          if (pathname !== "/" && pathname.endsWith("/")) {
+            const slashless = pathname.replace(/\/+$/, "") || "/";
+            const probeUrl = new URL(request.url);
+            probeUrl.pathname = slashless;
+            probeUrl.search = "";
+            const probe = await deps.assets.fetch(new Request(probeUrl, request));
+            if (probe.status !== 404) {
+              return respond(pathname, 301, { Location: `${slashless}${url.search}` }, null, { method, preview });
+            }
+          }
           const own: Record<string, string> = {};
           asset.headers.forEach((value, name) => {
             own[name] = value;
