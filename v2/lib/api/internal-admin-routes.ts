@@ -15,7 +15,7 @@
  * (its no_role refusal carries a data payload, which the shared router's problem shape has
  * no slot for); every other endpoint below is served by the catch-all mount.
  */
-import { ADMIN_SESSION_COOKIE, clearAdminSessionCookie, isPrivilegedRole } from "@/lib/admin-auth";
+import { ADMIN_SESSION_COOKIE, clearAdminSessionCookie, clearLegacyAdminSessionCookie, isPrivilegedRole } from "@/lib/admin-auth";
 import { readCookie } from "@/lib/accounts";
 import type { UserRow } from "@/lib/repositories/accounts";
 import { DECIDED_PAGE_SIZE, QUEUE_WINDOW, queueDef } from "@/lib/admin/review-queues";
@@ -121,7 +121,8 @@ export const INTERNAL_ADMIN_ROUTES: RouteSpec[] = [
     handler: async (ctx) => {
       assertSameOrigin(ctx);
       const data = await ctx.services.adminAuth.signOut(readCookie(ctx.req.headers.get("cookie"), ADMIN_SESSION_COOKIE));
-      return { data, headers: { "Set-Cookie": clearAdminSessionCookie() } };
+      // A clear only deletes the cookie whose Path matches — drop the pre-fix scope too.
+      return { data, headers: { "Set-Cookie": [clearAdminSessionCookie(), clearLegacyAdminSessionCookie()] } };
     },
   },
 

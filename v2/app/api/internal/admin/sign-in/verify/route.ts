@@ -15,7 +15,7 @@ import { getRuntimeEnv } from "@/lib/api/runtime-env";
 import { baseHeaders, CACHE_NO_STORE } from "@/lib/api/http";
 import { Problem, problemBody, problemResponse } from "@/lib/api/problem";
 import { assertSameOrigin } from "@/lib/api/account-routes";
-import { adminSessionCookie } from "@/lib/admin-auth";
+import { adminSessionCookie, clearLegacyAdminSessionCookie } from "@/lib/admin-auth";
 import { ADMIN_CODE_MESSAGES } from "@/lib/services/admin-auth";
 
 export const dynamic = "force-dynamic";
@@ -44,7 +44,11 @@ export async function POST(req: Request): Promise<Response> {
     if (!r.ok) {
       return problemResponse(r.code === "code_incorrect" ? 400 : 409, r.code, ADMIN_CODE_MESSAGES[r.code]);
     }
-    return json(200, { data: { name: r.name, email: r.email, role: r.role }, meta: { generated_at: new Date().toISOString() } }, { "Set-Cookie": adminSessionCookie(r.session.token) });
+    const res = json(200, { data: { name: r.name, email: r.email, role: r.role }, meta: { generated_at: new Date().toISOString() } }, { "Set-Cookie": adminSessionCookie(r.session.token) });
+    // Drop the pre-fix Path=/admin cookie alongside the new Path=/ one, so the stale
+    // same-name cookie cannot shadow the fresh session on /admin/* (longest Path first).
+    res.headers.append("Set-Cookie", clearLegacyAdminSessionCookie());
+    return res;
   } catch (err) {
     if (err instanceof Problem) return problemResponse(err.status, err.code, err.detail, err.headers);
     console.error("admin sign-in verify error", err);
