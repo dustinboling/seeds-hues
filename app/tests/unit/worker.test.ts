@@ -762,6 +762,43 @@ describe("the edge mock + Vike catch-all", () => {
       await sink.close();
     }
   });
+
+  it("shields the double-fault fallback when the failure breaks reporting too", async () => {
+    // F-1: the catastrophic catch's own handling inspects the thrown
+    // failure to build its report — a renderer failure hostile to that
+    // inspection is a double fault, and it must still answer the
+    // shielded app 500 (route-class edge headers, forced no-store, the
+    // preview shield when set), never the bare plain-text last resort.
+    const sink = await startSink();
+    try {
+      for (const preview of [false, true]) {
+        const evil = new Error("x");
+        evil.stack = "Error: x\n    at probe";
+        Object.defineProperty(evil, "message", {
+          get(): string {
+            throw new Error("inspection failed");
+          },
+        });
+        const throwing = stubVike(() => {
+          throw evil;
+        });
+        const { deps } = testDeps({ renderVike: throwing.renderVike, errorSinkUrl: sink.url, preview });
+        const res = await handleWorkerRequest(req("/about"), deps);
+        expect(res.status).toBe(500);
+        expect(res.headers.get("content-type")).toContain("text/html");
+        expect(await textOf(res)).toContain("could not be loaded");
+        expect(res.headers.get("cache-control")).toBe("no-store");
+        expect(res.headers.get("strict-transport-security")).toContain("max-age=31536000");
+        expect(res.headers.get("content-security-policy")).toContain("default-src");
+        expect(res.headers.get("x-robots-tag")).toBe(preview ? "noindex, nofollow" : null);
+      }
+      // Nothing reached the sink: the report was unbuildable, and the
+      // fallback answered anyway.
+      expect(sink.received).toHaveLength(0);
+    } finally {
+      await sink.close();
+    }
+  });
 });
 
 describe("the preview shield", () => {

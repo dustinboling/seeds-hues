@@ -675,10 +675,22 @@ export async function handleWorkerRequest(request: Request, deps: WorkerDeps): P
     return respond(pathname, pageContext.statusCode, Object.fromEntries(headerList), body, { method, preview });
   } catch (error) {
     // Catastrophic (renderPage itself threw — past Vike's _error page):
-    // report the redacted failure, then serve the app's own 500 page.
+    // the fallback answers in isolated layers, so a failure in one
+    // layer can never skip the layers below it.
     console.error("worker: render failed", error);
+    // Layer 1 — the request path, safely: an unparseable request URL
+    // must not skip the shielded response (shield under the root
+    // route class instead).
+    let pathname = "/";
     try {
-      const url = new URL(request.url);
+      pathname = new URL(request.url).pathname;
+    } catch {
+      // Keep the root fallback.
+    }
+    // Layer 2 — best-effort redacted report to the sink (when
+    // configured): monitoring must not break serving, so a reporting
+    // failure still falls through to the shielded 500 below.
+    try {
       if (errorSinkUrl) {
         await postErrorReport(
           errorSinkUrl,
@@ -688,12 +700,20 @@ export async function handleWorkerRequest(request: Request, deps: WorkerDeps): P
               message: error instanceof Error ? `${error.name}: ${error.message}` : "render failed",
               stack: error instanceof Error ? error.stack : undefined,
             },
-            { url: url.pathname, userAgent: request.headers.get("user-agent") ?? undefined },
+            { url: pathname, userAgent: request.headers.get("user-agent") ?? undefined },
           ),
         );
       }
-      return respond(url.pathname, 500, { "Content-Type": "text/html; charset=utf-8" }, own500Html(), { method, preview });
     } catch {
+      // Reporting failed; the shielded 500 below still answers.
+    }
+    // Layer 3 — the app's own 500 page through the single responder:
+    // route-class edge headers, forced no-store, and the preview
+    // shield when the flag is set.
+    try {
+      return respond(pathname, 500, { "Content-Type": "text/html; charset=utf-8" }, own500Html(), { method, preview });
+    } catch {
+      // Last resort — the responder itself failed; answer something.
       return new Response("Internal Server Error", { status: 500, headers: { "Content-Type": "text/plain" } });
     }
   }
