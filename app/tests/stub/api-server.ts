@@ -113,7 +113,7 @@ function paged(items: unknown[], search: URLSearchParams) {
  * v2's ({data, meta} / {type, title, status, detail, code}).
  */
 
-type SendJson = (status: number, body: unknown, headers?: Record<string, string>) => void;
+type SendJson = (status: number, body: unknown, headers?: Record<string, string | string[]>) => void;
 type SendRaw = (status: number, headers: Record<string, string>, body?: string) => void;
 
 interface PostParsed {
@@ -374,7 +374,7 @@ export interface StubApi {
 
 export async function startStubApi(state: FakeCatalogState): Promise<StubApi> {
   const server: Server = createServer((req: IncomingMessage, res: ServerResponse) => {
-    const send = (status: number, body: unknown, headers: Record<string, string> = {}): void => {
+    const send = (status: number, body: unknown, headers: Record<string, string | string[]> = {}): void => {
       const text = JSON.stringify(structuredClone(body));
       res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", ...headers });
       res.end(text);

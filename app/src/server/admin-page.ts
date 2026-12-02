@@ -24,7 +24,7 @@ export async function adminMeForPage(pageContext: { adminApiBase?: string; reque
       body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
     });
     const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-    return { status: res.status, json, setCookie: res.headers.get("set-cookie") };
+    return { status: res.status, json, setCookies: res.headers.getSetCookie() };
   };
   return fetchMe(serviceFetch, cookie);
 }
