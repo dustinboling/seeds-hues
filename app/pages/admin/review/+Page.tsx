@@ -27,11 +27,32 @@ export default function Page() {
   const [decidedTotal, setDecidedTotal] = useState(0);
   const [decidedError, setDecidedError] = useState<string | null>(null);
   const selected = parseItemRef(item);
+  // Row clicks are Vike client-side navigations: the SAME component
+  // re-renders with a fresh queue/item/decided segment (no remount), so
+  // the fetched state adjusts during render when the segment changes —
+  // no stale pane survives a navigation (the effect below refires on
+  // the same keys and refetches). The list resets only when the
+  // queue/decided segment itself changes: a selection-only navigation
+  // keeps the list rendered while the pane reloads.
+  const [prevSegment, setPrevSegment] = useState({ queue, item, decided });
+  if (prevSegment.queue !== queue || prevSegment.item !== item || prevSegment.decided !== decided) {
+    const listChanged = prevSegment.queue !== queue || prevSegment.decided !== decided;
+    setPrevSegment({ queue, item, decided });
+    setDetail(null);
+    setDetailError(null);
+    if (listChanged) {
+      setRows(null);
+      setTotal(0);
+      setRowsError(null);
+      setDecidedRows(null);
+      setDecidedTotal(0);
+      setDecidedError(null);
+    }
+  }
 
   useEffect(() => {
     let live = true;
     const params = new URLSearchParams(window.location.search);
-    const q = params.get("queue") ?? queue;
     const show = params.get("show") ?? "25";
     void getAdmin<{ cards: { key: string; count: number }[]; totalWaiting: number }>("/api/internal/admin/home").then((r) => {
       if (!live) return;
@@ -40,9 +61,9 @@ export default function Page() {
         setReviewTotal(r.data.totalWaiting);
       }
     });
-    if (params.get("decided") === "1") {
+    if (decided) {
       const page = params.get("page") ?? "1";
-      void getAdmin<{ rows: DecidedRow[]; total: number }>(`/api/internal/admin/review/decided?queue=${encodeURIComponent(q)}&page=${encodeURIComponent(page)}`).then((r) => {
+      void getAdmin<{ rows: DecidedRow[]; total: number }>(`/api/internal/admin/review/decided?queue=${encodeURIComponent(queue)}&page=${encodeURIComponent(page)}`).then((r) => {
         if (!live) return;
         if (r.ok) {
           setDecidedRows(r.data.rows);
@@ -53,7 +74,7 @@ export default function Page() {
         }
       });
     } else {
-      void getAdmin<{ rows: ReviewRow[]; total: number }>(`/api/internal/admin/review/queue?queue=${encodeURIComponent(q)}&show=${encodeURIComponent(show)}`).then((r) => {
+      void getAdmin<{ rows: ReviewRow[]; total: number }>(`/api/internal/admin/review/queue?queue=${encodeURIComponent(queue)}&show=${encodeURIComponent(show)}`).then((r) => {
         if (!live) return;
         if (r.ok) {
           setRows(r.data.rows);
@@ -64,8 +85,8 @@ export default function Page() {
         }
       });
     }
-    const ref = parseItemRef(params.get("item"));
-    if (ref && params.get("decided") !== "1") {
+    const ref = parseItemRef(item);
+    if (ref && !decided) {
       void getAdmin<ReviewDetail>(`/api/internal/admin/review/detail?kind=${ref.kind}&id=${ref.id}`).then((r) => {
         if (!live) return;
         if (r.ok) {
@@ -79,7 +100,7 @@ export default function Page() {
     return () => {
       live = false;
     };
-  }, [queue]);
+  }, [queue, item, decided]);
 
   if (!viewer) {
     return (
