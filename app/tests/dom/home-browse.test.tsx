@@ -1,281 +1,198 @@
 // @vitest-environment jsdom
 /**
- * Homepage "Browse by crop" filter layer (the Season + Sowing method
- * restoration): both strips render with hand-computed counts, facet
- * semantics hold in the rendered chips, selecting a chip filters the grid
- * in place through the client router, and the SSR/pageContext path agrees
- * with client navigation (the F2 class). Mechanics follow the
- * browse-inplace pattern: navigateFn is a deferred the test owns;
- * "Vike navigates" arrives as a rerender with the resolver's snapshot
- * for the committed state (new identity — the adoption path).
+ * Homepage welcome + feature walkthrough (crops off the homepage): the
+ * reframed hero, the 3-step learning path with its feature cards, the
+ * moved recent feed, the seller invitation band, and the legacy-filter
+ * notice strip. Numbers are asserted against the fixture derivations
+ * (101 / 17 / 29 / 211 / 41 — never production's snapshot), so a
+ * hard-coded catalog total fails here.
  */
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { HomeBrowse, type HomeBrowseInitial } from "../../src/components/home/HomeBrowse";
+import { render, screen, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import Page from "../../pages/index/+Page";
 import { createDataCache } from "../../src/data/cache";
 import type { Data } from "../../pages/index/+data";
-import { data as homeData } from "../../pages/index/+data";
 import { resolveHomeBrowse } from "../../src/server/browse-route";
-import { HOME_CROP_FIXTURE, createHomeFakeApi } from "../unit/home-fixtures";
+import { createHomeFakeApi } from "../unit/home-fixtures";
 
-/** Accessible names of a group's chips, in render order (visible label + sr-only "N crops"). */
-function chipNames(legend: string): string[] {
-  const group = screen.getByRole("group", { name: legend });
-  // The space between the visible "(N)" and the sr-only "N crops" is a
-  // textContent artifact (adjacent spans); normalize it so the expectation
-  // reads the two counts separately. Labels, numbers, and order stay exact.
-  return within(group)
-    .getAllByRole("button")
-    .map((chip) => chip.textContent!.replace(/\s+/g, " ").replace(/\)(\d)/g, ") $1").trim());
+let mockHomeData: Data | null = null;
+
+vi.mock("vike-react/useData", () => ({
+  useData: () => {
+    if (!mockHomeData) throw new Error("mockHomeData unset");
+    return mockHomeData;
+  },
+}));
+
+async function renderHome(search = "") {
+  mockHomeData = await resolveHomeBrowse(createHomeFakeApi() as never, createDataCache(), { search });
+  return render(<Page />);
 }
 
-function gridNames(container: HTMLElement): string[] {
-  return [...container.querySelectorAll("ul.packet-grid li")].map((li) => li.textContent!.replace(/\s+/g, " ").trim());
-}
+/** The retired treasure-hunt framings: none may appear in served homepage copy. */
+const BANNED_FRAMINGS = ["hard-to-find", "hard to find", "rare", "track down", "hunt"];
 
-function countLine(container: HTMLElement): string {
-  return within(container).getByTestId("filter-result").textContent!.replace(/\s+/g, " ").trim();
-}
-
-describe("HomeBrowse filter strips", () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
+describe("homepage hero", () => {
+  it("welcomes newcomers with the discovery headline and fixture counts", async () => {
+    const ui = await renderHome();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Discover cut flowers, and where to get their seed");
+    expect(ui.container.querySelector(".eyebrow")!.textContent).toBe("New to cut flowers · stock as last seen · direct links");
+    expect(ui.container.querySelector(".home-lede")!.textContent).toContain("101 varieties across 17 crops, from 29 sellers");
+    expect(within(ui.container).getByTestId("coverage-line").textContent).toContain("101 varieties cataloged across 17 crops");
   });
 
-  afterEach(() => {
-    vi.useRealTimers();
-    vi.restoreAllMocks();
+  it("gains no second CTA: the hero holds the search form and no links", async () => {
+    const ui = await renderHome();
+    const hero = ui.container.querySelector(".home-hero")!;
+    expect(hero.querySelector('form[action="/search"]')).not.toBeNull();
+    expect(hero.querySelectorAll("a")).toHaveLength(0);
   });
+});
 
-  async function setup(crops = HOME_CROP_FIXTURE) {
-    const api = createHomeFakeApi(crops);
-    const cache = createDataCache();
-    const snapshotFor = async (search: string): Promise<HomeBrowseInitial> => {
-      const data = await resolveHomeBrowse(api as never, cache, { search });
-      // Fresh state identity per snapshot — the real router fresh-parses
-      // pageContext data every navigation, and adoption keys on it.
-      return { ...data.browse, state: { ...data.browse.state, hue: [...data.browse.state.hue] } };
-    };
-    const initial = await snapshotFor("");
-    const hrefs: string[] = [];
-    let release!: () => void;
-    const gate = (): Promise<void> => new Promise<void>((resolve) => void (release = resolve));
-    let pendingGate = gate();
-    const navigateFn = vi.fn((href: string): Promise<void> => {
-      hrefs.push(href);
-      return pendingGate;
-    });
-    const renderBrowse = (snapshot: HomeBrowseInitial) => render(<HomeBrowse initial={snapshot} navigateFn={navigateFn} />);
-    const settleNavigation = async (ui: ReturnType<typeof render>, snapshot: HomeBrowseInitial): Promise<void> => {
-      // Vike re-renders with the committed snapshot (adoption), then the
-      // navigation resolves (focus handoff). Order matches the real router.
-      ui.rerender(<HomeBrowse initial={snapshot} navigateFn={navigateFn} />);
-      await act(async () => {
-        release();
-        pendingGate = gate();
-      });
-    };
-    return { api, cache, initial, hrefs, navigateFn, renderBrowse, settleNavigation, snapshotFor };
-  }
-
-  it("renders both filter strips with the three Season and three Sowing method options in production order, each with a count", async () => {
-    const { renderBrowse, initial } = await setup();
-    const ui = renderBrowse(initial);
-    // Group order: Season first, Sowing method second.
-    expect([...ui.container.querySelectorAll("fieldset > legend")].map((el) => el.textContent)).toEqual(["Season", "Sowing method"]);
-    // Every chip: visible label + parenthesized count + sr-only "N crops".
-    expect(chipNames("Season")).toEqual([
-      "All (13) 13 crops",
-      "Cool Season Hardy Annuals (5) 5 crops",
-      "Warm Season Tender Annuals (4) 4 crops",
+describe("walkthrough learning path", () => {
+  it("renders the 3 steps in order with their numerals, H3s, and single links", async () => {
+    const ui = await renderHome();
+    expect(screen.getByRole("heading", { level: 2, name: "New to cut flowers? Start here" })).toBeDefined();
+    const steps = [...ui.container.querySelectorAll("ol.home-how-grid > li")];
+    expect(steps).toHaveLength(3);
+    expect(steps.map((li) => li.querySelector(".home-step-num")!.textContent)).toEqual(["1", "2", "3"]);
+    expect(steps.map((li) => li.querySelector("h3")!.textContent)).toEqual([
+      "Start with the basics",
+      "See what else you can grow",
+      "See who has it, and buy it at their shop",
     ]);
-    expect(chipNames("Sowing method")).toEqual(["All (13) 13 crops", "Direct Sow (7) 7 crops", "Start indoors (7) 7 crops"]);
-    // Resting grid: the resting order capped at 12 with the cap line.
-    expect(gridNames(ui.container)).toEqual([
-      "Larkspur",
-      "Kale",
-      "Jasmine",
-      "Bells of Ireland",
-      "Iris",
-      "Cosmos",
-      "Gaillardia",
-      "Aster",
-      "Echinacea",
-      "Calendula",
-      "Feverfew",
-      "Dahlia",
-    ]);
-    expect(countLine(ui.container)).toBe("13 crops");
-    expect(within(ui.container).getByTestId("home-crop-cap").textContent!.replace(/\s+/g, " ").trim()).toBe(
-      "Showing 12 of 13 crops — see all crops",
-    );
-    // No applied row at rest.
-    expect(within(ui.container).queryByTestId("applied-filters")).toBeNull();
+    const links = steps.map((li) => [...li.querySelectorAll("a")]);
+    for (const group of links) expect(group).toHaveLength(1);
+    expect(links[0]![0]!.textContent).toBe("Browse all crops");
+    expect(links[0]![0]!.getAttribute("href")).toBe("/crop");
+    expect(links[1]![0]!.textContent).toBe("Browse all varieties");
+    expect(links[1]![0]!.getAttribute("href")).toBe("/variety");
+    expect(links[2]![0]!.textContent).toBe("About the data");
+    expect(links[2]![0]!.getAttribute("href")).toBe("/about/data");
   });
 
-  it("facet semantics: each group's counts exclude its own filter but include the other's", async () => {
-    const { renderBrowse, snapshotFor } = await setup();
-    // Season active: Method counts reflect the cool-filtered set; Season still reflects all crops.
-    const cool = renderBrowse(await snapshotFor("?season=cool"));
-    expect(chipNames("Season")).toEqual([
-      "All (13) 13 crops",
-      "Cool Season Hardy Annuals (5) 5 crops",
-      "Warm Season Tender Annuals (4) 4 crops",
-    ]);
-    expect(chipNames("Sowing method")).toEqual(["All (5) 5 crops", "Direct Sow (2) 2 crops", "Start indoors (3) 3 crops"]);
-    expect(countLine(cool.container)).toBe("5 crops · Cool Season Hardy Annuals");
-    cool.unmount();
-    // Method active, vice versa.
-    const direct = renderBrowse(await snapshotFor("?method=direct"));
-    expect(chipNames("Sowing method")).toEqual(["All (13) 13 crops", "Direct Sow (7) 7 crops", "Start indoors (7) 7 crops"]);
-    expect(chipNames("Season")).toEqual([
-      "All (7) 7 crops",
-      "Cool Season Hardy Annuals (2) 2 crops",
-      "Warm Season Tender Annuals (3) 3 crops",
-    ]);
-    expect(countLine(direct.container)).toBe("7 crops · Direct Sow");
+  it("sets focal and fillers in strong (weight only) in Step 1", async () => {
+    const ui = await renderHome();
+    const step1 = ui.container.querySelectorAll("ol.home-how-grid > li")[0]!;
+    expect([...step1.querySelectorAll("p strong")].map((el) => el.textContent)).toEqual(["focal", "fillers"]);
   });
 
-  it("selecting a chip filters the grid in place; Clear all restores the resting capped grid", async () => {
-    const { initial, hrefs, navigateFn, renderBrowse, settleNavigation, snapshotFor } = await setup();
-    const ui = renderBrowse(initial);
-
-    fireEvent.click(screen.getByRole("button", { name: /Cool Season Hardy Annuals/ }));
-    // One commit, one navigation — the shareable parameterized URL.
-    expect(navigateFn).toHaveBeenCalledTimes(1);
-    expect(hrefs[0]).toBe("/?season=cool");
-    // No document reload: the URL bar is untouched until the commit lands (Vike owns the entry).
-    expect(window.location.pathname).toBe("/");
-    // Pending: the results region is busy while the commit is in flight.
-    const pendingRegion = ui.container.querySelector("ul.packet-grid")!.parentElement!;
-    expect(pendingRegion.getAttribute("aria-busy")).toBe("true");
-
-    await settleNavigation(ui, await snapshotFor("?season=cool"));
-    expect(pendingRegion.getAttribute("aria-busy")).toBeNull();
-    // The filtered grid keeps the payload's A-Z order and the cap lifts: every match shows.
-    expect(gridNames(ui.container)).toEqual(["Aster", "Bells of Ireland", "Calendula", "Helianthus", "Larkspur"]);
-    expect(countLine(ui.container)).toBe("5 crops · Cool Season Hardy Annuals");
-    expect(within(ui.container).queryByTestId("home-crop-cap")).toBeNull();
-    // The applied row carries the season remover beside Clear all.
-    expect(screen.getByRole("button", { name: "Remove the Season filter, Cool Season Hardy Annuals" })).toBeDefined();
-    expect(screen.getByRole("button", { name: "Clear all filters" })).toBeDefined();
-
-    fireEvent.click(screen.getByRole("button", { name: "Clear all filters" }));
-    expect(navigateFn).toHaveBeenCalledTimes(2);
-    expect(hrefs[1]).toBe("/");
-
-    await settleNavigation(ui, await snapshotFor(""));
-    expect(gridNames(ui.container)).toHaveLength(12);
-    expect(gridNames(ui.container)[0]).toBe("Larkspur");
-    expect(countLine(ui.container)).toBe("13 crops");
-    expect(within(ui.container).getByTestId("home-crop-cap")).toBeDefined();
-    expect(within(ui.container).queryByTestId("applied-filters")).toBeNull();
+  it("carries the settled string with a straight apostrophe in Step 3", async () => {
+    const ui = await renderHome();
+    const step3 = ui.container.querySelectorAll("ol.home-how-grid > li")[2]!;
+    expect(step3.textContent).toContain("We don't sell seed.");
+    expect(step3.textContent).not.toContain("We don’t sell seed.");
   });
 
-  it("SSR/pageContext agreement: a fresh load of a filtered URL renders what client navigation settles on", async () => {
-    const { api, cache, renderBrowse, settleNavigation, snapshotFor } = await setup();
-    // The SSR side: the real +data hook against the raw filtered URL (what
-    // renderPage runs for a fresh load and what .pageContext.json carries).
-    const ssr: Data = await homeData({
-      urlParsed: { searchOriginal: "?season=cool&method=trays" },
-      catalogApi: api,
-      dataCache: cache,
-    } as never);
-    const fresh = renderBrowse({ ...ssr.browse });
-    const freshCount = countLine(fresh.container);
-    const freshGrid = gridNames(fresh.container);
-    const freshChips = [...fresh.container.querySelectorAll(".filter-strip-list")].map((list) =>
-      [...list.querySelectorAll("button")].map((chip) => chip.textContent!.replace(/\s+/g, " ").trim()),
-    );
-    fresh.unmount();
-    // The client side: two in-place commits from rest to the same URL.
-    const ui = renderBrowse(await snapshotFor(""));
-    fireEvent.click(screen.getByRole("button", { name: /Cool Season Hardy Annuals/ }));
-    await settleNavigation(ui, await snapshotFor("?season=cool"));
-    fireEvent.click(screen.getByRole("button", { name: /Start indoors/ }));
-    await settleNavigation(ui, await snapshotFor("?season=cool&method=trays"));
-    expect(countLine(ui.container)).toBe(freshCount);
-    expect(countLine(ui.container)).toBe("3 crops · Cool Season Hardy Annuals · Start indoors");
-    expect(gridNames(ui.container)).toEqual(freshGrid);
-    expect(gridNames(ui.container)).toEqual(["Aster", "Bells of Ireland", "Larkspur"]);
-    expect(
-      [...ui.container.querySelectorAll(".filter-strip-list")].map((list) =>
-        [...list.querySelectorAll("button")].map((chip) => chip.textContent!.replace(/\s+/g, " ").trim()),
-      ),
-    ).toEqual(freshChips);
+  it("renders Step 2's planting-class paragraph from fixture counts", async () => {
+    const ui = await renderHome();
+    const step2 = ui.container.querySelectorAll("ol.home-how-grid > li")[1]!;
+    expect(step2.textContent).toContain("101 varieties across 17 crops");
+    expect(step2.textContent).toContain("planting class");
   });
 
-  it("filtered-empty keeps production's copy with the applied row visible for recovery", async () => {
-    const narrow = HOME_CROP_FIXTURE.filter((c) => c.slug === "dahlia" || c.slug === "calendula");
-    const { renderBrowse, snapshotFor } = await setup(narrow);
-    const ui = renderBrowse(await snapshotFor("?season=warm&method=direct"));
-    expect(countLine(ui.container)).toBe("0 crops · Warm Season Tender Annuals · Direct Sow");
-    expect(within(ui.container).getByTestId("home-crop-empty").textContent!.replace(/\s+/g, " ").trim()).toContain(
-      "No crops match.",
-    );
-    // Recovery stays visible: the applied row plus the inline Clear filters.
-    expect(within(ui.container).getByTestId("applied-filters")).toBeDefined();
-    expect(screen.getByRole("button", { name: "Clear all filters" })).toBeDefined();
-    expect(screen.getByRole("button", { name: "Clear filters" })).toBeDefined();
-  });
-
-  it("both strips render inside the guarded scroller with a filter applied (overflow-sweep structure)", async () => {
-    const { renderBrowse, snapshotFor } = await setup();
-    const ui = renderBrowse(await snapshotFor("?method=direct"));
-    const lists = ui.container.querySelectorAll(".filter-strip-list");
-    expect(lists.length).toBe(2);
-    for (const list of lists) {
-      // Every chip — and its absolutely positioned sr-only count span the
-      // containment guard anchors — sits inside the overflow-x scroller.
-      expect(list.querySelectorAll(":scope > li").length).toBe(3);
-      expect(list.querySelectorAll(":scope .sr-only").length).toBe(3);
+  it("renders the two feature cards unnumbered with their links", async () => {
+    const ui = await renderHome();
+    expect(ui.container.querySelector(".home-feature-intro")!.textContent).toBe("Two more things, here when you need them:");
+    const cards = [...ui.container.querySelectorAll("ul.home-feature-grid > li")];
+    expect(cards).toHaveLength(2);
+    for (const card of cards) {
+      expect(card.querySelector(".home-step-num")).toBeNull();
+      expect(card.querySelectorAll("a")).toHaveLength(1);
     }
+    expect(cards[0]!.querySelector("h3")!.textContent).toBe("Every seller has a shop page");
+    expect(cards[0]!.textContent).toContain("29 sellers");
+    expect(cards[0]!.querySelector("a")!.getAttribute("href")).toBe("/seller");
+    expect(cards[1]!.querySelector("h3")!.textContent).toBe("Waiting for a variety?");
+    expect(cards[1]!.textContent).toContain("41 varieties");
+    expect(cards[1]!.querySelector("a")!.getAttribute("href")).toBe("/variety");
+  });
+});
+
+describe("homepage sections without crops", () => {
+  it("carries no crop grid, no filter strips, and no HomeBrowse", async () => {
+    const ui = await renderHome();
+    expect(ui.container.querySelector("ul.packet-grid")).toBeNull();
+    expect(within(ui.container).queryByTestId("filter-result")).toBeNull();
+    expect(within(ui.container).queryByTestId("home-crop-cap")).toBeNull();
+    expect(within(ui.container).queryByTestId("applied-filters")).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Browse by crop" })).toBeNull();
+    expect(screen.queryByRole("group", { name: "Season" })).toBeNull();
+    expect(screen.queryByRole("group", { name: "Sowing method" })).toBeNull();
   });
 
-  describe("packet card Latin names", () => {
-    const withLatin = (latinBySlug: Record<string, string>) =>
-      HOME_CROP_FIXTURE.map((c) =>
-        latinBySlug[c.slug] === undefined ? c : { ...c, latinName: latinBySlug[c.slug]! },
-      );
+  it("orders walkthrough, recent feed, then the seller invitation", async () => {
+    const ui = await renderHome();
+    expect([...ui.container.querySelectorAll("h2")].map((h) => h.textContent)).toEqual([
+      "New to cut flowers? Start here",
+      "Recently restocked and newly listed",
+      "Sell flower seed? Join the directory",
+    ]);
+    expect([...ui.container.querySelectorAll("h1")]).toHaveLength(1);
+  });
 
-    it("renders the Latin name inside the card link, in the name zone after the common name", async () => {
-      const { renderBrowse, snapshotFor } = await setup(withLatin({ aster: "Callistephus chinensis" }));
-      const ui = renderBrowse(await snapshotFor(""));
-      const link = ui.container.querySelector('ul.packet-grid a[href="/crop/aster"]')!;
-      const zone = link.querySelector(".packet-card-name-zone")!;
-      // Common name first, Latin after — both real text inside the card link.
-      expect([...zone.children].map((el) => el.className)).toEqual(["packet-card-name", "packet-card-latin"]);
-      expect(zone.querySelector(".packet-card-name")!.textContent).toBe("Aster");
-      const latin = zone.querySelector(".packet-card-latin")!;
-      expect(latin.textContent).toBe("Callistephus chinensis");
-      // Mirrors the /crop index pattern: the Latin line wraps an <i>.
-      expect(latin.querySelector("i")!.textContent).toBe("Callistephus chinensis");
-    });
+  it("keeps the recent feed with its empty state", async () => {
+    const ui = await renderHome();
+    expect(ui.container.textContent).toContain("Nothing new yet.");
+  });
 
-    it("renders no Latin element when latinName is null, keeping the same name-zone structure", async () => {
-      const { renderBrowse, snapshotFor } = await setup(withLatin({ aster: "Callistephus chinensis" }));
-      const ui = renderBrowse(await snapshotFor(""));
-      const withLatinZone = ui.container.querySelector('ul.packet-grid a[href="/crop/aster"] .packet-card-name-zone')!;
-      const nullZone = ui.container.querySelector('ul.packet-grid a[href="/crop/kale"] .packet-card-name-zone')!;
-      expect(nullZone.querySelector(".packet-card-latin")).toBeNull();
-      // Same fixed-height structure: identical zone class, name only.
-      expect(nullZone.className).toBe(withLatinZone.className);
-      expect([...nullZone.children].map((el) => el.className)).toEqual(["packet-card-name"]);
-    });
+  it("invites sellers with a single CTA to /add-your-farm", async () => {
+    await renderHome();
+    const band = screen.getByRole("heading", { level: 2, name: "Sell flower seed? Join the directory" }).closest("section")!;
+    expect(band.textContent).toContain("29 sellers are already listed.");
+    const cta = within(band).getByRole("link", { name: "Add Your Farm" });
+    expect(cta.getAttribute("href")).toBe("/add-your-farm");
+    expect(within(band).getAllByRole("link")).toHaveLength(1);
+  });
+});
 
-    it("renders long Latin names in full, never truncated", async () => {
-      const latins = {
-        aster: "Agastache foeniculum / A. rugosa hybrids",
-        kale: "Schizanthus × wisetonensis",
-        jasmine: "Tanacetum ptarmiciflorum",
-      };
-      expect(latins.aster.length).toBe(40); // The longest Latin name in the catalog.
-      const { renderBrowse, snapshotFor } = await setup(withLatin(latins));
-      const ui = renderBrowse(await snapshotFor(""));
-      for (const [slug, latin] of Object.entries(latins)) {
-        const el = ui.container.querySelector(`ul.packet-grid a[href="/crop/${slug}"] .packet-card-latin`)!;
-        expect(el.textContent).toBe(latin);
-      }
-    });
+describe("homepage framing and capability honesty", () => {
+  it("contains none of the retired treasure-hunt framings", async () => {
+    const ui = await renderHome();
+    const text = ui.container.textContent!.toLowerCase();
+    for (const framing of BANNED_FRAMINGS) expect(text, `banned framing: ${framing}`).not.toContain(framing);
+  });
+
+  it("promises no bloom-time capability and no focal/filler browse", async () => {
+    const ui = await renderHome();
+    const text = ui.container.textContent!.toLowerCase();
+    // Bloom-time language (the deck's "eye-catching blooms" names flowers,
+    // not timing, so the bare word is not the gate — timing phrases are).
+    for (const phrase of ["in bloom", "bloom time", "bloom season", "bloom calendar", "when it blooms", "what's in bloom"]) {
+      expect(text, `bloom-time phrase: ${phrase}`).not.toContain(phrase);
+    }
+    expect(text).not.toContain("focal filter");
+    expect(text).not.toContain("filler filter");
+  });
+});
+
+describe("legacy-filter notice strip", () => {
+  it("is absent on the resting homepage", async () => {
+    const ui = await renderHome();
+    expect(ui.container.querySelector(".home-notice")).toBeNull();
+  });
+
+  it("names the arrived filter with links to the filtered browse and the crop index", async () => {
+    const ui = await renderHome("?season=cool");
+    const strip = ui.container.querySelector(".home-notice")!;
+    expect(strip.textContent).toContain("This link came with a filter:");
+    expect(strip.querySelector("strong")!.textContent).toBe("Cool season");
+    const primary = within(strip as HTMLElement).getByRole("link", { name: "Browse varieties with this filter" });
+    expect(primary.getAttribute("href")).toBe("/variety?season=cool");
+    const secondary = within(strip as HTMLElement).getByRole("link", { name: "Browse all crops" });
+    expect(secondary.getAttribute("href")).toBe("/crop");
+  });
+
+  it("names both arrived filters joined with 'and'", async () => {
+    const ui = await renderHome("?season=warm&method=direct");
+    const strip = ui.container.querySelector(".home-notice")!;
+    expect(strip.querySelector("strong")!.textContent).toBe("Warm season and Direct sow");
+    const primary = within(strip as HTMLElement).getByRole("link", { name: "Browse varieties with this filter" });
+    expect(primary.getAttribute("href")).toBe("/variety?season=warm&method=direct");
+  });
+
+  it("stays absent for unknown values", async () => {
+    const ui = await renderHome("?season=banana");
+    expect(ui.container.querySelector(".home-notice")).toBeNull();
   });
 });

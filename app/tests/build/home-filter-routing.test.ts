@@ -1,18 +1,16 @@
 /**
- * Quinn F1 repair: filtered homepage requests must bypass the static
- * prerender. Drives the BUILT app (vike build + the Node server entry,
- * hermetic SEEDS_API_BASE stub serving the browse catalog) over plain
- * HTTP with no JavaScript, Quinn-style.
+ * Filtered homepage requests must bypass the static prerender and render
+ * the walkthrough homepage PLUS the moved-filters notice (Ruling 3).
+ * Drives the BUILT app (vike build + the Node server entry, hermetic
+ * SEEDS_API_BASE stub serving the browse catalog) over plain HTTP with
+ * no JavaScript, Quinn-style.
  *
  * The homepage is prerendered, so dist/client carries a resting
  * index.html + index.pageContext.json — and serve.ts's static step
  * matches files ignoring the query string. A filtered homepage request
- * must reach renderPage instead of the resting static, or the filter
- * layer is inert end-to-end; the unparameterized homepage keeps serving
- * its prerender (Bea's contract stands).
- *
- * Expectations come from the fixture catalog (sweet-pea + testbloom
- * cool, cosmos warm), never from the app under test.
+ * must reach renderPage instead of the resting static, or the notice is
+ * inert end-to-end; the unparameterized homepage keeps serving its
+ * prerender (Bea's contract stands).
  */
 import { spawn, type ChildProcess } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -28,11 +26,8 @@ const STATIC_HTML_PATH = `${DIST}/index.html`;
 const STATIC_JSON_PATH = `${DIST}/index.pageContext.json`;
 const FONT_PATH = `${DIST}/fonts/fraunces-var.woff2`;
 
-/** Fixture-derived totals (sweet-pea + testbloom cool, cosmos warm). */
-const CROPS = browseCatalogState().crops;
-const RESTING_TOTAL = CROPS.length;
-const COOL_TOTAL = CROPS.filter((c) => c.season_class === "cool_season_hardy_annual").length;
-const pluralCrop = (n: number): string => `${n} crop${n === 1 ? "" : "s"}`;
+/** The retired treasure-hunt framings: none may appear in served homepage copy. */
+const BANNED_FRAMINGS = ["hard-to-find", "hard to find", "rare", "track down", "hunt"];
 
 let stub!: StubApi;
 let server!: ChildProcess;
@@ -47,11 +42,13 @@ async function get(path: string): Promise<{ status: number; text: string; buf: B
   return { status: res.status, text: buf.toString("utf8"), buf };
 }
 
-/** The home count line's text (data-testid="filter-result"), entities decoded. */
-const countLineOf = (html: string): string | null => {
-  const m = /data-testid="filter-result"[^>]*>([^<]*)</.exec(html);
+/** The notice strip's primary link href, when the strip renders (entities decoded). */
+const primaryHrefOf = (html: string): string | null => {
+  const m = /<a[^>]*href="([^"]*)"[^>]*>Browse varieties with this filter<\/a>/.exec(html);
   return m ? m[1]!.replace(/&amp;/g, "&") : null;
 };
+
+const hasStrip = (html: string): boolean => html.includes("This link came with a filter:");
 
 /**
  * The build reads its catalog data from the in-process stub, so it must run
@@ -140,24 +137,53 @@ afterAll(async () => {
 });
 
 describe("filtered homepage requests bypass the static prerender", () => {
-  it("serves GET /?season=cool from the renderer, not the resting prerender", async () => {
+  it("serves GET /?season=cool from the renderer with the notice strip", async () => {
     const filtered = await get("/?season=cool");
     expect(filtered.status).toBe(200);
     // The renderer's answer, not the resting static's bytes...
     expect(filtered.text).not.toBe(staticHtml);
-    // ...carrying the filtered count line with its label suffix...
-    expect(countLineOf(filtered.text)).toBe(`${pluralCrop(COOL_TOTAL)} · Cool Season Hardy Annuals`);
-    // ...and the resting cap line lifted.
-    expect(filtered.text).not.toContain('data-testid="home-crop-cap"');
+    // ...carrying the notice strip naming the arrived filter...
+    expect(hasStrip(filtered.text)).toBe(true);
+    expect(filtered.text).toContain("Cool season");
+    expect(primaryHrefOf(filtered.text)).toBe("/variety?season=cool");
+    // ...over the complete walkthrough homepage, with no crop grid.
+    expect(filtered.text).toContain("New to cut flowers? Start here");
+    expect(filtered.text).toContain("Sell flower seed? Join the directory");
+    expect(filtered.text).not.toContain("packet-grid");
+    expect(filtered.text).not.toContain('data-testid="filter-result"');
     // /index.html carries the same prerendered file under its file path, so
     // filter intent bypasses the asset there too — and the renderer owns
     // that URL: Vike routes the homepage at `/`, so its answer is a 404
     // (no resting data served as a filtered answer). No UI links here —
-    // every chip commits to `/?…` — so the 404 answers hand-crafted URLs
-    // only; the unparameterized /index.html still serves its static.
+    // the strip commits to `/variety?…` — so the 404 answers hand-crafted
+    // URLs only; the unparameterized /index.html still serves its static.
     const filePath = await get("/index.html?season=cool");
     expect(filePath.status).toBe(404);
     expect(filePath.text).not.toBe(staticHtml);
+  });
+
+  it("serves GET /?method=trays with the notice naming Start indoors", async () => {
+    const filtered = await get("/?method=trays");
+    expect(filtered.status).toBe(200);
+    expect(filtered.text).not.toBe(staticHtml);
+    expect(hasStrip(filtered.text)).toBe(true);
+    expect(filtered.text).toContain("Start indoors");
+    expect(primaryHrefOf(filtered.text)).toBe("/variety?method=trays");
+  });
+
+  it("serves GET /?season=warm&method=direct with the notice naming both filters", async () => {
+    const filtered = await get("/?season=warm&method=direct");
+    expect(filtered.status).toBe(200);
+    expect(hasStrip(filtered.text)).toBe(true);
+    expect(filtered.text).toContain("Warm season and Direct sow");
+    expect(primaryHrefOf(filtered.text)).toBe("/variety?season=warm&method=direct");
+  });
+
+  it("serves GET /?season=banana with 200, no strip, and no error", async () => {
+    const res = await get("/?season=banana");
+    expect(res.status).toBe(200);
+    expect(hasStrip(res.text)).toBe(false);
+    expect(res.text).toContain("New to cut flowers? Start here");
   });
 
   it("serves GET /index.pageContext.json?season=cool from the renderer", async () => {
@@ -165,22 +191,47 @@ describe("filtered homepage requests bypass the static prerender", () => {
     expect(filtered.status).toBe(200);
     // The renderer's data, not the static resting file's bytes...
     expect(filtered.text).not.toBe(staticJson);
-    // ...carrying the filtered state.
-    expect(filtered.text).toContain('"season":"cool"');
+    // ...carrying the notice (the client-side arrivals' data path).
+    expect(filtered.text).toContain("legacyFilterNotice");
+    expect(filtered.text).toContain("/variety?season=cool");
   });
 
   it("keeps serving the prerender for the unparameterized homepage and pageContext", async () => {
     const home = await get("/");
     expect(home.status).toBe(200);
     expect(home.text).toBe(staticHtml);
-    expect(countLineOf(home.text)).toBe(pluralCrop(RESTING_TOTAL));
-    expect(home.text).toContain('data-testid="home-crop-cap"');
+    expect(hasStrip(home.text)).toBe(false);
+    // The no-JS prerender carries the whole walkthrough, steps to
+    // invitation, with the settled string in the served bytes.
+    for (const text of [
+      "New to cut flowers? Start here",
+      "Start with the basics",
+      "See what else you can grow",
+      "See who has it, and buy it at their shop",
+      "Two more things, here when you need them:",
+      "Every seller has a shop page",
+      "Waiting for a variety?",
+      "Recently restocked and newly listed",
+      "Sell flower seed? Join the directory",
+      "We don't sell seed.",
+    ]) {
+      expect(home.text, `prerender contains: ${text}`).toContain(text);
+    }
+    expect(home.text).not.toContain("packet-grid");
     const data = await get("/index.pageContext.json");
     expect(data.status).toBe(200);
     expect(data.text).toBe(staticJson);
     const filePath = await get("/index.html");
     expect(filePath.status).toBe(200);
     expect(filePath.text).toBe(staticHtml);
+  });
+
+  it("serves no treasure-hunt framing on the homepage, resting or filtered", async () => {
+    const bodies = [staticHtml, (await get("/?season=cool")).text];
+    for (const body of bodies) {
+      const lower = body.toLowerCase();
+      for (const framing of BANNED_FRAMINGS) expect(lower, `banned framing: ${framing}`).not.toContain(framing);
+    }
   });
 
   it("keeps serving a non-homepage asset carrying an unrelated query string", async () => {
