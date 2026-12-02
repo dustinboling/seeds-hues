@@ -9,7 +9,10 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "account_id": "51080ac04974bef5a30d7ceb5b79e9e2",
   "workers_dev": true,
-  "routes": [{ "pattern": "seeds.hues.flowers", "custom_domain": true }],
+  "routes": [
+    { "pattern": "seeds.hues.flowers", "custom_domain": true },
+    { "pattern": "og.seeds.hues.flowers", "custom_domain": true }
+  ],
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
