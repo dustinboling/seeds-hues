@@ -11,6 +11,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { LastmodCache, SyncSnapshotData } from "../../src/data/types";
+import { assessLiveSitemap, type LiveSitemapAssessment } from "./live-sitemap";
 import { runProductionBuild } from "./run-build";
 
 const APP_ROOT = fileURLToPath(new URL("../..", import.meta.url));
@@ -67,8 +68,12 @@ const LIVE_SITEMAP_SEGMENTS = [
 
 // Live-data reads, fetched once and shared by the live-equality assertions.
 let snapshot: SyncSnapshotData;
+/** Per-file live segment bodies — the file name travels with each body. */
+let liveSegments: { file: string; body: string }[] = [];
 /** Combined live segment XML (the index itself carries no detail URLs). */
 let liveSitemap: string;
+/** Judgeability verdict for the live-vs-live comparison, computed in beforeAll. */
+let liveAssessment: LiveSitemapAssessment;
 let cropsTotal = 0;
 let firstCrops: { slug: string; commonName: string }[] = [];
 let openapiPaths: string[] = [];
@@ -79,9 +84,9 @@ let sellersTotal = 0;
 
 beforeAll(async () => {
   runProductionBuild({ appRoot: APP_ROOT });
-  const [snap, sitemapIndex, crops, openapi, recent, varieties, sellers, coverage] = await Promise.all([
+  const [snap, segments, crops, openapi, recent, varieties, sellers, coverage] = await Promise.all([
     getJson<SyncSnapshotData>(`${API}/sync/snapshot`),
-    Promise.all(LIVE_SITEMAP_SEGMENTS.map((seg) => getText(`${SITE}/${seg}`))).then((parts) => parts.join("\n")),
+    Promise.all(LIVE_SITEMAP_SEGMENTS.map(async (seg) => ({ file: seg, body: await getText(`${SITE}/${seg}`) }))),
     getJson<{ data: { slug: string; commonName: string }[]; meta: { total?: number } }>(`${API}/crops?limit=100`),
     getJson<{ paths: Record<string, unknown> }>(`${API}/openapi.json`),
     getJson<{ data: { listing: { variety: { varietyName: string } } }[] }>(`${API}/recent?limit=6`),
@@ -90,23 +95,43 @@ beforeAll(async () => {
     getJson<{ data: { varieties_with_sellers: number }[] }>(`${API}/coverage`),
   ]);
   snapshot = snap;
+  liveSegments = segments;
   // Live /sitemap.xml is the segmented index since cutover (not the pre-cutover
   // single-file urlset): follow it so the per-segment comparisons below see the
   // live URLs. A single-file response still works unchanged.
-  if (sitemapIndex.includes("<sitemapindex")) {
-    const files = [...sitemapIndex.matchAll(new RegExp(`${SITE.replace(/\./g, "\\.")}/(sitemap-[a-z-]+\\.xml)`, "g"))].map(
+  let combined = liveSegments.map((seg) => seg.body).join("\n");
+  if (combined.includes("<sitemapindex")) {
+    const files = [...combined.matchAll(new RegExp(`${SITE.replace(/\./g, "\\.")}/(sitemap-[a-z-]+\\.xml)`, "g"))].map(
       (m) => m[1]!,
     );
-    const segments = await Promise.all(
+    const followed = await Promise.all(
       files.map(async (file) => {
         const r = await fetch(`${SITE}/${file}`);
         if (!r.ok) throw new Error(`GET /${file} -> HTTP ${r.status}`);
-        return r.text();
+        return { file, body: await r.text() };
       }),
     );
-    liveSitemap = [sitemapIndex, ...segments].join("\n");
-  } else {
-    liveSitemap = sitemapIndex;
+    liveSegments = [...liveSegments, ...followed];
+    combined = liveSegments.map((seg) => seg.body).join("\n");
+  }
+  // Forced cannot-judge demonstration (kept, documented): corrupts one live
+  // segment read AFTER the real fetch so the skip path engages through the
+  // real helper. Run: SLICE2_FORCE_LIVE_UNJUDGEABLE=1 npx vitest run tests/build/slice2-surface.test.ts
+  if (process.env.SLICE2_FORCE_LIVE_UNJUDGEABLE === "1") {
+    liveSegments = liveSegments.map((seg, i) =>
+      i === 0 ? { file: seg.file, body: "<!DOCTYPE html><html><body>deploy window</body></html>" } : seg,
+    );
+    combined = liveSegments.map((seg) => seg.body).join("\n");
+  }
+  liveSitemap = combined;
+  liveAssessment = assessLiveSitemap(
+    liveSegments,
+    snapshot.varieties.filter((v) => v.indexable).map((v) => v.slug),
+  );
+  // A skipped live comparison must be visible in the Verify log — warn here
+  // AND skip with the reason in the test below.
+  if (!liveAssessment.judgeable) {
+    console.warn(`[slice2-surface] live comparison skips: ${liveAssessment.reason}`);
   }
   cropsTotal = crops.meta.total ?? crops.data.length;
   firstCrops = crops.data.slice(0, 3);
@@ -358,13 +383,17 @@ describe("Slice 2 built surface", () => {
       }
     });
 
-    it("matches the live URL set per segment (slugs generated == slugs live)", () => {
+    it("matches the live URL set per segment (slugs generated == slugs live)", async ({ skip }) => {
+      // A live read that cannot judge skips LOUDLY — the reason lands in the
+      // report and in beforeAll's console.warn. Production's transient state
+      // must not fail the gate, and must not silently pass either.
+      skip(!liveAssessment.judgeable, liveAssessment.reason);
       const slugsOf = (xml: string, kind: string): string[] =>
         [...xml.matchAll(new RegExp(`<loc>${SITE}/${kind}/([^<]+)</loc>`, "g"))].map((m) => m[1]!).sort();
       // Sanity first: the API snapshot and the live sitemap agree right now —
       // if they don't, the catalog moved mid-run and (b) below cannot judge.
       const snapVarietySlugs = snapshot.varieties.filter((v) => v.indexable).map((v) => v.slug).sort();
-      const liveVarietySlugs = slugsOf(liveSitemap, "variety");
+      const liveVarietySlugs = liveAssessment.liveVarietySlugs;
       expect(liveVarietySlugs, "(a) live sitemap == live snapshot (varieties)").toEqual(snapVarietySlugs);
       // The generated set equals the live set per type.
       const generatedListed = slugsOf(read("sitemap-varieties-listed.xml"), "variety");
@@ -374,6 +403,30 @@ describe("Slice 2 built surface", () => {
       expect(slugsOf(read("sitemap-crops.xml"), "crop"), "generated == live (crops)").toEqual(slugsOf(liveSitemap, "crop"));
       expect(slugsOf(read("sitemap-series.xml"), "series"), "generated == live (series)").toEqual(slugsOf(liveSitemap, "series"));
       expect(slugsOf(read("sitemap-states.xml"), "state"), "generated == live (states)").toEqual(slugsOf(liveSitemap, "state"));
+    });
+
+    it("generates every segment from the API snapshot (hermetic: dist == snapshot, never skips)", () => {
+      // The tree's own sitemap generation, judged on EVERY run — including
+      // runs where the live comparison above cannot judge. States are not in
+      // the snapshot; they stay in the live test only.
+      const slugsOf = (xml: string, kind: string): string[] =>
+        [...xml.matchAll(new RegExp(`<loc>${SITE}/${kind}/([^<]+)</loc>`, "g"))].map((m) => m[1]!).sort();
+      const generatedVarieties = [
+        ...slugsOf(read("sitemap-varieties-listed.xml"), "variety"),
+        ...slugsOf(read("sitemap-varieties-zero-seller.xml"), "variety"),
+      ].sort();
+      expect(generatedVarieties, "generated varieties == snapshot indexable varieties").toEqual(
+        snapshot.varieties.filter((v) => v.indexable).map((v) => v.slug).sort(),
+      );
+      expect(slugsOf(read("sitemap-sellers.xml"), "seller"), "generated sellers == snapshot sellers").toEqual(
+        snapshot.sellers.map((s) => s.slug).sort(),
+      );
+      expect(slugsOf(read("sitemap-crops.xml"), "crop"), "generated crops == snapshot crops").toEqual(
+        snapshot.crops.map((c) => c.slug).sort(),
+      );
+      expect(slugsOf(read("sitemap-series.xml"), "series"), "generated series == snapshot series").toEqual(
+        snapshot.series.map((s) => s.slug).sort(),
+      );
     });
   });
 
