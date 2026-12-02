@@ -74,7 +74,7 @@ beforeAll(async () => {
       .join("\n");
     throw new Error(`npm run build failed:\n${output || String(error)}`);
   }
-  const [snap, sitemapText, crops, openapi, recent, varieties, sellers, coverage] = await Promise.all([
+  const [snap, sitemapIndex, crops, openapi, recent, varieties, sellers, coverage] = await Promise.all([
     getJson<SyncSnapshotData>(`${API}/sync/snapshot`),
     fetch(`${SITE}/sitemap.xml`).then((r) => {
       if (!r.ok) throw new Error(`GET /sitemap.xml -> HTTP ${r.status}`);
@@ -88,7 +88,24 @@ beforeAll(async () => {
     getJson<{ data: { varieties_with_sellers: number }[] }>(`${API}/coverage`),
   ]);
   snapshot = snap;
-  liveSitemap = sitemapText;
+  // Live /sitemap.xml is the segmented index since cutover (not the pre-cutover
+  // single-file urlset): follow it so the per-segment comparisons below see the
+  // live URLs. A single-file response still works unchanged.
+  if (sitemapIndex.includes("<sitemapindex")) {
+    const files = [...sitemapIndex.matchAll(new RegExp(`${SITE.replace(/\./g, "\\.")}/(sitemap-[a-z-]+\\.xml)`, "g"))].map(
+      (m) => m[1]!,
+    );
+    const segments = await Promise.all(
+      files.map(async (file) => {
+        const r = await fetch(`${SITE}/${file}`);
+        if (!r.ok) throw new Error(`GET /${file} -> HTTP ${r.status}`);
+        return r.text();
+      }),
+    );
+    liveSitemap = [sitemapIndex, ...segments].join("\n");
+  } else {
+    liveSitemap = sitemapIndex;
+  }
   cropsTotal = crops.meta.total ?? crops.data.length;
   firstCrops = crops.data.slice(0, 3);
   openapiPaths = Object.keys(openapi.paths);

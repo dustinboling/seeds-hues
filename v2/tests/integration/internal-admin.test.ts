@@ -208,7 +208,7 @@ describe("sign-in request / verify / sign-out", () => {
     expect(mails.length).toBe(mailsBefore);
   });
 
-  it("verify: a wrong code is 400, the right code sets the session cookie exactly as v2's own sign-in", async () => {
+  it("verify: a wrong code is 400, the right code sets the Path=/ session cookie plus the legacy Path=/admin clear", async () => {
     const r1 = await post("/api/internal/admin/sign-in/request", { email: "phaseb-reviewer@example.com" });
     expect(r1.json.data).toEqual({ delivery: "sent" });
     const code = lastAdminCode(reviewerId);
@@ -217,9 +217,12 @@ describe("sign-in request / verify / sign-out", () => {
     expect(wrong.json).toMatchObject({ code: "code_incorrect" });
     const r = await postVerify({ email: "phaseb-reviewer@example.com", code });
     expect(r.status).toBe(200);
-    const setCookie = r.headers.get("set-cookie") ?? "";
-    expect(setCookie).toMatch(/^sf_admin_session=[^;]+; Path=\/admin; Max-Age=604800; HttpOnly; Secure; SameSite=Lax$/);
-    const me = await get("/api/internal/admin/me", setCookie.split(";")[0]!);
+    const set = r.headers.getSetCookie();
+    expect(set).toHaveLength(2);
+    const session = set.find((h) => /^sf_admin_session=[^;]+; Path=\/; Max-Age=604800; HttpOnly; Secure; SameSite=Lax$/.test(h))!;
+    expect(session).toBeDefined();
+    expect(set).toContain("sf_admin_session=; Path=/admin; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
+    const me = await get("/api/internal/admin/me", session.split(";")[0]!);
     expect(me.json.data).toMatchObject({ signed_in: true, user: { email: "phaseb-reviewer@example.com", role: "reviewer" } });
   });
 
@@ -232,13 +235,15 @@ describe("sign-in request / verify / sign-out", () => {
     expect(r.headers.get("set-cookie")).toBeNull();
   });
 
-  it("sign-out drops the session and clears the cookie", async () => {
+  it("sign-out drops the session and clears both cookie scopes (Path=/ and the legacy Path=/admin)", async () => {
     const cookie = await makeSession(reviewerId);
     expect((await get("/api/internal/admin/me", cookie)).json.data).toMatchObject({ signed_in: true });
     const r = await post("/api/internal/admin/sign-out", {}, cookie);
     expect(r.status).toBe(200);
     expect(r.json.data).toEqual({ signed_out: true });
-    expect(r.headers.get("set-cookie")).toMatch(/^sf_admin_session=; Path=\/admin; Max-Age=0;/);
+    const set = r.headers.getSetCookie();
+    expect(set).toContain("sf_admin_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
+    expect(set).toContain("sf_admin_session=; Path=/admin; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
     expect((await get("/api/internal/admin/me", cookie)).json.data).toMatchObject({ signed_in: false });
   });
 });
