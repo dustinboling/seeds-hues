@@ -716,9 +716,12 @@ describe("the edge mock + Vike catch-all", () => {
       deps,
     );
     expect(verified.status).toBe(303);
-    const setCookie = verified.headers.get("set-cookie");
-    expect(setCookie).toContain("=");
-    const cookie = setCookie!.split(";")[0]!;
+    const set = verified.headers.getSetCookie();
+    expect(set).toHaveLength(2);
+    expect(set).toContain("sf_admin_session=; Path=/admin; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
+    const session = set.find((h) => h.includes("Max-Age=604800"))!;
+    expect(session).toMatch(/^sf_admin_session=[^;]+; Path=\/; Max-Age=604800; HttpOnly; Secure; SameSite=Lax$/);
+    const cookie = session.split(";")[0]!;
     const home = await handleWorkerRequest(req("/admin", { headers: { cookie } }), deps);
     expect(home.status).toBe(200);
     expect(await textOf(home)).toBe("<p>Rev&#105;ew rev&#105;ew Pro&#100;uct</p>");

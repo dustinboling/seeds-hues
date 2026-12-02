@@ -55,16 +55,36 @@ let server!: ChildProcess;
 let BASE = "";
 
 class Jar {
-  private pairs = new Map<string, string>();
+  private pairs = new Map<string, { value: string; path: string }>();
   store(res: Response): void {
     for (const line of res.headers.getSetCookie()) {
-      const pair = line.split(";")[0]!;
+      const parts = line.split(";");
+      const pair = parts[0]!;
       const eq = pair.indexOf("=");
-      if (eq > 0) this.pairs.set(pair.slice(0, eq).trim(), pair.slice(eq + 1).trim());
+      if (eq <= 0) continue;
+      const name = pair.slice(0, eq).trim();
+      const value = pair.slice(eq + 1).trim();
+      // Duplicate attributes resolve last-wins; a Max-Age=0 entry deletes
+      // only its own (name, path) — the legacy Path=/admin clear must
+      // never clobber the live Path=/ session (a browser-faithful jar).
+      let path = "/";
+      let maxAge: string | null = null;
+      for (const attr of parts.slice(1)) {
+        const kv = attr.trim().split("=");
+        if ((kv[0] ?? "").toLowerCase() === "path") path = kv.slice(1).join("=").trim() || "/";
+        else if ((kv[0] ?? "").toLowerCase() === "max-age") maxAge = kv.slice(1).join("=").trim();
+      }
+      const key = `${name}\n${path}`;
+      if (maxAge !== null && maxAge !== "" && Number(maxAge) <= 0) {
+        this.pairs.delete(key);
+        continue;
+      }
+      if (!value) continue;
+      this.pairs.set(key, { value, path });
     }
   }
   get header(): string | undefined {
-    return this.pairs.size > 0 ? [...this.pairs].map(([k, v]) => `${k}=${v}`).join("; ") : undefined;
+    return this.pairs.size > 0 ? [...this.pairs].map(([k, v]) => `${k.split("\n")[0]}=${v.value}`).join("; ") : undefined;
   }
 }
 
@@ -350,10 +370,10 @@ describe("sign-in drive (email → code → session, stub-backed)", () => {
     const verified = await postFormJar("/admin/sign-in/verify", { email: "ruth@example.com", code: "222222", next: "/admin" }, jar);
     expect(verified.status).toBe(303);
     expect(verified.headers.get("location")).toBe("/admin");
-    const setCookie = verified.headers.get("set-cookie") ?? "";
-    expect(setCookie).toContain("sf_admin_session=");
-    expect(setCookie).toContain("Path=/;");
-    expect(setCookie).toContain("Max-Age=604800");
+    const set = verified.headers.getSetCookie();
+    expect(set).toHaveLength(2);
+    expect(set).toContain("sf_admin_session=; Path=/admin; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
+    expect(set.filter((h) => /^sf_admin_session=[^;]+; Path=\/; Max-Age=604800; HttpOnly; Secure; SameSite=Lax$/.test(h))).toHaveLength(1);
 
     const hub = await getJar("/admin", jar);
     expect(hub.status).toBe(200);
@@ -389,7 +409,10 @@ describe("sign-in drive (email → code → session, stub-backed)", () => {
     const verified = await postJson("/admin/sign-in/verify", { email: "dustin@hues.flowers", code: "111111", next: "/admin/statistics" });
     expect(verified.status).toBe(200);
     expect(jsonOf(verified)).toMatchObject({ ok: true, redirect: "/admin/statistics" });
-    expect(verified.headers.get("set-cookie") ?? "").toContain("sf_admin_session=");
+    const verifySet = verified.headers.getSetCookie();
+    expect(verifySet).toHaveLength(2);
+    expect(verifySet).toContain("sf_admin_session=; Path=/admin; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
+    expect(verifySet.filter((h) => /^sf_admin_session=[^;]+; Path=\/; Max-Age=604800; HttpOnly; Secure; SameSite=Lax$/.test(h))).toHaveLength(1);
     const wrong = await postJson("/admin/sign-in/verify", { email: "dustin@hues.flowers", code: "000000", next: "/admin" });
     expect(wrong.status).toBe(400);
     expect(jsonOf(wrong)).toMatchObject({ ok: false });
@@ -417,11 +440,16 @@ describe("session cookie path: the /admin → /api/internal/admin/* hop (RFC 626
         const name = pair.slice(0, eq).trim();
         const value = pair.slice(eq + 1).trim();
         let path = "/";
+        let maxAge: string | null = null;
         for (const attr of parts.slice(1)) {
           const kv = attr.trim().split("=");
           if ((kv[0] ?? "").toLowerCase() === "path") path = kv.slice(1).join("=").trim() || "/";
+          else if ((kv[0] ?? "").toLowerCase() === "max-age") maxAge = kv.slice(1).join("=").trim();
         }
-        this.cookies = this.cookies.filter((c) => c.name !== name);
+        // A Max-Age=0 entry deletes only its own (name, path) — the
+        // legacy Path=/admin clear leaves the Path=/ session untouched.
+        this.cookies = this.cookies.filter((c) => !(c.name === name && c.path === path));
+        if (maxAge !== null && maxAge !== "" && Number(maxAge) <= 0) continue;
         if (value) this.cookies.push({ name, value, path });
       }
     }
@@ -449,9 +477,10 @@ describe("session cookie path: the /admin → /api/internal/admin/* hop (RFC 626
     });
     expect(verified.status).toBe(200);
     jar.store(verified);
-    const setCookie = verified.headers.get("set-cookie") ?? "";
-    expect(setCookie).toContain("sf_admin_session=");
-    expect(setCookie).toContain("Path=/;");
+    const pathSet = verified.headers.getSetCookie();
+    expect(pathSet).toHaveLength(2);
+    expect(pathSet).toContain("sf_admin_session=; Path=/admin; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
+    expect(pathSet.filter((h) => /^sf_admin_session=[^;]+; Path=\/; Max-Age=604800; HttpOnly; Secure; SameSite=Lax$/.test(h))).toHaveLength(1);
     const cookie = jar.headerFor("/api/internal/admin/home");
     expect(cookie, "the jar presents the session cookie to the API read").toContain("sf_admin_session=");
     const home = await fetch(`${BASE}/api/internal/admin/home`, { headers: { Cookie: cookie ?? "" } });

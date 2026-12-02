@@ -31,11 +31,11 @@ export interface AdminMe {
   email: string | null;
 }
 
-export type ServiceFetch = (path: string, init: { method: "GET" | "POST"; cookie?: string; body?: unknown }) => Promise<{ status: number; json: Record<string, unknown>; setCookie: string | null }>;
+export type ServiceFetch = (path: string, init: { method: "GET" | "POST"; cookie?: string; body?: unknown }) => Promise<{ status: number; json: Record<string, unknown>; setCookies: string[] }>;
 
 export type HandlerResult =
-  | { kind: "redirect"; location: string; setCookie?: string; revalidate: string[] }
-  | { kind: "json"; status: number; body: Record<string, unknown>; setCookie?: string; revalidate: string[] }
+  | { kind: "redirect"; location: string; setCookies?: string[]; revalidate: string[] }
+  | { kind: "json"; status: number; body: Record<string, unknown>; setCookies?: string[]; revalidate: string[] }
   | { kind: "html"; status: number; body: string; revalidate: string[] };
 
 export async function fetchMe(serviceFetch: ServiceFetch, cookie?: string): Promise<AdminMe> {
@@ -131,8 +131,8 @@ export async function handleSignInVerify(serviceFetch: ServiceFetch, input: { ra
   }
   const r = await serviceFetch("/api/internal/admin/sign-in/verify", { method: "POST", body: { email, code } });
   if (r.status === 200) {
-    if (input.wantsJson) return { kind: "json", status: 200, body: { ok: true, redirect: next }, setCookie: r.setCookie ?? undefined, revalidate: [] };
-    return { kind: "redirect", location: next, setCookie: r.setCookie ?? undefined, revalidate: [] };
+    if (input.wantsJson) return { kind: "json", status: 200, body: { ok: true, redirect: next }, setCookies: r.setCookies, revalidate: [] };
+    return { kind: "redirect", location: next, setCookies: r.setCookies, revalidate: [] };
   }
   const errCode = typeof r.json.code === "string" ? r.json.code : "code_incorrect";
   if (errCode === "no_role") {
@@ -150,7 +150,7 @@ export async function handleSignInVerify(serviceFetch: ServiceFetch, input: { ra
 
 export async function handleSignOut(serviceFetch: ServiceFetch, cookie?: string): Promise<HandlerResult> {
   const r = await serviceFetch("/api/internal/admin/sign-out", { method: "POST", cookie, body: {} });
-  return { kind: "redirect", location: "/admin/sign-in?signedout=1", setCookie: r.setCookie ?? undefined, revalidate: [] };
+  return { kind: "redirect", location: "/admin/sign-in?signedout=1", setCookies: r.setCookies, revalidate: [] };
 }
 
 /* ── Review decide ── */

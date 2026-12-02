@@ -359,7 +359,7 @@ async function main(): Promise<void> {
             redirect: "manual",
           });
           const json = (await r.json().catch(() => ({}))) as Record<string, unknown>;
-          return { status: r.status, json, setCookie: r.headers.get("set-cookie") };
+          return { status: r.status, json, setCookies: r.headers.getSetCookie() };
         };
         let result: HandlerResult;
         try {
@@ -379,11 +379,11 @@ async function main(): Promise<void> {
           for (const p of new Set([...result.revalidate, ...related])) purgeEdge(edge, p);
         }
         if (result.kind === "redirect") {
-          respond(res, req, pathname, 303, { ...ADMIN_NO_STORE, Location: result.location, ...(result.setCookie ? { "Set-Cookie": result.setCookie } : {}) });
+          respond(res, req, pathname, 303, { ...ADMIN_NO_STORE, Location: result.location, ...(result.setCookies?.length ? { "Set-Cookie": result.setCookies } : {}) });
           return;
         }
         if (result.kind === "json") {
-          respond(res, req, pathname, result.status, { ...ADMIN_NO_STORE, "Content-Type": "application/json; charset=utf-8", ...(result.setCookie ? { "Set-Cookie": result.setCookie } : {}) }, JSON.stringify(result.body));
+          respond(res, req, pathname, result.status, { ...ADMIN_NO_STORE, "Content-Type": "application/json; charset=utf-8", ...(result.setCookies?.length ? { "Set-Cookie": result.setCookies } : {}) }, JSON.stringify(result.body));
           return;
         }
         respond(res, req, pathname, result.status, { ...ADMIN_NO_STORE, "Content-Type": "text/html; charset=utf-8" }, result.body);
@@ -411,7 +411,7 @@ async function main(): Promise<void> {
               redirect: "manual",
             });
             const json = (await r.json().catch(() => ({}))) as Record<string, unknown>;
-            return { status: r.status, json, setCookie: r.headers.get("set-cookie") };
+            return { status: r.status, json, setCookies: r.headers.getSetCookie() };
           };
           let me;
           try {
