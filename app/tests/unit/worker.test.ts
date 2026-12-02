@@ -855,3 +855,142 @@ describe("the preview shield", () => {
     expect((await handleWorkerRequest(req("/go/1"), deps)).headers.get("x-robots-tag")).toBe("noindex, nofollow");
   });
 });
+
+describe("prerendered pages at their canonical slash-less URL (Slice 9 Phase C)", () => {
+  // The real ASSETS binding's directory behavior: a slash-less request for
+  // a prerendered directory 307s to the slash form, the slash form serves
+  // the page's index.html (200), and anything else 404s. Production v2
+  // serves every page 200 at its canonical slash-less URL and 308s the
+  // slash form; the app answers the same shape with its uniform 301.
+  const CROP_HTML = "<!doctype html><html><body>crop index</body></html>";
+  const ABOUT_DATA_HTML = "<!doctype html><html><body>about data</body></html>";
+  const ROOT_HTML = "<!doctype html><html><body>home</body></html>";
+  const SW_BYTES = "service-worker-bytes";
+
+  const stubDirectoryAssets = (
+    pages: Record<string, string>,
+    slashOnly: Record<string, string> = {},
+    absoluteLocation = false,
+  ): WorkerAssetsBinding => ({
+    fetch: async (input: Request): Promise<Response> => {
+      const url = new URL(input.url);
+      const pathname = url.pathname;
+      if (pathname === "/sw.js") {
+        return new Response(SW_BYTES, { status: 200, headers: { "Content-Type": "application/javascript; charset=utf-8" } });
+      }
+      if (pathname === "/") {
+        return new Response(ROOT_HTML, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } });
+      }
+      if (!pathname.endsWith("/")) {
+        if (pages[pathname] !== undefined) {
+          const location = absoluteLocation ? `${url.origin}${pathname}/` : `${pathname}/`;
+          return new Response(null, { status: 307, headers: { Location: location } });
+        }
+        return new Response("asset not found", { status: 404 });
+      }
+      const slashless = pathname.replace(/\/+$/, "") || "/";
+      const page = pages[slashless];
+      if (page !== undefined) {
+        return new Response(page, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } });
+      }
+      const only = slashOnly[pathname];
+      if (only !== undefined) {
+        return new Response(only, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } });
+      }
+      return new Response("asset not found", { status: 404 });
+    },
+  });
+
+  const PAGES = { "/crop": CROP_HTML, "/about/data": ABOUT_DATA_HTML };
+
+  const directoryDeps = (overrides: Partial<WorkerDeps> = {}) =>
+    testDeps({ assets: stubDirectoryAssets(PAGES), ...overrides });
+
+  it("serves a prerendered slash-less page 200 with its body and no Location (never the binding's 307)", async () => {
+    const { deps, vike } = directoryDeps();
+    const res = await handleWorkerRequest(req("/crop"), deps);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("location")).toBeNull();
+    expect(res.headers.get("content-type")).toContain("text/html");
+    expect(await textOf(res)).toBe(CROP_HTML);
+    expect(vike.calls).toHaveLength(0);
+  });
+
+  it("serves nested prerendered pages the same way (/about/data)", async () => {
+    const { deps, vike } = directoryDeps();
+    const res = await handleWorkerRequest(req("/about/data"), deps);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("location")).toBeNull();
+    expect(await textOf(res)).toBe(ABOUT_DATA_HTML);
+    expect(vike.calls).toHaveLength(0);
+  });
+
+  it("serves the slash-less page for HEAD and query-carrying requests too", async () => {
+    const { deps, vike } = directoryDeps();
+    const head = await handleWorkerRequest(req("/crop", { method: "HEAD" }), deps);
+    expect(head.status).toBe(200);
+    expect(head.headers.get("location")).toBeNull();
+    expect(await textOf(head)).toBe("");
+    const query = await handleWorkerRequest(req("/crop?utm_source=x"), deps);
+    expect(query.status).toBe(200);
+    expect(query.headers.get("location")).toBeNull();
+    expect(await textOf(query)).toBe(CROP_HTML);
+    expect(vike.calls).toHaveLength(0);
+  });
+
+  it("answers an absolute-form directory Location the same way", async () => {
+    const { deps, vike } = testDeps({ assets: stubDirectoryAssets(PAGES, {}, true) });
+    const res = await handleWorkerRequest(req("/crop"), deps);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("location")).toBeNull();
+    expect(await textOf(res)).toBe(CROP_HTML);
+    expect(vike.calls).toHaveLength(0);
+  });
+
+  it("301s the slash form of a prerendered page to its slash-less canonical, one hop", async () => {
+    const { deps, vike } = directoryDeps();
+    const res = await handleWorkerRequest(req("/crop/"), deps);
+    expect(res.status).toBe(301);
+    expect(res.headers.get("location")).toBe("/crop");
+    const nested = await handleWorkerRequest(req("/about/data/"), deps);
+    expect(nested.status).toBe(301);
+    expect(nested.headers.get("location")).toBe("/about/data");
+    // The query string survives (Vike's trailing-slash normalization does the same).
+    const query = await handleWorkerRequest(req("/crop/?utm_source=x"), deps);
+    expect(query.status).toBe(301);
+    expect(query.headers.get("location")).toBe("/crop?utm_source=x");
+    expect(vike.calls).toHaveLength(0);
+  });
+
+  it("keeps serving a slash-form asset whose slash-less probe 404s (no page there)", async () => {
+    const { deps, vike } = testDeps({ assets: stubDirectoryAssets(PAGES, { "/docs/": "docs index" }) });
+    const res = await handleWorkerRequest(req("/docs/"), deps);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("location")).toBeNull();
+    expect(await textOf(res)).toBe("docs index");
+    expect(vike.calls).toHaveLength(0);
+  });
+
+  it("leaves the root, real files, and unknown paths unchanged", async () => {
+    const { deps, vike } = directoryDeps();
+    expect(await textOf(await handleWorkerRequest(req("/"), deps))).toBe(ROOT_HTML);
+    const sw = await handleWorkerRequest(req("/sw.js"), deps);
+    expect(sw.status).toBe(200);
+    expect(await textOf(sw)).toBe(SW_BYTES);
+    // Unknown paths still fall through to the renderer.
+    expect((await handleWorkerRequest(req("/no-such-page"), deps)).status).toBe(200);
+    expect((await handleWorkerRequest(req("/no-such-page/"), deps)).status).toBe(200);
+    expect(vike.calls).toHaveLength(2);
+  });
+
+  it("applies the preview shield to the internally-refetched answer", async () => {
+    const { deps } = directoryDeps({ preview: true });
+    const res = await handleWorkerRequest(req("/crop"), deps);
+    expect(res.status).toBe(200);
+    expect(await textOf(res)).toBe(CROP_HTML);
+    expect(res.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+    const slash = await handleWorkerRequest(req("/crop/"), deps);
+    expect(slash.status).toBe(301);
+    expect(slash.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+  });
+});
