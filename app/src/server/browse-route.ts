@@ -73,10 +73,16 @@ export async function resolveSellerBrowse(
   return { kind: "ok", data };
 }
 
+/** Display words for the notice strip's arrived filter(s). */
+const LEGACY_SEASON_LABELS = { cool: "Cool season", warm: "Warm season" } as const;
+const LEGACY_METHOD_LABELS = { direct: "Direct sow", trays: "Start indoors" } as const;
+
 /**
- * The home read: forgiving season/method parsing over the raw search
- * string, served the full home data with its browse snapshot. Home never
- * 404s (no page param; unknown filter values are ignored, never errors).
+ * The home read: counts, coverage, and recent events, plus the two
+ * no-fetch derivations — the legacy-filter notice (null unless the raw
+ * query yields a known season and/or method value) and the no-seller
+ * count. Home never 404s (no page param; unknown filter values are
+ * ignored, never errors).
  */
 export async function resolveHomeBrowse(
   api: CatalogApi = getCatalogApi(),
@@ -84,10 +90,26 @@ export async function resolveHomeBrowse(
   request: { search: string },
 ): Promise<HomeData> {
   const sp: Record<string, RawParam> = searchToParams(request.search);
-  // The home surface renders season + method only — every other group
-  // stays at its resting value, so a hand-crafted ?color_family= is
-  // ignored (never a phantom remover), exactly as v2's home parsed.
-  return loadHomeData(api, cache, readBrowseFiltersForGroups(sp, ["season", "method"], "single"));
+  // The notice parses season + method only — every other group stays
+  // unread, so a hand-crafted ?color_family= never produces a notice,
+  // exactly as the old home surface parsed.
+  const filters = readBrowseFiltersForGroups(sp, ["season", "method"], "single");
+  const { counts, coverage, recent } = await loadHomeData(api, cache);
+  const withSellers = coverage.reduce((n, c) => n + c.varieties_with_sellers, 0);
+  const labels = [
+    filters.season ? LEGACY_SEASON_LABELS[filters.season] : null,
+    filters.method ? LEGACY_METHOD_LABELS[filters.method] : null,
+  ].filter((label) => label !== null);
+  const params = new URLSearchParams();
+  if (filters.season) params.set("season", filters.season);
+  if (filters.method) params.set("method", filters.method);
+  return {
+    counts,
+    coverage,
+    recent,
+    legacyFilterNotice: labels.length === 0 ? null : { filterNames: labels.join(" and "), href: `/variety?${params}` },
+    noSellerCount: counts.varieties - withSellers,
+  };
 }
 
 /** Search never 404s: an empty result set is a 200 with the zero-results state. */

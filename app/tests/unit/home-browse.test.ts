@@ -1,144 +1,75 @@
 /**
- * Homepage "Browse by crop" filter logic: the Season + Sowing method
- * facet-count matrix over the crop set, the crop count line, the resting
- * and payload orders, and the home route resolver. Counts are asserted
- * against the hand-computed fixture matrix (see home-fixtures.ts) —
- * production's live numbers drift and are never pinned here.
+ * Homepage data contract (the walkthrough redesign): the legacy-filter
+ * notice derivation, the no-seller count, and the home resolver's shape.
+ * Counts are asserted against the hand-computed fixture derivations (see
+ * home-fixtures.ts) — production's live numbers drift and are never
+ * pinned here.
  *
- * Facet-count semantics (settled, production v2 behavior): a group's
- * counts are computed EXCLUDING that group's own active filter but
- * INCLUDING the other group's.
+ * Notice semantics (settled): the forgiving season/method parse over the
+ * raw query, exactly as readBrowseFiltersForGroups(sp, ["season",
+ * "method"], "single") parses — unknown values never produce a notice,
+ * never an error.
  */
 import { describe, expect, it } from "vitest";
 import { createDataCache } from "../../src/data/cache";
-import { cropBrowseCounts, cropBrowseOrder, cropMatchesGroups } from "../../src/data/browse";
-import type { ApiCrop } from "../../src/data/types";
-import { cropBrowseCountLine, type BrowseFilterState } from "../../src/lib/browse";
 import { resolveHomeBrowse } from "../../src/server/browse-route";
-import { HOME_CROP_FIXTURE, createHomeFakeApi } from "./home-fixtures";
+import { createHomeFakeApi } from "./home-fixtures";
 
-const REST: BrowseFilterState = { season: null, method: null, lifeCycle: null, hue: [], smallFarm: false, sort: "name" };
-const bySlug = (slug: string): ApiCrop => HOME_CROP_FIXTURE.find((c) => c.slug === slug)!;
+const homeData = (search: string) => resolveHomeBrowse(createHomeFakeApi() as never, createDataCache(), { search });
 
-describe("cropMatchesGroups", () => {
-  it("matches All against every crop, including null seasons and empty method lists", () => {
-    for (const crop of HOME_CROP_FIXTURE) expect(cropMatchesGroups(crop, REST)).toBe(true);
+describe("resolveHomeBrowse legacyFilterNotice", () => {
+  it("notices ?season=cool with its display label and canonical href", async () => {
+    const data = await homeData("?season=cool");
+    expect(data.legacyFilterNotice).toEqual({ filterNames: "Cool season", href: "/variety?season=cool" });
   });
 
-  it("tests season by class and method by membership (AND across groups)", () => {
-    expect(cropMatchesGroups(bySlug("aster"), { ...REST, season: "cool" })).toBe(true);
-    expect(cropMatchesGroups(bySlug("aster"), { ...REST, season: "warm" })).toBe(false);
-    expect(cropMatchesGroups(bySlug("aster"), { ...REST, method: "direct" })).toBe(true);
-    expect(cropMatchesGroups(bySlug("aster"), { ...REST, method: "trays" })).toBe(true);
-    expect(cropMatchesGroups(bySlug("bells"), { ...REST, method: "direct" })).toBe(false);
-    expect(cropMatchesGroups(bySlug("aster"), { ...REST, season: "cool", method: "direct" })).toBe(true);
-    expect(cropMatchesGroups(bySlug("aster"), { ...REST, season: "warm", method: "direct" })).toBe(false);
+  it("notices ?method=trays with its display label and canonical href", async () => {
+    const data = await homeData("?method=trays");
+    expect(data.legacyFilterNotice).toEqual({ filterNames: "Start indoors", href: "/variety?method=trays" });
   });
 
-  it("matches nothing optional: null season and empty methods only survive their group's All", () => {
-    expect(cropMatchesGroups(bySlug("feverfew"), { ...REST, season: "cool" })).toBe(false);
-    expect(cropMatchesGroups(bySlug("feverfew"), { ...REST, season: "warm" })).toBe(false);
-    expect(cropMatchesGroups(bySlug("feverfew"), { ...REST, method: "direct" })).toBe(true);
-    expect(cropMatchesGroups(bySlug("gaillardia"), { ...REST, method: "direct" })).toBe(false);
-    expect(cropMatchesGroups(bySlug("gaillardia"), { ...REST, method: "trays" })).toBe(false);
-    expect(cropMatchesGroups(bySlug("helianthus"), { ...REST, season: "cool" })).toBe(true);
-    expect(cropMatchesGroups(bySlug("helianthus"), { ...REST, method: "trays" })).toBe(false);
-  });
-});
-
-describe("cropBrowseCounts", () => {
-  it("rests on the hand-computed matrix", () => {
-    const counts = cropBrowseCounts(HOME_CROP_FIXTURE, REST);
-    expect(counts.season).toEqual({ all: 13, options: { cool: 5, warm: 4 } });
-    expect(counts.method).toEqual({ all: 13, options: { direct: 7, trays: 7 } });
-  });
-
-  it("excludes the group's own filter but includes the other's (season active)", () => {
-    const counts = cropBrowseCounts(HOME_CROP_FIXTURE, { ...REST, season: "cool" });
-    // Season still reflects the unfiltered-by-season set (own group cleared) …
-    expect(counts.season).toEqual({ all: 13, options: { cool: 5, warm: 4 } });
-    // … while Method reflects the cool-filtered set.
-    expect(counts.method).toEqual({ all: 5, options: { direct: 2, trays: 3 } });
-  });
-
-  it("excludes the group's own filter but includes the other's (method active)", () => {
-    const counts = cropBrowseCounts(HOME_CROP_FIXTURE, { ...REST, method: "direct" });
-    expect(counts.method).toEqual({ all: 13, options: { direct: 7, trays: 7 } });
-    expect(counts.season).toEqual({ all: 7, options: { cool: 2, warm: 3 } });
-  });
-
-  it("holds both directions with both groups active", () => {
-    const counts = cropBrowseCounts(HOME_CROP_FIXTURE, { ...REST, season: "cool", method: "trays" });
-    expect(counts.season).toEqual({ all: 7, options: { cool: 3, warm: 2 } });
-    expect(counts.method).toEqual({ all: 5, options: { direct: 2, trays: 3 } });
-  });
-
-  it("carries the honest All and fail-closed 0 options on unrendered groups", () => {
-    const counts = cropBrowseCounts(HOME_CROP_FIXTURE, { ...REST, season: "cool" });
-    expect(counts.lifeCycle.all).toBe(5);
-    expect(counts.lifeCycle.options).toEqual({ annual: 0, biennial: 0, perennial: 0 });
-    expect(counts.hue.all).toBe(5);
-    expect(Object.values(counts.hue.options).every((n) => n === 0)).toBe(true);
-    expect(counts.smallFarm).toEqual({ all: 5, on: 0 });
-  });
-});
-
-describe("cropBrowseCountLine", () => {
-  it("reads the bare total at rest and labels each active filter in group order", () => {
-    expect(cropBrowseCountLine(REST, 13)).toBe("13 crops");
-    expect(cropBrowseCountLine({ ...REST, season: "cool" }, 5)).toBe("5 crops · Cool Season Hardy Annuals");
-    expect(cropBrowseCountLine({ ...REST, method: "direct" }, 7)).toBe("7 crops · Direct Sow");
-    expect(cropBrowseCountLine({ ...REST, season: "cool", method: "trays" }, 3)).toBe(
-      "3 crops · Cool Season Hardy Annuals · Start indoors",
-    );
-  });
-});
-
-describe("cropBrowseOrder", () => {
-  it("orders the payload A-Z by lowercased name with slug tiebreak", () => {
-    expect(cropBrowseOrder(HOME_CROP_FIXTURE).map((c) => c.slug)).toEqual([
-      "aster",
-      "bells",
-      "calendula",
-      "cosmos",
-      "dahlia",
-      "echinacea",
-      "feverfew",
-      "gaillardia",
-      "helianthus",
-      "iris",
-      "jasmine",
-      "kale",
-      "larkspur",
-    ]);
-    const dupe = (slug: string): ApiCrop => ({ ...bySlug("aster"), slug, commonName: "ASTER" });
-    expect(cropBrowseOrder([dupe("b"), dupe("a")]).map((c) => c.slug)).toEqual(["a", "b"]);
-  });
-});
-
-describe("resolveHomeBrowse", () => {
-  it("honors the raw search string: filtered items, total, state, and counts agree", async () => {
-    const data = await resolveHomeBrowse(createHomeFakeApi() as never, createDataCache(), { search: "?season=cool&method=trays" });
-    expect(data.browse.state.season).toBe("cool");
-    expect(data.browse.state.method).toBe("trays");
-    expect(data.browse.total).toBe(3);
-    expect(data.browse.items.map((c) => c.slug)).toEqual(["aster", "bells", "larkspur"]);
-    expect(data.browse.counts.season).toEqual({ all: 7, options: { cool: 3, warm: 2 } });
-    expect(data.browse.counts.method).toEqual({ all: 5, options: { direct: 2, trays: 3 } });
-  });
-
-  it("rests on the bare catalog for the empty search", async () => {
-    const data = await resolveHomeBrowse(createHomeFakeApi() as never, createDataCache(), { search: "" });
-    expect(data.browse.state).toEqual(REST);
-    expect(data.browse.total).toBe(13);
-    expect(data.browse.items.map((c) => c.slug)[0]).toBe("aster");
-  });
-
-  it("parses forgivingly: unknown values and unlisted groups never filter", async () => {
-    const data = await resolveHomeBrowse(createHomeFakeApi() as never, createDataCache(), {
-      search: "?season=autumn&method=direct&color_family=pink&sort=recent",
+  it("names both filters joined with 'and', href carrying both in canonical order", async () => {
+    const data = await homeData("?season=warm&method=direct");
+    expect(data.legacyFilterNotice).toEqual({
+      filterNames: "Warm season and Direct sow",
+      href: "/variety?season=warm&method=direct",
     });
-    expect(data.browse.state).toEqual({ ...REST, method: "direct" });
-    expect(data.browse.total).toBe(7);
+    // Canonical order holds regardless of the URL's parameter order.
+    const reversed = await homeData("?method=direct&season=warm");
+    expect(reversed.legacyFilterNotice).toEqual({
+      filterNames: "Warm season and Direct sow",
+      href: "/variety?season=warm&method=direct",
+    });
+  });
+
+  it("returns null for unknown values, unlisted groups, and the bare homepage", async () => {
+    expect((await homeData("?season=banana")).legacyFilterNotice).toBeNull();
+    expect((await homeData("?method=")).legacyFilterNotice).toBeNull();
+    expect((await homeData("?color_family=pink&sort=recent")).legacyFilterNotice).toBeNull();
+    expect((await homeData("")).legacyFilterNotice).toBeNull();
+  });
+
+  it("parses forgivingly: a known value beside junk still notices the known one", async () => {
+    const data = await homeData("?season=banana&method=trays");
+    expect(data.legacyFilterNotice).toEqual({ filterNames: "Start indoors", href: "/variety?method=trays" });
+  });
+});
+
+describe("resolveHomeBrowse noSellerCount", () => {
+  it("derives counts.varieties − withSellers with no new fetch", async () => {
+    // Fixture: 101 varieties, 25 + 35 with sellers.
+    const data = await homeData("");
+    expect(data.noSellerCount).toBe(41);
+    expect(data.counts.varieties).toBe(101);
+  });
+});
+
+describe("resolveHomeBrowse shape", () => {
+  it("keeps counts/coverage/recent and drops the crop browse snapshot", async () => {
+    const data = await homeData("?season=cool");
+    expect(data.counts).toEqual({ varieties: 101, plants: 17, sellers: 29, listings: 211 });
+    expect(data.coverage).toHaveLength(2);
+    expect(data.recent).toEqual([]);
+    expect("browse" in data).toBe(false);
   });
 });

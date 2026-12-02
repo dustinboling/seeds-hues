@@ -6,15 +6,12 @@
  * their max age or the revalidate hook purges them.
  *
  * Each loader records the page paths that render its data (the purge
- * routing): e.g. the crops list feeds / and /crop, so a variety/seller tag
- * (which fans out to both paths) purges it.
+ * routing): e.g. the crops list feeds /crop and /llms.txt, so a
+ * variety/seller tag (which fans out to both paths) purges it.
  */
 import { createCatalogApi, type CatalogApi } from "./api";
 import {
   compareVarietyAvailability,
-  cropBrowseCounts,
-  cropBrowseOrder,
-  cropMatchesGroups,
   filterSearchGroups,
   joinsFromCorpus,
   orderVarieties,
@@ -97,24 +94,22 @@ export function resetDataSingletons(): void {
 }
 
 /**
- * The home "Browse by crop" snapshot: the filter state, the per-option
- * counts matrix, and the filtered crops in payload A–Z order — the
- * identical contract v2's server page and /api/browse/crops share,
- * computed here read-side over the cached crops list (the /api/browse
- * endpoints are internal Next routes, not public API).
+ * The legacy-filter notice for a homepage request whose URL carried a
+ * known season and/or method filter (Ruling 3): the arrived filter(s) in
+ * display words, and the equivalent filtered /variety view in canonical
+ * parameter form. Null when neither parameter yields a known value.
  */
-export interface HomeBrowseData {
-  state: BrowseFilterState;
-  counts: ApiBrowseCounts;
-  items: ApiCrop[];
-  total: number;
+export interface LegacyFilterNotice {
+  filterNames: string;
+  href: string;
 }
 
 export interface HomeData {
   counts: CatalogCounts;
   coverage: ApiCoverageItem[];
   recent: ApiRecentItem[];
-  browse: HomeBrowseData;
+  legacyFilterNotice: LegacyFilterNotice | null;
+  noSellerCount: number;
 }
 
 async function loadSnapshot(api: CatalogApi, cache: DataCache): Promise<SyncSnapshotData> {
@@ -134,34 +129,19 @@ async function loadSnapshot(api: CatalogApi, cache: DataCache): Promise<SyncSnap
 export async function loadHomeData(
   api: CatalogApi = getCatalogApi(),
   cache: DataCache = getDataCache(),
-  filters: BrowseFilterState,
-): Promise<HomeData> {
-  const [crops, coverage, recent, counts] = await Promise.all([
-    cache.get("crops", async () => {
-      const { items, total } = await api.listCrops();
-      return { value: { items, total }, paths: ["/", "/crop", "/llms.txt"] };
-    }),
+): Promise<Pick<HomeData, "counts" | "coverage" | "recent">> {
+  const [coverage, recent, counts] = await Promise.all([
     cache.get<ApiCoverageItem[]>("coverage", async () => ({ value: await api.coverage(), paths: ["/", "/llms.txt"] })),
     cache.get<ApiRecentItem[]>("recent", async () => ({ value: await api.recent(6), paths: ["/"] })),
     cache.get<CatalogCounts>("counts", async () => ({ value: await api.counts(() => loadSnapshot(api, cache)), paths: ["/", "/llms.txt"] })),
   ]);
-  // The browse snapshot derives read-side from the SAME cached crop set
-  // every render reads — filtering and counts can never disagree with the
-  // grid. No per-state cache entry: the derivation is a ~124-item filter
-  // per call, and a query-blind cache key would be the F2 defect class.
-  const matching = cropBrowseOrder(crops.items.filter((c) => cropMatchesGroups(c, filters)));
-  return {
-    counts,
-    coverage,
-    recent,
-    browse: { state: filters, counts: cropBrowseCounts(crops.items, filters), items: matching, total: matching.length },
-  };
+  return { counts, coverage, recent };
 }
 
 export async function loadCropIndexData(api: CatalogApi = getCatalogApi(), cache: DataCache = getDataCache()): Promise<{ crops: ApiCrop[]; total: number }> {
   const crops = await cache.get("crops", async () => {
     const { items, total } = await api.listCrops();
-    return { value: { items, total }, paths: ["/", "/crop", "/llms.txt"] };
+    return { value: { items, total }, paths: ["/crop", "/llms.txt"] };
   });
   return { crops: crops.items, total: crops.total };
 }
