@@ -31,8 +31,13 @@ export function forwardHeaders(headers: Headers): Record<string, string> {
     "x-client",
     "x-forwarded-for",
     "cf-connecting-ip",
-    // Slice 7: the key-authenticated admin API reads its credential here.
+    // Slice 7: the test stub's key contract (x-admin-key). The real v2
+    // key-authenticated API (ingest + admin) reads ONLY Authorization:
+    // Bearer <token> in v2/lib/api/write-route.ts (writeRouter) — the
+    // relay must forward it verbatim or every key client 401s through
+    // the apex while og works.
     "x-admin-key",
+    "authorization",
   ]);
   const out: Record<string, string> = {};
   headers.forEach((value, key) => {
