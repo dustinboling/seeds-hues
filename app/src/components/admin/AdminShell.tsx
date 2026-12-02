@@ -36,12 +36,15 @@ function TabItem({ item, active, reviewTotal }: { item: AdminNavItem; active: bo
   const badge = item.key === "review" && reviewTotal > 0;
   return (
     <a href={item.href} aria-current={active ? "page" : undefined} aria-label={badge ? `Review, ${reviewTotal} waiting` : undefined} className={active ? "admin-tab admin-tab-active" : "admin-tab"}>
-      <span>{item.shortLabel ?? item.label}</span>
-      {badge ? (
-        <span aria-hidden="true" className="admin-count-badge">
-          {reviewTotal}
-        </span>
-      ) : null}
+      <span className="admin-tab-label">
+        {item.shortLabel ?? item.label}
+        {badge ? (
+          <span aria-hidden="true" className="admin-tab-badge">
+            {reviewTotal}
+          </span>
+        ) : null}
+      </span>
+      {active ? <span aria-hidden="true" className="admin-tab-dot" /> : null}
     </a>
   );
 }
@@ -70,7 +73,7 @@ export function AdminShell({ viewer, section, reviewTotal, children }: { viewer:
               <RoleChip role={viewer.role} />
             </p>
             <form method="post" action="/admin/sign-in/sign-out" className="admin-rail-signout">
-              <button type="submit" className="btn btn-secondary">
+              <button type="submit" className="admin-rail-signout-btn">
                 Sign out of admin
               </button>
             </form>

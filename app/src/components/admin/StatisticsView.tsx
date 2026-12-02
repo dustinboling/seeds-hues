@@ -115,20 +115,20 @@ function PopularityTables({ data }: { data: PopularityData }) {
         <table className="admin-table">
           <thead>
             <tr>
-              <th scope="col">Rank</th>
+              <th scope="col" className="admin-table-num">Rank</th>
               <th scope="col">Variety</th>
-              <th scope="col">{data.valueLabel}</th>
+              <th scope="col" className="admin-table-num">{data.valueLabel}</th>
               <th scope="col">Movement</th>
             </tr>
           </thead>
           <tbody>
             {data.rows.map((r) => (
               <tr key={r.slug}>
-                <td>{r.rank}</td>
+                <td className="admin-table-num">{r.rank}</td>
                 <th scope="row">
                   {r.name} <span className="admin-muted">· {r.crop}</span>
                 </th>
-                <td>{r.value.toLocaleString("en-US")}</td>
+                <td className="admin-table-num">{r.value.toLocaleString("en-US")}</td>
                 <td>{r.movement?.text ?? "—"}</td>
               </tr>
             ))}
@@ -146,23 +146,23 @@ function PopularityTables({ data }: { data: PopularityData }) {
         <table className="admin-table">
           <thead>
             <tr>
-              <th scope="col">Rank</th>
+              <th scope="col" className="admin-table-num">Rank</th>
               <th scope="col">Variety</th>
-              <th scope="col">Waiting</th>
-              <th scope="col">Verified</th>
-              <th scope="col">Sellers</th>
+              <th scope="col" className="admin-table-num">Waiting</th>
+              <th scope="col" className="admin-table-num">Verified</th>
+              <th scope="col" className="admin-table-num">Sellers</th>
             </tr>
           </thead>
           <tbody>
             {data.rows.map((r) => (
               <tr key={r.slug}>
-                <td>{r.rank}</td>
+                <td className="admin-table-num">{r.rank}</td>
                 <th scope="row">
                   {r.name} <span className="admin-muted">· {r.crop}</span>
                 </th>
-                <td>{r.waiters}</td>
-                <td>{r.verified}</td>
-                <td>{r.sellers}</td>
+                <td className="admin-table-num">{r.waiters}</td>
+                <td className="admin-table-num">{r.verified}</td>
+                <td className="admin-table-num">{r.sellers}</td>
               </tr>
             ))}
           </tbody>
@@ -180,7 +180,7 @@ function PopularityTables({ data }: { data: PopularityData }) {
           <thead>
             <tr>
               <th scope="col">Search</th>
-              <th scope="col">Count</th>
+              <th scope="col" className="admin-table-num">Count</th>
               <th scope="col">Usually finds</th>
             </tr>
           </thead>
@@ -188,7 +188,7 @@ function PopularityTables({ data }: { data: PopularityData }) {
             {data.top.map((r) => (
               <tr key={r.term}>
                 <th scope="row">{r.term}</th>
-                <td>{r.count}</td>
+                <td className="admin-table-num">{r.count}</td>
                 <td>{r.finds ? r.finds.name : "—"}</td>
               </tr>
             ))}
@@ -205,14 +205,14 @@ function PopularityTables({ data }: { data: PopularityData }) {
             <thead>
               <tr>
                 <th scope="col">Search</th>
-                <th scope="col">Count</th>
+                <th scope="col" className="admin-table-num">Count</th>
               </tr>
             </thead>
             <tbody>
               {data.noResults.map((r) => (
                 <tr key={r.term}>
                   <th scope="row">{r.term}</th>
-                  <td>{r.count}</td>
+                  <td className="admin-table-num">{r.count}</td>
                 </tr>
               ))}
             </tbody>
@@ -244,7 +244,7 @@ export function StatisticsView({
   popularityError?: string | null;
 }) {
   return (
-    <div className="admin-stack">
+    <div className="admin-page-stack">
       <header className="admin-stack-sm">
         <h1 className="admin-title-lg">Statistics</h1>
         <div role="group" aria-label="Date range" className="admin-row">
