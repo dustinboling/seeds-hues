@@ -100,11 +100,12 @@ describe("admin sessions (fixture i)", () => {
     expect(data(requested.json)).toEqual({ delivery: "sent" });
     const verified = await post("/api/internal/admin/sign-in/verify", { email: "ruth@example.com", code: "222222" });
     expect(verified.status).toBe(200);
-    const setCookie = verified.headers.get("set-cookie") ?? "";
-    expect(setCookie).toContain("sf_admin_session=");
-    expect(setCookie).toContain("Path=/;");
-    expect(setCookie).toContain("Max-Age=604800");
-    const token = setCookie.split(";")[0]!;
+    const set = verified.headers.getSetCookie();
+    expect(set).toHaveLength(2);
+    expect(set).toContain("sf_admin_session=; Path=/admin; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
+    const session = set.find((h) => h.includes("Max-Age=604800"))!;
+    expect(session).toMatch(/^sf_admin_session=[^;]+; Path=\/; Max-Age=604800; HttpOnly; Secure; SameSite=Lax$/);
+    const token = session.split(";")[0]!;
     const me = await get("/api/internal/admin/me", token);
     expect(data(me.json)).toMatchObject({ signed_in: true, user: { role: "reviewer" } });
   });
@@ -135,7 +136,10 @@ describe("admin sessions (fixture i)", () => {
   it("sign-out revokes the session", async () => {
     const out = await post("/api/internal/admin/sign-out", {}, ADMIN);
     expect(out.status).toBe(200);
-    expect(out.headers.get("set-cookie") ?? "").toContain("Max-Age=0");
+    const outSet = out.headers.getSetCookie();
+    expect(outSet).toHaveLength(2);
+    expect(outSet).toContain("sf_admin_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
+    expect(outSet).toContain("sf_admin_session=; Path=/admin; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
     const me = await get("/api/internal/admin/me", ADMIN);
     expect(me.json.data).toEqual({ signed_in: false });
   });

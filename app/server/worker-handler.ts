@@ -230,7 +230,7 @@ function serviceFetchFor(apiBase: string): ServiceFetch {
       redirect: "manual",
     });
     const json = (await r.json().catch(() => ({}))) as Record<string, unknown>;
-    return { status: r.status, json, setCookie: r.headers.get("set-cookie") };
+    return { status: r.status, json, setCookies: r.headers.getSetCookie() };
   };
 }
 
@@ -414,7 +414,7 @@ export async function handleWorkerRequest(request: Request, deps: WorkerDeps): P
         return respond(
           pathname,
           303,
-          { ...ADMIN_NO_STORE, Location: result.location, ...(result.setCookie ? { "Set-Cookie": result.setCookie } : {}) },
+          { ...ADMIN_NO_STORE, Location: result.location, ...(result.setCookies?.length ? { "Set-Cookie": result.setCookies } : {}) },
           null,
           { method, preview },
         );
@@ -423,7 +423,7 @@ export async function handleWorkerRequest(request: Request, deps: WorkerDeps): P
         return respond(
           pathname,
           result.status,
-          { ...ADMIN_NO_STORE, "Content-Type": "application/json; charset=utf-8", ...(result.setCookie ? { "Set-Cookie": result.setCookie } : {}) },
+          { ...ADMIN_NO_STORE, "Content-Type": "application/json; charset=utf-8", ...(result.setCookies?.length ? { "Set-Cookie": result.setCookies } : {}) },
           jsonBody(result.body),
           { method, preview },
         );

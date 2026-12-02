@@ -37,7 +37,10 @@ function adminSessionCookie(token: string): string {
 
 const clearAdminSessionCookie = `${ADMIN_SESSION_COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
 
-export type AdminSendJson = (status: number, body: unknown, headers?: Record<string, string>) => void;
+/** Legacy-scope clear (v2's clearLegacyAdminSessionCookie, verbatim): drops the pre-fix Path=/admin cookie. */
+const clearLegacyAdminSessionCookie = `${ADMIN_SESSION_COOKIE}=; Path=/admin; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
+
+export type AdminSendJson = (status: number, body: unknown, headers?: Record<string, string | string[]>) => void;
 
 function ok(data: unknown) {
   return { data, meta: { generated_at: GENERATED_AT } };
@@ -1089,14 +1092,14 @@ export function routeAdminPost(
       createdAt: new Date(created).toISOString(),
       expiresAt: new Date(created + 7 * 86_400_000).toISOString(),
     });
-    send(200, ok({ name: account.name, email: account.email, role: account.role }), { "Set-Cookie": adminSessionCookie(token) });
+    send(200, ok({ name: account.name, email: account.email, role: account.role }), { "Set-Cookie": [adminSessionCookie(token), clearLegacyAdminSessionCookie] });
     return true;
   }
 
   if (path === "/api/internal/admin/sign-out") {
     const token = cookieOf(req, ADMIN_SESSION_COOKIE);
     if (token) state.admin.sessions = state.admin.sessions.filter((s) => s.token !== token);
-    send(200, ok({ signed_out: true }), { "Set-Cookie": clearAdminSessionCookie });
+    send(200, ok({ signed_out: true }), { "Set-Cookie": [clearAdminSessionCookie, clearLegacyAdminSessionCookie] });
     return true;
   }
 
