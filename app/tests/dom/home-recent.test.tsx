@@ -17,7 +17,7 @@ import { createDataCache } from "../../src/data/cache";
 import type { ApiRecentItem } from "../../src/data/types";
 import { resolveHomeBrowse } from "../../src/server/browse-route";
 import type { Data } from "../../pages/index/+data";
-import { HOME_COUNTS_FIXTURE, createHomeFakeApi } from "../unit/home-fixtures";
+import { createHomeFakeApi } from "../unit/home-fixtures";
 
 let mockHomeData: Data | null = null;
 
