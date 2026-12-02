@@ -145,36 +145,65 @@ proofs against D1 + the live backend are in PROGRAM.md, 2026-11-25):
 
 ## Phase D — Step 3: the switch + day-0
 
-- [ ] Freeze note: catalog writes (scout, ingest, admin) continue
+- [x] Freeze note: catalog writes (scout, ingest, admin) continue
       against the unchanged backend throughout; no data freeze is
       needed. Record the switch timestamp (PT + UTC) in PROGRAM.md +
       SEASON-FILTER-REPORT.md the same hour.
-- [ ] **Atomic switch** of the `seeds-hues` Worker to the Vike app per
+      **DONE 2026-12-02: switch 07:31 PST / 15:31 UTC; recorded same hour.**
+- [x] **Atomic switch** of the `seeds-hues` Worker to the Vike app per
       the ARCHITECTURE-BRIEF cutover sequence (@cloudflare/vite-plugin
       + Workers Static Assets; one Worker, whole property — never
       page-by-page). Record the new Worker version id.
-- [ ] **Day-0 crawl of the LIVE new site** vs the Phase A baseline:
+      **DONE 2026-12-02: deployed `seeds-hues-app` with PR #91's committed
+      production config; new version d7097370-acb3-403f-83b3-19ff178e9968;
+      the custom domain moved whole-property at 15:31 UTC. (The switch
+      was executed as the new service claiming the domain, per PR #91's
+      architecture — v2 keeps og.seeds.hues.flowers as the API origin
+      and safety copy.) SEEDS_REVALIDATE_SECRET was set on the app and
+      aligned as v2's REVALIDATE_TOKEN immediately before the switch
+      (401/400 proofs; value never recorded).**
+- [x] **Day-0 crawl of the LIVE new site** vs the Phase A baseline:
       full-sitemap crawl — status / canonical / title / JSON-LD per
       URL; tally stated as URLs / exact matches / mismatches with
       dispositions. Redirect uniformity asserted: 301, one hop,
       everywhere (no 308 mixture).
-- [ ] **Robots diff** against the pre-change file: any unlisted
+      **DONE 2026-12-02: 1,190/1,190 baseline URLs dispositioned exact —
+      1,151 in the new segmented sitemap exact on all four fields (zero
+      non-200, zero redirects, zero X-Robots-Tag) + 39 pagination URLs
+      exact as an addendum (absent from the segmented sitemaps by
+      design; pages unchanged). /add-your-farm newly listed, 200.
+      Artifacts: hidden_files/slice9/day0-crawl.json.**
+- [x] **Robots diff** against the pre-change file: any unlisted
       difference is a STOP (rehearsed-clean delta = exactly the 3
       sanctioned parameter disallows).
-- [ ] **Spot checks:** one variety with sellers; one zero-seller
+      **DONE 2026-12-02: diff = exactly the 3 sanctioned disallows
+      (sort / limit / session), nothing else.**
+- [x] **Spot checks:** one variety with sellers; one zero-seller
       variety; one shop; one crop hub; one state page 2; admin sign-in
       (full flow if the Phase C session is live). URL Inspection
       spot-checks in Console (variety with sellers, zero-seller
       variety, one seller, one crop hub — confirm Google renders the
       SSR content).
+      **DONE 2026-12-02 (HTTP legs): variety with sellers 200, zero-seller
+      variety 200, shop 200, crop hub 200, /state/oregon?page=2 true-404
+      exactly as v2 answers it, /admin 303 to the sign-in gate. Two
+      sub-legs ride the named owed legs: the admin sign-in FULL FLOW is
+      Hue's C3 remainder on the real domain, and the URL Inspection
+      spot-checks ride the Search Console leg below.**
 - [ ] **Sitemap resubmission** in Search Console via the browser route:
       submit the new segmented sitemap index
       (https://seeds.hues.flowers/sitemap.xml) to the hues.flowers
       Domain property; record status + discovered counts.
-- [ ] **Dates recorded at switch time:** day-7 alarm check date
+      **OWED LEG (recorded at switch time 2026-12-02): browser route under
+      Dustin's sign-in — Hue/Dustin. Not attempted by the flip
+      coordinator (no browser). The live sitemap index answers 200 with
+      1,152 URLs across 7 segments.**
+- [x] **Dates recorded at switch time:** day-7 alarm check date
       (switch + 7) and day-28 sign-off date (switch + 28), named in the
       project records with an owner (the coordinator on duty reports to
       Hue; Hue reports to Dustin).
+      **DONE 2026-12-02: day-7 alarm 2026-12-09; day-28 sign-off
+      2026-12-30 — recorded in PROGRAM.md + SEASON-FILTER-REPORT.md.**
 
 ## Phase E — Days 1–7 watch + rollback triggers
 
