@@ -7,11 +7,11 @@
  * fails on any tree where the surface does not exist (it failed on both
  * prior PRs' trees by construction: no routes, no files, no markers).
  */
-import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { LastmodCache, SyncSnapshotData } from "../../src/data/types";
+import { runProductionBuild } from "./run-build";
 
 const APP_ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const DIST = `${APP_ROOT}/dist/client`;
@@ -78,20 +78,7 @@ let varietiesTotal = 0;
 let sellersTotal = 0;
 
 beforeAll(async () => {
-  try {
-    execFileSync("npm", ["run", "build"], {
-      cwd: APP_ROOT,
-      stdio: "pipe",
-      timeout: 280_000,
-      env: { ...process.env, NODE_ENV: "production", FORCE_COLOR: "0" },
-    });
-  } catch (error) {
-    const failed = error as { stdout?: Buffer; stderr?: Buffer };
-    const output = [failed.stdout?.toString(), failed.stderr?.toString()]
-      .filter((part) => part && part.length > 0)
-      .join("\n");
-    throw new Error(`npm run build failed:\n${output || String(error)}`);
-  }
+  runProductionBuild({ appRoot: APP_ROOT });
   const [snap, sitemapIndex, crops, openapi, recent, varieties, sellers, coverage] = await Promise.all([
     getJson<SyncSnapshotData>(`${API}/sync/snapshot`),
     Promise.all(LIVE_SITEMAP_SEGMENTS.map((seg) => getText(`${SITE}/${seg}`))).then((parts) => parts.join("\n")),
@@ -128,7 +115,8 @@ beforeAll(async () => {
   coverageWithSellers = coverage.data.reduce((n, c) => n + c.varieties_with_sellers, 0);
   varietiesTotal = varieties.meta.total ?? 0;
   sellersTotal = sellers.meta.total ?? 0;
-}, 290_000);
+  // Must clear the 480s build budget above plus the live reads.
+}, 500_000);
 
 describe("Slice 2 built surface", () => {
   describe("static set (deliverable 1)", () => {
