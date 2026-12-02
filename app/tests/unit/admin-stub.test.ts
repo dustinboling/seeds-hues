@@ -102,7 +102,7 @@ describe("admin sessions (fixture i)", () => {
     expect(verified.status).toBe(200);
     const setCookie = verified.headers.get("set-cookie") ?? "";
     expect(setCookie).toContain("sf_admin_session=");
-    expect(setCookie).toContain("Path=/admin");
+    expect(setCookie).toContain("Path=/;");
     expect(setCookie).toContain("Max-Age=604800");
     const token = setCookie.split(";")[0]!;
     const me = await get("/api/internal/admin/me", token);

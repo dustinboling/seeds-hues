@@ -72,6 +72,7 @@ export function HubView({
   decisions,
   wanted,
   snapshot,
+  loaded,
 }: {
   viewer?: { name: string; role: string };
   cards: HubQueueCard[];
@@ -79,6 +80,12 @@ export function HubView({
   decisions: { text: string; at: string }[];
   wanted: { slug: string; name: string; waiters: number }[];
   snapshot: { cards: HubSnapshotCard[] };
+  /**
+   * False while the /home read is still pending (the SSR frame): section
+   * headings render, but the zero-state lines stay hidden — they may
+   * appear ONLY after a successful read that actually returned zero/empty.
+   */
+  loaded?: boolean;
 }) {
   const now = new Date();
   return (
@@ -102,7 +109,7 @@ export function HubView({
             <QueueCard key={c.key} name={c.name} description={c.description} count={c.count} oldest={oldestLine(c.oldest, now)} href={c.href} />
           ))}
         </div>
-        {totalWaiting === 0 ? <p className="admin-prose">Nothing waiting. The directory is up to date.</p> : null}
+        {loaded !== false && totalWaiting === 0 ? <p className="admin-prose">Nothing waiting. The directory is up to date.</p> : null}
       </section>
 
       <section aria-labelledby="admin-site-doing">
@@ -120,7 +127,9 @@ export function HubView({
             Most wanted
           </h2>
           {wanted.length === 0 ? (
-            <p className="admin-prose-muted">No one is waiting on a variety yet.</p>
+            loaded !== false ? (
+              <p className="admin-prose-muted">No one is waiting on a variety yet.</p>
+            ) : null
           ) : (
             <ol className="admin-ranked-list">
               {wanted.map((v, i) => (
@@ -141,7 +150,9 @@ export function HubView({
             Recent decisions
           </h2>
           {decisions.length === 0 ? (
-            <p className="admin-prose-muted">Decisions your team makes will appear here.</p>
+            loaded !== false ? (
+              <p className="admin-prose-muted">Decisions your team makes will appear here.</p>
+            ) : null
           ) : (
             <ol className="admin-plain-list">
               {decisions.map((d, i) => (

@@ -6,33 +6,23 @@ import { AdminShell } from "../../../src/components/admin/AdminShell";
 import { StatisticsView, type PopularityData } from "../../../src/components/admin/StatisticsView";
 import type { HubSnapshotCard } from "../../../src/components/admin/HubView";
 import { getAdmin } from "../../../src/components/admin/api";
-import { NO_CLICKS_LINE, NO_VIEWS_LINE, type StatRange, type StatSignal } from "../../../src/lib/admin/statistics";
+import { type StatRange, type StatSignal } from "../../../src/lib/admin/statistics";
 import type { Data } from "./+data";
 
-function emptyPopularity(signal: StatSignal): PopularityData {
-  if (signal === "waitlist") return { signal: "waitlist", rows: [], shown: 0, total: 0, caption: "The current waiting list — it doesn’t change with the date range.", error: false };
-  if (signal === "searches") return { signal: "searches", top: [], topShown: 0, topTotal: 0, noResults: [], noResultsShown: 0, noResultsTotal: 0, caption: "", error: false };
-  return {
-    signal,
-    title: signal === "clicks" ? "Most clicked varieties" : "Most viewed varieties",
-    valueLabel: signal === "clicks" ? "Clicks" : "Views",
-    rows: [],
-    shown: 0,
-    total: 0,
-    thin: false,
-    thinLine: null,
-    emptyLine: signal === "clicks" ? NO_CLICKS_LINE : NO_VIEWS_LINE,
-    soldOutLine: null,
-    caption: "",
-    error: false,
-  };
+interface OverviewData {
+  period: { words: string; caption: string };
+  cards: HubSnapshotCard[];
 }
 
 export default function Page() {
   const { viewer, range, signal, show } = useData<Data>();
-  const [cards, setCards] = useState<HubSnapshotCard[]>([]);
-  const [period, setPeriod] = useState({ words: "", caption: "" });
-  const [popularity, setPopularity] = useState<PopularityData>(() => emptyPopularity(signal));
+  // Null until each read succeeds: the cards and the popularity tables
+  // render ONLY after a successful read — a failed read renders the error
+  // state in place of its region, never an empty table's empty line.
+  const [overview, setOverview] = useState<OverviewData | null>(null);
+  const [overviewError, setOverviewError] = useState<string | null>(null);
+  const [popularity, setPopularity] = useState<PopularityData | null>(null);
+  const [popularityError, setPopularityError] = useState<string | null>(null);
   const [reviewTotal, setReviewTotal] = useState(0);
 
   useEffect(() => {
@@ -44,14 +34,23 @@ export default function Page() {
     void getAdmin<{ totalWaiting: number }>("/api/internal/admin/home").then((res) => {
       if (live && res.ok) setReviewTotal(res.data.totalWaiting);
     });
-    void getAdmin<{ period: { words: string; caption: string }; cards: HubSnapshotCard[] }>(`/api/internal/admin/statistics/overview?range=${encodeURIComponent(r)}`).then((res) => {
-      if (live && res.ok) {
-        setPeriod(res.data.period);
-        setCards(res.data.cards);
+    void getAdmin<OverviewData>(`/api/internal/admin/statistics/overview?range=${encodeURIComponent(r)}`).then((res) => {
+      if (!live) return;
+      if (res.ok) {
+        setOverview(res.data);
+        setOverviewError(null);
+      } else {
+        setOverviewError(res.message);
       }
     });
     void getAdmin<PopularityData>(`/api/internal/admin/statistics/popularity?range=${encodeURIComponent(r)}&signal=${encodeURIComponent(s)}&show=${encodeURIComponent(sh)}`).then((res) => {
-      if (live && res.ok) setPopularity(res.data);
+      if (!live) return;
+      if (res.ok) {
+        setPopularity(res.data);
+        setPopularityError(null);
+      } else {
+        setPopularityError(res.message);
+      }
     });
     return () => {
       live = false;
@@ -72,7 +71,16 @@ export default function Page() {
   }
   return (
     <AdminShell viewer={viewer} section="statistics" reviewTotal={reviewTotal}>
-      <StatisticsView range={range} signal={signal} show={show} period={period} cards={cards} popularity={popularity} />
+      <StatisticsView
+        range={range}
+        signal={signal}
+        show={show}
+        period={overview?.period ?? { words: "", caption: "" }}
+        cards={overview?.cards ?? null}
+        cardsError={overviewError}
+        popularity={popularity}
+        popularityError={popularityError}
+      />
     </AdminShell>
   );
 }

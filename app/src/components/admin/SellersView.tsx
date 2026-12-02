@@ -1,7 +1,7 @@
 import { formatAdminDateTime } from "../../lib/admin/auth";
 import { isPubliclyListed, platformLabel, roleLabel, shipsToWords, statusWordFor, type SellerStatusLine } from "../../lib/admin/sellers";
 import { useAdminViewport } from "./viewport";
-import { StatusBanner } from "./Banner";
+import { ErrorCard, StatusBanner, adminRetryHref } from "./Banner";
 import { ClassifyButton, DeactivateButton, EditSellerButton, NoteComposer, ReactivateForm, RemoveSellerButton, type SellerEditDefaults } from "./SellerForms";
 
 /**
@@ -58,6 +58,7 @@ export function SellersView({
   total,
   selected,
   detail,
+  detailError,
   role,
   status,
   onDone,
@@ -66,6 +67,7 @@ export function SellersView({
   total: number;
   selected: string | null;
   detail: SellerDetailData | null;
+  detailError?: string | null;
   role: string;
   status?: SellerStatusLine | null;
   onDone?: (r: { redirect: string }) => void;
@@ -108,10 +110,14 @@ export function SellersView({
           <section aria-label="Seller detail" id="detail" className="admin-detail-pane">
             {status ? <StatusBanner status={status} /> : null}
             {!detail ? (
-              <div className="card admin-panel-card">
-                <div aria-hidden="true" className="divider-stem" />
-                <p className="admin-prose-lg">{rows.length === 0 ? "No sellers in the directory yet." : "Select a seller to inspect them."}</p>
-              </div>
+              detailError ? (
+                <ErrorCard label="Details" message={detailError} retryHref={adminRetryHref("/admin/sellers")} />
+              ) : (
+                <div className="card admin-panel-card">
+                  <div aria-hidden="true" className="divider-stem" />
+                  <p className="admin-prose-lg">{rows.length === 0 ? "No sellers in the directory yet." : "Select a seller to inspect them."}</p>
+                </div>
+              )
             ) : (
               <div className="admin-stack">
                 {detail.status === "inactive" ? (

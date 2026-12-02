@@ -1,4 +1,5 @@
 import { NO_FRUITLESS_LINE, NO_RESULTS_LINE, RANGE_LABELS, SIGNAL_LABELS, statisticsHref, type StatRange, type StatSignal } from "../../lib/admin/statistics";
+import { ErrorCard, adminRetryHref } from "./Banner";
 import type { HubSnapshotCard } from "./HubView";
 
 /**
@@ -229,14 +230,18 @@ export function StatisticsView({
   show,
   period,
   cards,
+  cardsError,
   popularity,
+  popularityError,
 }: {
   range: StatRange;
   signal: StatSignal;
   show: number;
   period: { words: string; caption: string };
-  cards: HubSnapshotCard[];
-  popularity: PopularityData;
+  cards: HubSnapshotCard[] | null;
+  cardsError?: string | null;
+  popularity: PopularityData | null;
+  popularityError?: string | null;
 }) {
   return (
     <div className="admin-stack">
@@ -252,9 +257,11 @@ export function StatisticsView({
         <p className="admin-muted-line">{period.words}</p>
       </header>
       <div className="admin-stat-grid">
-        {cards.map((card) => (
-          <SiteStatCard key={card.key} card={card} />
-        ))}
+        {cardsError ? (
+          <ErrorCard label="Statistics" message={cardsError} retryHref={adminRetryHref("/admin/statistics")} />
+        ) : cards === null ? null : (
+          cards.map((card) => <SiteStatCard key={card.key} card={card} />)
+        )}
       </div>
       <section aria-labelledby="popularity-heading">
         <h2 id="popularity-heading" className="admin-heading">
@@ -268,7 +275,11 @@ export function StatisticsView({
           ))}
         </div>
         <div className="admin-section-body">
-          <PopularityTables data={popularity} />
+          {popularityError ? (
+            <ErrorCard label="Statistics" message={popularityError} retryHref={adminRetryHref("/admin/statistics")} />
+          ) : popularity === null ? null : (
+            <PopularityTables data={popularity} />
+          )}
         </div>
       </section>
     </div>
