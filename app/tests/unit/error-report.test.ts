@@ -85,7 +85,12 @@ describe("buildErrorReport", () => {
       { name: "Error", message: "charged $4.95 to 503-555-0114", stack: "priceCents=350" },
       { url: "/seller/x", extra: { price: 1, session: "abc" } },
     );
-    const blob = JSON.stringify(report);
+    // Exclude the wall-clock timestamp from the blob: its millisecond field
+    // can collide with forbidden substrings (e.g. ".350Z" vs "350"),
+    // defeating assertions that must prove redaction, not clock luck.
+    const { timestamp: _timestamp, ...rest } = report;
+    void _timestamp;
+    const blob = JSON.stringify(rest);
     expect(blob).not.toMatch(/\$\d/);
     expect(blob).not.toContain("503-555-0114");
     expect(blob).not.toContain("350");
