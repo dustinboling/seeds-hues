@@ -352,7 +352,7 @@ describe("sign-in drive (email → code → session, stub-backed)", () => {
     expect(verified.headers.get("location")).toBe("/admin");
     const setCookie = verified.headers.get("set-cookie") ?? "";
     expect(setCookie).toContain("sf_admin_session=");
-    expect(setCookie).toContain("Path=/admin");
+    expect(setCookie).toContain("Path=/;");
     expect(setCookie).toContain("Max-Age=604800");
 
     const hub = await getJar("/admin", jar);
@@ -393,6 +393,72 @@ describe("sign-in drive (email → code → session, stub-backed)", () => {
     const wrong = await postJson("/admin/sign-in/verify", { email: "dustin@hues.flowers", code: "000000", next: "/admin" });
     expect(wrong.status).toBe(400);
     expect(jsonOf(wrong)).toMatchObject({ ok: false });
+  });
+});
+
+describe("session cookie path: the /admin → /api/internal/admin/* hop (RFC 6265 jar)", () => {
+  /**
+   * The 2026-12-02 empty-queue defect's original seam: the session cookie's
+   * Path scope must reach the API reads the page containers drive, or every
+   * admin read 401s behind an all-clear. This jar honors Path exactly like
+   * a browser (RFC 6265 §5.1.4): against the pre-fix Path=/admin
+   * composition it withholds the cookie from /api/internal/admin/home and
+   * this test fails; with the fixed Path=/ composition the cookie is
+   * presented and real (non-zero) totals come back.
+   */
+  class PathJar {
+    private cookies: { name: string; value: string; path: string }[] = [];
+    store(res: Response): void {
+      for (const line of res.headers.getSetCookie()) {
+        const parts = line.split(";");
+        const pair = parts[0] ?? "";
+        const eq = pair.indexOf("=");
+        if (eq <= 0) continue;
+        const name = pair.slice(0, eq).trim();
+        const value = pair.slice(eq + 1).trim();
+        let path = "/";
+        for (const attr of parts.slice(1)) {
+          const kv = attr.trim().split("=");
+          if ((kv[0] ?? "").toLowerCase() === "path") path = kv.slice(1).join("=").trim() || "/";
+        }
+        this.cookies = this.cookies.filter((c) => c.name !== name);
+        if (value) this.cookies.push({ name, value, path });
+      }
+    }
+    headerFor(pathname: string): string | undefined {
+      const match = this.cookies.filter((c) => pathname === c.path || (pathname.startsWith(c.path) && (c.path.endsWith("/") || pathname[c.path.length] === "/")));
+      return match.length > 0 ? match.map((c) => `${c.name}=${c.value}`).join("; ") : undefined;
+    }
+  }
+
+  it("sign in through the app's verify handler, then the /home read presents the cookie and returns real totals", async () => {
+    const jar = new PathJar();
+    const requested = await fetch(`${BASE}/admin/sign-in/request`, {
+      method: "POST",
+      redirect: "manual",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ email: "ruth@example.com", next: "/admin" }),
+    });
+    expect(requested.status).toBe(200);
+    jar.store(requested);
+    const verified = await fetch(`${BASE}/admin/sign-in/verify`, {
+      method: "POST",
+      redirect: "manual",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ email: "ruth@example.com", code: "222222", next: "/admin" }),
+    });
+    expect(verified.status).toBe(200);
+    jar.store(verified);
+    const setCookie = verified.headers.get("set-cookie") ?? "";
+    expect(setCookie).toContain("sf_admin_session=");
+    expect(setCookie).toContain("Path=/;");
+    const cookie = jar.headerFor("/api/internal/admin/home");
+    expect(cookie, "the jar presents the session cookie to the API read").toContain("sf_admin_session=");
+    const home = await fetch(`${BASE}/api/internal/admin/home`, { headers: { Cookie: cookie ?? "" } });
+    expect(home.status).toBe(200);
+    const body = ((await home.json()) as { data: { totalWaiting: number; cards: unknown[] } }).data;
+    expect(body.cards.length).toBeGreaterThan(0);
+    expect(body.totalWaiting).toBeGreaterThan(0);
   });
 });
 

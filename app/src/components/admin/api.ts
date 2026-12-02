@@ -30,9 +30,14 @@ export type AdminGetResult<T> = { ok: true; data: T } | { ok: false; status: num
 export async function getAdmin<T = Record<string, unknown>>(path: string): Promise<AdminGetResult<T>> {
   try {
     const res = await fetch(path, { credentials: "same-origin", headers: { Accept: "application/json" }, cache: "no-store" });
-    const json = (await res.json().catch(() => ({}))) as { data?: T; code?: string; detail?: string };
-    if (res.ok) return { ok: true, data: json.data as T };
-    return { ok: false, status: res.status, code: json.code ?? "error", message: json.detail ?? `Something went wrong (${res.status}).` };
+    const json = (await res.json().catch(() => ({}))) as { data?: T; code?: string; detail?: string } | null;
+    if (!res.ok) return { ok: false, status: res.status, code: json?.code ?? "error", message: json?.detail ?? `Something went wrong (${res.status}).` };
+    // ok demands the {data} envelope: the value may be an object, an array,
+    // or null per the endpoint's contract, but the property must be present.
+    // An envelope-less 200 is a loud bad_response, never { ok: true, data:
+    // undefined } poisoning downstream state into an all-clear.
+    if (json !== null && typeof json === "object" && "data" in json) return { ok: true, data: json.data as T };
+    return { ok: false, status: res.status, code: "bad_response", message: "The directory didn’t answer properly. Try again." };
   } catch {
     return { ok: false, status: 0, code: "network", message: "Could not reach Seed Directory. Check your connection and try again." };
   }

@@ -3,15 +3,21 @@ import { useData } from "vike-react/useData";
 import "../../../src/components/admin/admin.css";
 import "../../../src/forms.css";
 import { AdminShell } from "../../../src/components/admin/AdminShell";
+import { ErrorCard, adminRetryHref } from "../../../src/components/admin/Banner";
 import { SellersView, type SellerDetailData, type SellerRow } from "../../../src/components/admin/SellersView";
 import { getAdmin } from "../../../src/components/admin/api";
 import type { Data } from "./+data";
 
 export default function Page() {
   const { viewer, selected } = useData<Data>();
-  const [rows, setRows] = useState<SellerRow[]>([]);
+  // Null until the list read succeeds: the list renders ONLY after a
+  // successful read — a failed read renders the error state, never an
+  // empty list. A failed detail read shows in the pane, not a blank pane.
+  const [rows, setRows] = useState<SellerRow[] | null>(null);
   const [total, setTotal] = useState(0);
+  const [rowsError, setRowsError] = useState<string | null>(null);
   const [detail, setDetail] = useState<SellerDetailData | null>(null);
+  const [detailError, setDetailError] = useState<string | null>(null);
   const [reviewTotal, setReviewTotal] = useState(0);
 
   useEffect(() => {
@@ -21,15 +27,25 @@ export default function Page() {
       if (live && r.ok) setReviewTotal(r.data.totalWaiting);
     });
     void getAdmin<{ rows: SellerRow[]; total: number }>(`/api/internal/admin/sellers?${params.toString()}`).then((r) => {
-      if (live && r.ok) {
+      if (!live) return;
+      if (r.ok) {
         setRows(r.data.rows);
         setTotal(r.data.total);
+        setRowsError(null);
+      } else {
+        setRowsError(r.message);
       }
     });
     const slug = params.get("seller");
     if (slug) {
       void getAdmin<SellerDetailData>(`/api/internal/admin/sellers/${encodeURIComponent(slug)}`).then((r) => {
-        if (live && r.ok) setDetail(r.data);
+        if (!live) return;
+        if (r.ok) {
+          setDetail(r.data);
+          setDetailError(null);
+        } else {
+          setDetailError(r.message);
+        }
       });
     }
     return () => {
@@ -51,16 +67,21 @@ export default function Page() {
   }
   return (
     <AdminShell viewer={viewer} section="sellers" reviewTotal={reviewTotal}>
-      <SellersView
-        rows={rows}
-        total={total}
-        selected={selected}
-        detail={detail}
-        role={viewer.role}
-        onDone={(r) => {
-          window.location.href = r.redirect;
-        }}
-      />
+      {rowsError ? (
+        <ErrorCard label="Sellers" message={rowsError} retryHref={adminRetryHref("/admin/sellers")} />
+      ) : rows === null ? null : (
+        <SellersView
+          rows={rows}
+          total={total}
+          selected={selected}
+          detail={detail}
+          detailError={detailError}
+          role={viewer.role}
+          onDone={(r) => {
+            window.location.href = r.redirect;
+          }}
+        />
+      )}
     </AdminShell>
   );
 }

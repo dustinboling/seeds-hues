@@ -32,10 +32,10 @@ export const ADMIN_SESSION_COOKIE = "sf_admin_session";
 const ADMIN_SESSION_MAX_AGE = 7 * 86_400;
 
 function adminSessionCookie(token: string): string {
-  return `${ADMIN_SESSION_COOKIE}=${token}; Path=/admin; Max-Age=${ADMIN_SESSION_MAX_AGE}; HttpOnly; Secure; SameSite=Lax`;
+  return `${ADMIN_SESSION_COOKIE}=${token}; Path=/; Max-Age=${ADMIN_SESSION_MAX_AGE}; HttpOnly; Secure; SameSite=Lax`;
 }
 
-const clearAdminSessionCookie = `${ADMIN_SESSION_COOKIE}=; Path=/admin; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
+const clearAdminSessionCookie = `${ADMIN_SESSION_COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
 
 export type AdminSendJson = (status: number, body: unknown, headers?: Record<string, string>) => void;
 

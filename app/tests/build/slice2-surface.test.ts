@@ -48,6 +48,24 @@ async function getJson<T>(url: string): Promise<T> {
   return (await res.json()) as T;
 }
 
+/**
+ * Live /sitemap.xml is now a segmented index (seven segments); expand it so
+ * slugsOf() sees the same URL set the single-file sitemap used to carry.
+ * A single-file urlset passes through unchanged.
+ */
+async function expandLiveSitemap(indexXml: string): Promise<string> {
+  if (!indexXml.includes("<sitemapindex")) return indexXml;
+  const locs = [...indexXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]!);
+  const segments = await Promise.all(
+    locs.map(async (url) => {
+      const res = await fetch(url, { headers: { "User-Agent": "seeds-hues-app-tests/0.1" } });
+      if (!res.ok) throw new Error(`GET ${url} -> HTTP ${res.status}`);
+      return res.text();
+    }),
+  );
+  return segments.join("\n");
+}
+
 // Live-data reads, fetched once and shared by the live-equality assertions.
 let snapshot: SyncSnapshotData;
 let liveSitemap: string;
@@ -88,7 +106,7 @@ beforeAll(async () => {
     getJson<{ data: { varieties_with_sellers: number }[] }>(`${API}/coverage`),
   ]);
   snapshot = snap;
-  liveSitemap = sitemapText;
+  liveSitemap = await expandLiveSitemap(sitemapText);
   cropsTotal = crops.meta.total ?? crops.data.length;
   firstCrops = crops.data.slice(0, 3);
   openapiPaths = Object.keys(openapi.paths);
