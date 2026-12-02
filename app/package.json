@@ -13,6 +13,7 @@
     "build:server": "node scripts/build-server.mjs",
     "build:worker": "vite build --config vite.worker.config.ts && SW_CLIENT_DIR=dist-worker/client node scripts/build-sw.mjs",
     "deploy:preview": "wrangler deploy -c wrangler.preview.jsonc",
+    "deploy:production": "wrangler deploy -c wrangler.production.jsonc",
     "serve": "node dist-server/serve.mjs",
     "postbuild": "node scripts/assert-pwa.mjs",
     "preview": "vike preview",
