@@ -1,7 +1,7 @@
 import { aliasLabel, type VarietyStatusLine } from "../../lib/admin/varieties";
 import { formatAdminDate } from "../../lib/admin/auth";
 import { useAdminViewport } from "./viewport";
-import { StatusBanner } from "./Banner";
+import { ErrorCard, StatusBanner, adminRetryHref } from "./Banner";
 import { AliasAddForm, VarietyRemoveForm } from "./VarietyForms";
 
 /**
@@ -39,6 +39,7 @@ export function VarietiesView({
   total,
   selected,
   detail,
+  detailError,
   role,
   status,
   onDone,
@@ -47,6 +48,7 @@ export function VarietiesView({
   total: number;
   selected: string | null;
   detail: VarietyDetailData | null;
+  detailError?: string | null;
   role: string;
   status?: VarietyStatusLine | null;
   onDone?: (r: { redirect: string }) => void;
@@ -94,10 +96,14 @@ export function VarietiesView({
           <section aria-label="Variety detail" id="detail" className="admin-detail-pane">
             {status ? <StatusBanner status={status} /> : null}
             {!detail ? (
-              <div className="card admin-panel-card">
-                <div aria-hidden="true" className="divider-stem" />
-                <p className="admin-prose-lg">{rows.length === 0 ? "No varieties match these filters." : "Select a variety to inspect it."}</p>
-              </div>
+              detailError ? (
+                <ErrorCard label="Details" message={detailError} retryHref={adminRetryHref("/admin/varieties")} />
+              ) : (
+                <div className="card admin-panel-card">
+                  <div aria-hidden="true" className="divider-stem" />
+                  <p className="admin-prose-lg">{rows.length === 0 ? "No varieties match these filters." : "Select a variety to inspect it."}</p>
+                </div>
+              )
             ) : (
               <div className="admin-stack">
                 <header className="admin-stack-sm">

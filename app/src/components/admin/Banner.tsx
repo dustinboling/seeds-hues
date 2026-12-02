@@ -20,11 +20,22 @@ export function RoleChip({ role }: { role: string }) {
   return <span className="admin-role-chip">{label}</span>;
 }
 
-export function ErrorCard({ label, retryHref }: { label: string; retryHref: string }) {
+/**
+ * Reload target for the error card's retry link: the current admin URL
+ * (query intact — a queue or selection survives the retry), falling back
+ * to the section root during the server render. The error branch only
+ * ever renders client-side, after a failed read.
+ */
+export function adminRetryHref(fallback: string): string {
+  if (typeof window === "undefined") return fallback;
+  return `${window.location.pathname}${window.location.search}`;
+}
+
+export function ErrorCard({ label, message, retryHref }: { label: string; message?: string | null; retryHref: string }) {
   return (
     <div role="alert" className="admin-error-card">
       <p className="admin-error-title">{label} didn’t load.</p>
-      <p className="admin-error-body">Check your connection and try again.</p>
+      <p className="admin-error-body">{message ?? "Check your connection and try again."}</p>
       <p className="admin-error-retry">
         <a href={retryHref} className="btn btn-secondary">
           Retry

@@ -1,6 +1,6 @@
 import { accountStatusWord, currentRoleWords, type AccountStatusLine } from "../../lib/admin/accounts";
 import { useAdminViewport } from "./viewport";
-import { StatusBanner } from "./Banner";
+import { ErrorCard, StatusBanner, adminRetryHref } from "./Banner";
 import { NoAccess } from "./NoAccess";
 import { FarmOwnerForm, RoleButton } from "./AccountForms";
 
@@ -38,6 +38,7 @@ export function AccountsView({
   total,
   selected,
   detail,
+  detailError,
   role,
   selfId,
   sellerOptions,
@@ -48,6 +49,7 @@ export function AccountsView({
   total: number;
   selected: number | null;
   detail: AccountDetailData | null;
+  detailError?: string | null;
   role: string;
   selfId?: number;
   sellerOptions?: { slug: string; name: string; location: string | null }[];
@@ -88,10 +90,14 @@ export function AccountsView({
           <section aria-label="Account detail" id="detail" className="admin-detail-pane">
             {status ? <StatusBanner status={status} /> : null}
             {!detail ? (
-              <div className="card admin-panel-card">
-                <div aria-hidden="true" className="divider-stem" />
-                <p className="admin-prose-lg">{rows.length === 0 ? "No accounts match these filters." : "Select an account to inspect it."}</p>
-              </div>
+              detailError ? (
+                <ErrorCard label="Details" message={detailError} retryHref={adminRetryHref("/admin/accounts")} />
+              ) : (
+                <div className="card admin-panel-card">
+                  <div aria-hidden="true" className="divider-stem" />
+                  <p className="admin-prose-lg">{rows.length === 0 ? "No accounts match these filters." : "Select an account to inspect it."}</p>
+                </div>
+              )
             ) : (
               <div className="admin-stack">
                 <header className="admin-stack-sm">

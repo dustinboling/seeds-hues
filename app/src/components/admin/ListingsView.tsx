@@ -1,7 +1,7 @@
 import { formatAdminDate } from "../../lib/admin/auth";
 import { listingEventLine, type ListingStatusLine } from "../../lib/admin/listings";
 import { useAdminViewport } from "./viewport";
-import { StatusBanner } from "./Banner";
+import { ErrorCard, StatusBanner, adminRetryHref } from "./Banner";
 import { RestoreForm, RetireForm } from "./ListingForms";
 
 /**
@@ -46,6 +46,7 @@ export function ListingsView({
   total,
   selected,
   detail,
+  detailError,
   role,
   status,
   onDone,
@@ -54,6 +55,7 @@ export function ListingsView({
   total: number;
   selected: number | null;
   detail: ListingDetailData | null;
+  detailError?: string | null;
   role: string;
   status?: ListingStatusLine | null;
   onDone?: (r: { redirect: string }) => void;
@@ -93,10 +95,14 @@ export function ListingsView({
           <section aria-label="Listing detail" id="detail" className="admin-detail-pane">
             {status ? <StatusBanner status={status} /> : null}
             {!detail ? (
-              <div className="card admin-panel-card">
-                <div aria-hidden="true" className="divider-stem" />
-                <p className="admin-prose-lg">{rows.length === 0 ? "No listings match these filters." : "Select a listing to inspect it."}</p>
-              </div>
+              detailError ? (
+                <ErrorCard label="Details" message={detailError} retryHref={adminRetryHref("/admin/listings")} />
+              ) : (
+                <div className="card admin-panel-card">
+                  <div aria-hidden="true" className="divider-stem" />
+                  <p className="admin-prose-lg">{rows.length === 0 ? "No listings match these filters." : "Select a listing to inspect it."}</p>
+                </div>
+              )
             ) : (
               <div className="admin-stack">
                 <header className="admin-stack-sm">

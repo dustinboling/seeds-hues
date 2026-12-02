@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import { formatAdminDate } from "../../lib/admin/auth";
 import { CORRECTION_FIELD_LABELS, LISTING_REJECT_REASONS, QUEUES, RETIRE_REASONS, itemRefParam, queueDef, verifiedLine, type ItemRef, type QueueKey, type StatusLine } from "../../lib/admin/review";
 import { useAdminViewport } from "./viewport";
-import { StatusBanner } from "./Banner";
+import { ErrorCard, StatusBanner, adminRetryHref } from "./Banner";
 import { DecideForm, DuplicateDecideForm, ReasonDecideForm } from "./DecideForms";
 
 /**
@@ -81,7 +81,8 @@ function QueueNav({ active, counts }: { active: QueueKey; counts: Record<string,
         {QUEUES.map((q) => (
           <li key={q.key}>
             <a href={`/admin/review?queue=${q.key}`} aria-current={q.key === active ? "true" : undefined} className="admin-queue-link">
-              {q.name} ({counts[q.key] ?? 0})
+              {q.name}
+              {counts[q.key] !== undefined ? ` (${counts[q.key]})` : ""}
             </a>
           </li>
         ))}
@@ -561,6 +562,7 @@ export function ReviewView({
   total,
   selected,
   detail,
+  detailError,
   role,
   counts,
   decided,
@@ -574,6 +576,7 @@ export function ReviewView({
   total: number;
   selected: ItemRef | null;
   detail: ReviewDetail | null;
+  detailError?: string | null;
   role: string;
   counts?: Record<string, number>;
   decided?: boolean;
@@ -613,10 +616,14 @@ export function ReviewView({
               </div>
             ) : null}
             {!detail ? (
-              <div className="card admin-panel-card">
-                <div aria-hidden="true" className="divider-stem" />
-                <p className="admin-prose-lg">{empty}</p>
-              </div>
+              detailError ? (
+                <ErrorCard label="Details" message={detailError} retryHref={adminRetryHref("/admin/review")} />
+              ) : (
+                <div className="card admin-panel-card">
+                  <div aria-hidden="true" className="divider-stem" />
+                  <p className="admin-prose-lg">{empty}</p>
+                </div>
+              )
             ) : detail.type === "listing_match" || detail.type === "new_variety" ? (
               <ListingPane detail={detail} role={role} queue={queue} show={show} onDone={done} />
             ) : detail.type === "seller_candidate" ? (
