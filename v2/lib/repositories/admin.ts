@@ -3,7 +3,7 @@
  * creation + merge, and the health invariants. Catalog writes bump catalog_seq in the same
  * atomic() batch.
  */
-import { and, asc, count, desc, eq, inArray, isNull, min, ne, not, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNotNull, isNull, min, ne, not, or, sql } from "drizzle-orm";
 import type { Db } from "@/lib/db/client";
 import {
   blockedDomains,
@@ -20,6 +20,7 @@ import {
   users,
   varieties,
   varietyAliases,
+  waitlistEntries,
   REVIEW_ITEM_STATUS,
   REVIEW_ITEM_TYPE,
   VISIBLE_LISTING_STATUS,
@@ -750,6 +751,7 @@ export interface AdminSellerListRow {
   name: string;
   type: string;
   location: string | null;
+  region: string | null;
   status: string;
   eligibility: string;
   listingPolicy: string;
@@ -786,6 +788,7 @@ export async function listSellersAdmin(db: Db, f: AdminSellerListFilters): Promi
       name: sellers.name,
       type: sellers.type,
       location: sellers.location,
+      region: sellers.region,
       status: sellers.status,
       eligibility: sellers.eligibility,
       listingPolicy: sellers.listingPolicy,
@@ -851,6 +854,12 @@ export async function addSellerNote(db: Db, n: { sellerId: number; authorUserId:
   return r!.id;
 }
 
+export interface AdminSellerDetailLocation {
+  kind: string;
+  label: string;
+  primary: boolean;
+}
+
 export interface AdminSellerDetail {
   id: number;
   slug: string;
@@ -859,6 +868,11 @@ export interface AdminSellerDetail {
   platform: string | null;
   homepage: string | null;
   contactEmail: string | null;
+  /** Published customer-service channels (seller-as-shop); null when uncollected. */
+  csPhone: string | null;
+  csEmail: string | null;
+  /** Qualifying recorded locations, in §5.2 order (kind-undetermined rows excluded). */
+  locations: AdminSellerDetailLocation[];
   location: string | null;
   region: string | null;
   country: string;
@@ -888,6 +902,8 @@ export async function sellerDetailBySlug(db: Db, slug: string): Promise<AdminSel
       platform: sellers.platform,
       homepage: sellers.homepage,
       contactEmail: sellers.contactEmail,
+      csPhone: sellers.customerServicePhone,
+      csEmail: sellers.customerServiceEmail,
       location: sellers.location,
       region: sellers.region,
       country: sellers.country,
@@ -905,7 +921,7 @@ export async function sellerDetailBySlug(db: Db, slug: string): Promise<AdminSel
     .where(eq(sellers.slug, slug))
     .limit(1);
   if (!s) return null;
-  const [liveListingCount, firstListings, notes] = await Promise.all([
+  const [liveListingCount, firstListings, notes, locationRows] = await Promise.all([
     liveListingCountForSeller(db, s.id),
     db
       .select({ id: listings.id, titleRaw: listings.titleRaw, productUrl: listings.productUrl, status: listings.status, varietyName: varieties.varietyName, varietySlug: varieties.slug })
@@ -915,8 +931,26 @@ export async function sellerDetailBySlug(db: Db, slug: string): Promise<AdminSel
       .orderBy(asc(listings.id))
       .limit(5),
     listSellerNotes(db, s.id),
+    // The qualifying recorded locations (seller-as-shop SPEC-LOCATIONS §5.2 order):
+    // kind determined, primary first, then kind, state, city — the same set the public
+    // seller page renders its Locations area from.
+    db
+      .select({ kind: sellerLocations.kind, street: sellerLocations.street, city: sellerLocations.city, state: sellerLocations.state, zip: sellerLocations.zip, isPrimary: sellerLocations.isPrimary })
+      .from(sellerLocations)
+      .where(and(eq(sellerLocations.sellerId, s.id), isNotNull(sellerLocations.kind)))
+      .orderBy(
+        desc(sellerLocations.isPrimary),
+        sql`CASE ${sellerLocations.kind} WHEN 'physical' THEN 0 WHEN 'warehouse' THEN 1 WHEN 'mailing' THEN 2 ELSE 3 END`,
+        asc(sellerLocations.state),
+        asc(sellerLocations.city),
+      ),
   ]);
-  return { ...s, liveListingCount, listings: firstListings, notes };
+  const locations: AdminSellerDetailLocation[] = locationRows.map((l) => ({
+    kind: l.kind ?? "physical",
+    label: `${l.street ? `${l.street}, ` : ""}${l.city}, ${l.state}${l.zip ? ` ${l.zip}` : ""}`,
+    primary: l.isPrimary,
+  }));
+  return { ...s, locations, liveListingCount, listings: firstListings, notes };
 }
 
 type SellerUpdate = Partial<Record<SellerUpdateField, string | string[] | null>>;
@@ -1721,6 +1755,8 @@ export interface AdminAccountRow {
   role: string;
   status: string;
   isFarmOwner: boolean;
+  /** Waiting-list memberships (every row, alerted or not — waitlistCountForUser's count). */
+  waitlists: number;
 }
 
 /** The team's account list (G1): windowed, with the exact total. No browsing, order, or message data — there is none to show. */
@@ -1729,10 +1765,12 @@ export async function listAccountsAdmin(db: Db, f: AdminAccountFilters): Promise
   // Shown name = displayName, else name, else the email (empty strings fall through).
   const shown = sql`lower(COALESCE(NULLIF(${users.displayName}, ''), NULLIF(${users.name}, ''), ${users.email}))`;
   const where = like ? or(sql`lower(${users.name}) LIKE ${like} ESCAPE '\\'`, sql`lower(${users.displayName}) LIKE ${like} ESCAPE '\\'`, sql`lower(${users.email}) LIKE ${like} ESCAPE '\\'`) : undefined;
+  const wlCounts = db.select({ userId: waitlistEntries.userId, n: count().as("n") }).from(waitlistEntries).groupBy(waitlistEntries.userId).as("wl_counts");
   const [rows, totalRow] = await Promise.all([
     db
-      .select({ id: users.id, name: users.name, displayName: users.displayName, email: users.email, createdAt: users.createdAt, role: users.role, status: users.status, isFarmOwner: users.isFarmOwner })
+      .select({ id: users.id, name: users.name, displayName: users.displayName, email: users.email, createdAt: users.createdAt, role: users.role, status: users.status, isFarmOwner: users.isFarmOwner, waitlists: sql<number>`coalesce(${wlCounts.n}, 0)` })
       .from(users)
+      .leftJoin(wlCounts, eq(users.id, wlCounts.userId))
       .where(where)
       .orderBy(asc(shown), asc(users.id))
       .limit(f.limit)
