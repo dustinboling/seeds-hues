@@ -1,48 +1,32 @@
 import { useData } from "vike-react/useData";
 import { AvailabilityBadge } from "../../src/components/AvailabilityBadge";
-import { CropCardImage } from "../../src/components/CropCardImage";
+import { HomeBrowse } from "../../src/components/home/HomeBrowse";
 import { HomeMotifDivider } from "../../src/components/HomeMotifDivider";
 import { PodDivider } from "../../src/components/PodDivider";
 import { SearchForm } from "../../src/components/SearchForm";
 import { ThemeArt } from "../../src/components/ThemeArt";
-import type { ApiCrop } from "../../src/data/types";
 import { formatFriendlyDate, plural, shortCommonName } from "../../src/lib/format";
 import { JsonLd } from "../../src/seo/JsonLd";
 import { siteOrganizationJsonLd, websiteJsonLd } from "../../src/seo/jsonld";
-import { HOME_CROP_CAP } from "../../src/site";
 import type { Data } from "./+data";
 
 // Exhaustive over the listing events (only first_seen/restocked reach this feed).
 const EVENT_LABEL = { first_seen: "Newly listed", restocked: "Restocked", sold_out: "Sold out", gone: "Gone", restored: "Restored" } as const;
 
 /**
- * The home grid's resting order (v2 HomeBrowse, Tranche 3.4 §5.1):
- * varieties-with-sellers descending, then name ascending, slug breaking the
- * last tie — deterministic, from the coverage numbers the items carry.
- */
-function homeCropOrder(items: ApiCrop[]): ApiCrop[] {
-  const lower = (c: ApiCrop): string => c.commonName.toLowerCase();
-  return [...items].sort(
-    (a, b) =>
-      b.varietiesWithSellers - a.varietiesWithSellers ||
-      (lower(a) < lower(b) ? -1 : lower(a) > lower(b) ? 1 : 0) ||
-      (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0),
-  );
-}
-
-/**
  * Home — REPLACES the Slice-1 proof page. Structure, JSON-LD, and copy ported
  * from v2/app/page.tsx + the HomeBrowse resting render (resting cap, cap line,
  * packet cards). One brief-directed deviation: "We don't sell seed." renders
  * with a straight apostrophe — the brief quotes that exact string as settled
- * copy (v2 uses a curly ’). The in-place filter layer is Slice 4's.
+ * copy (v2 uses a curly ’). The "Browse by crop" block is the interactive
+ * in-place surface (count line, Season + Sowing method strips, applied row,
+ * packet grid), rendered from the data hook's browse snapshot.
  */
 export default function Page() {
-  const { counts, coverage, recent, crops, cropsTotal } = useData<Data>();
+  const { counts, coverage, recent, browse } = useData<Data>();
   const withSellers = coverage.reduce((n, c) => n + c.varieties_with_sellers, 0);
   const lastUpdated = coverage.map((c) => c.last_updated).filter((d): d is string => Boolean(d)).sort().at(-1) ?? null;
   const lastUpdatedFriendly = formatFriendlyDate(lastUpdated);
-  const shown = homeCropOrder(crops).slice(0, HOME_CROP_CAP);
 
   return (
     <>
@@ -106,38 +90,7 @@ export default function Page() {
             All crops
           </a>
         </div>
-        <p className="home-crop-count" data-testid="filter-result" aria-live="polite" aria-atomic="true">
-          {plural(cropsTotal, "crop")}
-        </p>
-        {cropsTotal > 0 ? (
-          <>
-            <ul className="packet-grid">
-              {shown.map((c) => (
-                <li key={c.slug}>
-                  {/* Vintage seed packet: the crop illustration as packet art on top, the crop
-                      name centred at the BOTTOM in a fixed-height zone, and NO seed-house
-                      imprint line. No counts. Every card is the same height. */}
-                  <a href={`/crop/${c.slug}`} className="card card-hover packet-card tap">
-                    <span className="packet-card-art">
-                      <CropCardImage media={c.media} commonName={c.commonName} />
-                    </span>
-                    <span aria-hidden="true" className="divider-stem-mini" />
-                    <span className="packet-card-name-zone">
-                      <span className="packet-card-name">{shortCommonName(c.commonName)}</span>
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <p className="home-crop-cap" data-testid="home-crop-cap">
-              Showing {shown.length} of {plural(cropsTotal, "crop")} — <a href="/crop">see all crops</a>
-            </p>
-          </>
-        ) : (
-          <p className="home-crop-count" data-testid="home-crop-empty">
-            No crops match.
-          </p>
-        )}
+        <HomeBrowse initial={browse} />
       </section>
       <PodDivider bundle="/ornaments/bundle-sunflower.webp" />
 

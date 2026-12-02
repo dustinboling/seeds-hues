@@ -9,8 +9,8 @@
  * helpers). Deliberately NOT ported: the repository mappings
  * (varietyFiltersFromBrowse, cropFiltersFromBrowse, browseCountQueries —
  * v2's service layer builds SQL from those; this app's loaders map states
- * to public-API params and count read-side instead) and the crop-surface
- * count lines (those surfaces land with their slices).
+ * to public-API params and count read-side instead) and the /crop index
+ * count line (that surface renders no filters).
  */
 import { SITE_NAME } from "../site";
 import { plural } from "./format";
@@ -479,6 +479,17 @@ export function activeFilterLabels(state: BrowseFilterState): string[] {
  */
 export function browseCountLine(state: BrowseFilterState, total: number, page: number, pages: number): string {
   return `${[plural(total, "variety", "varieties"), ...activeFilterLabels(state)].join(" · ")}, ${BROWSE_SORT_PHRASE[state.sort]}.${pages > 1 ? ` Page ${page} of ${pages}.` : ""}`;
+}
+
+/**
+ * The home "Browse by crop" count line — ported from v2's
+ * cropBrowseCountLine (same builder): unconditional, resting on the bare
+ * crop total ("124 crops"), each active filter's label joined after. The
+ * server floor and the hydrated swap share this builder, so first paint
+ * and every in-place update word the line identically.
+ */
+export function cropBrowseCountLine(state: BrowseFilterState, total: number): string {
+  return [plural(total, "crop"), ...activeFilterLabels(state)].join(" · ");
 }
 
 /* ── Document titles ── */
