@@ -127,15 +127,30 @@ unevidenced or multi-genus was flagged, not forced.
 ## Display verification (Part 2)
 
 - **/crop index** — renders the Latin name on every crop card
-  (`crop-card-latin` under the card title). Served HTML after the data
-  write shows the line for every crop that has one, once the page's data
-  cache cycles (≤1 h; the cache is time-based with a revalidate hook that
-  only the v2 write endpoints can call — no endpoint exists for plant
-  Latin, so direct-D1 writes propagate on the cache cycle).
+  (`crop-card-latin` under the card title). Note: direct-D1 writes cannot
+  call the app's revalidate hook (no endpoint exists for plant Latin), so
+  the prerendered pages picked the new values up when the Part 2 deploy
+  rebuilt them with live data. Live served HTML after that deploy:
+  **118 `crop-card-latin` lines** — every crop that has a Latin name
+  shows it.
 - **Homepage "Browse by crop"** — packet cards did NOT render the Latin
   name (name zone held only the common name; the Latin string appeared
-  only inside the page's embedded data payload). Fixed by bench build —
-  see the run/PR record below.
+  only inside the page's embedded data payload). **Fixed and live:**
+  bench run 46920563318 → PR #99, Quinn gate PASS (gate record in the PR
+  body + QUINN-GATE-home-packet-card-latin.md), merged 908c312, deployed
+  from merged main as seeds-hues-app version a9bc57a4. The name zone is
+  now a fixed-height (7rem) centred column: common name over the Latin
+  line (`.packet-card-latin`, italic, 0.875rem, muted — matching
+  `.crop-card-latin`), wrapping in full, never truncated; crops without
+  a Latin name render the same zone height. Live served HTML: all 12
+  resting packet cards carry a visible Latin line (incl. newly applied
+  Tagetes spp. and Cucurbita spp.). Real-render proof at 390px on the
+  locally built + served PR tree (live data): 12/12 cards, no clipping,
+  no horizontal overflow, equal row heights; synthetic worst case
+  (2-line name + the 40-char Agastache hybrid Latin) fits with headroom.
+  The same measurement against the live domain is environment-blocked
+  from this VM (Chromium egress tunnel failure, the standing limitation)
+  and is owed via Hue's cloud-browser route.
 - **Search** — crop results are list rows, not cards; the row subtitle
   already carries the Latin name (live evidence: "Tagetes spp. · crop").
   No change needed.
