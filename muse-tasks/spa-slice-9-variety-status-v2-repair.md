@@ -64,3 +64,22 @@ the test source:
 - The flake disposition: whether the gate hit the named error-report
   flake, and if so, the re-run tally that cleared it.
 - Final verify tallies (v2 suite and chained app suite).
+
+## Addendum (2026-12-02, successor coordinator — read first)
+
+Two things changed since this brief was written:
+
+1. **The named flake is FIXED.** The error-report timestamp collision
+   was cured on main by PR #95 (merge `85eea14`;
+   `app/tests/unit/error-report.test.ts` now serializes the report
+   with `timestamp` excluded; Quinn gate record
+   `QUINN-GATE-error-report-flake-fix.md`). Step 2's flake paragraph
+   above is therefore moot history: if that test fails in your gate
+   now, treat it as a REAL stop and report it — do not re-run past it.
+2. **Ride on current main.** This WIP branch predates PR #94 (slash
+   fix) and PR #95 (flake cure). Before anything else, merge current
+   `main` into your working tree (the file sets are disjoint — this
+   task is v2-only, those were app-only — so no conflicts are
+   expected; if any appear, stop and report). Your PR must be based
+   on current main, and the chained app verify should then read
+   78 files / 1,513 tests.
