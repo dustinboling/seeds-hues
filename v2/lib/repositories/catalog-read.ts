@@ -545,6 +545,16 @@ export async function varietyDetailRow(db: Db, slug: string) {
   return row ?? null;
 }
 
+/** Raw status row for any variety slug (visible or not) — drives the variety-status lookup. */
+export async function varietyStatusRow(db: Db, slug: string) {
+  const [row] = await db
+    .select({ status: varieties.status, mergedIntoId: varieties.mergedIntoId, deletedAt: varieties.deletedAt })
+    .from(varieties)
+    .where(eq(varieties.slug, slug))
+    .limit(1);
+  return row ?? null;
+}
+
 /** For a merged (or otherwise retired) slug: the surviving variety's slug, if any. */
 export async function mergedVarietyTarget(db: Db, slug: string): Promise<string | null> {
   const [row] = await db
