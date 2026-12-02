@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-24T16:17:27.572Z",
-  "catalog_seq": 4748,
+  "generated_at": "2026-12-02T04:51:44.955Z",
+  "catalog_seq": 4901,
   "varieties": {
     "stock-katz-mix": {
       "updated_at": "2026-11-16T19:45:24.435Z",
@@ -3273,6 +3273,210 @@
     "snapdragon-maryland-yosemite-pink": {
       "updated_at": "2026-11-23T21:44:36.588Z",
       "updated_seq": 4660
+    },
+    "snapdragon-cool-crimson": {
+      "updated_at": "2026-11-24T21:45:27.132Z",
+      "updated_seq": 4751
+    },
+    "snapdragon-cool-mix": {
+      "updated_at": "2026-11-24T21:45:31.400Z",
+      "updated_seq": 4754
+    },
+    "snapdragon-cool-orange": {
+      "updated_at": "2026-11-24T21:45:36.086Z",
+      "updated_seq": 4757
+    },
+    "snapdragon-cool-pink": {
+      "updated_at": "2026-11-24T21:45:40.543Z",
+      "updated_seq": 4760
+    },
+    "snapdragon-cool-rose": {
+      "updated_at": "2026-11-24T21:45:45.245Z",
+      "updated_seq": 4763
+    },
+    "snapdragon-cool-white": {
+      "updated_at": "2026-11-24T21:45:48.292Z",
+      "updated_seq": 4766
+    },
+    "snapdragon-cool-yellow": {
+      "updated_at": "2026-11-24T21:45:52.869Z",
+      "updated_seq": 4769
+    },
+    "snapdragon-legend-light-pink": {
+      "updated_at": "2026-11-25T21:43:56.900Z",
+      "updated_seq": 4772
+    },
+    "snapdragon-legend-light-yellow": {
+      "updated_at": "2026-11-25T21:44:01.253Z",
+      "updated_seq": 4775
+    },
+    "snapdragon-legend-mix": {
+      "updated_at": "2026-11-25T21:44:05.338Z",
+      "updated_seq": 4778
+    },
+    "snapdragon-legend-pink": {
+      "updated_at": "2026-11-25T21:44:08.881Z",
+      "updated_seq": 4781
+    },
+    "snapdragon-legend-white": {
+      "updated_at": "2026-11-25T21:44:12.187Z",
+      "updated_seq": 4784
+    },
+    "snapdragon-legend-yellow": {
+      "updated_at": "2026-11-25T21:44:16.704Z",
+      "updated_seq": 4787
+    },
+    "snapdragon-cannes-dark-orange": {
+      "updated_at": "2026-11-26T21:45:25.384Z",
+      "updated_seq": 4790
+    },
+    "snapdragon-cannes-orange": {
+      "updated_at": "2026-11-26T21:45:29.947Z",
+      "updated_seq": 4793
+    },
+    "snapdragon-cannes-pink": {
+      "updated_at": "2026-11-26T21:45:34.255Z",
+      "updated_seq": 4796
+    },
+    "snapdragon-cannes-rose": {
+      "updated_at": "2026-11-26T21:45:38.375Z",
+      "updated_seq": 4799
+    },
+    "snapdragon-orleans-mix": {
+      "updated_at": "2026-11-27T21:45:13.567Z",
+      "updated_seq": 4802
+    },
+    "snapdragon-orleans-orange": {
+      "updated_at": "2026-11-27T21:45:19.883Z",
+      "updated_seq": 4805
+    },
+    "snapdragon-orleans-red": {
+      "updated_at": "2026-11-27T21:45:25.132Z",
+      "updated_seq": 4808
+    },
+    "snapdragon-orleans-rose": {
+      "updated_at": "2026-11-27T21:45:30.776Z",
+      "updated_seq": 4811
+    },
+    "snapdragon-orleans-white": {
+      "updated_at": "2026-11-27T21:45:36.178Z",
+      "updated_seq": 4814
+    },
+    "snapdragon-orleans-yellow": {
+      "updated_at": "2026-11-27T21:45:40.650Z",
+      "updated_seq": 4817
+    },
+    "snapdragon-overture-mix": {
+      "updated_at": "2026-11-28T21:46:53.106Z",
+      "updated_seq": 4820
+    },
+    "snapdragon-overture-orange": {
+      "updated_at": "2026-11-28T21:47:01.358Z",
+      "updated_seq": 4823
+    },
+    "snapdragon-overture-pink": {
+      "updated_at": "2026-11-28T21:47:09.135Z",
+      "updated_seq": 4826
+    },
+    "snapdragon-overture-red": {
+      "updated_at": "2026-11-28T21:47:17.853Z",
+      "updated_seq": 4829
+    },
+    "snapdragon-overture-white": {
+      "updated_at": "2026-11-28T21:47:26.615Z",
+      "updated_seq": 4832
+    },
+    "snapdragon-overture-yellow": {
+      "updated_at": "2026-11-28T21:47:33.055Z",
+      "updated_seq": 4835
+    },
+    "snapdragon-maryland-white": {
+      "updated_at": "2026-11-29T07:28:27.035Z",
+      "updated_seq": 4838
+    },
+    "snapdragon-early-potomac-mix": {
+      "updated_at": "2026-11-29T21:45:24.328Z",
+      "updated_seq": 4841
+    },
+    "snapdragon-early-potomac-orange": {
+      "updated_at": "2026-11-29T21:45:29.640Z",
+      "updated_seq": 4844
+    },
+    "snapdragon-early-potomac-pink": {
+      "updated_at": "2026-11-29T21:45:34.577Z",
+      "updated_seq": 4847
+    },
+    "snapdragon-early-potomac-rose": {
+      "updated_at": "2026-11-29T21:45:38.906Z",
+      "updated_seq": 4850
+    },
+    "snapdragon-early-potomac-white": {
+      "updated_at": "2026-11-29T21:45:42.602Z",
+      "updated_seq": 4853
+    },
+    "snapdragon-early-potomac-yellow": {
+      "updated_at": "2026-11-29T21:45:46.827Z",
+      "updated_seq": 4856
+    },
+    "snapdragon-opus-appleblossom": {
+      "updated_at": "2026-11-30T21:44:47.798Z",
+      "updated_seq": 4859
+    },
+    "snapdragon-opus-lavender": {
+      "updated_at": "2026-11-30T21:44:52.825Z",
+      "updated_seq": 4862
+    },
+    "snapdragon-opus-mix": {
+      "updated_at": "2026-11-30T21:44:57.799Z",
+      "updated_seq": 4865
+    },
+    "snapdragon-opus-pink": {
+      "updated_at": "2026-11-30T21:45:03.207Z",
+      "updated_seq": 4868
+    },
+    "snapdragon-opus-red": {
+      "updated_at": "2026-11-30T21:45:08.976Z",
+      "updated_seq": 4871
+    },
+    "snapdragon-opus-yellow": {
+      "updated_at": "2026-11-30T21:45:13.881Z",
+      "updated_seq": 4874
+    },
+    "snapdragon-opus-white": {
+      "updated_at": "2026-12-01T21:46:21.125Z",
+      "updated_seq": 4877
+    },
+    "snapdragon-opus-fresh-white": {
+      "updated_at": "2026-12-01T21:46:25.549Z",
+      "updated_seq": 4880
+    },
+    "snapdragon-opus-early-white": {
+      "updated_at": "2026-12-01T21:46:29.821Z",
+      "updated_seq": 4883
+    },
+    "snapdragon-monaco-mix": {
+      "updated_at": "2026-12-01T21:46:33.886Z",
+      "updated_seq": 4886
+    },
+    "snapdragon-monaco-red": {
+      "updated_at": "2026-12-01T21:46:37.408Z",
+      "updated_seq": 4889
+    },
+    "snapdragon-monaco-rose": {
+      "updated_at": "2026-12-01T21:46:42.046Z",
+      "updated_seq": 4892
+    },
+    "snapdragon-monaco-violet": {
+      "updated_at": "2026-12-01T21:46:46.227Z",
+      "updated_seq": 4895
+    },
+    "snapdragon-monaco-white": {
+      "updated_at": "2026-12-01T21:46:50.027Z",
+      "updated_seq": 4898
+    },
+    "snapdragon-monaco-yellow": {
+      "updated_at": "2026-12-01T21:46:54.163Z",
+      "updated_seq": 4901
     }
   },
   "sellers": {
