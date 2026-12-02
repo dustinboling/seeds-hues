@@ -6,11 +6,10 @@ import type { ApiMedia } from "../../data/types";
  * from our own image CDN through lib/images (never a seller photo, never a
  * hotlink). Ported from v2/components/variety/VarietyHeroImage.tsx. Fixed
  * width/height attributes give the browser the 1:2 aspect ratio before the
- * file arrives, so there is no layout shift. The crop page reuses it for its
- * own illustration (testId "crop-hero").
+ * file arrives, so there is no layout shift.
  */
 export function VarietyHeroImage({ media, label, testId = "variety-hero" }: { media: ApiMedia; label: string; testId?: string }) {
-  // Responsive for variety AND crop artwork: 768- and 1120-wide transformations of the same
+  // Responsive artwork: 768- and 1120-wide transformations of the same
   // original (the hero displays at ≤380 CSS px, so 768 covers 2x DPR; 1120 is the full size).
   const srcSet = imageSrcSet(media.url, [768, 1120]);
   return (

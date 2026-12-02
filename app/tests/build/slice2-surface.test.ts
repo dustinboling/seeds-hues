@@ -48,29 +48,26 @@ async function getJson<T>(url: string): Promise<T> {
   return (await res.json()) as T;
 }
 
-/**
- * Fetch the live sitemap URL set: /sitemap.xml is an index over the seven
- * segment files, so resolve it and aggregate the segments. A flat urlset
- * (no nested sitemap docs) is returned as-is.
- */
-async function fetchLiveSitemapUrls(indexUrl: string): Promise<string> {
-  const res = await fetch(indexUrl, { headers: { "User-Agent": "seeds-hues-app-tests/0.1" } });
-  if (!res.ok) throw new Error(`GET /sitemap.xml -> HTTP ${res.status}`);
-  const index = await res.text();
-  if (!index.includes("<sitemapindex")) return index;
-  const segmentUrls = [...index.matchAll(/<loc>(https:\/\/[^<]+)<\/loc>/g)].map((m) => m[1]!);
-  const bodies = await Promise.all(
-    segmentUrls.map(async (url) => {
-      const r = await fetch(url, { headers: { "User-Agent": "seeds-hues-app-tests/0.1" } });
-      if (!r.ok) throw new Error(`GET ${url} -> HTTP ${r.status}`);
-      return r.text();
-    }),
-  );
-  return bodies.join("\n");
+async function getText(url: string): Promise<string> {
+  const res = await fetch(url, { headers: { "User-Agent": "seeds-hues-app-tests/0.1" } });
+  if (!res.ok) throw new Error(`GET ${url} -> HTTP ${res.status}`);
+  return res.text();
 }
+
+// Live sitemap.xml is the seven-segment index (Bea 8.2); the detail URLs
+// live in the segment files, so the live-equality assertions read those.
+const LIVE_SITEMAP_SEGMENTS = [
+  "sitemap-varieties-listed.xml",
+  "sitemap-varieties-zero-seller.xml",
+  "sitemap-sellers.xml",
+  "sitemap-crops.xml",
+  "sitemap-series.xml",
+  "sitemap-states.xml",
+] as const;
 
 // Live-data reads, fetched once and shared by the live-equality assertions.
 let snapshot: SyncSnapshotData;
+/** Combined live segment XML (the index itself carries no detail URLs). */
 let liveSitemap: string;
 let cropsTotal = 0;
 let firstCrops: { slug: string; commonName: string }[] = [];
@@ -97,7 +94,7 @@ beforeAll(async () => {
   }
   const [snap, sitemapText, crops, openapi, recent, varieties, sellers, coverage] = await Promise.all([
     getJson<SyncSnapshotData>(`${API}/sync/snapshot`),
-    fetchLiveSitemapUrls(`${SITE}/sitemap.xml`),
+    Promise.all(LIVE_SITEMAP_SEGMENTS.map((seg) => getText(`${SITE}/${seg}`))).then((parts) => parts.join("\n")),
     getJson<{ data: { slug: string; commonName: string }[]; meta: { total?: number } }>(`${API}/crops?limit=100`),
     getJson<{ paths: Record<string, unknown> }>(`${API}/openapi.json`),
     getJson<{ data: { listing: { variety: { varietyName: string } } }[] }>(`${API}/recent?limit=6`),
