@@ -19,7 +19,7 @@
   "comp.field.hint-text": { "sys": "sys.color.text-muted", "live": ".field-hint color" },
   "comp.field.error-text": { "sys": "sys.color.accent-ink", "live": ".field-error color (warn)" },
   "comp.link.text": { "sys": "sys.color.link", "live": "base a color" },
-  "comp.link.hover-text": { "sys": "sys.color.accent-strong", "live": "base a:hover color (leaf)" },
+  "comp.link.hover-text": { "sys": "sys.color.text-strong", "live": "base a:hover color (park deep link-hover; warmth alignment 2026-12-02 Iris Q4 — was leaf)" },
   "comp.focus.ring": { "sys": "sys.color.focus", "live": ":focus-visible outline" },
   "comp.chip.border": { "sys": "sys.color.border-strong", "live": ".chip-filter/.chip-tag border" },
   "comp.chip.background": { "sys": "sys.color.surface", "live": ".chip-filter/.chip-tag background" },

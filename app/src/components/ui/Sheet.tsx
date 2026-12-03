@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, type ReactNode, type TouchEvent } from "react";
+import { useEffect, useId, useRef, type ReactNode, type TouchEvent } from "react";
 import { createPortal } from "react-dom";
 
 /**
@@ -25,12 +25,9 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
   const headingRef = useRef<HTMLHeadingElement>(null);
   const swipeRef = useRef<{ y: number; fromHead: boolean } | null>(null);
 
-  // The close callback stays fresh without re-subscribing the listeners. A layout
-  // effect (not a passive one): a dismissal fired in the first task after a commit —
-  // e.g. Escape right after an async submit settles — must see the fresh callback,
-  // and passive effects can lag a task behind under load.
+  // The close callback stays fresh without re-subscribing the listeners.
   const closeRef = useRef(onClose);
-  useLayoutEffect(() => {
+  useEffect(() => {
     closeRef.current = onClose;
   }, [onClose]);
 

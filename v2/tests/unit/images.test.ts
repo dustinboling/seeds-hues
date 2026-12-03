@@ -311,9 +311,11 @@ describe("lib/images-data (generated)", () => {
     // (2026-11-24, Quinn PASS WITH NOTES both batches).
     // +124 for the dried seed-form plates (one per crop, Elena;
     // identity-WEBP originals at artwork/seed-form/<crop-slug>.webp,
-    // R2-verified 124/124): the app's variety-card placeholder,
-    // replacing the crop bloom plate (2026-12-03, app-only; v2
-    // rendering unchanged).
+    // R2-verified 124/124): the first five (breadseed-poppy, nigella,
+    // snapdragon, sunflower, zinnia) registered as the variety-page
+    // overhaul's pilot set (2026-12-02); the full set followed with the
+    // app's variety-card placeholder, replacing the crop bloom plate
+    // (2026-12-03, app-only; v2 rendering unchanged).
     expect(entries).toHaveLength(1200);
     expect(IMAGE_KEYS["/ornaments/motif-divider-b.webp"]).toBe("ornaments/motif-divider-b.webp");
     for (const [path, key] of entries) {

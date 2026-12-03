@@ -34,10 +34,10 @@ const SHOP_ALT = "Sweet Pea with seed pods — generic crop illustration, not th
 describe("seed-form plate table", () => {
   it("covers exactly the 124 crops, each resolving to its stored path", () => {
     expect(Object.keys(SEED_FORM_PLATES)).toHaveLength(124);
-    expect(seedFormPlateFor("snapdragon")).toBe("/artwork/seed-form/snapdragon.webp");
-    expect(seedFormPlateFor("sweet-pea")).toBe("/artwork/seed-form/sweet-pea.webp");
-    for (const [slug, path] of Object.entries(SEED_FORM_PLATES)) {
-      expect(path, slug).toBe(`/artwork/seed-form/${slug}.webp`);
+    expect(seedFormPlateFor("snapdragon")).toEqual({ path: "/artwork/seed-form/snapdragon.webp" });
+    expect(seedFormPlateFor("sweet-pea")).toEqual({ path: "/artwork/seed-form/sweet-pea.webp" });
+    for (const [slug, art] of Object.entries(SEED_FORM_PLATES)) {
+      expect(art.path, slug).toBe(`/artwork/seed-form/${slug}.webp`);
     }
   });
 
@@ -50,8 +50,8 @@ describe("seed-form plate table", () => {
   });
 
   it("every table path resolves through the image manifest to its identity .webp original (never .png)", () => {
-    for (const [slug, path] of Object.entries(SEED_FORM_PLATES)) {
-      expect(originalKey(path), slug).toBe(`artwork/seed-form/${slug}.webp`);
+    for (const [slug, art] of Object.entries(SEED_FORM_PLATES)) {
+      expect(originalKey(art.path), slug).toBe(`artwork/seed-form/${slug}.webp`);
     }
   });
 });

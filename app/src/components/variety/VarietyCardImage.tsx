@@ -36,7 +36,7 @@ export function VarietyCardImage({
   context?: "browse" | "shop";
 }) {
   const varietyPlate = media[0];
-  const plateUrl = varietyPlate?.url ?? seedFormPlateFor(plantSlug);
+  const plateUrl = varietyPlate?.url ?? seedFormPlateFor(plantSlug)?.path;
   if (plateUrl) {
     const isSeedForm = !varietyPlate;
     const srcSet =
