@@ -23,10 +23,11 @@
  *   focus to the "All sellers" chip after its commit.
  */
 import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
-import { SmallFarmLegend } from "../seller/SmallFarmBadge";
+import { SmallFarmBadge, SmallFarmMark } from "../seller/SmallFarmBadge";
 import { ListingRow } from "./ListingRow";
 import {
   SMALL_FARM_CHIP_LABEL,
+  SMALL_FARM_LEGEND,
   sellerFilterView,
   smallFarmEmptyVariety,
   smallFarmOnlyFromSearch,
@@ -197,6 +198,12 @@ export function SellerFilterSection({
 
   return (
     <>
+      {/* The buy region's single status line: the count element's identity,
+          id, and live-region wiring are unchanged — only class + copy. */}
+      {/* Always present when N > 0, so the live region never depends on state. */}
+      <p id="variety-listing-count" className="buy-status" aria-live="polite" aria-atomic="true">
+        {sf.countLine}
+      </p>
       {showChips ? (
         <SellerFilterChips
           slug={slug}
@@ -206,11 +213,19 @@ export function SellerFilterSection({
           allSellersRef={allSellersRef}
         />
       ) : null}
-      {/* Always present when N > 0, so the live region never depends on state. */}
-      <p id="variety-listing-count" className="listing-count" aria-live="polite" aria-atomic="true">
-        {sf.countLine}
-      </p>
-      {sf.showLegend ? <SmallFarmLegend className="listing-legend" /> : null}
+      {/* The legend demoted to an on-demand native disclosure in its slot. */}
+      {sf.showLegend ? (
+        <details className="small-farm-gloss">
+          <summary>
+            <SmallFarmMark />
+            What does 'Small farm' mean?
+          </summary>
+          <div className="small-farm-gloss-panel">
+            <SmallFarmBadge />
+            <span>{SMALL_FARM_LEGEND}</span>
+          </div>
+        </details>
+      ) : null}
       <div id="variety-listings">
         {sortedListings.length > 0 ? (
           <ul key={smallFarmOnly ? "small-farms" : "all"} className={`listing-stack${filterTouched ? " listing-swap" : ""}`}>

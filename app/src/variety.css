@@ -6,18 +6,21 @@
 :root {
   --variety-sans: "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --variety-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, ui-serif, serif;
+  /* Page-scoped card boundary: the strong sys token (no new colour). */
+  --variety-card-border: var(--sys-color-border-strong);
 }
 
 /* ---------- Page frame ---------- */
 
 .variety-header {
-  display: flex;
-  align-items: flex-start;
-  gap: 1rem;
+  display: block;
+  margin-top: 0.25rem;
 }
 
-.variety-heading {
-  min-width: 0;
+.variety-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .eyebrow-latin {
@@ -34,18 +37,38 @@
   color: var(--sys-color-text);
 }
 
-.variety-title-crop {
-  display: block;
-  font-size: 1.25rem;
-  font-weight: 400;
-  color: var(--sys-color-text-soft);
+@media (min-width: 768px) {
+  .variety-title {
+    font-size: 2rem;
+  }
 }
 
 .variety-answer {
   margin: 0.5rem 0 0;
   font-size: 1.125rem;
+  line-height: 1.45;
   font-weight: 500;
   color: var(--sys-color-text);
+}
+
+@media (min-width: 768px) {
+  .variety-answer {
+    max-width: 68ch;
+  }
+}
+
+.variety-series-line {
+  margin: 0.25rem 0 0;
+  font-size: 0.9375rem;
+  font-style: italic;
+  color: var(--sys-color-text-soft);
+}
+
+.variety-series-line a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--comp-link-text);
 }
 
 .section-title {
@@ -62,40 +85,81 @@
   color: var(--sys-color-text);
 }
 
-.variety-about,
-.variety-buy,
-.variety-facts,
-.variety-sowing {
-  margin-top: 1.5rem;
-  max-width: 48rem;
+/* The core region: one grid, always rendered, in every state. Source order
+   is action → media → facts (the phone's reading order); grid areas place
+   the figure beside the action column at wider widths. */
+.variety-core {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "action"
+    "media"
+    "facts";
+  gap: 1.5rem;
+  align-items: start;
+  margin-top: 1.25rem;
 }
 
-.variety-media-layout {
-  max-width: none;
+.variety-buy {
+  grid-area: action;
+  min-width: 0;
+}
+
+.variety-facts {
+  grid-area: facts;
+  min-width: 0;
 }
 
 @media (min-width: 768px) {
-  .variety-media-layout {
-    display: grid;
-    grid-template-columns: 380px minmax(0, 1fr);
-    align-items: start;
-    gap: 2rem;
+  .variety-core {
+    grid-template-columns: 240px minmax(0, 1fr);
+    grid-template-areas:
+      "media action"
+      "facts facts";
   }
+}
+
+@media (min-width: 1024px) {
+  .variety-core {
+    grid-template-columns: 248px minmax(0, 1fr) 248px;
+    grid-template-areas: "media action facts";
+  }
+}
+
+@media (min-width: 1280px) {
+  .variety-core {
+    grid-template-columns: 320px minmax(0, 1fr);
+    grid-template-areas:
+      "media action"
+      "facts action";
+    grid-template-rows: auto 1fr;
+    column-gap: 2rem;
+  }
+}
+
+/* The shell widens for this page only at desktop widths (the sheet loads
+   on other routes, so the rule scopes through the page's own marker). */
+@media (min-width: 1280px) {
+  .shell-main:has(.variety-page) {
+    max-width: 80rem;
+  }
+}
+
+.variety-about {
+  margin-top: 1.5rem;
+  max-width: 46rem;
 }
 
 .variety-description {
   margin: 0.5rem 0 0;
+  max-width: 68ch;
+  font-size: 1.0625rem;
+  line-height: 1.65;
   color: var(--sys-color-text);
 }
 
-.variety-template-description {
-  margin: 0.5rem 0 0;
-  font-size: 0.875rem;
-  color: var(--sys-color-text-muted);
-}
-
-.variety-template-label {
-  font-weight: 600;
+.variety-description + .variety-description {
+  margin-top: 0.75rem;
 }
 
 /* ---------- Color chip ---------- */
@@ -105,6 +169,11 @@
   flex-shrink: 0;
   border-radius: 999px;
   border: 1px solid var(--sys-color-border-strong);
+}
+
+.swatch-xs {
+  width: 20px;
+  height: 20px;
 }
 
 .swatch-sm {
@@ -122,56 +191,155 @@
   height: 4rem;
 }
 
-/* ---------- Hero ---------- */
+/* ---------- Media figure (one slot, three assets) ---------- */
 
 .variety-hero {
-  margin: 1.5rem 0 0;
+  grid-area: media;
+  min-width: 0;
+  margin: 0;
+}
+
+@media (max-width: 767px) {
+  .variety-hero {
+    width: min(224px, 62vw);
+    margin-inline: auto;
+  }
 }
 
 .variety-hero-img {
   display: block;
   aspect-ratio: 1 / 2;
   width: 100%;
-  max-width: 380px;
   height: auto;
   object-fit: contain;
   background: var(--sys-color-bg);
-  border: 1px solid var(--comp-card-border);
-  border-radius: 12px;
+  border: 1px solid var(--variety-card-border);
+  border-radius: 18px;
+}
+
+.variety-media-caption {
+  margin: 0.5rem 0 0;
+  text-align: left;
+  font-style: italic;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  color: var(--sys-color-text-muted);
+}
+
+.variety-media-caption-label {
+  display: block;
+  margin-bottom: 0.125rem;
+  font-family: var(--variety-sans);
+  font-style: normal;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--sys-color-text-soft);
 }
 
 /* ---------- Buy section ---------- */
 
-.listing-summary {
-  margin: 0.625rem 0 0;
+.honesty-line {
+  margin: 0.5rem 0 0;
+  max-width: 72ch;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--sys-color-text-muted);
+}
+
+/* The buy region's single status line (the filter section's live-region
+   count element, restyled — its id and aria-live wiring are untouched). */
+.buy-status {
+  margin: 0.75rem 0 0;
   font-family: var(--variety-sans);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--sys-color-text-soft);
 }
 
-.honesty-line {
-  margin: 0.625rem 0 0;
-  max-width: 34ch;
-  font-size: 0.9375rem;
-  line-height: 1.45;
-  color: var(--sys-color-text-muted);
+/* The Small Farm legend demoted to an on-demand native disclosure. */
+.small-farm-gloss {
+  margin: 0.75rem 0 0;
 }
 
-.zero-seller-copy {
-  margin: 0.5rem 0 0;
-  color: var(--sys-color-text-muted);
-}
-
-.zero-seller-sentence {
+.small-farm-gloss summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 44px;
+  font-family: var(--variety-sans);
+  font-size: 0.8125rem;
   font-weight: 600;
+  color: var(--comp-link-text);
+  cursor: pointer;
+}
+
+.small-farm-gloss summary .small-farm-mark {
+  width: 16px;
+  height: 16px;
+}
+
+.small-farm-gloss-panel {
+  margin: 0.25rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  background: var(--sys-color-surface);
+  border: 1px solid var(--variety-card-border);
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
   color: var(--sys-color-text);
 }
 
-.empty-no-sellers {
-  margin: 1rem auto 0;
-  height: 220px;
-  width: auto;
+/* ---------- Zero-seller region ---------- */
+
+.zero-seller-statement {
+  margin: 0.5rem 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--sys-color-text);
+}
+
+.zero-seller-invitation {
+  margin: 0.5rem 0 0;
+  font-size: 0.9375rem;
+  color: var(--sys-color-text-muted);
+}
+
+.variety-zero-actions {
+  margin: 1rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  font-size: 1rem;
+}
+
+.variety-zero-actions a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--comp-link-text);
+}
+
+/* The region's Join button: 52px, full-width on phone, content-width above. */
+.variety-zero .btn-primary {
+  min-height: 52px;
+  padding: 0 1.75rem;
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .variety-zero .btn-primary {
+    width: auto;
+  }
+
+  .waitlist-block .waitlist-form {
+    max-width: 36rem;
+  }
 }
 
 /* ---------- Filter chips ---------- */
@@ -192,22 +360,20 @@
 
 /* Filter chips live in templates.css (every browse surface renders them). */
 
-.listing-count {
-  margin-top: 0.5rem;
-  color: var(--sys-color-text-muted);
-}
-
-.listing-legend {
-  margin-top: 0.25rem;
-}
-
 .listing-stack {
-  margin-top: 0.75rem;
+  margin: 0.75rem 0 0;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
   list-style: none;
   padding: 0;
+}
+
+@media (min-width: 1280px) {
+  .listing-stack {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .listing-empty {
@@ -217,18 +383,29 @@
 
 /* ---------- Listing cards (Quiet Ledger) ---------- */
 
+.listing-stack > li {
+  min-width: 0;
+}
+
 .listing-card {
   border-radius: 12px;
-  border: 1px solid var(--comp-listing-hairline);
+  border: 1px solid var(--variety-card-border);
   background: var(--comp-card-background);
   box-shadow: 0 1px 2px rgb(46 42 35 / 0.08);
-  padding: 1rem 1rem 0.75rem;
+  padding: 0.875rem 1rem 0.75rem;
 }
 
 .listing-card-soldout {
   background: var(--sys-color-bg);
-  border-color: var(--comp-listing-divider);
   box-shadow: none;
+}
+
+.listing-card-soldout .listing-seller-link {
+  color: var(--sys-color-text-soft);
+}
+
+.listing-main {
+  min-width: 0;
 }
 
 .listing-name-row {
@@ -240,6 +417,7 @@
 }
 
 .listing-name {
+  margin: 0;
   font-family: var(--variety-display);
   font-size: 1.25rem;
   font-weight: 600;
@@ -248,6 +426,9 @@
 }
 
 .listing-seller-link {
+  display: inline-block;
+  padding-block: 0.625rem;
+  margin-block: -0.625rem;
   color: var(--sys-color-text);
   text-decoration: underline;
   text-decoration-color: var(--sys-color-text-soft);
@@ -256,12 +437,12 @@
 }
 
 .listing-location {
-  margin-top: 0.25rem;
+  margin: 0.125rem 0 0;
   color: var(--sys-color-text-muted);
 }
 
 .listing-status {
-  margin-top: 0.375rem;
+  margin: 0.25rem 0 0;
   font-family: var(--variety-sans);
   font-size: 0.8125rem;
   color: var(--sys-color-text-muted);
@@ -292,25 +473,44 @@
 .status-word-unknown { color: var(--comp-badge-unknown-text); }
 
 .listing-details {
-  margin-top: 0.5rem;
+  margin: 0.5rem 0 0;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
+  background: var(--sys-color-accent-tint);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
 }
 
-.listing-packets,
-.listing-notes {
-  font-size: 0.875rem;
-  color: var(--sys-color-text-muted);
-}
-
-.listing-packets-label {
-  font-weight: 600;
+.listing-packets {
+  margin: 0;
+  font-size: 0.9375rem;
   color: var(--sys-color-text);
 }
 
+.listing-packets-label {
+  font-family: var(--variety-sans);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--sys-color-text);
+}
+
+.listing-notes {
+  margin: 0;
+  font-style: italic;
+  font-size: 0.9375rem;
+  color: var(--sys-color-text-soft);
+}
+
+.listing-nopackets {
+  margin: 0.375rem 0 0;
+  font-family: var(--variety-sans);
+  font-size: 0.8125rem;
+  color: var(--sys-color-text-muted);
+}
+
 .listing-stem-rule {
-  margin: 0.75rem 0;
+  margin: 0.625rem 0 0.5rem;
   border-top: 1px solid var(--comp-stem-rule);
 }
 
@@ -325,6 +525,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  padding: 0.5rem 0.25rem;
   font-family: var(--variety-sans);
   font-size: 0.8125rem;
   color: var(--sys-color-text-muted);
@@ -350,7 +551,40 @@
 
 .visit-pill-outline {
   background: transparent;
+  border: 1px solid var(--sys-color-border-strong);
+  color: var(--sys-color-text-soft);
   box-shadow: none;
+}
+
+/* Wide card: two zones — the ledger left, the actions right. The stem
+   rule and footer row give way to the zone split. */
+@media (min-width: 768px) {
+  .listing-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1rem;
+    align-items: start;
+  }
+
+  .listing-location,
+  .listing-status {
+    display: inline;
+  }
+
+  .listing-status::before {
+    content: " · ";
+  }
+
+  .listing-stem-rule {
+    display: none;
+  }
+
+  .listing-footer {
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    justify-content: flex-start;
+    gap: 0.25rem;
+  }
 }
 
 /* The small farm badge + legend live in templates.css (the seller index
@@ -359,48 +593,114 @@
 /* ---------- Facts ---------- */
 
 .facts-grid {
-  margin-top: 0.75rem;
-  padding: 1rem;
+  margin: 0.75rem 0 0;
+  background: var(--comp-card-background);
+  border: 1px solid var(--variety-card-border);
+  border-radius: 18px;
+  padding: 1rem 1.25rem;
   display: grid;
   grid-template-columns: 1fr;
-  column-gap: 1.5rem;
-  row-gap: 0.75rem;
+  column-gap: 2rem;
 }
 
-@media (min-width: 640px) {
-  .facts-grid {
-    grid-template-columns: 1fr 1fr;
-  }
+.facts-row {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  column-gap: 1rem;
+  padding: 0.5rem 0;
+}
+
+.facts-row + .facts-row {
+  border-top: 1px solid var(--sys-color-border);
 }
 
 .facts-label {
-  font-size: 0.875rem;
+  margin: 0;
+  padding-top: 0.1875rem;
+  font-family: var(--variety-sans);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   color: var(--sys-color-text-muted);
 }
 
 .facts-value {
+  margin: 0;
+  min-width: 0;
+  font-size: 1rem;
+  line-height: 1.45;
   color: var(--sys-color-text);
+}
+
+.facts-value a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
 }
 
 .facts-row-wide {
   grid-column: 1 / -1;
 }
 
-@media (min-width: 640px) {
-  .facts-row-wide {
-    grid-column: span 2;
+/* Sowing folds into the panel as its last block, full width. */
+.facts-sowing {
+  display: block;
+}
+
+.facts-sowing .facts-label {
+  padding-top: 0;
+}
+
+.facts-sowing .facts-value {
+  margin-top: 0.25rem;
+}
+
+.facts-sowing p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--sys-color-text);
+}
+
+.facts-sowing p + p {
+  margin-top: 0.5rem;
+}
+
+.facts-sowing-lead {
+  font-style: italic;
+  color: var(--sys-color-text-soft);
+}
+
+.facts-sowing-empty {
+  font-style: italic;
+  font-size: 0.9375rem;
+  color: var(--sys-color-text-muted);
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .facts-grid {
+    grid-template-columns: 1fr 1fr;
   }
 }
 
-.facts-swatch {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .facts-grid {
+    padding: 1rem;
+  }
 
-.swatch-hex {
-  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  font-size: 0.875rem;
+  .facts-row {
+    display: block;
+    padding: 0.4375rem 0;
+  }
+
+  .facts-row .facts-label {
+    padding-top: 0;
+  }
+
+  .facts-row .facts-value {
+    margin-top: 0.125rem;
+  }
 }
 
 .facts-tags {
@@ -452,32 +752,21 @@
   color: var(--sys-color-text-soft);
 }
 
-/* ---------- Sowing + report + siblings ---------- */
-
-.variety-sowing-notes {
-  margin-top: 0.5rem;
-}
-
-.crop-guidance {
-  margin-top: 0.75rem;
-  border-radius: 8px;
-  background: var(--sys-color-accent-tint);
-  padding: 0.75rem;
-  font-size: 0.875rem;
-}
-
-.crop-guidance-title {
-  font-weight: 600;
-  color: var(--sys-color-text);
-}
-
-.crop-guidance-text {
-  margin-top: 0.25rem;
-  color: var(--sys-color-text-soft);
-}
+/* ---------- Report + siblings ---------- */
 
 .variety-report {
-  margin-top: 2rem;
+  margin: 2rem 0 0;
+  font-size: 0.9375rem;
+  color: var(--sys-color-text-muted);
+}
+
+.variety-report a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--sys-color-text-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .variety-siblings {
@@ -489,7 +778,144 @@
 }
 
 .variety-siblings-all {
-  margin-top: 0.75rem;
+  margin: 0.75rem 0 0;
+}
+
+.variety-siblings-all a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+
+/* Sibling strip compaction, scoped to this page: the card anatomy is
+   shared, so only scale and arrangement change here. */
+.variety-siblings .variety-grid {
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+}
+
+.variety-siblings .variety-card {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 96px;
+  padding: 0.5rem 0.75rem 0.5rem 0.5rem;
+  text-align: left;
+  border-color: var(--variety-card-border);
+  border-radius: 12px;
+}
+
+.variety-siblings .variety-card-art {
+  display: flex;
+  flex-shrink: 0;
+  align-self: stretch;
+  width: 48px;
+  margin: -0.5rem 0 -0.5rem -0.5rem;
+  border-radius: 8px 0 0 8px;
+  overflow: hidden;
+}
+
+.variety-siblings .variety-card-image {
+  flex: 1 1 auto;
+  aspect-ratio: auto;
+  width: 100%;
+  height: auto;
+  margin-bottom: 0;
+  border-radius: 0;
+}
+
+.variety-siblings .variety-card-placeholder .variety-card-img {
+  padding: 0.5rem;
+}
+
+.variety-siblings .variety-card-text {
+  display: block;
+  min-height: 0;
+  text-align: left;
+}
+
+.variety-siblings .variety-card-latin {
+  display: block;
+  font-size: 0.8125rem;
+  font-style: italic;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.variety-siblings .variety-card-name {
+  margin: 0.125rem 0;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+.variety-siblings .variety-card-crop,
+.variety-siblings .variety-card-sellers {
+  font-family: var(--variety-sans);
+  font-size: 0.8125rem;
+}
+
+.variety-siblings .variety-card-crop::after {
+  content: " · ";
+}
+
+@media (min-width: 768px) {
+  .variety-siblings {
+    display: grid;
+    grid-template-areas:
+      "head link"
+      "grid grid";
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 1rem;
+  }
+
+  .variety-siblings > h2 {
+    grid-area: head;
+  }
+
+  .variety-siblings-grid {
+    grid-area: grid;
+  }
+
+  .variety-siblings-all {
+    grid-area: link;
+    margin-top: 0;
+  }
+
+  .variety-siblings .variety-grid {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.875rem;
+  }
+
+  .variety-siblings .variety-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .variety-siblings .variety-card-art {
+    width: 100%;
+    height: 100px;
+    margin: 0;
+    border-radius: 11px 11px 0 0;
+  }
+
+  .variety-siblings .variety-card-text {
+    padding: 0.5rem 0.625rem 0.625rem;
+  }
+
+  .variety-siblings .variety-card-name {
+    font-size: 0.9375rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .variety-siblings .variety-grid {
+    gap: 1rem;
+  }
 }
 
 /* ---------- Variety cards (browse) ---------- */

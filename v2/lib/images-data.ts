@@ -3,7 +3,7 @@
  * Regenerate with `npm run images:data`.
  *
  * Stored image path (media.r2_key / the app's asset tables) → key of the full-quality original in
- * R2 bucket seeds-hues-images, served at images.seeds.hues.flowers. 1076 entries.
+ * R2 bucket seeds-hues-images, served at images.seeds.hues.flowers. 1081 entries.
  * Read through lib/images.ts only.
  */
 export const IMAGE_KEYS: Readonly<Record<string, string>> = Object.freeze({
@@ -673,6 +673,11 @@ export const IMAGE_KEYS: Readonly<Record<string, string>> = Object.freeze({
   "/artwork/rudbeckia-tall-dark-sahara.webp": "artwork/rudbeckia-tall-dark-sahara.png",
   "/artwork/safflower-zanzibar.webp": "artwork/safflower-zanzibar.png",
   "/artwork/salvia-rose-queen.webp": "artwork/salvia-rose-queen.png",
+  "/artwork/seed-form/breadseed-poppy.webp": "artwork/seed-form/breadseed-poppy.webp",
+  "/artwork/seed-form/nigella.webp": "artwork/seed-form/nigella.webp",
+  "/artwork/seed-form/snapdragon.webp": "artwork/seed-form/snapdragon.webp",
+  "/artwork/seed-form/sunflower.webp": "artwork/seed-form/sunflower.webp",
+  "/artwork/seed-form/zinnia.webp": "artwork/seed-form/zinnia.webp",
   "/artwork/shirley-poppy-amazing-grey.webp": "artwork/shirley-poppy-amazing-grey.png",
   "/artwork/shirley-poppy-angels-choir.webp": "artwork/shirley-poppy-angels-choir.png",
   "/artwork/shirley-poppy-mother-of-pearl.webp": "artwork/shirley-poppy-mother-of-pearl.png",

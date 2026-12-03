@@ -207,12 +207,6 @@
   padding-block: 0.25rem;
 }
 
-@media (min-width: 640px) {
-  .breadcrumbs a {
-    min-height: 0;
-  }
-}
-
 /* Theme illustrations: painted to their cream edge, hairline frame, soft
    radius, no shadow. */
 .art-frame {

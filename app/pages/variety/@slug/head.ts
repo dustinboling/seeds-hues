@@ -12,7 +12,11 @@ import { shortCommonName } from "../../../src/lib/format";
  * waitlist-floor render (?waitlist=… present, even bogus — the floor
  * states are one visitor's transient form state, never indexed).
  */
-export function varietyHead(detail: ApiVarietyDetail, smallFarmOnly: boolean, floorNoindex = false): HeadTags {
+export function varietyHead(
+  detail: Omit<ApiVarietyDetail, "answer" | "templateDescription">,
+  smallFarmOnly: boolean,
+  floorNoindex = false,
+): HeadTags {
   const label = `${detail.varietyName} ${shortCommonName(detail.plant.commonName)}`;
   const hero = detail.media[0];
   return pageHead({
