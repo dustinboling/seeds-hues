@@ -308,6 +308,27 @@ describe("WL-9 remove + Undo at every position (≥10-group fixture)", () => {
     expect(screen.getByRole("status")).not.toBe(first);
   });
 
+  it("failed Undo keeps the notice and states the failure beside it (§8.4 in place)", async () => {
+    mockFetch({
+      "/api/v1/account/me": { status: 200, json: { data: { signed_in: true, user: { name: "Julie" } } } },
+      [DETAIL_URL]: { status: 200, json: { data: manyGroupDetail(12) } },
+      "/api/v1/account/lists/items/remove": { status: 200, json: { data: { list_id: 7, removed: true, on_list: false } } },
+      "/api/v1/account/lists/items/add": { status: 500, json: { code: "error", detail: "boom" } },
+    });
+    render(<ListPage siteKey={null} listId="7" />);
+    await screen.findByRole("heading", { level: 1, name: "Fall planting" });
+
+    fireEvent.click(removeButtonFor("Echinacea Epsilon"));
+    const notice = await screen.findByRole("status");
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    await screen.findByText("That change didn’t save — the list is as it was. Try again.");
+    const line = document.getElementById("wishlist-undo-error")!;
+    // Beside the Undo that caused it: directly below the notice, not after the groups.
+    expect(line.previousElementSibling).toBe(notice);
+    expect(screen.getByRole("status")).toBe(notice);
+    expect(screen.getByRole("button", { name: "Undo" }).getAttribute("aria-describedby")).toBe("wishlist-undo-error");
+  });
+
   it("WL-12: one announcement per removal — the sr-only twin; failed removes revert with the C-19 line", async () => {
     const detail = mixedDetail();
     const { calls } = mockFetch({

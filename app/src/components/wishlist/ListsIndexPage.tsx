@@ -157,13 +157,23 @@ export function ListsIndexPage({ siteKey }: { siteKey: string | null }) {
           <p className="wishlist-empty-copy">{C18_FULL}</p>
           <ThemeArt name="empty-no-sellers" className="art-frame wishlist-empty-art" />
           <div className="card field-pad wishlist-empty-create">
-            <CreateListForm idPrefix="index-create" lists={lists} onCreated={(list) => void created(list)} />
+            <CreateListForm
+              idPrefix="index-create"
+              lists={lists}
+              onCreated={(list) => void created(list)}
+              onSessionExpired={() => setState({ kind: "signed-out" })}
+            />
           </div>
         </div>
       ) : (
         <>
           <div className="card field-pad wishlist-empty-create">
-            <CreateListForm idPrefix="index-create" lists={lists} onCreated={(list) => void created(list)} />
+            <CreateListForm
+              idPrefix="index-create"
+              lists={lists}
+              onCreated={(list) => void created(list)}
+              onSessionExpired={() => setState({ kind: "signed-out" })}
+            />
           </div>
           {lists.length === 0 ? null : (
             <ul className="wishlist-grid">

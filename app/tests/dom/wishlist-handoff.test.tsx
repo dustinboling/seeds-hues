@@ -144,7 +144,11 @@ describe("WL-6 waiting-list handoff", () => {
     await waitFor(() => {
       expect(within(zeroSellerGroup()).getByText("That join didn’t go through — you’re not on the waiting list yet. Try again.")).toBeDefined();
     });
-    expect(within(zeroSellerGroup()).getByRole("button", { name: "Join the waiting list" })).toBeDefined();
+    const retry = within(zeroSellerGroup()).getByRole("button", { name: "Join the waiting list" });
+    // B5: the failure is associated with its control, so it reads in context.
+    const describedBy = retry.getAttribute("aria-describedby");
+    expect(describedBy).toBeTruthy();
+    expect(document.getElementById(describedBy!)!.textContent).toContain("That join didn’t go through");
   });
 
   it("PB-4: sold-out-only and preorder-only groups carry NO join offer", async () => {
