@@ -52,20 +52,27 @@ export function isPageContextJsonPath(pathname: string): boolean {
  * answer every filtered homepage request and the filter layer would be
  * inert end-to-end.
  *
- * Two cases, and only these: a homepage request (`/` or `/index.html`)
+ * Three cases, and only these: a homepage request (`/` or `/index.html`)
  * carrying a `season` or `method` parameter (any value — parsing stays
- * forgiving downstream), and any `.pageContext.json` request carrying a
- * query string (the data varies by the full query — the same principle
- * the edge-cache bypass above applies via isPageContextJsonPath,
- * extended to the asset step). Everything else keeps today's behavior:
- * the unparameterized homepage and pageContext still serve the
- * prerendered asset, and no other route's asset behavior changes.
+ * forgiving downstream), a crop-index request (`/crop` or
+ * `/crop/index.html`) carrying a `sort` parameter (any value — the Latin
+ * filtered view renders server-side; without this the resting Common
+ * prerender would answer it and the sort floor would be inert), and any
+ * `.pageContext.json` request carrying a query string (the data varies
+ * by the full query — the same principle the edge-cache bypass above
+ * applies via isPageContextJsonPath, extended to the asset step).
+ * Everything else keeps today's behavior: the unparameterized homepage,
+ * crop index, and pageContext still serve the prerendered asset, and no
+ * other route's asset behavior changes.
  */
 export function shouldBypassStaticAsset(pathname: string, search: string): boolean {
   if (isPageContextJsonPath(pathname) && search.length > 0) return true;
   if (pathname === "/" || pathname === "/index.html") {
     const params = new URLSearchParams(search);
     if (params.has("season") || params.has("method")) return true;
+  }
+  if (pathname === "/crop" || pathname === "/crop/index.html") {
+    if (new URLSearchParams(search).has("sort")) return true;
   }
   return false;
 }
