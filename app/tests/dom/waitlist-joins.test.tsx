@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 /**
  * Slice 6 waitlist join states: the signed-in one-click join, the
- * signed-out create-then-join, the recognized-contact inline transition
- * (never an error, never a link away), the listed race, the listed gate,
- * and the finish-your-account step.
+ * signed-out create-then-join (now behind the join sheet), the
+ * recognized-contact in-sheet transition (never an error, never a link
+ * away), the listed race, the listed gate, and the finish-your-account
+ * step.
  */
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { WaitlistBlock } from "../../src/components/variety/WaitlistBlock";
 
@@ -50,6 +51,24 @@ afterEach(() => {
 /** Flush the Turnstile loader microtask + widget render + token callback. */
 async function flushWidget(): Promise<void> {
   await act(async () => {});
+}
+
+/** The resting invitation button (the floor submit shares the name — wait past it for this one). */
+async function findJoinButton(): Promise<HTMLElement> {
+  let invite: HTMLElement | undefined;
+  await waitFor(() => {
+    invite = screen
+      .getAllByRole("button", { name: "Join the waiting list" })
+      .find((b) => b.getAttribute("aria-haspopup") === "dialog");
+    expect(invite).toBeDefined();
+  });
+  return invite!;
+}
+
+/** Open the join sheet from the collapsed resting state; returns the dialog element. */
+async function openSheet(): Promise<HTMLElement> {
+  fireEvent.click(await findJoinButton());
+  return (await screen.findByRole("dialog")) as HTMLElement;
 }
 
 const VARIETY = { slug: "cosmos-lonely-bloom", name: "Lonely Bloom", listed: false };
@@ -106,17 +125,19 @@ describe("WaitlistBlock join states", () => {
       "/api/v1/account": { status: 201, json: { data: { verification: { email: "sent", phone: null }, waitlist: { joined: true } } } },
     });
     render(<WaitlistBlock varietySlug={VARIETY.slug} varietyName={VARIETY.name} />);
-    await screen.findByText(/A quick check from Cloudflare/);
+    const dialog = await openSheet();
+    await within(dialog).findByText(/A quick check from Cloudflare/);
     await flushWidget();
-    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "ada@example.com" } });
-    fireEvent.submit(screen.getByLabelText("Email").closest("form")!);
+    fireEvent.change(within(dialog).getByLabelText("Email"), { target: { value: "ada@example.com" } });
+    fireEvent.submit(within(dialog).getByLabelText("Email").closest("form")!);
 
     await screen.findByText("You’re on the waiting list for Lonely Bloom — glad to have you here.");
+    expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.getByText("One last step so your alerts can reach you")).toBeDefined();
     expect(screen.getByLabelText("6-digit code from your email")).toBeDefined();
   });
 
-  it("recognized contact: the block transitions inline to the code state (never an error, never away)", async () => {
+  it("recognized contact: the sheet transitions to the code state in place (never an error, never away)", async () => {
     mockTurnstile();
     const { calls } = mockFetch({
       "/api/v1/account/waitlist": [
@@ -130,18 +151,20 @@ describe("WaitlistBlock join states", () => {
       },
     });
     render(<WaitlistBlock varietySlug={VARIETY.slug} varietyName={VARIETY.name} />);
-    await screen.findByText(/A quick check from Cloudflare/);
+    const dialog = await openSheet();
+    await within(dialog).findByText(/A quick check from Cloudflare/);
     await flushWidget();
-    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "willa@example.com" } });
-    fireEvent.submit(screen.getByLabelText("Email").closest("form")!);
+    fireEvent.change(within(dialog).getByLabelText("Email"), { target: { value: "willa@example.com" } });
+    fireEvent.submit(within(dialog).getByLabelText("Email").closest("form")!);
 
-    await screen.findByText("This email already has an account — we've sent a 6-digit code to willa@example.com. Enter it to join this waiting list.");
+    await within(dialog).findByText("This email already has an account — we've sent a 6-digit code to willa@example.com. Enter it to join this waiting list.");
     expect(document.querySelector('[role="alert"]')).toBeNull();
-    const codeInput = screen.getByLabelText("6-digit code from your email");
+    const codeInput = within(dialog).getByLabelText("6-digit code from your email");
     fireEvent.change(codeInput, { target: { value: "123456" } });
     fireEvent.submit(codeInput.closest("form")!);
 
     await screen.findByText("You’re on the waiting list for Lonely Bloom — glad to have you here.");
+    expect(screen.queryByRole("dialog")).toBeNull();
     const verifies = calls.filter((c) => c.url === "/api/v1/account/waitlist/verify");
     expect(verifies).toHaveLength(1);
     expect(verifies[0]!.body).toEqual({ email: "willa@example.com", code: "123456" });
@@ -157,18 +180,20 @@ describe("WaitlistBlock join states", () => {
       "/api/v1/account": { status: 400, json: { code: "validation_error", detail: "email: enter a valid email address; phone: enter your phone number" } },
     });
     render(<WaitlistBlock varietySlug={VARIETY.slug} varietyName={VARIETY.name} />);
-    await screen.findByText(/A quick check from Cloudflare/);
+    const dialog = await openSheet();
+    await within(dialog).findByText(/A quick check from Cloudflare/);
     await flushWidget();
-    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "bad" } });
-    fireEvent.click(screen.getByLabelText(/Email and text/));
-    fireEvent.change(screen.getByLabelText("Phone number"), { target: { value: "123" } });
-    fireEvent.submit(screen.getByLabelText("Email").closest("form")!);
+    fireEvent.change(within(dialog).getByLabelText("Email"), { target: { value: "bad" } });
+    fireEvent.click(within(dialog).getByLabelText(/Email and text/));
+    fireEvent.change(within(dialog).getByLabelText("Phone number"), { target: { value: "123" } });
+    fireEvent.submit(within(dialog).getByLabelText("Email").closest("form")!);
 
-    await screen.findByText("Some fields need attention before joining the waiting list.");
-    expect(screen.getAllByText("Enter a valid email address.")).toHaveLength(2);
-    expect(screen.getAllByText("Enter your phone number as a 10-digit US number.")).toHaveLength(2);
-    expect((screen.getByLabelText("Email") as HTMLInputElement).value).toBe("bad");
-    expect((screen.getByLabelText("Phone number") as HTMLInputElement).value).toBe("123");
+    await within(dialog).findByText("Some fields need attention before joining the waiting list.");
+    expect(screen.getByRole("dialog")).toBeDefined();
+    expect(within(dialog).getAllByText("Enter a valid email address.")).toHaveLength(2);
+    expect(within(dialog).getAllByText("Enter your phone number as a 10-digit US number.")).toHaveLength(2);
+    expect((within(dialog).getByLabelText("Email") as HTMLInputElement).value).toBe("bad");
+    expect((within(dialog).getByLabelText("Phone number") as HTMLInputElement).value).toBe("123");
   });
 
   it("a join that races a listing states the good news (the API's message, verbatim)", async () => {

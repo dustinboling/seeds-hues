@@ -686,6 +686,18 @@
   color: var(--sys-color-text-muted);
 }
 
+/* The collapsed invitation's Join button: full-width on phones,
+   content-width left-aligned from 768px up. */
+.waitlist-join-btn {
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .waitlist-join-btn {
+    width: auto;
+  }
+}
+
 /* ---------- 404 page ---------- */
 
 .not-found {
