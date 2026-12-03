@@ -254,6 +254,33 @@ describe("lists + names (SPEC §6.2–§6.3, WL-8 data half)", () => {
   });
 });
 
+describe("name uniqueness under concurrency (F-1 repair: the C-2 unique index is the arbiter)", () => {
+  it("two concurrent renames to the same normalized name: exactly one wins, the loser gets duplicate_list_name", async () => {
+    const u = await createUser();
+    const a = await mkList(u.cookie, "Alpha");
+    const b = await mkList(u.cookie, "Beta");
+    // Case variants of one normalized name — both racers collide iff normalization agrees.
+    const [r1, r2] = await Promise.all([
+      call(accountRoute.POST, "/api/v1/account/lists/rename", { body: { list_id: a.id, name: "Same Name" }, cookie: u.cookie }),
+      call(accountRoute.POST, "/api/v1/account/lists/rename", { body: { list_id: b.id, name: "SAME NAME" }, cookie: u.cookie }),
+    ]);
+    expect([r1.status, r2.status].sort(), JSON.stringify([r1.json, r2.json])).toEqual([200, 409]);
+    const dup = [r1, r2].filter((r) => r.status === 409);
+    expect(dup).toHaveLength(1);
+    expect(dup[0]!.json.code).toBe("duplicate_list_name");
+    expect(dup[0]!.json.detail).toMatch(/SAME NAME/i);
+    expect(await rows("SELECT id FROM wishlist_lists WHERE user_id = ? AND name_normalized = ?", u.id, "same name")).toHaveLength(1);
+    expect(await rows("SELECT id FROM wishlist_lists WHERE user_id = ?", u.id)).toHaveLength(2);
+  });
+
+  // NOTE (F-1 repair scope): a create-racing-a-rename case was probed at this same Promise.all
+  // construction (1v1 and mixed) but the construction does not interleave it — the create's
+  // single-statement guarded write serializes before the rename's check lands, so both shapes
+  // pass on the unfixed head and prove nothing. The same unique index + translation covers that
+  // interleaving (a raced create lands in the classification path via ON CONFLICT DO NOTHING);
+  // the rename-loser translation above is the shared machinery both holes close through.
+});
+
 describe("ownership + membership seams (SPEC §8.5, §10.2)", () => {
   it("another account's list id answers the no-leak not-found on detail/delete/rename/items", async () => {
     const owner = await createUser();
