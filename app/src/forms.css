@@ -639,3 +639,98 @@ input:is([type="radio"], [type="checkbox"]) {
     background: transparent;
   }
 }
+
+/* ---------- Public sheet (dialog) family ---------- */
+/* The waitlist pop-up's generic primitive (RULINGS §4; geometry from
+   wishlist UI-DESIGN §2.1, 768px public breakpoint): bottom sheet on
+   phones, centered dialog from 768px up. No animation. The panel is the
+   single vertical scroll container; the head stays sticky above it. */
+
+.sheet-dimmer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgb(0 0 0 / 0.4);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+@media (min-width: 768px) {
+  .sheet-dimmer {
+    align-items: center;
+    padding: 2rem;
+  }
+}
+
+.sheet {
+  background: var(--comp-sheet-background);
+  border: 1px solid transparent;
+  border-radius: 12px 12px 0 0;
+  width: 100%;
+  max-height: 90dvh;
+  overflow-y: auto;
+  scroll-padding-top: 5.5rem;
+  scroll-padding-bottom: 1rem;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@media (min-width: 768px) {
+  .sheet {
+    border-radius: 12px;
+    max-width: 560px;
+    padding-bottom: 0;
+  }
+}
+
+.sheet-handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--sys-color-border-strong);
+  margin: 0.5rem auto 0;
+}
+
+@media (min-width: 768px) {
+  .sheet-handle {
+    display: none;
+  }
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--sys-color-border);
+  position: sticky;
+  top: 0;
+  background: var(--comp-sheet-background);
+}
+
+.sheet-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--sys-color-text);
+  margin: 0;
+}
+
+.sheet-close {
+  border: 0;
+  background: none;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--sys-color-text-soft);
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.sheet-body {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}

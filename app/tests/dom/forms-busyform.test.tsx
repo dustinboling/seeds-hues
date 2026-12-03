@@ -6,7 +6,7 @@
  * arrived empty) must be impossible here. Rejections render the
  * plain-language errors with the typed values preserved.
  */
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ReportForm } from "../../src/components/report/ReportForm";
 import { AddYourFarmForm } from "../../src/components/farm/AddYourFarmForm";
@@ -216,6 +216,19 @@ describe("AddYourFarmForm payload-intact (BusyForm)", () => {
 });
 
 describe("WaitlistBlock alert step payload-intact (BusyForm)", () => {
+  /** The collapsed invitation replaces the floor; the alert step mounts inside the sheet. */
+  async function openSheet(): Promise<void> {
+    let invite: HTMLElement | undefined;
+    await waitFor(() => {
+      invite = screen
+        .getAllByRole("button", { name: "Join the waiting list" })
+        .find((b) => b.getAttribute("aria-haspopup") === "dialog");
+      expect(invite).toBeDefined();
+    });
+    fireEvent.click(invite!);
+    await screen.findByRole("dialog");
+  }
+
   const SIGNED_OUT = {
     status: 200,
     json: {
@@ -249,7 +262,7 @@ describe("WaitlistBlock alert step payload-intact (BusyForm)", () => {
       "/api/v1/account": { status: 201, json: { data: { verification: { email: "sent", phone: null }, waitlist: { joined: true } } } },
     });
     render(<WaitlistBlock varietySlug="cosmos-lonely-bloom" varietyName="Lonely Bloom" />);
-    // The alert step (Turnstile mount) replaces the floor once the status fetch resolves.
+    await openSheet();
     await screen.findByText(/A quick check from Cloudflare/);
     await flushWidget();
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: "ada@example.com" } });
@@ -274,7 +287,7 @@ describe("WaitlistBlock alert step payload-intact (BusyForm)", () => {
       "/api/v1/account": { status: 201, json: { data: { verification: { email: "sent", phone: "sent" }, waitlist: { joined: true } } } },
     });
     render(<WaitlistBlock varietySlug="cosmos-lonely-bloom" varietyName="Lonely Bloom" />);
-    // The alert step (Turnstile mount) replaces the floor once the status fetch resolves.
+    await openSheet();
     await screen.findByText(/A quick check from Cloudflare/);
     await flushWidget();
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: "ada@example.com" } });
@@ -300,7 +313,7 @@ describe("WaitlistBlock alert step payload-intact (BusyForm)", () => {
       "/api/v1/account": { status: 201, json: { data: { verification: { email: "sent", phone: null }, waitlist: { joined: true } } } },
     });
     render(<WaitlistBlock varietySlug="cosmos-lonely-bloom" varietyName="Lonely Bloom" />);
-    // The alert step (Turnstile mount) replaces the floor once the status fetch resolves.
+    await openSheet();
     await screen.findByText(/A quick check from Cloudflare/);
     await flushWidget();
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: "ada@example.com" } });
