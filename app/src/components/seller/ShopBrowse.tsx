@@ -131,9 +131,9 @@ function ShopFilters({
   browse: InPlaceNav<ShopBrowseState>;
   snapshot: ShopBrowseInitial;
 }) {
-  const { hydrated, shown, select } = browse;
+  const { hydrated, shown, select, firstAllRef } = browse;
   const committed = snapshot;
-  const strips = groups.map((g) => (
+  const strips = groups.map((g, gi) => (
     <fieldset key={g} className="browse-filter-group">
       <legend className="eyebrow">{shopLegend(g)}</legend>
       <FilterStrip legend={shopLegend(g)}>
@@ -141,6 +141,7 @@ function ShopFilters({
           hydrated ? (
             <li key={o.value ?? "all"} className="browse-chip-item">
               <button
+                ref={gi === 0 && o.value === null ? firstAllRef : undefined}
                 type="button"
                 className="chip-filter"
                 aria-pressed={isShopOptionActive(shown, g, o.value)}
@@ -391,7 +392,21 @@ export function ShopBrowse({
             <p className="shop-no-matches" data-testid="shop-no-matches">
               No matches for “{committed.state.q}” in {shopName(sellerName)}.
             </p>
-            {hasActiveShopFilters(committed.state) ? <p className="shop-no-matches-filters">With the current filters applied.</p> : null}
+            {hasActiveShopFilters(committed.state) ? (
+              <p className="shop-no-matches-filters">
+                With the current filters applied.{" "}
+                {hydrated ? (
+                  <button type="button" className="link-button" onClick={() => select((s) => clearShopAll(s), "first-all")}>
+                    Clear search and filters
+                  </button>
+                ) : (
+                  <a href={shopBrowseHref(basePath, clearShopAll(committed.state))} data-vike="false">
+                    Clear search and filters
+                  </a>
+                )}
+                .
+              </p>
+            ) : null}
             {suggestion ? (
               <p className="shop-did-you-mean" data-testid="shop-did-you-mean">
                 Did you mean{" "}
@@ -404,7 +419,17 @@ export function ShopBrowse({
           </>
         ) : (
           <p className="shop-zero-combination" data-testid="shop-zero-combination">
-            No listings in {shopName(sellerName)} match those filters.
+            No listings in {shopName(sellerName)} match those filters.{" "}
+            {hydrated ? (
+              <button type="button" className="link-button" onClick={() => select((s) => clearShopAll(s), "first-all")}>
+                Clear filters
+              </button>
+            ) : (
+              <a href={shopBrowseHref(basePath, clearShopAll(committed.state))} data-vike="false">
+                Clear filters
+              </a>
+            )}
+            .
           </p>
         )}
       </div>
