@@ -1,0 +1,6312 @@
+{
+  "painted-listings-390": {
+    "title": "Black Prince Snapdragon Seeds — Where to Buy (4 Sellers) | seeds.hues.flowers",
+    "docW": 390,
+    "docH": 5867,
+    "innerW": 390,
+    "hScroll": false,
+    "h1": {
+      "x": 96,
+      "y": 162,
+      "w": 278,
+      "h": 58,
+      "display": "block",
+      "fontSize": "30px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "header": {
+      "x": 16,
+      "y": 141,
+      "w": 358,
+      "h": 202,
+      "display": "flex",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "swatchLg": {
+      "x": 16,
+      "y": 141,
+      "w": 64,
+      "h": 64,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(192, 52, 52)"
+    },
+    "answer": {
+      "x": 96,
+      "y": 228,
+      "w": 278,
+      "h": 115,
+      "display": "block",
+      "fontSize": "18px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "about": {
+      "x": 16,
+      "y": 367,
+      "w": 358,
+      "h": 114,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "aboutText": "About Black Prince Snapdragon\n\nBlack Prince is a Snapdragon variety (Antirrhinum majus). It is listed by 4 seed sellers in this directory.",
+    "mediaLayout": {
+      "x": 16,
+      "y": 505,
+      "w": 358,
+      "h": 2088,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "heroFigure": {
+      "x": 16,
+      "y": 505,
+      "w": 358,
+      "h": 716,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "heroImg": {
+      "x": 16,
+      "y": 505,
+      "w": 358,
+      "h": 716,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(248, 246, 236)"
+    },
+    "heroAlt": "Black Prince Snapdragon — illustration",
+    "buy": {
+      "x": 16,
+      "y": 1245,
+      "w": 358,
+      "h": 1348,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "buyH2": "Where to buy Black Prince Snapdragon seeds",
+    "listingSummary": "4 shops · 3 in stock",
+    "honesty": {
+      "x": 16,
+      "y": 1343,
+      "w": 306,
+      "h": 65,
+      "display": "block",
+      "fontSize": "15px",
+      "color": "rgb(89, 89, 89)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "listings": [
+      {
+        "text": "Baker Creek Heirloom Seed Co.\n\nMansfield, MO\n\nIn stock · Che",
+        "w": 358,
+        "h": 233,
+        "x": 16,
+        "y": 1624
+      },
+      {
+        "text": "Select Seeds\nSmall farm\n\nConnecticut (Union)\n\nIn stock · Che",
+        "w": 358,
+        "h": 233,
+        "x": 16,
+        "y": 1869
+      },
+      {
+        "text": "UJAMAA Seeds\n\nElmer, NJ\n\nIn stock · Checked Nov 20\n\nReport a",
+        "w": 358,
+        "h": 233,
+        "x": 16,
+        "y": 2114
+      },
+      {
+        "text": "Adaptive Seeds\nSmall farm\n\nSweet Home, OR\n\nSold out · Checke",
+        "w": 358,
+        "h": 233,
+        "x": 16,
+        "y": 2359
+      }
+    ],
+    "listingCount": 4,
+    "countLine": "4 listings.",
+    "countLineLive": "polite",
+    "chips": [
+      {
+        "text": "All sellers",
+        "w": 88,
+        "h": 44,
+        "x": 71,
+        "y": 1420
+      },
+      {
+        "text": "Small farms only",
+        "w": 132,
+        "h": 44,
+        "x": 167,
+        "y": 1420
+      }
+    ],
+    "chipsHTML": "<div role=\"group\" aria-label=\"Filter sellers\" class=\"seller-filter-chips\" data-testid=\"variety-seller-filter\"><span class=\"seller-filter-label\">Sellers:</span><button type=\"button\" aria-pressed=\"true\" class=\"chip-filter\" data-filter=\"smallFarm\">All sellers</button><button type=\"button\" aria-pressed=\"false\" class=\"chip-filter\" data-filter=\"smallFarm\">Small farms only</button></div>",
+    "waitlist": null,
+    "emptyArt": null,
+    "facts": {
+      "x": 16,
+      "y": 2616,
+      "w": 358,
+      "h": 860,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "factsGrid": {
+      "x": 16,
+      "y": 2652,
+      "w": 358,
+      "h": 824,
+      "display": "grid",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(255, 253, 246)"
+    },
+    "factsRows": [
+      {
+        "text": "Crop\nSnapdragon",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 2669
+      },
+      {
+        "text": "Latin name\nAntirrhinum majus",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 2731
+      },
+      {
+        "text": "Series\nNone",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 2793
+      },
+      {
+        "text": "Hue\nRed",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 2854
+      },
+      {
+        "text": "Season\nCool Season Hardy Annuals",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 2916
+      },
+      {
+        "text": "Sowing method\nStart indoors",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 2977
+      },
+      {
+        "text": "Pollination\nUnknown",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 3039
+      },
+      {
+        "text": "Height\nUnknown",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 3100
+      },
+      {
+        "text": "Days to bloom\nUnknown",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 3162
+      },
+      {
+        "text": "Rating\nNot yet rated",
+        "w": 324,
+        "h": 51,
+        "x": 33,
+        "y": 3224
+      },
+      {
+        "text": "Swatch\n#C03434",
+        "w": 324,
+        "h": 46,
+        "x": 33,
+        "y": 3286
+      },
+      {
+        "text": "Also sold as\nNo other names on file",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 3345
+      },
+      {
+        "text": "Tags\nCut Flower",
+        "w": 324,
+        "h": 53,
+        "x": 33,
+        "y": 3406
+      }
+    ],
+    "factsText": "Variety facts\nCrop\nSnapdragon\nLatin name\nAntirrhinum majus\nSeries\nNone\nHue\nRed\nSeason\nCool Season Hardy Annuals\nSowing method\nStart indoors\nPollination\nUnknown\nHeight\nUnknown\nDays to bloom\nUnknown\nRating\nNot yet rated\nSwatch\n#C03434\nAlso sold as\nNo other names on file\nTags\nCut Flower",
+    "sowing": null,
+    "report": {
+      "x": 16,
+      "y": 3509,
+      "w": 358,
+      "h": 27,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "siblings": {
+      "x": 16,
+      "y": 3576,
+      "w": 358,
+      "h": 1546,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "siblingCards": [
+      {
+        "text": "Antirrhinum majus\nOrange Wonder\nSnapdragon\n8 sellers",
+        "w": 175,
+        "h": 480,
+        "x": 16,
+        "y": 3621
+      },
+      {
+        "text": "Antirrhinum majus\nPotomac Appleblossom\nSnapdragon\n6 sellers",
+        "w": 175,
+        "h": 480,
+        "x": 199,
+        "y": 3621
+      },
+      {
+        "text": "Antirrhinum majus\nRocket Mix\nSnapdragon\n5 sellers",
+        "w": 175,
+        "h": 480,
+        "x": 16,
+        "y": 4109
+      },
+      {
+        "text": "Antirrhinum majus\nChantilly Light Pink\nSnapdragon\n4 sellers",
+        "w": 175,
+        "h": 480,
+        "x": 199,
+        "y": 4109
+      },
+      {
+        "text": "Antirrhinum majus\nMadame Butterfly Bronze\nSnapdragon\n4 selle",
+        "w": 175,
+        "h": 480,
+        "x": 16,
+        "y": 4597
+      },
+      {
+        "text": "Antirrhinum majus\nRembrandt\nSnapdragon\n4 sellers",
+        "w": 175,
+        "h": 480,
+        "x": 199,
+        "y": 4597
+      }
+    ],
+    "breadcrumbs": "Home\n/\nSnapdragon\n/\nBlack Prince",
+    "breadcrumbsBox": {
+      "x": 16,
+      "y": 81,
+      "w": 358,
+      "h": 44,
+      "display": "block",
+      "fontSize": "14px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "ratingText": "Not yet rated",
+    "mainBox": {
+      "w": 390,
+      "x": 0
+    },
+    "targetsCount": 46,
+    "smallTargets": [
+      {
+        "tag": "A",
+        "text": "Baker Creek Heirloom Seed Co.",
+        "w": 296,
+        "h": 25
+      },
+      {
+        "tag": "A",
+        "text": "Select Seeds",
+        "w": 116,
+        "h": 25
+      },
+      {
+        "tag": "A",
+        "text": "UJAMAA Seeds",
+        "w": 146,
+        "h": 25
+      },
+      {
+        "tag": "A",
+        "text": "Adaptive Seeds",
+        "w": 143,
+        "h": 25
+      },
+      {
+        "tag": "A",
+        "text": "Snapdragon",
+        "w": 87,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Report a problem",
+        "w": 126,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "All Snapdragon varieties",
+        "w": 177,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Hues Floral Park\n(opens in a new tab)",
+        "w": 107,
+        "h": 14
+      }
+    ],
+    "headings": [
+      "H1: Black Prince\nSnapdragon seeds",
+      "H2: About Black Prince Snapdragon",
+      "H2: Where to buy Black Prince Snapdragon seeds",
+      "H3: Baker Creek Heirloom Seed Co.",
+      "H3: Select Seeds",
+      "H3: UJAMAA Seeds",
+      "H3: Adaptive Seeds",
+      "H2: Variety facts",
+      "H2: More snapdragon varieties"
+    ]
+  },
+  "painted-listings-1180": {
+    "title": "Black Prince Snapdragon Seeds — Where to Buy (4 Sellers) | seeds.hues.flowers",
+    "docW": 1180,
+    "docH": 4231,
+    "innerW": 1180,
+    "hScroll": false,
+    "h1": {
+      "x": 110,
+      "y": 149,
+      "w": 977,
+      "h": 58,
+      "display": "block",
+      "fontSize": "30px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "header": {
+      "x": 30,
+      "y": 127,
+      "w": 1120,
+      "h": 116,
+      "display": "flex",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "swatchLg": {
+      "x": 30,
+      "y": 127,
+      "w": 64,
+      "h": 64,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(192, 52, 52)"
+    },
+    "answer": {
+      "x": 110,
+      "y": 214,
+      "w": 977,
+      "h": 29,
+      "display": "block",
+      "fontSize": "18px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "about": {
+      "x": 30,
+      "y": 267,
+      "w": 768,
+      "h": 59,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "aboutText": "About Black Prince Snapdragon\n\nBlack Prince is a Snapdragon variety (Antirrhinum majus). It is listed by 4 seed sellers in this directory.",
+    "mediaLayout": {
+      "x": 30,
+      "y": 326,
+      "w": 1120,
+      "h": 1338,
+      "display": "grid",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "heroFigure": {
+      "x": 30,
+      "y": 350,
+      "w": 380,
+      "h": 760,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "heroImg": {
+      "x": 30,
+      "y": 350,
+      "w": 380,
+      "h": 760,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(248, 246, 236)"
+    },
+    "heroAlt": "Black Prince Snapdragon — illustration",
+    "buy": {
+      "x": 442,
+      "y": 350,
+      "w": 708,
+      "h": 1314,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "buyH2": "Where to buy Black Prince Snapdragon seeds",
+    "listingSummary": "4 shops · 3 in stock",
+    "honesty": {
+      "x": 442,
+      "y": 420,
+      "w": 306,
+      "h": 65,
+      "display": "block",
+      "fontSize": "15px",
+      "color": "rgb(89, 89, 89)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "listings": [
+      {
+        "text": "Baker Creek Heirloom Seed Co.\n\nMansfield, MO\n\nIn stock · Che",
+        "w": 708,
+        "h": 233,
+        "x": 442,
+        "y": 679
+      },
+      {
+        "text": "Select Seeds\nSmall farm\n\nConnecticut (Union)\n\nIn stock · Che",
+        "w": 708,
+        "h": 233,
+        "x": 442,
+        "y": 924
+      },
+      {
+        "text": "UJAMAA Seeds\n\nElmer, NJ\n\nIn stock · Checked Nov 20\n\nReport a",
+        "w": 708,
+        "h": 233,
+        "x": 442,
+        "y": 1169
+      },
+      {
+        "text": "Adaptive Seeds\nSmall farm\n\nSweet Home, OR\n\nSold out · Checke",
+        "w": 708,
+        "h": 233,
+        "x": 442,
+        "y": 1414
+      }
+    ],
+    "listingCount": 4,
+    "countLine": "4 listings.",
+    "countLineLive": "polite",
+    "chips": [
+      {
+        "text": "All sellers",
+        "w": 88,
+        "h": 44,
+        "x": 497,
+        "y": 497
+      },
+      {
+        "text": "Small farms only",
+        "w": 132,
+        "h": 44,
+        "x": 593,
+        "y": 497
+      }
+    ],
+    "chipsHTML": "<div role=\"group\" aria-label=\"Filter sellers\" class=\"seller-filter-chips\" data-testid=\"variety-seller-filter\"><span class=\"seller-filter-label\">Sellers:</span><button type=\"button\" aria-pressed=\"true\" class=\"chip-filter\" data-filter=\"smallFarm\">All sellers</button><button type=\"button\" aria-pressed=\"false\" class=\"chip-filter\" data-filter=\"smallFarm\">Small farms only</button></div>",
+    "waitlist": null,
+    "emptyArt": null,
+    "facts": {
+      "x": 30,
+      "y": 1688,
+      "w": 768,
+      "h": 552,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "factsGrid": {
+      "x": 30,
+      "y": 1724,
+      "w": 768,
+      "h": 516,
+      "display": "grid",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(255, 253, 246)"
+    },
+    "factsRows": [
+      {
+        "text": "Crop\nSnapdragon",
+        "w": 355,
+        "h": 50,
+        "x": 47,
+        "y": 1741
+      },
+      {
+        "text": "Latin name\nAntirrhinum majus",
+        "w": 355,
+        "h": 50,
+        "x": 426,
+        "y": 1741
+      },
+      {
+        "text": "Series\nNone",
+        "w": 355,
+        "h": 50,
+        "x": 47,
+        "y": 1802
+      },
+      {
+        "text": "Hue\nRed",
+        "w": 355,
+        "h": 50,
+        "x": 426,
+        "y": 1802
+      },
+      {
+        "text": "Season\nCool Season Hardy Annuals",
+        "w": 355,
+        "h": 50,
+        "x": 47,
+        "y": 1864
+      },
+      {
+        "text": "Sowing method\nStart indoors",
+        "w": 355,
+        "h": 50,
+        "x": 426,
+        "y": 1864
+      },
+      {
+        "text": "Pollination\nUnknown",
+        "w": 355,
+        "h": 50,
+        "x": 47,
+        "y": 1926
+      },
+      {
+        "text": "Height\nUnknown",
+        "w": 355,
+        "h": 50,
+        "x": 426,
+        "y": 1926
+      },
+      {
+        "text": "Days to bloom\nUnknown",
+        "w": 355,
+        "h": 51,
+        "x": 47,
+        "y": 1987
+      },
+      {
+        "text": "Rating\nNot yet rated",
+        "w": 355,
+        "h": 51,
+        "x": 426,
+        "y": 1987
+      },
+      {
+        "text": "Swatch\n#C03434",
+        "w": 355,
+        "h": 46,
+        "x": 47,
+        "y": 2050
+      },
+      {
+        "text": "Also sold as\nNo other names on file",
+        "w": 734,
+        "h": 50,
+        "x": 47,
+        "y": 2108
+      },
+      {
+        "text": "Tags\nCut Flower",
+        "w": 734,
+        "h": 53,
+        "x": 47,
+        "y": 2170
+      }
+    ],
+    "factsText": "Variety facts\nCrop\nSnapdragon\nLatin name\nAntirrhinum majus\nSeries\nNone\nHue\nRed\nSeason\nCool Season Hardy Annuals\nSowing method\nStart indoors\nPollination\nUnknown\nHeight\nUnknown\nDays to bloom\nUnknown\nRating\nNot yet rated\nSwatch\n#C03434\nAlso sold as\nNo other names on file\nTags\nCut Flower",
+    "sowing": null,
+    "report": {
+      "x": 30,
+      "y": 2272,
+      "w": 1120,
+      "h": 27,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "siblings": {
+      "x": 30,
+      "y": 2339,
+      "w": 1120,
+      "h": 1454,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "siblingCards": [
+      {
+        "text": "Antirrhinum majus\nOrange Wonder\nSnapdragon\n8 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 30,
+        "y": 2385
+      },
+      {
+        "text": "Antirrhinum majus\nPotomac Appleblossom\nSnapdragon\n6 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 312,
+        "y": 2385
+      },
+      {
+        "text": "Antirrhinum majus\nRocket Mix\nSnapdragon\n5 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 594,
+        "y": 2385
+      },
+      {
+        "text": "Antirrhinum majus\nChantilly Light Pink\nSnapdragon\n4 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 876,
+        "y": 2385
+      },
+      {
+        "text": "Antirrhinum majus\nMadame Butterfly Bronze\nSnapdragon\n4 selle",
+        "w": 274,
+        "h": 678,
+        "x": 30,
+        "y": 3071
+      },
+      {
+        "text": "Antirrhinum majus\nRembrandt\nSnapdragon\n4 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 312,
+        "y": 3071
+      }
+    ],
+    "breadcrumbs": "Home\n/\nSnapdragon\n/\nBlack Prince",
+    "breadcrumbsBox": {
+      "x": 30,
+      "y": 81,
+      "w": 1120,
+      "h": 30,
+      "display": "block",
+      "fontSize": "14px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "ratingText": "Not yet rated",
+    "mainBox": {
+      "w": 1152,
+      "x": 14
+    },
+    "targetsCount": 45,
+    "smallTargets": [
+      {
+        "tag": "A",
+        "text": "Home",
+        "w": 38,
+        "h": 30
+      },
+      {
+        "tag": "A",
+        "text": "Snapdragon",
+        "w": 75,
+        "h": 30
+      },
+      {
+        "tag": "A",
+        "text": "Baker Creek Heirloom Seed Co.",
+        "w": 296,
+        "h": 25
+      },
+      {
+        "tag": "A",
+        "text": "Select Seeds",
+        "w": 116,
+        "h": 25
+      },
+      {
+        "tag": "A",
+        "text": "UJAMAA Seeds",
+        "w": 146,
+        "h": 25
+      },
+      {
+        "tag": "A",
+        "text": "Adaptive Seeds",
+        "w": 143,
+        "h": 25
+      },
+      {
+        "tag": "A",
+        "text": "Snapdragon",
+        "w": 87,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Report a problem",
+        "w": 126,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "All Snapdragon varieties",
+        "w": 177,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Hues Floral Park\n(opens in a new tab)",
+        "w": 107,
+        "h": 14
+      }
+    ],
+    "headings": [
+      "H1: Black Prince\nSnapdragon seeds",
+      "H2: About Black Prince Snapdragon",
+      "H2: Where to buy Black Prince Snapdragon seeds",
+      "H3: Baker Creek Heirloom Seed Co.",
+      "H3: Select Seeds",
+      "H3: UJAMAA Seeds",
+      "H3: Adaptive Seeds",
+      "H2: Variety facts",
+      "H2: More snapdragon varieties"
+    ]
+  },
+  "painted-listings-1440": {
+    "title": "Black Prince Snapdragon Seeds — Where to Buy (4 Sellers) | seeds.hues.flowers",
+    "docW": 1440,
+    "docH": 4231,
+    "innerW": 1440,
+    "hScroll": false,
+    "h1": {
+      "x": 240,
+      "y": 149,
+      "w": 977,
+      "h": 58,
+      "display": "block",
+      "fontSize": "30px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "header": {
+      "x": 160,
+      "y": 127,
+      "w": 1120,
+      "h": 116,
+      "display": "flex",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "swatchLg": {
+      "x": 160,
+      "y": 127,
+      "w": 64,
+      "h": 64,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(192, 52, 52)"
+    },
+    "answer": {
+      "x": 240,
+      "y": 214,
+      "w": 977,
+      "h": 29,
+      "display": "block",
+      "fontSize": "18px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "about": {
+      "x": 160,
+      "y": 267,
+      "w": 768,
+      "h": 59,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "aboutText": "About Black Prince Snapdragon\n\nBlack Prince is a Snapdragon variety (Antirrhinum majus). It is listed by 4 seed sellers in this directory.",
+    "mediaLayout": {
+      "x": 160,
+      "y": 326,
+      "w": 1120,
+      "h": 1338,
+      "display": "grid",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "heroFigure": {
+      "x": 160,
+      "y": 350,
+      "w": 380,
+      "h": 760,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "heroImg": {
+      "x": 160,
+      "y": 350,
+      "w": 380,
+      "h": 760,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(248, 246, 236)"
+    },
+    "heroAlt": "Black Prince Snapdragon — illustration",
+    "buy": {
+      "x": 572,
+      "y": 350,
+      "w": 708,
+      "h": 1314,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "buyH2": "Where to buy Black Prince Snapdragon seeds",
+    "listingSummary": "4 shops · 3 in stock",
+    "honesty": {
+      "x": 572,
+      "y": 420,
+      "w": 306,
+      "h": 65,
+      "display": "block",
+      "fontSize": "15px",
+      "color": "rgb(89, 89, 89)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "listings": [
+      {
+        "text": "Baker Creek Heirloom Seed Co.\n\nMansfield, MO\n\nIn stock · Che",
+        "w": 708,
+        "h": 233,
+        "x": 572,
+        "y": 679
+      },
+      {
+        "text": "Select Seeds\nSmall farm\n\nConnecticut (Union)\n\nIn stock · Che",
+        "w": 708,
+        "h": 233,
+        "x": 572,
+        "y": 924
+      },
+      {
+        "text": "UJAMAA Seeds\n\nElmer, NJ\n\nIn stock · Checked Nov 20\n\nReport a",
+        "w": 708,
+        "h": 233,
+        "x": 572,
+        "y": 1169
+      },
+      {
+        "text": "Adaptive Seeds\nSmall farm\n\nSweet Home, OR\n\nSold out · Checke",
+        "w": 708,
+        "h": 233,
+        "x": 572,
+        "y": 1414
+      }
+    ],
+    "listingCount": 4,
+    "countLine": "4 listings.",
+    "countLineLive": "polite",
+    "chips": [
+      {
+        "text": "All sellers",
+        "w": 88,
+        "h": 44,
+        "x": 627,
+        "y": 497
+      },
+      {
+        "text": "Small farms only",
+        "w": 132,
+        "h": 44,
+        "x": 723,
+        "y": 497
+      }
+    ],
+    "chipsHTML": "<div role=\"group\" aria-label=\"Filter sellers\" class=\"seller-filter-chips\" data-testid=\"variety-seller-filter\"><span class=\"seller-filter-label\">Sellers:</span><button type=\"button\" aria-pressed=\"true\" class=\"chip-filter\" data-filter=\"smallFarm\">All sellers</button><button type=\"button\" aria-pressed=\"false\" class=\"chip-filter\" data-filter=\"smallFarm\">Small farms only</button></div>",
+    "waitlist": null,
+    "emptyArt": null,
+    "facts": {
+      "x": 160,
+      "y": 1688,
+      "w": 768,
+      "h": 552,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "factsGrid": {
+      "x": 160,
+      "y": 1724,
+      "w": 768,
+      "h": 516,
+      "display": "grid",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(255, 253, 246)"
+    },
+    "factsRows": [
+      {
+        "text": "Crop\nSnapdragon",
+        "w": 355,
+        "h": 50,
+        "x": 177,
+        "y": 1741
+      },
+      {
+        "text": "Latin name\nAntirrhinum majus",
+        "w": 355,
+        "h": 50,
+        "x": 556,
+        "y": 1741
+      },
+      {
+        "text": "Series\nNone",
+        "w": 355,
+        "h": 50,
+        "x": 177,
+        "y": 1802
+      },
+      {
+        "text": "Hue\nRed",
+        "w": 355,
+        "h": 50,
+        "x": 556,
+        "y": 1802
+      },
+      {
+        "text": "Season\nCool Season Hardy Annuals",
+        "w": 355,
+        "h": 50,
+        "x": 177,
+        "y": 1864
+      },
+      {
+        "text": "Sowing method\nStart indoors",
+        "w": 355,
+        "h": 50,
+        "x": 556,
+        "y": 1864
+      },
+      {
+        "text": "Pollination\nUnknown",
+        "w": 355,
+        "h": 50,
+        "x": 177,
+        "y": 1926
+      },
+      {
+        "text": "Height\nUnknown",
+        "w": 355,
+        "h": 50,
+        "x": 556,
+        "y": 1926
+      },
+      {
+        "text": "Days to bloom\nUnknown",
+        "w": 355,
+        "h": 51,
+        "x": 177,
+        "y": 1987
+      },
+      {
+        "text": "Rating\nNot yet rated",
+        "w": 355,
+        "h": 51,
+        "x": 556,
+        "y": 1987
+      },
+      {
+        "text": "Swatch\n#C03434",
+        "w": 355,
+        "h": 46,
+        "x": 177,
+        "y": 2050
+      },
+      {
+        "text": "Also sold as\nNo other names on file",
+        "w": 734,
+        "h": 50,
+        "x": 177,
+        "y": 2108
+      },
+      {
+        "text": "Tags\nCut Flower",
+        "w": 734,
+        "h": 53,
+        "x": 177,
+        "y": 2170
+      }
+    ],
+    "factsText": "Variety facts\nCrop\nSnapdragon\nLatin name\nAntirrhinum majus\nSeries\nNone\nHue\nRed\nSeason\nCool Season Hardy Annuals\nSowing method\nStart indoors\nPollination\nUnknown\nHeight\nUnknown\nDays to bloom\nUnknown\nRating\nNot yet rated\nSwatch\n#C03434\nAlso sold as\nNo other names on file\nTags\nCut Flower",
+    "sowing": null,
+    "report": {
+      "x": 160,
+      "y": 2272,
+      "w": 1120,
+      "h": 27,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "siblings": {
+      "x": 160,
+      "y": 2339,
+      "w": 1120,
+      "h": 1454,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "siblingCards": [
+      {
+        "text": "Antirrhinum majus\nOrange Wonder\nSnapdragon\n8 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 160,
+        "y": 2385
+      },
+      {
+        "text": "Antirrhinum majus\nPotomac Appleblossom\nSnapdragon\n6 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 442,
+        "y": 2385
+      },
+      {
+        "text": "Antirrhinum majus\nRocket Mix\nSnapdragon\n5 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 724,
+        "y": 2385
+      },
+      {
+        "text": "Antirrhinum majus\nChantilly Light Pink\nSnapdragon\n4 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 1006,
+        "y": 2385
+      },
+      {
+        "text": "Antirrhinum majus\nMadame Butterfly Bronze\nSnapdragon\n4 selle",
+        "w": 274,
+        "h": 678,
+        "x": 160,
+        "y": 3071
+      },
+      {
+        "text": "Antirrhinum majus\nRembrandt\nSnapdragon\n4 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 442,
+        "y": 3071
+      }
+    ],
+    "breadcrumbs": "Home\n/\nSnapdragon\n/\nBlack Prince",
+    "breadcrumbsBox": {
+      "x": 160,
+      "y": 81,
+      "w": 1120,
+      "h": 30,
+      "display": "block",
+      "fontSize": "14px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "ratingText": "Not yet rated",
+    "mainBox": {
+      "w": 1152,
+      "x": 144
+    },
+    "targetsCount": 45,
+    "smallTargets": [
+      {
+        "tag": "A",
+        "text": "Home",
+        "w": 38,
+        "h": 30
+      },
+      {
+        "tag": "A",
+        "text": "Snapdragon",
+        "w": 75,
+        "h": 30
+      },
+      {
+        "tag": "A",
+        "text": "Baker Creek Heirloom Seed Co.",
+        "w": 296,
+        "h": 25
+      },
+      {
+        "tag": "A",
+        "text": "Select Seeds",
+        "w": 116,
+        "h": 25
+      },
+      {
+        "tag": "A",
+        "text": "UJAMAA Seeds",
+        "w": 146,
+        "h": 25
+      },
+      {
+        "tag": "A",
+        "text": "Adaptive Seeds",
+        "w": 143,
+        "h": 25
+      },
+      {
+        "tag": "A",
+        "text": "Snapdragon",
+        "w": 87,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Report a problem",
+        "w": 126,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "All Snapdragon varieties",
+        "w": 177,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Hues Floral Park\n(opens in a new tab)",
+        "w": 107,
+        "h": 14
+      }
+    ],
+    "headings": [
+      "H1: Black Prince\nSnapdragon seeds",
+      "H2: About Black Prince Snapdragon",
+      "H2: Where to buy Black Prince Snapdragon seeds",
+      "H3: Baker Creek Heirloom Seed Co.",
+      "H3: Select Seeds",
+      "H3: UJAMAA Seeds",
+      "H3: Adaptive Seeds",
+      "H2: Variety facts",
+      "H2: More snapdragon varieties"
+    ]
+  },
+  "painted-listings-320": {
+    "title": "Black Prince Snapdragon Seeds — Where to Buy (4 Sellers) | seeds.hues.flowers",
+    "docW": 320,
+    "docH": 5807,
+    "innerW": 320,
+    "hScroll": false,
+    "h1": {
+      "x": 96,
+      "y": 162,
+      "w": 208,
+      "h": 58,
+      "display": "block",
+      "fontSize": "30px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "header": {
+      "x": 16,
+      "y": 141,
+      "w": 288,
+      "h": 260,
+      "display": "flex",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "swatchLg": {
+      "x": 16,
+      "y": 141,
+      "w": 64,
+      "h": 64,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(192, 52, 52)"
+    },
+    "answer": {
+      "x": 96,
+      "y": 228,
+      "w": 208,
+      "h": 173,
+      "display": "block",
+      "fontSize": "18px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "about": {
+      "x": 16,
+      "y": 425,
+      "w": 288,
+      "h": 138,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "aboutText": "About Black Prince Snapdragon\n\nBlack Prince is a Snapdragon variety (Antirrhinum majus). It is listed by 4 seed sellers in this directory.",
+    "mediaLayout": {
+      "x": 16,
+      "y": 586,
+      "w": 288,
+      "h": 1972,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "heroFigure": {
+      "x": 16,
+      "y": 586,
+      "w": 288,
+      "h": 576,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "heroImg": {
+      "x": 16,
+      "y": 586,
+      "w": 288,
+      "h": 576,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(248, 246, 236)"
+    },
+    "heroAlt": "Black Prince Snapdragon — illustration",
+    "buy": {
+      "x": 16,
+      "y": 1186,
+      "w": 288,
+      "h": 1372,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "buyH2": "Where to buy Black Prince Snapdragon seeds",
+    "listingSummary": "4 shops · 3 in stock",
+    "honesty": {
+      "x": 16,
+      "y": 1285,
+      "w": 288,
+      "h": 65,
+      "display": "block",
+      "fontSize": "15px",
+      "color": "rgb(89, 89, 89)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "listings": [
+      {
+        "text": "Baker Creek Heirloom Seed Co.\n\nMansfield, MO\n\nIn stock · Che",
+        "w": 288,
+        "h": 257,
+        "x": 16,
+        "y": 1566
+      },
+      {
+        "text": "Select Seeds\nSmall farm\n\nConnecticut (Union)\n\nIn stock · Che",
+        "w": 288,
+        "h": 233,
+        "x": 16,
+        "y": 1835
+      },
+      {
+        "text": "UJAMAA Seeds\n\nElmer, NJ\n\nIn stock · Checked Nov 20\n\nReport a",
+        "w": 288,
+        "h": 233,
+        "x": 16,
+        "y": 2080
+      },
+      {
+        "text": "Adaptive Seeds\nSmall farm\n\nSweet Home, OR\n\nSold out · Checke",
+        "w": 288,
+        "h": 233,
+        "x": 16,
+        "y": 2325
+      }
+    ],
+    "listingCount": 4,
+    "countLine": "4 listings.",
+    "countLineLive": "polite",
+    "chips": [
+      {
+        "text": "All sellers",
+        "w": 88,
+        "h": 44,
+        "x": 71,
+        "y": 1362
+      },
+      {
+        "text": "Small farms only",
+        "w": 132,
+        "h": 44,
+        "x": 167,
+        "y": 1362
+      }
+    ],
+    "chipsHTML": "<div role=\"group\" aria-label=\"Filter sellers\" class=\"seller-filter-chips\" data-testid=\"variety-seller-filter\"><span class=\"seller-filter-label\">Sellers:</span><button type=\"button\" aria-pressed=\"true\" class=\"chip-filter\" data-filter=\"smallFarm\">All sellers</button><button type=\"button\" aria-pressed=\"false\" class=\"chip-filter\" data-filter=\"smallFarm\">Small farms only</button></div>",
+    "waitlist": null,
+    "emptyArt": null,
+    "facts": {
+      "x": 16,
+      "y": 2582,
+      "w": 288,
+      "h": 860,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "factsGrid": {
+      "x": 16,
+      "y": 2618,
+      "w": 288,
+      "h": 824,
+      "display": "grid",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(255, 253, 246)"
+    },
+    "factsRows": [
+      {
+        "text": "Crop\nSnapdragon",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 2635
+      },
+      {
+        "text": "Latin name\nAntirrhinum majus",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 2697
+      },
+      {
+        "text": "Series\nNone",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 2758
+      },
+      {
+        "text": "Hue\nRed",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 2820
+      },
+      {
+        "text": "Season\nCool Season Hardy Annuals",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 2881
+      },
+      {
+        "text": "Sowing method\nStart indoors",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 2943
+      },
+      {
+        "text": "Pollination\nUnknown",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 3004
+      },
+      {
+        "text": "Height\nUnknown",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 3066
+      },
+      {
+        "text": "Days to bloom\nUnknown",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 3128
+      },
+      {
+        "text": "Rating\nNot yet rated",
+        "w": 254,
+        "h": 51,
+        "x": 33,
+        "y": 3189
+      },
+      {
+        "text": "Swatch\n#C03434",
+        "w": 254,
+        "h": 46,
+        "x": 33,
+        "y": 3252
+      },
+      {
+        "text": "Also sold as\nNo other names on file",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 3310
+      },
+      {
+        "text": "Tags\nCut Flower",
+        "w": 254,
+        "h": 53,
+        "x": 33,
+        "y": 3372
+      }
+    ],
+    "factsText": "Variety facts\nCrop\nSnapdragon\nLatin name\nAntirrhinum majus\nSeries\nNone\nHue\nRed\nSeason\nCool Season Hardy Annuals\nSowing method\nStart indoors\nPollination\nUnknown\nHeight\nUnknown\nDays to bloom\nUnknown\nRating\nNot yet rated\nSwatch\n#C03434\nAlso sold as\nNo other names on file\nTags\nCut Flower",
+    "sowing": null,
+    "report": {
+      "x": 16,
+      "y": 3474,
+      "w": 288,
+      "h": 27,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "siblings": {
+      "x": 16,
+      "y": 3541,
+      "w": 288,
+      "h": 1479,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "siblingCards": [
+      {
+        "text": "Antirrhinum majus\nOrange Wonder\nSnapdragon\n8 sellers",
+        "w": 121,
+        "h": 448,
+        "x": 16,
+        "y": 3616
+      },
+      {
+        "text": "Antirrhinum majus\nPotomac Appleblossom\nSnapdragon\n6 sellers",
+        "w": 159,
+        "h": 448,
+        "x": 145,
+        "y": 3616
+      },
+      {
+        "text": "Antirrhinum majus\nRocket Mix\nSnapdragon\n5 sellers",
+        "w": 121,
+        "h": 448,
+        "x": 16,
+        "y": 4072
+      },
+      {
+        "text": "Antirrhinum majus\nChantilly Light Pink\nSnapdragon\n4 sellers",
+        "w": 159,
+        "h": 448,
+        "x": 145,
+        "y": 4072
+      },
+      {
+        "text": "Antirrhinum majus\nMadame Butterfly Bronze\nSnapdragon\n4 selle",
+        "w": 121,
+        "h": 448,
+        "x": 16,
+        "y": 4528
+      },
+      {
+        "text": "Antirrhinum majus\nRembrandt\nSnapdragon\n4 sellers",
+        "w": 159,
+        "h": 448,
+        "x": 145,
+        "y": 4528
+      }
+    ],
+    "breadcrumbs": "Home\n/\nSnapdragon\n/\nBlack Prince",
+    "breadcrumbsBox": {
+      "x": 16,
+      "y": 81,
+      "w": 288,
+      "h": 44,
+      "display": "block",
+      "fontSize": "14px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "ratingText": "Not yet rated",
+    "mainBox": {
+      "w": 320,
+      "x": 0
+    },
+    "targetsCount": 46,
+    "smallTargets": [
+      {
+        "tag": "A",
+        "text": "Select Seeds",
+        "w": 116,
+        "h": 25
+      },
+      {
+        "tag": "A",
+        "text": "UJAMAA Seeds",
+        "w": 146,
+        "h": 25
+      },
+      {
+        "tag": "A",
+        "text": "Adaptive Seeds",
+        "w": 143,
+        "h": 25
+      },
+      {
+        "tag": "A",
+        "text": "Snapdragon",
+        "w": 87,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Report a problem",
+        "w": 126,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "All Snapdragon varieties",
+        "w": 177,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Hues Floral Park\n(opens in a new tab)",
+        "w": 107,
+        "h": 14
+      }
+    ],
+    "headings": [
+      "H1: Black Prince\nSnapdragon seeds",
+      "H2: About Black Prince Snapdragon",
+      "H2: Where to buy Black Prince Snapdragon seeds",
+      "H3: Baker Creek Heirloom Seed Co.",
+      "H3: Select Seeds",
+      "H3: UJAMAA Seeds",
+      "H3: Adaptive Seeds",
+      "H2: Variety facts",
+      "H2: More snapdragon varieties"
+    ]
+  },
+  "unpainted-listings-390": {
+    "title": "Cannes Dark Orange Snapdragon Seeds — Where to Buy (1 Seller) | seeds.hues.flowers",
+    "docW": 390,
+    "docH": 4105,
+    "innerW": 390,
+    "hScroll": false,
+    "h1": {
+      "x": 96,
+      "y": 162,
+      "w": 278,
+      "h": 92,
+      "display": "block",
+      "fontSize": "30px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "header": {
+      "x": 16,
+      "y": 141,
+      "w": 358,
+      "h": 179,
+      "display": "flex",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "swatchLg": {
+      "x": 16,
+      "y": 141,
+      "w": 64,
+      "h": 64,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "answer": {
+      "x": 96,
+      "y": 262,
+      "w": 278,
+      "h": 58,
+      "display": "block",
+      "fontSize": "18px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "about": {
+      "x": 16,
+      "y": 344,
+      "w": 358,
+      "h": 138,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "aboutText": "About Cannes Dark Orange Snapdragon\n\nCannes Dark Orange is a Snapdragon variety (Antirrhinum majus). It is listed by 1 seed seller in this directory.",
+    "mediaLayout": null,
+    "heroFigure": null,
+    "heroImg": null,
+    "buy": {
+      "x": 16,
+      "y": 506,
+      "w": 358,
+      "h": 449,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "buyH2": "Where to buy Cannes Dark Orange Snapdragon seeds",
+    "listingSummary": "1 shop · 1 in stock",
+    "honesty": {
+      "x": 16,
+      "y": 604,
+      "w": 306,
+      "h": 65,
+      "display": "block",
+      "fontSize": "15px",
+      "color": "rgb(89, 89, 89)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "listings": [
+      {
+        "text": "GeoSeed\n\nClinton, SC\n\nIn stock · Checked Nov 26\n\nReport a pr",
+        "w": 358,
+        "h": 233,
+        "x": 16,
+        "y": 721
+      }
+    ],
+    "listingCount": 1,
+    "countLine": "1 listing.",
+    "countLineLive": "polite",
+    "chips": [],
+    "waitlist": null,
+    "emptyArt": null,
+    "facts": {
+      "x": 16,
+      "y": 978,
+      "w": 358,
+      "h": 737,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "factsGrid": {
+      "x": 16,
+      "y": 1014,
+      "w": 358,
+      "h": 701,
+      "display": "grid",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(255, 253, 246)"
+    },
+    "factsRows": [
+      {
+        "text": "Crop\nSnapdragon",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 1031
+      },
+      {
+        "text": "Latin name\nAntirrhinum majus",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 1093
+      },
+      {
+        "text": "Series\nNone",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 1155
+      },
+      {
+        "text": "Hue\nUnknown",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 1216
+      },
+      {
+        "text": "Season\nCool Season Hardy Annuals",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 1278
+      },
+      {
+        "text": "Sowing method\nStart indoors",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 1339
+      },
+      {
+        "text": "Pollination\nUnknown",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 1401
+      },
+      {
+        "text": "Height\nUnknown",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 1462
+      },
+      {
+        "text": "Days to bloom\nUnknown",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 1524
+      },
+      {
+        "text": "Rating\nNot yet rated",
+        "w": 324,
+        "h": 51,
+        "x": 33,
+        "y": 1586
+      },
+      {
+        "text": "Also sold as\nNo other names on file",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 1648
+      }
+    ],
+    "factsText": "Variety facts\nCrop\nSnapdragon\nLatin name\nAntirrhinum majus\nSeries\nNone\nHue\nUnknown\nSeason\nCool Season Hardy Annuals\nSowing method\nStart indoors\nPollination\nUnknown\nHeight\nUnknown\nDays to bloom\nUnknown\nRating\nNot yet rated\nAlso sold as\nNo other names on file",
+    "sowing": null,
+    "report": {
+      "x": 16,
+      "y": 1747,
+      "w": 358,
+      "h": 27,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "siblings": {
+      "x": 16,
+      "y": 1814,
+      "w": 358,
+      "h": 1546,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "siblingCards": [
+      {
+        "text": "Antirrhinum majus\nOrange Wonder\nSnapdragon\n8 sellers",
+        "w": 175,
+        "h": 480,
+        "x": 16,
+        "y": 1860
+      },
+      {
+        "text": "Antirrhinum majus\nPotomac Appleblossom\nSnapdragon\n6 sellers",
+        "w": 175,
+        "h": 480,
+        "x": 199,
+        "y": 1860
+      },
+      {
+        "text": "Antirrhinum majus\nRocket Mix\nSnapdragon\n5 sellers",
+        "w": 175,
+        "h": 480,
+        "x": 16,
+        "y": 2348
+      },
+      {
+        "text": "Antirrhinum majus\nChantilly Light Pink\nSnapdragon\n4 sellers",
+        "w": 175,
+        "h": 480,
+        "x": 199,
+        "y": 2348
+      },
+      {
+        "text": "Antirrhinum majus\nBlack Prince\nSnapdragon\n4 sellers",
+        "w": 175,
+        "h": 480,
+        "x": 16,
+        "y": 2836
+      },
+      {
+        "text": "Antirrhinum majus\nMadame Butterfly Bronze\nSnapdragon\n4 selle",
+        "w": 175,
+        "h": 480,
+        "x": 199,
+        "y": 2836
+      }
+    ],
+    "breadcrumbs": "Home\n/\nSnapdragon\n/\nCannes Dark Orange",
+    "breadcrumbsBox": {
+      "x": 16,
+      "y": 81,
+      "w": 358,
+      "h": 44,
+      "display": "block",
+      "fontSize": "14px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "ratingText": "Not yet rated",
+    "mainBox": {
+      "w": 390,
+      "x": 0
+    },
+    "targetsCount": 35,
+    "smallTargets": [
+      {
+        "tag": "A",
+        "text": "GeoSeed",
+        "w": 83,
+        "h": 25
+      },
+      {
+        "tag": "A",
+        "text": "Snapdragon",
+        "w": 87,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Report a problem",
+        "w": 126,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "All Snapdragon varieties",
+        "w": 177,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Hues Floral Park\n(opens in a new tab)",
+        "w": 107,
+        "h": 14
+      }
+    ],
+    "headings": [
+      "H1: Cannes Dark Orange\nSnapdragon seeds",
+      "H2: About Cannes Dark Orange Snapdragon",
+      "H2: Where to buy Cannes Dark Orange Snapdragon seeds",
+      "H3: GeoSeed",
+      "H2: Variety facts",
+      "H2: More snapdragon varieties"
+    ]
+  },
+  "unpainted-listings-1180": {
+    "title": "Cannes Dark Orange Snapdragon Seeds — Where to Buy (1 Seller) | seeds.hues.flowers",
+    "docW": 1180,
+    "docH": 3241,
+    "innerW": 1180,
+    "hScroll": false,
+    "h1": {
+      "x": 110,
+      "y": 149,
+      "w": 485,
+      "h": 58,
+      "display": "block",
+      "fontSize": "30px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "header": {
+      "x": 30,
+      "y": 127,
+      "w": 1120,
+      "h": 116,
+      "display": "flex",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "swatchLg": {
+      "x": 30,
+      "y": 127,
+      "w": 64,
+      "h": 64,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "answer": {
+      "x": 110,
+      "y": 214,
+      "w": 485,
+      "h": 29,
+      "display": "block",
+      "fontSize": "18px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "about": {
+      "x": 30,
+      "y": 267,
+      "w": 768,
+      "h": 86,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "aboutText": "About Cannes Dark Orange Snapdragon\n\nCannes Dark Orange is a Snapdragon variety (Antirrhinum majus). It is listed by 1 seed seller in this directory.",
+    "mediaLayout": null,
+    "heroFigure": null,
+    "heroImg": null,
+    "buy": {
+      "x": 30,
+      "y": 377,
+      "w": 768,
+      "h": 420,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "buyH2": "Where to buy Cannes Dark Orange Snapdragon seeds",
+    "listingSummary": "1 shop · 1 in stock",
+    "honesty": {
+      "x": 30,
+      "y": 447,
+      "w": 306,
+      "h": 65,
+      "display": "block",
+      "fontSize": "15px",
+      "color": "rgb(89, 89, 89)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "listings": [
+      {
+        "text": "GeoSeed\n\nClinton, SC\n\nIn stock · Checked Nov 26\n\nReport a pr",
+        "w": 768,
+        "h": 233,
+        "x": 30,
+        "y": 564
+      }
+    ],
+    "listingCount": 1,
+    "countLine": "1 listing.",
+    "countLineLive": "polite",
+    "chips": [],
+    "waitlist": null,
+    "emptyArt": null,
+    "facts": {
+      "x": 30,
+      "y": 821,
+      "w": 768,
+      "h": 429,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "factsGrid": {
+      "x": 30,
+      "y": 857,
+      "w": 768,
+      "h": 393,
+      "display": "grid",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(255, 253, 246)"
+    },
+    "factsRows": [
+      {
+        "text": "Crop\nSnapdragon",
+        "w": 355,
+        "h": 50,
+        "x": 47,
+        "y": 874
+      },
+      {
+        "text": "Latin name\nAntirrhinum majus",
+        "w": 355,
+        "h": 50,
+        "x": 426,
+        "y": 874
+      },
+      {
+        "text": "Series\nNone",
+        "w": 355,
+        "h": 50,
+        "x": 47,
+        "y": 936
+      },
+      {
+        "text": "Hue\nUnknown",
+        "w": 355,
+        "h": 50,
+        "x": 426,
+        "y": 936
+      },
+      {
+        "text": "Season\nCool Season Hardy Annuals",
+        "w": 355,
+        "h": 50,
+        "x": 47,
+        "y": 998
+      },
+      {
+        "text": "Sowing method\nStart indoors",
+        "w": 355,
+        "h": 50,
+        "x": 426,
+        "y": 998
+      },
+      {
+        "text": "Pollination\nUnknown",
+        "w": 355,
+        "h": 50,
+        "x": 47,
+        "y": 1059
+      },
+      {
+        "text": "Height\nUnknown",
+        "w": 355,
+        "h": 50,
+        "x": 426,
+        "y": 1059
+      },
+      {
+        "text": "Days to bloom\nUnknown",
+        "w": 355,
+        "h": 51,
+        "x": 47,
+        "y": 1121
+      },
+      {
+        "text": "Rating\nNot yet rated",
+        "w": 355,
+        "h": 51,
+        "x": 426,
+        "y": 1121
+      },
+      {
+        "text": "Also sold as\nNo other names on file",
+        "w": 734,
+        "h": 50,
+        "x": 47,
+        "y": 1184
+      }
+    ],
+    "factsText": "Variety facts\nCrop\nSnapdragon\nLatin name\nAntirrhinum majus\nSeries\nNone\nHue\nUnknown\nSeason\nCool Season Hardy Annuals\nSowing method\nStart indoors\nPollination\nUnknown\nHeight\nUnknown\nDays to bloom\nUnknown\nRating\nNot yet rated\nAlso sold as\nNo other names on file",
+    "sowing": null,
+    "report": {
+      "x": 30,
+      "y": 1282,
+      "w": 1120,
+      "h": 27,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "siblings": {
+      "x": 30,
+      "y": 1349,
+      "w": 1120,
+      "h": 1454,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "siblingCards": [
+      {
+        "text": "Antirrhinum majus\nOrange Wonder\nSnapdragon\n8 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 30,
+        "y": 1395
+      },
+      {
+        "text": "Antirrhinum majus\nPotomac Appleblossom\nSnapdragon\n6 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 312,
+        "y": 1395
+      },
+      {
+        "text": "Antirrhinum majus\nRocket Mix\nSnapdragon\n5 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 594,
+        "y": 1395
+      },
+      {
+        "text": "Antirrhinum majus\nChantilly Light Pink\nSnapdragon\n4 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 876,
+        "y": 1395
+      },
+      {
+        "text": "Antirrhinum majus\nBlack Prince\nSnapdragon\n4 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 30,
+        "y": 2081
+      },
+      {
+        "text": "Antirrhinum majus\nMadame Butterfly Bronze\nSnapdragon\n4 selle",
+        "w": 274,
+        "h": 678,
+        "x": 312,
+        "y": 2081
+      }
+    ],
+    "breadcrumbs": "Home\n/\nSnapdragon\n/\nCannes Dark Orange",
+    "breadcrumbsBox": {
+      "x": 30,
+      "y": 81,
+      "w": 1120,
+      "h": 30,
+      "display": "block",
+      "fontSize": "14px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "ratingText": "Not yet rated",
+    "mainBox": {
+      "w": 1152,
+      "x": 14
+    },
+    "targetsCount": 34,
+    "smallTargets": [
+      {
+        "tag": "A",
+        "text": "Home",
+        "w": 38,
+        "h": 30
+      },
+      {
+        "tag": "A",
+        "text": "Snapdragon",
+        "w": 75,
+        "h": 30
+      },
+      {
+        "tag": "A",
+        "text": "GeoSeed",
+        "w": 83,
+        "h": 25
+      },
+      {
+        "tag": "A",
+        "text": "Snapdragon",
+        "w": 87,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Report a problem",
+        "w": 126,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "All Snapdragon varieties",
+        "w": 177,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Hues Floral Park\n(opens in a new tab)",
+        "w": 107,
+        "h": 14
+      }
+    ],
+    "headings": [
+      "H1: Cannes Dark Orange\nSnapdragon seeds",
+      "H2: About Cannes Dark Orange Snapdragon",
+      "H2: Where to buy Cannes Dark Orange Snapdragon seeds",
+      "H3: GeoSeed",
+      "H2: Variety facts",
+      "H2: More snapdragon varieties"
+    ]
+  },
+  "unpainted-listings-1440": {
+    "title": "Cannes Dark Orange Snapdragon Seeds — Where to Buy (1 Seller) | seeds.hues.flowers",
+    "docW": 1440,
+    "docH": 3241,
+    "innerW": 1440,
+    "hScroll": false,
+    "h1": {
+      "x": 240,
+      "y": 149,
+      "w": 485,
+      "h": 58,
+      "display": "block",
+      "fontSize": "30px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "header": {
+      "x": 160,
+      "y": 127,
+      "w": 1120,
+      "h": 116,
+      "display": "flex",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "swatchLg": {
+      "x": 160,
+      "y": 127,
+      "w": 64,
+      "h": 64,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "answer": {
+      "x": 240,
+      "y": 214,
+      "w": 485,
+      "h": 29,
+      "display": "block",
+      "fontSize": "18px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "about": {
+      "x": 160,
+      "y": 267,
+      "w": 768,
+      "h": 86,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "aboutText": "About Cannes Dark Orange Snapdragon\n\nCannes Dark Orange is a Snapdragon variety (Antirrhinum majus). It is listed by 1 seed seller in this directory.",
+    "mediaLayout": null,
+    "heroFigure": null,
+    "heroImg": null,
+    "buy": {
+      "x": 160,
+      "y": 377,
+      "w": 768,
+      "h": 420,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "buyH2": "Where to buy Cannes Dark Orange Snapdragon seeds",
+    "listingSummary": "1 shop · 1 in stock",
+    "honesty": {
+      "x": 160,
+      "y": 447,
+      "w": 306,
+      "h": 65,
+      "display": "block",
+      "fontSize": "15px",
+      "color": "rgb(89, 89, 89)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "listings": [
+      {
+        "text": "GeoSeed\n\nClinton, SC\n\nIn stock · Checked Nov 26\n\nReport a pr",
+        "w": 768,
+        "h": 233,
+        "x": 160,
+        "y": 564
+      }
+    ],
+    "listingCount": 1,
+    "countLine": "1 listing.",
+    "countLineLive": "polite",
+    "chips": [],
+    "waitlist": null,
+    "emptyArt": null,
+    "facts": {
+      "x": 160,
+      "y": 821,
+      "w": 768,
+      "h": 429,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "factsGrid": {
+      "x": 160,
+      "y": 857,
+      "w": 768,
+      "h": 393,
+      "display": "grid",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(255, 253, 246)"
+    },
+    "factsRows": [
+      {
+        "text": "Crop\nSnapdragon",
+        "w": 355,
+        "h": 50,
+        "x": 177,
+        "y": 874
+      },
+      {
+        "text": "Latin name\nAntirrhinum majus",
+        "w": 355,
+        "h": 50,
+        "x": 556,
+        "y": 874
+      },
+      {
+        "text": "Series\nNone",
+        "w": 355,
+        "h": 50,
+        "x": 177,
+        "y": 936
+      },
+      {
+        "text": "Hue\nUnknown",
+        "w": 355,
+        "h": 50,
+        "x": 556,
+        "y": 936
+      },
+      {
+        "text": "Season\nCool Season Hardy Annuals",
+        "w": 355,
+        "h": 50,
+        "x": 177,
+        "y": 998
+      },
+      {
+        "text": "Sowing method\nStart indoors",
+        "w": 355,
+        "h": 50,
+        "x": 556,
+        "y": 998
+      },
+      {
+        "text": "Pollination\nUnknown",
+        "w": 355,
+        "h": 50,
+        "x": 177,
+        "y": 1059
+      },
+      {
+        "text": "Height\nUnknown",
+        "w": 355,
+        "h": 50,
+        "x": 556,
+        "y": 1059
+      },
+      {
+        "text": "Days to bloom\nUnknown",
+        "w": 355,
+        "h": 51,
+        "x": 177,
+        "y": 1121
+      },
+      {
+        "text": "Rating\nNot yet rated",
+        "w": 355,
+        "h": 51,
+        "x": 556,
+        "y": 1121
+      },
+      {
+        "text": "Also sold as\nNo other names on file",
+        "w": 734,
+        "h": 50,
+        "x": 177,
+        "y": 1184
+      }
+    ],
+    "factsText": "Variety facts\nCrop\nSnapdragon\nLatin name\nAntirrhinum majus\nSeries\nNone\nHue\nUnknown\nSeason\nCool Season Hardy Annuals\nSowing method\nStart indoors\nPollination\nUnknown\nHeight\nUnknown\nDays to bloom\nUnknown\nRating\nNot yet rated\nAlso sold as\nNo other names on file",
+    "sowing": null,
+    "report": {
+      "x": 160,
+      "y": 1282,
+      "w": 1120,
+      "h": 27,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "siblings": {
+      "x": 160,
+      "y": 1349,
+      "w": 1120,
+      "h": 1454,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "siblingCards": [
+      {
+        "text": "Antirrhinum majus\nOrange Wonder\nSnapdragon\n8 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 160,
+        "y": 1395
+      },
+      {
+        "text": "Antirrhinum majus\nPotomac Appleblossom\nSnapdragon\n6 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 442,
+        "y": 1395
+      },
+      {
+        "text": "Antirrhinum majus\nRocket Mix\nSnapdragon\n5 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 724,
+        "y": 1395
+      },
+      {
+        "text": "Antirrhinum majus\nChantilly Light Pink\nSnapdragon\n4 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 1006,
+        "y": 1395
+      },
+      {
+        "text": "Antirrhinum majus\nBlack Prince\nSnapdragon\n4 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 160,
+        "y": 2081
+      },
+      {
+        "text": "Antirrhinum majus\nMadame Butterfly Bronze\nSnapdragon\n4 selle",
+        "w": 274,
+        "h": 678,
+        "x": 442,
+        "y": 2081
+      }
+    ],
+    "breadcrumbs": "Home\n/\nSnapdragon\n/\nCannes Dark Orange",
+    "breadcrumbsBox": {
+      "x": 160,
+      "y": 81,
+      "w": 1120,
+      "h": 30,
+      "display": "block",
+      "fontSize": "14px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "ratingText": "Not yet rated",
+    "mainBox": {
+      "w": 1152,
+      "x": 144
+    },
+    "targetsCount": 34,
+    "smallTargets": [
+      {
+        "tag": "A",
+        "text": "Home",
+        "w": 38,
+        "h": 30
+      },
+      {
+        "tag": "A",
+        "text": "Snapdragon",
+        "w": 75,
+        "h": 30
+      },
+      {
+        "tag": "A",
+        "text": "GeoSeed",
+        "w": 83,
+        "h": 25
+      },
+      {
+        "tag": "A",
+        "text": "Snapdragon",
+        "w": 87,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Report a problem",
+        "w": 126,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "All Snapdragon varieties",
+        "w": 177,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Hues Floral Park\n(opens in a new tab)",
+        "w": 107,
+        "h": 14
+      }
+    ],
+    "headings": [
+      "H1: Cannes Dark Orange\nSnapdragon seeds",
+      "H2: About Cannes Dark Orange Snapdragon",
+      "H2: Where to buy Cannes Dark Orange Snapdragon seeds",
+      "H3: GeoSeed",
+      "H2: Variety facts",
+      "H2: More snapdragon varieties"
+    ]
+  },
+  "unpainted-listings-320": {
+    "title": "Cannes Dark Orange Snapdragon Seeds — Where to Buy (1 Seller) | seeds.hues.flowers",
+    "docW": 320,
+    "docH": 4137,
+    "innerW": 320,
+    "hScroll": false,
+    "h1": {
+      "x": 96,
+      "y": 162,
+      "w": 208,
+      "h": 92,
+      "display": "block",
+      "fontSize": "30px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "header": {
+      "x": 16,
+      "y": 141,
+      "w": 288,
+      "h": 208,
+      "display": "flex",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "swatchLg": {
+      "x": 16,
+      "y": 141,
+      "w": 64,
+      "h": 64,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "answer": {
+      "x": 96,
+      "y": 262,
+      "w": 208,
+      "h": 86,
+      "display": "block",
+      "fontSize": "18px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "about": {
+      "x": 16,
+      "y": 373,
+      "w": 288,
+      "h": 138,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "aboutText": "About Cannes Dark Orange Snapdragon\n\nCannes Dark Orange is a Snapdragon variety (Antirrhinum majus). It is listed by 1 seed seller in this directory.",
+    "mediaLayout": null,
+    "heroFigure": null,
+    "heroImg": null,
+    "buy": {
+      "x": 16,
+      "y": 534,
+      "w": 288,
+      "h": 478,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "buyH2": "Where to buy Cannes Dark Orange Snapdragon seeds",
+    "listingSummary": "1 shop · 1 in stock",
+    "honesty": {
+      "x": 16,
+      "y": 662,
+      "w": 288,
+      "h": 65,
+      "display": "block",
+      "fontSize": "15px",
+      "color": "rgb(89, 89, 89)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "listings": [
+      {
+        "text": "GeoSeed\n\nClinton, SC\n\nIn stock · Checked Nov 26\n\nReport a pr",
+        "w": 288,
+        "h": 233,
+        "x": 16,
+        "y": 779
+      }
+    ],
+    "listingCount": 1,
+    "countLine": "1 listing.",
+    "countLineLive": "polite",
+    "chips": [],
+    "waitlist": null,
+    "emptyArt": null,
+    "facts": {
+      "x": 16,
+      "y": 1036,
+      "w": 288,
+      "h": 737,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "factsGrid": {
+      "x": 16,
+      "y": 1072,
+      "w": 288,
+      "h": 701,
+      "display": "grid",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(255, 253, 246)"
+    },
+    "factsRows": [
+      {
+        "text": "Crop\nSnapdragon",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 1089
+      },
+      {
+        "text": "Latin name\nAntirrhinum majus",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 1151
+      },
+      {
+        "text": "Series\nNone",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 1212
+      },
+      {
+        "text": "Hue\nUnknown",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 1274
+      },
+      {
+        "text": "Season\nCool Season Hardy Annuals",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 1335
+      },
+      {
+        "text": "Sowing method\nStart indoors",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 1397
+      },
+      {
+        "text": "Pollination\nUnknown",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 1458
+      },
+      {
+        "text": "Height\nUnknown",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 1520
+      },
+      {
+        "text": "Days to bloom\nUnknown",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 1582
+      },
+      {
+        "text": "Rating\nNot yet rated",
+        "w": 254,
+        "h": 51,
+        "x": 33,
+        "y": 1643
+      },
+      {
+        "text": "Also sold as\nNo other names on file",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 1706
+      }
+    ],
+    "factsText": "Variety facts\nCrop\nSnapdragon\nLatin name\nAntirrhinum majus\nSeries\nNone\nHue\nUnknown\nSeason\nCool Season Hardy Annuals\nSowing method\nStart indoors\nPollination\nUnknown\nHeight\nUnknown\nDays to bloom\nUnknown\nRating\nNot yet rated\nAlso sold as\nNo other names on file",
+    "sowing": null,
+    "report": {
+      "x": 16,
+      "y": 1805,
+      "w": 288,
+      "h": 27,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "siblings": {
+      "x": 16,
+      "y": 1872,
+      "w": 288,
+      "h": 1479,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "siblingCards": [
+      {
+        "text": "Antirrhinum majus\nOrange Wonder\nSnapdragon\n8 sellers",
+        "w": 121,
+        "h": 448,
+        "x": 16,
+        "y": 1946
+      },
+      {
+        "text": "Antirrhinum majus\nPotomac Appleblossom\nSnapdragon\n6 sellers",
+        "w": 159,
+        "h": 448,
+        "x": 145,
+        "y": 1946
+      },
+      {
+        "text": "Antirrhinum majus\nRocket Mix\nSnapdragon\n5 sellers",
+        "w": 121,
+        "h": 448,
+        "x": 16,
+        "y": 2402
+      },
+      {
+        "text": "Antirrhinum majus\nChantilly Light Pink\nSnapdragon\n4 sellers",
+        "w": 159,
+        "h": 448,
+        "x": 145,
+        "y": 2402
+      },
+      {
+        "text": "Antirrhinum majus\nBlack Prince\nSnapdragon\n4 sellers",
+        "w": 121,
+        "h": 448,
+        "x": 16,
+        "y": 2858
+      },
+      {
+        "text": "Antirrhinum majus\nMadame Butterfly Bronze\nSnapdragon\n4 selle",
+        "w": 159,
+        "h": 448,
+        "x": 145,
+        "y": 2858
+      }
+    ],
+    "breadcrumbs": "Home\n/\nSnapdragon\n/\nCannes Dark Orange",
+    "breadcrumbsBox": {
+      "x": 16,
+      "y": 81,
+      "w": 288,
+      "h": 44,
+      "display": "block",
+      "fontSize": "14px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "ratingText": "Not yet rated",
+    "mainBox": {
+      "w": 320,
+      "x": 0
+    },
+    "targetsCount": 35,
+    "smallTargets": [
+      {
+        "tag": "A",
+        "text": "GeoSeed",
+        "w": 83,
+        "h": 25
+      },
+      {
+        "tag": "A",
+        "text": "Snapdragon",
+        "w": 87,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Report a problem",
+        "w": 126,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "All Snapdragon varieties",
+        "w": 177,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Hues Floral Park\n(opens in a new tab)",
+        "w": 107,
+        "h": 14
+      }
+    ],
+    "headings": [
+      "H1: Cannes Dark Orange\nSnapdragon seeds",
+      "H2: About Cannes Dark Orange Snapdragon",
+      "H2: Where to buy Cannes Dark Orange Snapdragon seeds",
+      "H3: GeoSeed",
+      "H2: Variety facts",
+      "H2: More snapdragon varieties"
+    ]
+  },
+  "painted-zero-390": {
+    "title": "Avignon Bicolor Yellow Snapdragon Seeds — Where to Buy (No Seller Found Yet) | seeds.hues.flowers",
+    "docW": 390,
+    "docH": 5801,
+    "innerW": 390,
+    "hScroll": false,
+    "h1": {
+      "x": 96,
+      "y": 162,
+      "w": 278,
+      "h": 92,
+      "display": "block",
+      "fontSize": "30px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "header": {
+      "x": 16,
+      "y": 141,
+      "w": 358,
+      "h": 179,
+      "display": "flex",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "swatchLg": {
+      "x": 16,
+      "y": 141,
+      "w": 64,
+      "h": 64,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(239, 201, 63)"
+    },
+    "answer": {
+      "x": 96,
+      "y": 262,
+      "w": 278,
+      "h": 58,
+      "display": "block",
+      "fontSize": "18px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "about": {
+      "x": 16,
+      "y": 344,
+      "w": 358,
+      "h": 138,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "aboutText": "About Avignon Bicolor Yellow Snapdragon\n\nAvignon Bicolor Yellow is a Snapdragon variety (Antirrhinum majus). No seller found selling Avignon Bicolor Yellow yet.",
+    "mediaLayout": {
+      "x": 16,
+      "y": 506,
+      "w": 358,
+      "h": 2086,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "heroFigure": {
+      "x": 16,
+      "y": 506,
+      "w": 358,
+      "h": 716,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "heroImg": {
+      "x": 16,
+      "y": 506,
+      "w": 358,
+      "h": 716,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(248, 246, 236)"
+    },
+    "heroAlt": "Avignon Bicolor Yellow Snapdragon — illustration",
+    "buy": {
+      "x": 16,
+      "y": 1246,
+      "w": 358,
+      "h": 1346,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "buyH2": "Where to buy Avignon Bicolor Yellow Snapdragon seeds",
+    "honesty": {
+      "x": 16,
+      "y": 1313,
+      "w": 306,
+      "h": 65,
+      "display": "block",
+      "fontSize": "15px",
+      "color": "rgb(89, 89, 89)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "listings": [],
+    "listingCount": 0,
+    "chips": [],
+    "waitlist": {
+      "x": 16,
+      "y": 1720,
+      "w": 358,
+      "h": 872,
+      "display": "flex",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(255, 253, 246)"
+    },
+    "waitlistText": "Join the waiting list — we’ll let you know when a seller lists Avignon Bicolor Yellow.\n\nYou can also choose a text alert. One alert when it’s first found; leave the list any time.\n\nJoining creates a free Seed Directory account.\n\nEmail\nHow should we tell you?\nEmail only\nEmail and text\nWe’ll text the phone number below (after a one-time code to confirm it). Message frequency varies (one text per variety when it’s found). Msg & data rates may apply. Reply STOP to end, HELP for help. Consent is not a condition of purchase.\n\nThe human check didn’t load. Some ad-blockers stop it — allow challenges.cloudflare.com and reload the page, or use the contact link in the footer.\n\nJoin the waiting list",
+    "zeroCopy": "No seller found selling Avignon Bicolor Yellow yet. Browse all sellers or other snapdragon varieties. Know a seller who sells it? Tell us.",
+    "emptyArt": {
+      "x": 98,
+      "y": 1394,
+      "w": 194,
+      "h": 220,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(248, 246, 236)"
+    },
+    "facts": {
+      "x": 16,
+      "y": 2616,
+      "w": 358,
+      "h": 795,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "factsGrid": {
+      "x": 16,
+      "y": 2652,
+      "w": 358,
+      "h": 759,
+      "display": "grid",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(255, 253, 246)"
+    },
+    "factsRows": [
+      {
+        "text": "Crop\nSnapdragon",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 2669
+      },
+      {
+        "text": "Latin name\nAntirrhinum majus",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 2730
+      },
+      {
+        "text": "Series\nNone",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 2792
+      },
+      {
+        "text": "Hue\nYellow",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 2853
+      },
+      {
+        "text": "Season\nCool Season Hardy Annuals",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 2915
+      },
+      {
+        "text": "Sowing method\nStart indoors",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 2977
+      },
+      {
+        "text": "Pollination\nUnknown",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 3038
+      },
+      {
+        "text": "Height\nUnknown",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 3100
+      },
+      {
+        "text": "Days to bloom\nUnknown",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 3161
+      },
+      {
+        "text": "Rating\nNot yet rated",
+        "w": 324,
+        "h": 51,
+        "x": 33,
+        "y": 3223
+      },
+      {
+        "text": "Swatch\n#EFC93F",
+        "w": 324,
+        "h": 46,
+        "x": 33,
+        "y": 3286
+      },
+      {
+        "text": "Also sold as\nNo other names on file",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 3344
+      }
+    ],
+    "factsText": "Variety facts\nCrop\nSnapdragon\nLatin name\nAntirrhinum majus\nSeries\nNone\nHue\nYellow\nSeason\nCool Season Hardy Annuals\nSowing method\nStart indoors\nPollination\nUnknown\nHeight\nUnknown\nDays to bloom\nUnknown\nRating\nNot yet rated\nSwatch\n#EFC93F\nAlso sold as\nNo other names on file",
+    "sowing": null,
+    "report": {
+      "x": 16,
+      "y": 3443,
+      "w": 358,
+      "h": 27,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "siblings": {
+      "x": 16,
+      "y": 3510,
+      "w": 358,
+      "h": 1546,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "siblingCards": [
+      {
+        "text": "Antirrhinum majus\nOrange Wonder\nSnapdragon\n8 sellers",
+        "w": 175,
+        "h": 480,
+        "x": 16,
+        "y": 3556
+      },
+      {
+        "text": "Antirrhinum majus\nPotomac Appleblossom\nSnapdragon\n6 sellers",
+        "w": 175,
+        "h": 480,
+        "x": 199,
+        "y": 3556
+      },
+      {
+        "text": "Antirrhinum majus\nRocket Mix\nSnapdragon\n5 sellers",
+        "w": 175,
+        "h": 480,
+        "x": 16,
+        "y": 4044
+      },
+      {
+        "text": "Antirrhinum majus\nChantilly Light Pink\nSnapdragon\n4 sellers",
+        "w": 175,
+        "h": 480,
+        "x": 199,
+        "y": 4044
+      },
+      {
+        "text": "Antirrhinum majus\nBlack Prince\nSnapdragon\n4 sellers",
+        "w": 175,
+        "h": 480,
+        "x": 16,
+        "y": 4532
+      },
+      {
+        "text": "Antirrhinum majus\nMadame Butterfly Bronze\nSnapdragon\n4 selle",
+        "w": 175,
+        "h": 480,
+        "x": 199,
+        "y": 4532
+      }
+    ],
+    "breadcrumbs": "Home\n/\nSnapdragon\n/\nAvignon Bicolor Yellow",
+    "breadcrumbsBox": {
+      "x": 16,
+      "y": 81,
+      "w": 358,
+      "h": 44,
+      "display": "block",
+      "fontSize": "14px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "ratingText": "Not yet rated",
+    "mainBox": {
+      "w": 390,
+      "x": 0
+    },
+    "targetsCount": 39,
+    "smallTargets": [
+      {
+        "tag": "A",
+        "text": "all sellers",
+        "w": 63,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Tell us",
+        "w": 44,
+        "h": 17
+      },
+      {
+        "tag": "INPUT",
+        "text": "email",
+        "w": 13,
+        "h": 13
+      },
+      {
+        "tag": "INPUT",
+        "text": "sms",
+        "w": 13,
+        "h": 13
+      },
+      {
+        "tag": "A",
+        "text": "Snapdragon",
+        "w": 87,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Report a problem",
+        "w": 126,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "All Snapdragon varieties",
+        "w": 177,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Hues Floral Park\n(opens in a new tab)",
+        "w": 107,
+        "h": 14
+      }
+    ],
+    "headings": [
+      "H1: Avignon Bicolor Yellow\nSnapdragon seeds",
+      "H2: About Avignon Bicolor Yellow Snapdragon",
+      "H2: Where to buy Avignon Bicolor Yellow Snapdragon seeds",
+      "H3: Join the waiting list — we’ll let you know when a seller lists Avignon",
+      "H2: Variety facts",
+      "H2: More snapdragon varieties"
+    ]
+  },
+  "painted-zero-1180": {
+    "title": "Avignon Bicolor Yellow Snapdragon Seeds — Where to Buy (No Seller Found Yet) | seeds.hues.flowers",
+    "docW": 1180,
+    "docH": 4034,
+    "innerW": 1180,
+    "hScroll": false,
+    "h1": {
+      "x": 110,
+      "y": 149,
+      "w": 378,
+      "h": 58,
+      "display": "block",
+      "fontSize": "30px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "header": {
+      "x": 30,
+      "y": 127,
+      "w": 1120,
+      "h": 116,
+      "display": "flex",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "swatchLg": {
+      "x": 30,
+      "y": 127,
+      "w": 64,
+      "h": 64,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(239, 201, 63)"
+    },
+    "answer": {
+      "x": 110,
+      "y": 214,
+      "w": 378,
+      "h": 29,
+      "display": "block",
+      "fontSize": "18px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "about": {
+      "x": 30,
+      "y": 267,
+      "w": 768,
+      "h": 86,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "aboutText": "About Avignon Bicolor Yellow Snapdragon\n\nAvignon Bicolor Yellow is a Snapdragon variety (Antirrhinum majus). No seller found selling Avignon Bicolor Yellow yet.",
+    "mediaLayout": {
+      "x": 30,
+      "y": 353,
+      "w": 1120,
+      "h": 1178,
+      "display": "grid",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "heroFigure": {
+      "x": 30,
+      "y": 377,
+      "w": 380,
+      "h": 760,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "heroImg": {
+      "x": 30,
+      "y": 377,
+      "w": 380,
+      "h": 760,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(248, 246, 236)"
+    },
+    "heroAlt": "Avignon Bicolor Yellow Snapdragon — illustration",
+    "buy": {
+      "x": 442,
+      "y": 377,
+      "w": 708,
+      "h": 1154,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "buyH2": "Where to buy Avignon Bicolor Yellow Snapdragon seeds",
+    "honesty": {
+      "x": 442,
+      "y": 416,
+      "w": 306,
+      "h": 65,
+      "display": "block",
+      "fontSize": "15px",
+      "color": "rgb(89, 89, 89)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "listings": [],
+    "listingCount": 0,
+    "chips": [],
+    "waitlist": {
+      "x": 442,
+      "y": 796,
+      "w": 708,
+      "h": 736,
+      "display": "flex",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(255, 253, 246)"
+    },
+    "waitlistText": "Join the waiting list — we’ll let you know when a seller lists Avignon Bicolor Yellow.\n\nYou can also choose a text alert. One alert when it’s first found; leave the list any time.\n\nJoining creates a free Seed Directory account.\n\nEmail\nHow should we tell you?\nEmail only\nEmail and text\nWe’ll text the phone number below (after a one-time code to confirm it). Message frequency varies (one text per variety when it’s found). Msg & data rates may apply. Reply STOP to end, HELP for help. Consent is not a condition of purchase.\n\nThe human check didn’t load. Some ad-blockers stop it — allow challenges.cloudflare.com and reload the page, or use the contact link in the footer.\n\nJoin the waiting list",
+    "zeroCopy": "No seller found selling Avignon Bicolor Yellow yet. Browse all sellers or other snapdragon varieties. Know a seller who sells it? Tell us.",
+    "emptyArt": {
+      "x": 699,
+      "y": 498,
+      "w": 194,
+      "h": 220,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(248, 246, 236)"
+    },
+    "facts": {
+      "x": 30,
+      "y": 1556,
+      "w": 768,
+      "h": 487,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "factsGrid": {
+      "x": 30,
+      "y": 1592,
+      "w": 768,
+      "h": 451,
+      "display": "grid",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(255, 253, 246)"
+    },
+    "factsRows": [
+      {
+        "text": "Crop\nSnapdragon",
+        "w": 355,
+        "h": 50,
+        "x": 47,
+        "y": 1609
+      },
+      {
+        "text": "Latin name\nAntirrhinum majus",
+        "w": 355,
+        "h": 50,
+        "x": 426,
+        "y": 1609
+      },
+      {
+        "text": "Series\nNone",
+        "w": 355,
+        "h": 50,
+        "x": 47,
+        "y": 1670
+      },
+      {
+        "text": "Hue\nYellow",
+        "w": 355,
+        "h": 50,
+        "x": 426,
+        "y": 1670
+      },
+      {
+        "text": "Season\nCool Season Hardy Annuals",
+        "w": 355,
+        "h": 50,
+        "x": 47,
+        "y": 1732
+      },
+      {
+        "text": "Sowing method\nStart indoors",
+        "w": 355,
+        "h": 50,
+        "x": 426,
+        "y": 1732
+      },
+      {
+        "text": "Pollination\nUnknown",
+        "w": 355,
+        "h": 50,
+        "x": 47,
+        "y": 1793
+      },
+      {
+        "text": "Height\nUnknown",
+        "w": 355,
+        "h": 50,
+        "x": 426,
+        "y": 1793
+      },
+      {
+        "text": "Days to bloom\nUnknown",
+        "w": 355,
+        "h": 51,
+        "x": 47,
+        "y": 1855
+      },
+      {
+        "text": "Rating\nNot yet rated",
+        "w": 355,
+        "h": 51,
+        "x": 426,
+        "y": 1855
+      },
+      {
+        "text": "Swatch\n#EFC93F",
+        "w": 355,
+        "h": 46,
+        "x": 47,
+        "y": 1918
+      },
+      {
+        "text": "Also sold as\nNo other names on file",
+        "w": 734,
+        "h": 50,
+        "x": 47,
+        "y": 1976
+      }
+    ],
+    "factsText": "Variety facts\nCrop\nSnapdragon\nLatin name\nAntirrhinum majus\nSeries\nNone\nHue\nYellow\nSeason\nCool Season Hardy Annuals\nSowing method\nStart indoors\nPollination\nUnknown\nHeight\nUnknown\nDays to bloom\nUnknown\nRating\nNot yet rated\nSwatch\n#EFC93F\nAlso sold as\nNo other names on file",
+    "sowing": null,
+    "report": {
+      "x": 30,
+      "y": 2075,
+      "w": 1120,
+      "h": 27,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "siblings": {
+      "x": 30,
+      "y": 2142,
+      "w": 1120,
+      "h": 1454,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "siblingCards": [
+      {
+        "text": "Antirrhinum majus\nOrange Wonder\nSnapdragon\n8 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 30,
+        "y": 2188
+      },
+      {
+        "text": "Antirrhinum majus\nPotomac Appleblossom\nSnapdragon\n6 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 312,
+        "y": 2188
+      },
+      {
+        "text": "Antirrhinum majus\nRocket Mix\nSnapdragon\n5 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 594,
+        "y": 2188
+      },
+      {
+        "text": "Antirrhinum majus\nChantilly Light Pink\nSnapdragon\n4 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 876,
+        "y": 2188
+      },
+      {
+        "text": "Antirrhinum majus\nBlack Prince\nSnapdragon\n4 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 30,
+        "y": 2874
+      },
+      {
+        "text": "Antirrhinum majus\nMadame Butterfly Bronze\nSnapdragon\n4 selle",
+        "w": 274,
+        "h": 678,
+        "x": 312,
+        "y": 2874
+      }
+    ],
+    "breadcrumbs": "Home\n/\nSnapdragon\n/\nAvignon Bicolor Yellow",
+    "breadcrumbsBox": {
+      "x": 30,
+      "y": 81,
+      "w": 1120,
+      "h": 30,
+      "display": "block",
+      "fontSize": "14px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "ratingText": "Not yet rated",
+    "mainBox": {
+      "w": 1152,
+      "x": 14
+    },
+    "targetsCount": 38,
+    "smallTargets": [
+      {
+        "tag": "A",
+        "text": "Home",
+        "w": 38,
+        "h": 30
+      },
+      {
+        "tag": "A",
+        "text": "Snapdragon",
+        "w": 75,
+        "h": 30
+      },
+      {
+        "tag": "A",
+        "text": "all sellers",
+        "w": 63,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Tell us",
+        "w": 44,
+        "h": 17
+      },
+      {
+        "tag": "INPUT",
+        "text": "email",
+        "w": 13,
+        "h": 13
+      },
+      {
+        "tag": "INPUT",
+        "text": "sms",
+        "w": 13,
+        "h": 13
+      },
+      {
+        "tag": "A",
+        "text": "Snapdragon",
+        "w": 87,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Report a problem",
+        "w": 126,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "All Snapdragon varieties",
+        "w": 177,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Hues Floral Park\n(opens in a new tab)",
+        "w": 107,
+        "h": 14
+      }
+    ],
+    "headings": [
+      "H1: Avignon Bicolor Yellow\nSnapdragon seeds",
+      "H2: About Avignon Bicolor Yellow Snapdragon",
+      "H2: Where to buy Avignon Bicolor Yellow Snapdragon seeds",
+      "H3: Join the waiting list — we’ll let you know when a seller lists Avignon",
+      "H2: Variety facts",
+      "H2: More snapdragon varieties"
+    ]
+  },
+  "painted-zero-1440": {
+    "title": "Avignon Bicolor Yellow Snapdragon Seeds — Where to Buy (No Seller Found Yet) | seeds.hues.flowers",
+    "docW": 1440,
+    "docH": 4034,
+    "innerW": 1440,
+    "hScroll": false,
+    "h1": {
+      "x": 240,
+      "y": 149,
+      "w": 378,
+      "h": 58,
+      "display": "block",
+      "fontSize": "30px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "header": {
+      "x": 160,
+      "y": 127,
+      "w": 1120,
+      "h": 116,
+      "display": "flex",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "swatchLg": {
+      "x": 160,
+      "y": 127,
+      "w": 64,
+      "h": 64,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(239, 201, 63)"
+    },
+    "answer": {
+      "x": 240,
+      "y": 214,
+      "w": 378,
+      "h": 29,
+      "display": "block",
+      "fontSize": "18px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "about": {
+      "x": 160,
+      "y": 267,
+      "w": 768,
+      "h": 86,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "aboutText": "About Avignon Bicolor Yellow Snapdragon\n\nAvignon Bicolor Yellow is a Snapdragon variety (Antirrhinum majus). No seller found selling Avignon Bicolor Yellow yet.",
+    "mediaLayout": {
+      "x": 160,
+      "y": 353,
+      "w": 1120,
+      "h": 1178,
+      "display": "grid",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "heroFigure": {
+      "x": 160,
+      "y": 377,
+      "w": 380,
+      "h": 760,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "heroImg": {
+      "x": 160,
+      "y": 377,
+      "w": 380,
+      "h": 760,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(248, 246, 236)"
+    },
+    "heroAlt": "Avignon Bicolor Yellow Snapdragon — illustration",
+    "buy": {
+      "x": 572,
+      "y": 377,
+      "w": 708,
+      "h": 1154,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "buyH2": "Where to buy Avignon Bicolor Yellow Snapdragon seeds",
+    "honesty": {
+      "x": 572,
+      "y": 416,
+      "w": 306,
+      "h": 65,
+      "display": "block",
+      "fontSize": "15px",
+      "color": "rgb(89, 89, 89)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "listings": [],
+    "listingCount": 0,
+    "chips": [],
+    "waitlist": {
+      "x": 572,
+      "y": 796,
+      "w": 708,
+      "h": 736,
+      "display": "flex",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(255, 253, 246)"
+    },
+    "waitlistText": "Join the waiting list — we’ll let you know when a seller lists Avignon Bicolor Yellow.\n\nYou can also choose a text alert. One alert when it’s first found; leave the list any time.\n\nJoining creates a free Seed Directory account.\n\nEmail\nHow should we tell you?\nEmail only\nEmail and text\nWe’ll text the phone number below (after a one-time code to confirm it). Message frequency varies (one text per variety when it’s found). Msg & data rates may apply. Reply STOP to end, HELP for help. Consent is not a condition of purchase.\n\nThe human check didn’t load. Some ad-blockers stop it — allow challenges.cloudflare.com and reload the page, or use the contact link in the footer.\n\nJoin the waiting list",
+    "zeroCopy": "No seller found selling Avignon Bicolor Yellow yet. Browse all sellers or other snapdragon varieties. Know a seller who sells it? Tell us.",
+    "emptyArt": {
+      "x": 829,
+      "y": 498,
+      "w": 194,
+      "h": 220,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(248, 246, 236)"
+    },
+    "facts": {
+      "x": 160,
+      "y": 1556,
+      "w": 768,
+      "h": 487,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "factsGrid": {
+      "x": 160,
+      "y": 1592,
+      "w": 768,
+      "h": 451,
+      "display": "grid",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(255, 253, 246)"
+    },
+    "factsRows": [
+      {
+        "text": "Crop\nSnapdragon",
+        "w": 355,
+        "h": 50,
+        "x": 177,
+        "y": 1609
+      },
+      {
+        "text": "Latin name\nAntirrhinum majus",
+        "w": 355,
+        "h": 50,
+        "x": 556,
+        "y": 1609
+      },
+      {
+        "text": "Series\nNone",
+        "w": 355,
+        "h": 50,
+        "x": 177,
+        "y": 1670
+      },
+      {
+        "text": "Hue\nYellow",
+        "w": 355,
+        "h": 50,
+        "x": 556,
+        "y": 1670
+      },
+      {
+        "text": "Season\nCool Season Hardy Annuals",
+        "w": 355,
+        "h": 50,
+        "x": 177,
+        "y": 1732
+      },
+      {
+        "text": "Sowing method\nStart indoors",
+        "w": 355,
+        "h": 50,
+        "x": 556,
+        "y": 1732
+      },
+      {
+        "text": "Pollination\nUnknown",
+        "w": 355,
+        "h": 50,
+        "x": 177,
+        "y": 1793
+      },
+      {
+        "text": "Height\nUnknown",
+        "w": 355,
+        "h": 50,
+        "x": 556,
+        "y": 1793
+      },
+      {
+        "text": "Days to bloom\nUnknown",
+        "w": 355,
+        "h": 51,
+        "x": 177,
+        "y": 1855
+      },
+      {
+        "text": "Rating\nNot yet rated",
+        "w": 355,
+        "h": 51,
+        "x": 556,
+        "y": 1855
+      },
+      {
+        "text": "Swatch\n#EFC93F",
+        "w": 355,
+        "h": 46,
+        "x": 177,
+        "y": 1918
+      },
+      {
+        "text": "Also sold as\nNo other names on file",
+        "w": 734,
+        "h": 50,
+        "x": 177,
+        "y": 1976
+      }
+    ],
+    "factsText": "Variety facts\nCrop\nSnapdragon\nLatin name\nAntirrhinum majus\nSeries\nNone\nHue\nYellow\nSeason\nCool Season Hardy Annuals\nSowing method\nStart indoors\nPollination\nUnknown\nHeight\nUnknown\nDays to bloom\nUnknown\nRating\nNot yet rated\nSwatch\n#EFC93F\nAlso sold as\nNo other names on file",
+    "sowing": null,
+    "report": {
+      "x": 160,
+      "y": 2075,
+      "w": 1120,
+      "h": 27,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "siblings": {
+      "x": 160,
+      "y": 2142,
+      "w": 1120,
+      "h": 1454,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "siblingCards": [
+      {
+        "text": "Antirrhinum majus\nOrange Wonder\nSnapdragon\n8 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 160,
+        "y": 2188
+      },
+      {
+        "text": "Antirrhinum majus\nPotomac Appleblossom\nSnapdragon\n6 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 442,
+        "y": 2188
+      },
+      {
+        "text": "Antirrhinum majus\nRocket Mix\nSnapdragon\n5 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 724,
+        "y": 2188
+      },
+      {
+        "text": "Antirrhinum majus\nChantilly Light Pink\nSnapdragon\n4 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 1006,
+        "y": 2188
+      },
+      {
+        "text": "Antirrhinum majus\nBlack Prince\nSnapdragon\n4 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 160,
+        "y": 2874
+      },
+      {
+        "text": "Antirrhinum majus\nMadame Butterfly Bronze\nSnapdragon\n4 selle",
+        "w": 274,
+        "h": 678,
+        "x": 442,
+        "y": 2874
+      }
+    ],
+    "breadcrumbs": "Home\n/\nSnapdragon\n/\nAvignon Bicolor Yellow",
+    "breadcrumbsBox": {
+      "x": 160,
+      "y": 81,
+      "w": 1120,
+      "h": 30,
+      "display": "block",
+      "fontSize": "14px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "ratingText": "Not yet rated",
+    "mainBox": {
+      "w": 1152,
+      "x": 144
+    },
+    "targetsCount": 38,
+    "smallTargets": [
+      {
+        "tag": "A",
+        "text": "Home",
+        "w": 38,
+        "h": 30
+      },
+      {
+        "tag": "A",
+        "text": "Snapdragon",
+        "w": 75,
+        "h": 30
+      },
+      {
+        "tag": "A",
+        "text": "all sellers",
+        "w": 63,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Tell us",
+        "w": 44,
+        "h": 17
+      },
+      {
+        "tag": "INPUT",
+        "text": "email",
+        "w": 13,
+        "h": 13
+      },
+      {
+        "tag": "INPUT",
+        "text": "sms",
+        "w": 13,
+        "h": 13
+      },
+      {
+        "tag": "A",
+        "text": "Snapdragon",
+        "w": 87,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Report a problem",
+        "w": 126,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "All Snapdragon varieties",
+        "w": 177,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Hues Floral Park\n(opens in a new tab)",
+        "w": 107,
+        "h": 14
+      }
+    ],
+    "headings": [
+      "H1: Avignon Bicolor Yellow\nSnapdragon seeds",
+      "H2: About Avignon Bicolor Yellow Snapdragon",
+      "H2: Where to buy Avignon Bicolor Yellow Snapdragon seeds",
+      "H3: Join the waiting list — we’ll let you know when a seller lists Avignon",
+      "H2: Variety facts",
+      "H2: More snapdragon varieties"
+    ]
+  },
+  "painted-zero-320": {
+    "title": "Avignon Bicolor Yellow Snapdragon Seeds — Where to Buy (No Seller Found Yet) | seeds.hues.flowers",
+    "docW": 320,
+    "docH": 5832,
+    "innerW": 320,
+    "hScroll": false,
+    "h1": {
+      "x": 96,
+      "y": 162,
+      "w": 208,
+      "h": 92,
+      "display": "block",
+      "fontSize": "30px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "header": {
+      "x": 16,
+      "y": 141,
+      "w": 288,
+      "h": 179,
+      "display": "flex",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "swatchLg": {
+      "x": 16,
+      "y": 141,
+      "w": 64,
+      "h": 64,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(239, 201, 63)"
+    },
+    "answer": {
+      "x": 96,
+      "y": 262,
+      "w": 208,
+      "h": 58,
+      "display": "block",
+      "fontSize": "18px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "about": {
+      "x": 16,
+      "y": 344,
+      "w": 288,
+      "h": 165,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "aboutText": "About Avignon Bicolor Yellow Snapdragon\n\nAvignon Bicolor Yellow is a Snapdragon variety (Antirrhinum majus). No seller found selling Avignon Bicolor Yellow yet.",
+    "mediaLayout": {
+      "x": 16,
+      "y": 533,
+      "w": 288,
+      "h": 2116,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "heroFigure": {
+      "x": 16,
+      "y": 533,
+      "w": 288,
+      "h": 576,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "heroImg": {
+      "x": 16,
+      "y": 533,
+      "w": 288,
+      "h": 576,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(248, 246, 236)"
+    },
+    "heroAlt": "Avignon Bicolor Yellow Snapdragon — illustration",
+    "buy": {
+      "x": 16,
+      "y": 1133,
+      "w": 288,
+      "h": 1516,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "buyH2": "Where to buy Avignon Bicolor Yellow Snapdragon seeds",
+    "honesty": {
+      "x": 16,
+      "y": 1229,
+      "w": 288,
+      "h": 65,
+      "display": "block",
+      "fontSize": "15px",
+      "color": "rgb(89, 89, 89)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "listings": [],
+    "listingCount": 0,
+    "chips": [],
+    "waitlist": {
+      "x": 16,
+      "y": 1663,
+      "w": 288,
+      "h": 985,
+      "display": "flex",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(255, 253, 246)"
+    },
+    "waitlistText": "Join the waiting list — we’ll let you know when a seller lists Avignon Bicolor Yellow.\n\nYou can also choose a text alert. One alert when it’s first found; leave the list any time.\n\nJoining creates a free Seed Directory account.\n\nEmail\nHow should we tell you?\nEmail only\nEmail and text\nWe’ll text the phone number below (after a one-time code to confirm it). Message frequency varies (one text per variety when it’s found). Msg & data rates may apply. Reply STOP to end, HELP for help. Consent is not a condition of purchase.\n\nThe human check didn’t load. Some ad-blockers stop it — allow challenges.cloudflare.com and reload the page, or use the contact link in the footer.\n\nJoin the waiting list",
+    "zeroCopy": "No seller found selling Avignon Bicolor Yellow yet. Browse all sellers or other snapdragon varieties. Know a seller who sells it? Tell us.",
+    "emptyArt": {
+      "x": 63,
+      "y": 1310,
+      "w": 194,
+      "h": 220,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(248, 246, 236)"
+    },
+    "facts": {
+      "x": 16,
+      "y": 2672,
+      "w": 288,
+      "h": 795,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "factsGrid": {
+      "x": 16,
+      "y": 2708,
+      "w": 288,
+      "h": 759,
+      "display": "grid",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(255, 253, 246)"
+    },
+    "factsRows": [
+      {
+        "text": "Crop\nSnapdragon",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 2725
+      },
+      {
+        "text": "Latin name\nAntirrhinum majus",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 2787
+      },
+      {
+        "text": "Series\nNone",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 2849
+      },
+      {
+        "text": "Hue\nYellow",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 2910
+      },
+      {
+        "text": "Season\nCool Season Hardy Annuals",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 2972
+      },
+      {
+        "text": "Sowing method\nStart indoors",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 3033
+      },
+      {
+        "text": "Pollination\nUnknown",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 3095
+      },
+      {
+        "text": "Height\nUnknown",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 3156
+      },
+      {
+        "text": "Days to bloom\nUnknown",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 3218
+      },
+      {
+        "text": "Rating\nNot yet rated",
+        "w": 254,
+        "h": 51,
+        "x": 33,
+        "y": 3280
+      },
+      {
+        "text": "Swatch\n#EFC93F",
+        "w": 254,
+        "h": 46,
+        "x": 33,
+        "y": 3342
+      },
+      {
+        "text": "Also sold as\nNo other names on file",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 3401
+      }
+    ],
+    "factsText": "Variety facts\nCrop\nSnapdragon\nLatin name\nAntirrhinum majus\nSeries\nNone\nHue\nYellow\nSeason\nCool Season Hardy Annuals\nSowing method\nStart indoors\nPollination\nUnknown\nHeight\nUnknown\nDays to bloom\nUnknown\nRating\nNot yet rated\nSwatch\n#EFC93F\nAlso sold as\nNo other names on file",
+    "sowing": null,
+    "report": {
+      "x": 16,
+      "y": 3499,
+      "w": 288,
+      "h": 27,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "siblings": {
+      "x": 16,
+      "y": 3566,
+      "w": 288,
+      "h": 1479,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "siblingCards": [
+      {
+        "text": "Antirrhinum majus\nOrange Wonder\nSnapdragon\n8 sellers",
+        "w": 121,
+        "h": 448,
+        "x": 16,
+        "y": 3641
+      },
+      {
+        "text": "Antirrhinum majus\nPotomac Appleblossom\nSnapdragon\n6 sellers",
+        "w": 159,
+        "h": 448,
+        "x": 145,
+        "y": 3641
+      },
+      {
+        "text": "Antirrhinum majus\nRocket Mix\nSnapdragon\n5 sellers",
+        "w": 121,
+        "h": 448,
+        "x": 16,
+        "y": 4097
+      },
+      {
+        "text": "Antirrhinum majus\nChantilly Light Pink\nSnapdragon\n4 sellers",
+        "w": 159,
+        "h": 448,
+        "x": 145,
+        "y": 4097
+      },
+      {
+        "text": "Antirrhinum majus\nBlack Prince\nSnapdragon\n4 sellers",
+        "w": 121,
+        "h": 448,
+        "x": 16,
+        "y": 4553
+      },
+      {
+        "text": "Antirrhinum majus\nMadame Butterfly Bronze\nSnapdragon\n4 selle",
+        "w": 159,
+        "h": 448,
+        "x": 145,
+        "y": 4553
+      }
+    ],
+    "breadcrumbs": "Home\n/\nSnapdragon\n/\nAvignon Bicolor Yellow",
+    "breadcrumbsBox": {
+      "x": 16,
+      "y": 81,
+      "w": 288,
+      "h": 44,
+      "display": "block",
+      "fontSize": "14px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "ratingText": "Not yet rated",
+    "mainBox": {
+      "w": 320,
+      "x": 0
+    },
+    "targetsCount": 39,
+    "smallTargets": [
+      {
+        "tag": "A",
+        "text": "all sellers",
+        "w": 63,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "snapdragon varieties",
+        "w": 150,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Tell us",
+        "w": 44,
+        "h": 17
+      },
+      {
+        "tag": "INPUT",
+        "text": "email",
+        "w": 13,
+        "h": 13
+      },
+      {
+        "tag": "INPUT",
+        "text": "sms",
+        "w": 13,
+        "h": 13
+      },
+      {
+        "tag": "A",
+        "text": "Snapdragon",
+        "w": 87,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Report a problem",
+        "w": 126,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "All Snapdragon varieties",
+        "w": 177,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Hues Floral Park\n(opens in a new tab)",
+        "w": 107,
+        "h": 14
+      }
+    ],
+    "headings": [
+      "H1: Avignon Bicolor Yellow\nSnapdragon seeds",
+      "H2: About Avignon Bicolor Yellow Snapdragon",
+      "H2: Where to buy Avignon Bicolor Yellow Snapdragon seeds",
+      "H3: Join the waiting list — we’ll let you know when a seller lists Avignon",
+      "H2: Variety facts",
+      "H2: More snapdragon varieties"
+    ]
+  },
+  "painted-listings-smallfarm-390": {
+    "title": "Black Prince Snapdragon Seeds — Where to Buy (4 Sellers) | seeds.hues.flowers",
+    "docW": 390,
+    "docH": 5377,
+    "innerW": 390,
+    "hScroll": false,
+    "h1": {
+      "x": 96,
+      "y": 162,
+      "w": 278,
+      "h": 58,
+      "display": "block",
+      "fontSize": "30px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "header": {
+      "x": 16,
+      "y": 141,
+      "w": 358,
+      "h": 202,
+      "display": "flex",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "swatchLg": {
+      "x": 16,
+      "y": 141,
+      "w": 64,
+      "h": 64,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(192, 52, 52)"
+    },
+    "answer": {
+      "x": 96,
+      "y": 228,
+      "w": 278,
+      "h": 115,
+      "display": "block",
+      "fontSize": "18px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "about": {
+      "x": 16,
+      "y": 367,
+      "w": 358,
+      "h": 114,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "aboutText": "About Black Prince Snapdragon\n\nBlack Prince is a Snapdragon variety (Antirrhinum majus). It is listed by 4 seed sellers in this directory.",
+    "mediaLayout": {
+      "x": 16,
+      "y": 505,
+      "w": 358,
+      "h": 1598,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "heroFigure": {
+      "x": 16,
+      "y": 505,
+      "w": 358,
+      "h": 716,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "heroImg": {
+      "x": 16,
+      "y": 505,
+      "w": 358,
+      "h": 716,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(248, 246, 236)"
+    },
+    "heroAlt": "Black Prince Snapdragon — illustration",
+    "buy": {
+      "x": 16,
+      "y": 1245,
+      "w": 358,
+      "h": 858,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "buyH2": "Where to buy Black Prince Snapdragon seeds",
+    "listingSummary": "4 shops · 3 in stock",
+    "honesty": {
+      "x": 16,
+      "y": 1343,
+      "w": 306,
+      "h": 65,
+      "display": "block",
+      "fontSize": "15px",
+      "color": "rgb(89, 89, 89)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "listings": [
+      {
+        "text": "Select Seeds\nSmall farm\n\nConnecticut (Union)\n\nIn stock · Che",
+        "w": 358,
+        "h": 233,
+        "x": 16,
+        "y": 1624
+      },
+      {
+        "text": "Adaptive Seeds\nSmall farm\n\nSweet Home, OR\n\nSold out · Checke",
+        "w": 358,
+        "h": 233,
+        "x": 16,
+        "y": 1869
+      }
+    ],
+    "listingCount": 2,
+    "countLine": "2 of 4 listings · Small farms only.",
+    "countLineLive": "polite",
+    "chips": [
+      {
+        "text": "All sellers",
+        "w": 88,
+        "h": 44,
+        "x": 71,
+        "y": 1420
+      },
+      {
+        "text": "Small farms only",
+        "w": 132,
+        "h": 44,
+        "x": 167,
+        "y": 1420
+      }
+    ],
+    "chipsHTML": "<div role=\"group\" aria-label=\"Filter sellers\" class=\"seller-filter-chips\" data-testid=\"variety-seller-filter\"><span class=\"seller-filter-label\">Sellers:</span><button type=\"button\" aria-pressed=\"false\" class=\"chip-filter\" data-filter=\"smallFarm\">All sellers</button><button type=\"button\" aria-pressed=\"true\" class=\"chip-filter\" data-filter=\"smallFarm\">Small farms only</button></div>",
+    "waitlist": null,
+    "emptyArt": null,
+    "facts": {
+      "x": 16,
+      "y": 2126,
+      "w": 358,
+      "h": 860,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "factsGrid": {
+      "x": 16,
+      "y": 2162,
+      "w": 358,
+      "h": 824,
+      "display": "grid",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(255, 253, 246)"
+    },
+    "factsRows": [
+      {
+        "text": "Crop\nSnapdragon",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 2179
+      },
+      {
+        "text": "Latin name\nAntirrhinum majus",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 2241
+      },
+      {
+        "text": "Series\nNone",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 2303
+      },
+      {
+        "text": "Hue\nRed",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 2364
+      },
+      {
+        "text": "Season\nCool Season Hardy Annuals",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 2426
+      },
+      {
+        "text": "Sowing method\nStart indoors",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 2487
+      },
+      {
+        "text": "Pollination\nUnknown",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 2549
+      },
+      {
+        "text": "Height\nUnknown",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 2610
+      },
+      {
+        "text": "Days to bloom\nUnknown",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 2672
+      },
+      {
+        "text": "Rating\nNot yet rated",
+        "w": 324,
+        "h": 51,
+        "x": 33,
+        "y": 2734
+      },
+      {
+        "text": "Swatch\n#C03434",
+        "w": 324,
+        "h": 46,
+        "x": 33,
+        "y": 2796
+      },
+      {
+        "text": "Also sold as\nNo other names on file",
+        "w": 324,
+        "h": 50,
+        "x": 33,
+        "y": 2855
+      },
+      {
+        "text": "Tags\nCut Flower",
+        "w": 324,
+        "h": 53,
+        "x": 33,
+        "y": 2916
+      }
+    ],
+    "factsText": "Variety facts\nCrop\nSnapdragon\nLatin name\nAntirrhinum majus\nSeries\nNone\nHue\nRed\nSeason\nCool Season Hardy Annuals\nSowing method\nStart indoors\nPollination\nUnknown\nHeight\nUnknown\nDays to bloom\nUnknown\nRating\nNot yet rated\nSwatch\n#C03434\nAlso sold as\nNo other names on file\nTags\nCut Flower",
+    "sowing": null,
+    "report": {
+      "x": 16,
+      "y": 3019,
+      "w": 358,
+      "h": 27,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "siblings": {
+      "x": 16,
+      "y": 3086,
+      "w": 358,
+      "h": 1546,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "siblingCards": [
+      {
+        "text": "Antirrhinum majus\nOrange Wonder\nSnapdragon\n8 sellers",
+        "w": 175,
+        "h": 480,
+        "x": 16,
+        "y": 3132
+      },
+      {
+        "text": "Antirrhinum majus\nPotomac Appleblossom\nSnapdragon\n6 sellers",
+        "w": 175,
+        "h": 480,
+        "x": 199,
+        "y": 3132
+      },
+      {
+        "text": "Antirrhinum majus\nRocket Mix\nSnapdragon\n5 sellers",
+        "w": 175,
+        "h": 480,
+        "x": 16,
+        "y": 3620
+      },
+      {
+        "text": "Antirrhinum majus\nChantilly Light Pink\nSnapdragon\n4 sellers",
+        "w": 175,
+        "h": 480,
+        "x": 199,
+        "y": 3620
+      },
+      {
+        "text": "Antirrhinum majus\nMadame Butterfly Bronze\nSnapdragon\n4 selle",
+        "w": 175,
+        "h": 480,
+        "x": 16,
+        "y": 4108
+      },
+      {
+        "text": "Antirrhinum majus\nRembrandt\nSnapdragon\n4 sellers",
+        "w": 175,
+        "h": 480,
+        "x": 199,
+        "y": 4108
+      }
+    ],
+    "breadcrumbs": "Home\n/\nSnapdragon\n/\nBlack Prince",
+    "breadcrumbsBox": {
+      "x": 16,
+      "y": 81,
+      "w": 358,
+      "h": 44,
+      "display": "block",
+      "fontSize": "14px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "ratingText": "Not yet rated",
+    "mainBox": {
+      "w": 390,
+      "x": 0
+    },
+    "targetsCount": 40,
+    "smallTargets": [
+      {
+        "tag": "A",
+        "text": "Select Seeds",
+        "w": 116,
+        "h": 25
+      },
+      {
+        "tag": "A",
+        "text": "Adaptive Seeds",
+        "w": 143,
+        "h": 25
+      },
+      {
+        "tag": "A",
+        "text": "Snapdragon",
+        "w": 87,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Report a problem",
+        "w": 126,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "All Snapdragon varieties",
+        "w": 177,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Hues Floral Park\n(opens in a new tab)",
+        "w": 107,
+        "h": 14
+      }
+    ],
+    "headings": [
+      "H1: Black Prince\nSnapdragon seeds",
+      "H2: About Black Prince Snapdragon",
+      "H2: Where to buy Black Prince Snapdragon seeds",
+      "H3: Select Seeds",
+      "H3: Adaptive Seeds",
+      "H2: Variety facts",
+      "H2: More snapdragon varieties"
+    ]
+  },
+  "painted-listings-smallfarm-1180": {
+    "title": "Black Prince Snapdragon Seeds — Where to Buy (4 Sellers) | seeds.hues.flowers",
+    "docW": 1180,
+    "docH": 3741,
+    "innerW": 1180,
+    "hScroll": false,
+    "h1": {
+      "x": 110,
+      "y": 149,
+      "w": 977,
+      "h": 58,
+      "display": "block",
+      "fontSize": "30px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "header": {
+      "x": 30,
+      "y": 127,
+      "w": 1120,
+      "h": 116,
+      "display": "flex",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "swatchLg": {
+      "x": 30,
+      "y": 127,
+      "w": 64,
+      "h": 64,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(192, 52, 52)"
+    },
+    "answer": {
+      "x": 110,
+      "y": 214,
+      "w": 977,
+      "h": 29,
+      "display": "block",
+      "fontSize": "18px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "about": {
+      "x": 30,
+      "y": 267,
+      "w": 768,
+      "h": 59,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "aboutText": "About Black Prince Snapdragon\n\nBlack Prince is a Snapdragon variety (Antirrhinum majus). It is listed by 4 seed sellers in this directory.",
+    "mediaLayout": {
+      "x": 30,
+      "y": 326,
+      "w": 1120,
+      "h": 848,
+      "display": "grid",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "heroFigure": {
+      "x": 30,
+      "y": 350,
+      "w": 380,
+      "h": 760,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "heroImg": {
+      "x": 30,
+      "y": 350,
+      "w": 380,
+      "h": 760,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(248, 246, 236)"
+    },
+    "heroAlt": "Black Prince Snapdragon — illustration",
+    "buy": {
+      "x": 442,
+      "y": 350,
+      "w": 708,
+      "h": 824,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "buyH2": "Where to buy Black Prince Snapdragon seeds",
+    "listingSummary": "4 shops · 3 in stock",
+    "honesty": {
+      "x": 442,
+      "y": 420,
+      "w": 306,
+      "h": 65,
+      "display": "block",
+      "fontSize": "15px",
+      "color": "rgb(89, 89, 89)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "listings": [
+      {
+        "text": "Select Seeds\nSmall farm\n\nConnecticut (Union)\n\nIn stock · Che",
+        "w": 708,
+        "h": 233,
+        "x": 442,
+        "y": 679
+      },
+      {
+        "text": "Adaptive Seeds\nSmall farm\n\nSweet Home, OR\n\nSold out · Checke",
+        "w": 708,
+        "h": 233,
+        "x": 442,
+        "y": 924
+      }
+    ],
+    "listingCount": 2,
+    "countLine": "2 of 4 listings · Small farms only.",
+    "countLineLive": "polite",
+    "chips": [
+      {
+        "text": "All sellers",
+        "w": 88,
+        "h": 44,
+        "x": 497,
+        "y": 497
+      },
+      {
+        "text": "Small farms only",
+        "w": 132,
+        "h": 44,
+        "x": 593,
+        "y": 497
+      }
+    ],
+    "chipsHTML": "<div role=\"group\" aria-label=\"Filter sellers\" class=\"seller-filter-chips\" data-testid=\"variety-seller-filter\"><span class=\"seller-filter-label\">Sellers:</span><button type=\"button\" aria-pressed=\"false\" class=\"chip-filter\" data-filter=\"smallFarm\">All sellers</button><button type=\"button\" aria-pressed=\"true\" class=\"chip-filter\" data-filter=\"smallFarm\">Small farms only</button></div>",
+    "waitlist": null,
+    "emptyArt": null,
+    "facts": {
+      "x": 30,
+      "y": 1198,
+      "w": 768,
+      "h": 552,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "factsGrid": {
+      "x": 30,
+      "y": 1234,
+      "w": 768,
+      "h": 516,
+      "display": "grid",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(255, 253, 246)"
+    },
+    "factsRows": [
+      {
+        "text": "Crop\nSnapdragon",
+        "w": 355,
+        "h": 50,
+        "x": 47,
+        "y": 1251
+      },
+      {
+        "text": "Latin name\nAntirrhinum majus",
+        "w": 355,
+        "h": 50,
+        "x": 426,
+        "y": 1251
+      },
+      {
+        "text": "Series\nNone",
+        "w": 355,
+        "h": 50,
+        "x": 47,
+        "y": 1312
+      },
+      {
+        "text": "Hue\nRed",
+        "w": 355,
+        "h": 50,
+        "x": 426,
+        "y": 1312
+      },
+      {
+        "text": "Season\nCool Season Hardy Annuals",
+        "w": 355,
+        "h": 50,
+        "x": 47,
+        "y": 1374
+      },
+      {
+        "text": "Sowing method\nStart indoors",
+        "w": 355,
+        "h": 50,
+        "x": 426,
+        "y": 1374
+      },
+      {
+        "text": "Pollination\nUnknown",
+        "w": 355,
+        "h": 50,
+        "x": 47,
+        "y": 1436
+      },
+      {
+        "text": "Height\nUnknown",
+        "w": 355,
+        "h": 50,
+        "x": 426,
+        "y": 1436
+      },
+      {
+        "text": "Days to bloom\nUnknown",
+        "w": 355,
+        "h": 51,
+        "x": 47,
+        "y": 1497
+      },
+      {
+        "text": "Rating\nNot yet rated",
+        "w": 355,
+        "h": 51,
+        "x": 426,
+        "y": 1497
+      },
+      {
+        "text": "Swatch\n#C03434",
+        "w": 355,
+        "h": 46,
+        "x": 47,
+        "y": 1560
+      },
+      {
+        "text": "Also sold as\nNo other names on file",
+        "w": 734,
+        "h": 50,
+        "x": 47,
+        "y": 1618
+      },
+      {
+        "text": "Tags\nCut Flower",
+        "w": 734,
+        "h": 53,
+        "x": 47,
+        "y": 1680
+      }
+    ],
+    "factsText": "Variety facts\nCrop\nSnapdragon\nLatin name\nAntirrhinum majus\nSeries\nNone\nHue\nRed\nSeason\nCool Season Hardy Annuals\nSowing method\nStart indoors\nPollination\nUnknown\nHeight\nUnknown\nDays to bloom\nUnknown\nRating\nNot yet rated\nSwatch\n#C03434\nAlso sold as\nNo other names on file\nTags\nCut Flower",
+    "sowing": null,
+    "report": {
+      "x": 30,
+      "y": 1782,
+      "w": 1120,
+      "h": 27,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "siblings": {
+      "x": 30,
+      "y": 1849,
+      "w": 1120,
+      "h": 1454,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "siblingCards": [
+      {
+        "text": "Antirrhinum majus\nOrange Wonder\nSnapdragon\n8 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 30,
+        "y": 1895
+      },
+      {
+        "text": "Antirrhinum majus\nPotomac Appleblossom\nSnapdragon\n6 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 312,
+        "y": 1895
+      },
+      {
+        "text": "Antirrhinum majus\nRocket Mix\nSnapdragon\n5 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 594,
+        "y": 1895
+      },
+      {
+        "text": "Antirrhinum majus\nChantilly Light Pink\nSnapdragon\n4 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 876,
+        "y": 1895
+      },
+      {
+        "text": "Antirrhinum majus\nMadame Butterfly Bronze\nSnapdragon\n4 selle",
+        "w": 274,
+        "h": 678,
+        "x": 30,
+        "y": 2581
+      },
+      {
+        "text": "Antirrhinum majus\nRembrandt\nSnapdragon\n4 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 312,
+        "y": 2581
+      }
+    ],
+    "breadcrumbs": "Home\n/\nSnapdragon\n/\nBlack Prince",
+    "breadcrumbsBox": {
+      "x": 30,
+      "y": 81,
+      "w": 1120,
+      "h": 30,
+      "display": "block",
+      "fontSize": "14px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "ratingText": "Not yet rated",
+    "mainBox": {
+      "w": 1152,
+      "x": 14
+    },
+    "targetsCount": 39,
+    "smallTargets": [
+      {
+        "tag": "A",
+        "text": "Home",
+        "w": 38,
+        "h": 30
+      },
+      {
+        "tag": "A",
+        "text": "Snapdragon",
+        "w": 75,
+        "h": 30
+      },
+      {
+        "tag": "A",
+        "text": "Select Seeds",
+        "w": 116,
+        "h": 25
+      },
+      {
+        "tag": "A",
+        "text": "Adaptive Seeds",
+        "w": 143,
+        "h": 25
+      },
+      {
+        "tag": "A",
+        "text": "Snapdragon",
+        "w": 87,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Report a problem",
+        "w": 126,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "All Snapdragon varieties",
+        "w": 177,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Hues Floral Park\n(opens in a new tab)",
+        "w": 107,
+        "h": 14
+      }
+    ],
+    "headings": [
+      "H1: Black Prince\nSnapdragon seeds",
+      "H2: About Black Prince Snapdragon",
+      "H2: Where to buy Black Prince Snapdragon seeds",
+      "H3: Select Seeds",
+      "H3: Adaptive Seeds",
+      "H2: Variety facts",
+      "H2: More snapdragon varieties"
+    ]
+  },
+  "painted-listings-smallfarm-1440": {
+    "title": "Black Prince Snapdragon Seeds — Where to Buy (4 Sellers) | seeds.hues.flowers",
+    "docW": 1440,
+    "docH": 3741,
+    "innerW": 1440,
+    "hScroll": false,
+    "h1": {
+      "x": 240,
+      "y": 149,
+      "w": 977,
+      "h": 58,
+      "display": "block",
+      "fontSize": "30px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "header": {
+      "x": 160,
+      "y": 127,
+      "w": 1120,
+      "h": 116,
+      "display": "flex",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "swatchLg": {
+      "x": 160,
+      "y": 127,
+      "w": 64,
+      "h": 64,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(192, 52, 52)"
+    },
+    "answer": {
+      "x": 240,
+      "y": 214,
+      "w": 977,
+      "h": 29,
+      "display": "block",
+      "fontSize": "18px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "about": {
+      "x": 160,
+      "y": 267,
+      "w": 768,
+      "h": 59,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "aboutText": "About Black Prince Snapdragon\n\nBlack Prince is a Snapdragon variety (Antirrhinum majus). It is listed by 4 seed sellers in this directory.",
+    "mediaLayout": {
+      "x": 160,
+      "y": 326,
+      "w": 1120,
+      "h": 848,
+      "display": "grid",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "heroFigure": {
+      "x": 160,
+      "y": 350,
+      "w": 380,
+      "h": 760,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "heroImg": {
+      "x": 160,
+      "y": 350,
+      "w": 380,
+      "h": 760,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(248, 246, 236)"
+    },
+    "heroAlt": "Black Prince Snapdragon — illustration",
+    "buy": {
+      "x": 572,
+      "y": 350,
+      "w": 708,
+      "h": 824,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "buyH2": "Where to buy Black Prince Snapdragon seeds",
+    "listingSummary": "4 shops · 3 in stock",
+    "honesty": {
+      "x": 572,
+      "y": 420,
+      "w": 306,
+      "h": 65,
+      "display": "block",
+      "fontSize": "15px",
+      "color": "rgb(89, 89, 89)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "listings": [
+      {
+        "text": "Select Seeds\nSmall farm\n\nConnecticut (Union)\n\nIn stock · Che",
+        "w": 708,
+        "h": 233,
+        "x": 572,
+        "y": 679
+      },
+      {
+        "text": "Adaptive Seeds\nSmall farm\n\nSweet Home, OR\n\nSold out · Checke",
+        "w": 708,
+        "h": 233,
+        "x": 572,
+        "y": 924
+      }
+    ],
+    "listingCount": 2,
+    "countLine": "2 of 4 listings · Small farms only.",
+    "countLineLive": "polite",
+    "chips": [
+      {
+        "text": "All sellers",
+        "w": 88,
+        "h": 44,
+        "x": 627,
+        "y": 497
+      },
+      {
+        "text": "Small farms only",
+        "w": 132,
+        "h": 44,
+        "x": 723,
+        "y": 497
+      }
+    ],
+    "chipsHTML": "<div role=\"group\" aria-label=\"Filter sellers\" class=\"seller-filter-chips\" data-testid=\"variety-seller-filter\"><span class=\"seller-filter-label\">Sellers:</span><button type=\"button\" aria-pressed=\"false\" class=\"chip-filter\" data-filter=\"smallFarm\">All sellers</button><button type=\"button\" aria-pressed=\"true\" class=\"chip-filter\" data-filter=\"smallFarm\">Small farms only</button></div>",
+    "waitlist": null,
+    "emptyArt": null,
+    "facts": {
+      "x": 160,
+      "y": 1198,
+      "w": 768,
+      "h": 552,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "factsGrid": {
+      "x": 160,
+      "y": 1234,
+      "w": 768,
+      "h": 516,
+      "display": "grid",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(255, 253, 246)"
+    },
+    "factsRows": [
+      {
+        "text": "Crop\nSnapdragon",
+        "w": 355,
+        "h": 50,
+        "x": 177,
+        "y": 1251
+      },
+      {
+        "text": "Latin name\nAntirrhinum majus",
+        "w": 355,
+        "h": 50,
+        "x": 556,
+        "y": 1251
+      },
+      {
+        "text": "Series\nNone",
+        "w": 355,
+        "h": 50,
+        "x": 177,
+        "y": 1312
+      },
+      {
+        "text": "Hue\nRed",
+        "w": 355,
+        "h": 50,
+        "x": 556,
+        "y": 1312
+      },
+      {
+        "text": "Season\nCool Season Hardy Annuals",
+        "w": 355,
+        "h": 50,
+        "x": 177,
+        "y": 1374
+      },
+      {
+        "text": "Sowing method\nStart indoors",
+        "w": 355,
+        "h": 50,
+        "x": 556,
+        "y": 1374
+      },
+      {
+        "text": "Pollination\nUnknown",
+        "w": 355,
+        "h": 50,
+        "x": 177,
+        "y": 1436
+      },
+      {
+        "text": "Height\nUnknown",
+        "w": 355,
+        "h": 50,
+        "x": 556,
+        "y": 1436
+      },
+      {
+        "text": "Days to bloom\nUnknown",
+        "w": 355,
+        "h": 51,
+        "x": 177,
+        "y": 1497
+      },
+      {
+        "text": "Rating\nNot yet rated",
+        "w": 355,
+        "h": 51,
+        "x": 556,
+        "y": 1497
+      },
+      {
+        "text": "Swatch\n#C03434",
+        "w": 355,
+        "h": 46,
+        "x": 177,
+        "y": 1560
+      },
+      {
+        "text": "Also sold as\nNo other names on file",
+        "w": 734,
+        "h": 50,
+        "x": 177,
+        "y": 1618
+      },
+      {
+        "text": "Tags\nCut Flower",
+        "w": 734,
+        "h": 53,
+        "x": 177,
+        "y": 1680
+      }
+    ],
+    "factsText": "Variety facts\nCrop\nSnapdragon\nLatin name\nAntirrhinum majus\nSeries\nNone\nHue\nRed\nSeason\nCool Season Hardy Annuals\nSowing method\nStart indoors\nPollination\nUnknown\nHeight\nUnknown\nDays to bloom\nUnknown\nRating\nNot yet rated\nSwatch\n#C03434\nAlso sold as\nNo other names on file\nTags\nCut Flower",
+    "sowing": null,
+    "report": {
+      "x": 160,
+      "y": 1782,
+      "w": 1120,
+      "h": 27,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "siblings": {
+      "x": 160,
+      "y": 1849,
+      "w": 1120,
+      "h": 1454,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "siblingCards": [
+      {
+        "text": "Antirrhinum majus\nOrange Wonder\nSnapdragon\n8 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 160,
+        "y": 1895
+      },
+      {
+        "text": "Antirrhinum majus\nPotomac Appleblossom\nSnapdragon\n6 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 442,
+        "y": 1895
+      },
+      {
+        "text": "Antirrhinum majus\nRocket Mix\nSnapdragon\n5 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 724,
+        "y": 1895
+      },
+      {
+        "text": "Antirrhinum majus\nChantilly Light Pink\nSnapdragon\n4 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 1006,
+        "y": 1895
+      },
+      {
+        "text": "Antirrhinum majus\nMadame Butterfly Bronze\nSnapdragon\n4 selle",
+        "w": 274,
+        "h": 678,
+        "x": 160,
+        "y": 2581
+      },
+      {
+        "text": "Antirrhinum majus\nRembrandt\nSnapdragon\n4 sellers",
+        "w": 274,
+        "h": 678,
+        "x": 442,
+        "y": 2581
+      }
+    ],
+    "breadcrumbs": "Home\n/\nSnapdragon\n/\nBlack Prince",
+    "breadcrumbsBox": {
+      "x": 160,
+      "y": 81,
+      "w": 1120,
+      "h": 30,
+      "display": "block",
+      "fontSize": "14px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "ratingText": "Not yet rated",
+    "mainBox": {
+      "w": 1152,
+      "x": 144
+    },
+    "targetsCount": 39,
+    "smallTargets": [
+      {
+        "tag": "A",
+        "text": "Home",
+        "w": 38,
+        "h": 30
+      },
+      {
+        "tag": "A",
+        "text": "Snapdragon",
+        "w": 75,
+        "h": 30
+      },
+      {
+        "tag": "A",
+        "text": "Select Seeds",
+        "w": 116,
+        "h": 25
+      },
+      {
+        "tag": "A",
+        "text": "Adaptive Seeds",
+        "w": 143,
+        "h": 25
+      },
+      {
+        "tag": "A",
+        "text": "Snapdragon",
+        "w": 87,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Report a problem",
+        "w": 126,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "All Snapdragon varieties",
+        "w": 177,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Hues Floral Park\n(opens in a new tab)",
+        "w": 107,
+        "h": 14
+      }
+    ],
+    "headings": [
+      "H1: Black Prince\nSnapdragon seeds",
+      "H2: About Black Prince Snapdragon",
+      "H2: Where to buy Black Prince Snapdragon seeds",
+      "H3: Select Seeds",
+      "H3: Adaptive Seeds",
+      "H2: Variety facts",
+      "H2: More snapdragon varieties"
+    ]
+  },
+  "painted-listings-smallfarm-320": {
+    "title": "Black Prince Snapdragon Seeds — Where to Buy (4 Sellers) | seeds.hues.flowers",
+    "docW": 320,
+    "docH": 5293,
+    "innerW": 320,
+    "hScroll": false,
+    "h1": {
+      "x": 96,
+      "y": 162,
+      "w": 208,
+      "h": 58,
+      "display": "block",
+      "fontSize": "30px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "header": {
+      "x": 16,
+      "y": 141,
+      "w": 288,
+      "h": 260,
+      "display": "flex",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "swatchLg": {
+      "x": 16,
+      "y": 141,
+      "w": 64,
+      "h": 64,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(192, 52, 52)"
+    },
+    "answer": {
+      "x": 96,
+      "y": 228,
+      "w": 208,
+      "h": 173,
+      "display": "block",
+      "fontSize": "18px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "about": {
+      "x": 16,
+      "y": 425,
+      "w": 288,
+      "h": 138,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "aboutText": "About Black Prince Snapdragon\n\nBlack Prince is a Snapdragon variety (Antirrhinum majus). It is listed by 4 seed sellers in this directory.",
+    "mediaLayout": {
+      "x": 16,
+      "y": 586,
+      "w": 288,
+      "h": 1458,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "heroFigure": {
+      "x": 16,
+      "y": 586,
+      "w": 288,
+      "h": 576,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "heroImg": {
+      "x": 16,
+      "y": 586,
+      "w": 288,
+      "h": 576,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(248, 246, 236)"
+    },
+    "heroAlt": "Black Prince Snapdragon — illustration",
+    "buy": {
+      "x": 16,
+      "y": 1186,
+      "w": 288,
+      "h": 858,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "buyH2": "Where to buy Black Prince Snapdragon seeds",
+    "listingSummary": "4 shops · 3 in stock",
+    "honesty": {
+      "x": 16,
+      "y": 1285,
+      "w": 288,
+      "h": 65,
+      "display": "block",
+      "fontSize": "15px",
+      "color": "rgb(89, 89, 89)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "listings": [
+      {
+        "text": "Select Seeds\nSmall farm\n\nConnecticut (Union)\n\nIn stock · Che",
+        "w": 288,
+        "h": 233,
+        "x": 16,
+        "y": 1566
+      },
+      {
+        "text": "Adaptive Seeds\nSmall farm\n\nSweet Home, OR\n\nSold out · Checke",
+        "w": 288,
+        "h": 233,
+        "x": 16,
+        "y": 1811
+      }
+    ],
+    "listingCount": 2,
+    "countLine": "2 of 4 listings · Small farms only.",
+    "countLineLive": "polite",
+    "chips": [
+      {
+        "text": "All sellers",
+        "w": 88,
+        "h": 44,
+        "x": 71,
+        "y": 1362
+      },
+      {
+        "text": "Small farms only",
+        "w": 132,
+        "h": 44,
+        "x": 167,
+        "y": 1362
+      }
+    ],
+    "chipsHTML": "<div role=\"group\" aria-label=\"Filter sellers\" class=\"seller-filter-chips\" data-testid=\"variety-seller-filter\"><span class=\"seller-filter-label\">Sellers:</span><button type=\"button\" aria-pressed=\"false\" class=\"chip-filter\" data-filter=\"smallFarm\">All sellers</button><button type=\"button\" aria-pressed=\"true\" class=\"chip-filter\" data-filter=\"smallFarm\">Small farms only</button></div>",
+    "waitlist": null,
+    "emptyArt": null,
+    "facts": {
+      "x": 16,
+      "y": 2068,
+      "w": 288,
+      "h": 860,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "factsGrid": {
+      "x": 16,
+      "y": 2104,
+      "w": 288,
+      "h": 824,
+      "display": "grid",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(255, 253, 246)"
+    },
+    "factsRows": [
+      {
+        "text": "Crop\nSnapdragon",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 2121
+      },
+      {
+        "text": "Latin name\nAntirrhinum majus",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 2183
+      },
+      {
+        "text": "Series\nNone",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 2244
+      },
+      {
+        "text": "Hue\nRed",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 2306
+      },
+      {
+        "text": "Season\nCool Season Hardy Annuals",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 2367
+      },
+      {
+        "text": "Sowing method\nStart indoors",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 2429
+      },
+      {
+        "text": "Pollination\nUnknown",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 2490
+      },
+      {
+        "text": "Height\nUnknown",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 2552
+      },
+      {
+        "text": "Days to bloom\nUnknown",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 2614
+      },
+      {
+        "text": "Rating\nNot yet rated",
+        "w": 254,
+        "h": 51,
+        "x": 33,
+        "y": 2675
+      },
+      {
+        "text": "Swatch\n#C03434",
+        "w": 254,
+        "h": 46,
+        "x": 33,
+        "y": 2738
+      },
+      {
+        "text": "Also sold as\nNo other names on file",
+        "w": 254,
+        "h": 50,
+        "x": 33,
+        "y": 2796
+      },
+      {
+        "text": "Tags\nCut Flower",
+        "w": 254,
+        "h": 53,
+        "x": 33,
+        "y": 2858
+      }
+    ],
+    "factsText": "Variety facts\nCrop\nSnapdragon\nLatin name\nAntirrhinum majus\nSeries\nNone\nHue\nRed\nSeason\nCool Season Hardy Annuals\nSowing method\nStart indoors\nPollination\nUnknown\nHeight\nUnknown\nDays to bloom\nUnknown\nRating\nNot yet rated\nSwatch\n#C03434\nAlso sold as\nNo other names on file\nTags\nCut Flower",
+    "sowing": null,
+    "report": {
+      "x": 16,
+      "y": 2960,
+      "w": 288,
+      "h": 27,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "siblings": {
+      "x": 16,
+      "y": 3027,
+      "w": 288,
+      "h": 1479,
+      "display": "block",
+      "fontSize": "17px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "siblingCards": [
+      {
+        "text": "Antirrhinum majus\nOrange Wonder\nSnapdragon\n8 sellers",
+        "w": 121,
+        "h": 448,
+        "x": 16,
+        "y": 3102
+      },
+      {
+        "text": "Antirrhinum majus\nPotomac Appleblossom\nSnapdragon\n6 sellers",
+        "w": 159,
+        "h": 448,
+        "x": 145,
+        "y": 3102
+      },
+      {
+        "text": "Antirrhinum majus\nRocket Mix\nSnapdragon\n5 sellers",
+        "w": 121,
+        "h": 448,
+        "x": 16,
+        "y": 3558
+      },
+      {
+        "text": "Antirrhinum majus\nChantilly Light Pink\nSnapdragon\n4 sellers",
+        "w": 159,
+        "h": 448,
+        "x": 145,
+        "y": 3558
+      },
+      {
+        "text": "Antirrhinum majus\nMadame Butterfly Bronze\nSnapdragon\n4 selle",
+        "w": 121,
+        "h": 448,
+        "x": 16,
+        "y": 4014
+      },
+      {
+        "text": "Antirrhinum majus\nRembrandt\nSnapdragon\n4 sellers",
+        "w": 159,
+        "h": 448,
+        "x": 145,
+        "y": 4014
+      }
+    ],
+    "breadcrumbs": "Home\n/\nSnapdragon\n/\nBlack Prince",
+    "breadcrumbsBox": {
+      "x": 16,
+      "y": 81,
+      "w": 288,
+      "h": 44,
+      "display": "block",
+      "fontSize": "14px",
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgba(0, 0, 0, 0)"
+    },
+    "ratingText": "Not yet rated",
+    "mainBox": {
+      "w": 320,
+      "x": 0
+    },
+    "targetsCount": 40,
+    "smallTargets": [
+      {
+        "tag": "A",
+        "text": "Select Seeds",
+        "w": 116,
+        "h": 25
+      },
+      {
+        "tag": "A",
+        "text": "Adaptive Seeds",
+        "w": 143,
+        "h": 25
+      },
+      {
+        "tag": "A",
+        "text": "Snapdragon",
+        "w": 87,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Report a problem",
+        "w": 126,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "All Snapdragon varieties",
+        "w": 177,
+        "h": 17
+      },
+      {
+        "tag": "A",
+        "text": "Hues Floral Park\n(opens in a new tab)",
+        "w": 107,
+        "h": 14
+      }
+    ],
+    "headings": [
+      "H1: Black Prince\nSnapdragon seeds",
+      "H2: About Black Prince Snapdragon",
+      "H2: Where to buy Black Prince Snapdragon seeds",
+      "H3: Select Seeds",
+      "H3: Adaptive Seeds",
+      "H2: Variety facts",
+      "H2: More snapdragon varieties"
+    ]
+  },
+  "_contrast_blackprince_1180": {
+    ".variety-answer": {
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(248, 246, 236)",
+      "fontSize": "18px",
+      "fontWeight": "500",
+      "contrast": 13.17
+    },
+    ".honesty-line": {
+      "color": "rgb(89, 89, 89)",
+      "bg": "rgb(248, 246, 236)",
+      "fontSize": "15px",
+      "fontWeight": "400",
+      "contrast": 6.47
+    },
+    ".listing-summary": {
+      "color": "rgb(74, 68, 56)",
+      "bg": "rgb(248, 246, 236)",
+      "fontSize": "13px",
+      "fontWeight": "600",
+      "contrast": 8.91
+    },
+    ".listing-location": {
+      "color": "rgb(89, 89, 89)",
+      "bg": "rgb(255, 253, 246)",
+      "fontSize": "17px",
+      "fontWeight": "400",
+      "contrast": 6.88
+    },
+    ".listing-status": {
+      "color": "rgb(89, 89, 89)",
+      "bg": "rgb(255, 253, 246)",
+      "fontSize": "13px",
+      "fontWeight": "400",
+      "contrast": 6.88
+    },
+    ".facts-label": {
+      "color": "rgb(89, 89, 89)",
+      "bg": "rgb(255, 253, 246)",
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "contrast": 6.88
+    },
+    ".facts-value": {
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(255, 253, 246)",
+      "fontSize": "17px",
+      "fontWeight": "400",
+      "contrast": 14.02
+    },
+    ".breadcrumbs a": {
+      "color": "rgb(27, 94, 55)",
+      "bg": "rgb(248, 246, 236)",
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "contrast": 7.17
+    },
+    ".listing-report": {
+      "color": "rgb(89, 89, 89)",
+      "bg": "rgb(255, 253, 246)",
+      "fontSize": "13px",
+      "fontWeight": "400",
+      "contrast": 6.88
+    },
+    ".variety-description": {
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(248, 246, 236)",
+      "fontSize": "17px",
+      "fontWeight": "400",
+      "contrast": 13.17
+    },
+    ".eyebrow": {
+      "color": "rgb(89, 89, 89)",
+      "bg": "rgb(248, 246, 236)",
+      "fontSize": "12px",
+      "fontWeight": "700",
+      "contrast": 6.47
+    }
+  },
+  "_contrast_computed": {
+    ".variety-answer": {
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(248, 246, 236)",
+      "fontSize": "18px",
+      "fontWeight": "500",
+      "contrast": 13.17
+    },
+    ".honesty-line": {
+      "color": "rgb(89, 89, 89)",
+      "bg": "rgb(248, 246, 236)",
+      "fontSize": "15px",
+      "fontWeight": "400",
+      "contrast": 6.47
+    },
+    ".listing-summary": {
+      "color": "rgb(74, 68, 56)",
+      "bg": "rgb(248, 246, 236)",
+      "fontSize": "13px",
+      "fontWeight": "600",
+      "contrast": 8.91
+    },
+    ".listing-location": {
+      "color": "rgb(89, 89, 89)",
+      "bg": "rgb(255, 253, 246)",
+      "fontSize": "17px",
+      "fontWeight": "400",
+      "contrast": 6.88
+    },
+    ".listing-status": {
+      "color": "rgb(89, 89, 89)",
+      "bg": "rgb(255, 253, 246)",
+      "fontSize": "13px",
+      "fontWeight": "400",
+      "contrast": 6.88
+    },
+    ".facts-label": {
+      "color": "rgb(89, 89, 89)",
+      "bg": "rgb(255, 253, 246)",
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "contrast": 6.88
+    },
+    ".facts-value": {
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(255, 253, 246)",
+      "fontSize": "17px",
+      "fontWeight": "400",
+      "contrast": 14.02
+    },
+    ".breadcrumbs a": {
+      "color": "rgb(27, 94, 55)",
+      "bg": "rgb(248, 246, 236)",
+      "fontSize": "14px",
+      "fontWeight": "400",
+      "contrast": 7.17
+    },
+    ".listing-report": {
+      "color": "rgb(89, 89, 89)",
+      "bg": "rgb(255, 253, 246)",
+      "fontSize": "13px",
+      "fontWeight": "400",
+      "contrast": 6.88
+    },
+    ".variety-description": {
+      "color": "rgb(46, 42, 35)",
+      "bg": "rgb(248, 246, 236)",
+      "fontSize": "17px",
+      "fontWeight": "400",
+      "contrast": 13.17
+    },
+    ".eyebrow": {
+      "color": "rgb(89, 89, 89)",
+      "bg": "rgb(248, 246, 236)",
+      "fontSize": "12px",
+      "fontWeight": "700",
+      "contrast": 6.47
+    }
+  }
+}
