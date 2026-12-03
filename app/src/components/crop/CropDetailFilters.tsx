@@ -92,13 +92,14 @@ export function CropDetailFilters({
 }) {
   const hydrated = browse?.hydrated ?? false;
   const shown = browse?.shown ?? state;
-  const groups = cropDetailGroups(series).map((g) => {
+  const groups = cropDetailGroups(series).map((g, gi) => {
     const items = groupOptions(g, { hues, series }).map((o) => {
       const active = isCropOptionActive(shown, g, o.value);
       return (
         <li key={o.value ?? "all"} className="browse-chip-item">
           {hydrated && browse ? (
             <button
+              ref={gi === 0 && o.value === null ? browse.firstAllRef : undefined}
               type="button"
               className="chip-filter"
               aria-pressed={active}

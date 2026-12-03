@@ -64,7 +64,7 @@ export function SearchBrowse({ initial, q, navigateFn }: { initial: SearchBrowse
     },
     navigateFn,
   });
-  const { committed, pending, pendingCue } = browse;
+  const { committed, hydrated, pending, pendingCue, select } = browse;
   // The snapshot groups, flattened for the commit model and re-grouped here
   // for rendering (the query never changes in place, so the groups are the
   // committed ones).
@@ -102,10 +102,26 @@ export function SearchBrowse({ initial, q, navigateFn }: { initial: SearchBrowse
         {initial.total === 0 ? (
           <>
             <ThemeArt name="empty-search" className="art-frame search-empty-art" />
-            <p className="search-empty-copy" data-testid="zero-results">
-              Nothing matches “{q}”. Check the spelling or try fewer words — or{" "}
-              <a href="/report?type=correct">tell us about a variety or seller we’re missing</a>.
-            </p>
+            {hasActiveFilters(committed) ? (
+              <p className="search-empty-copy" data-testid="zero-results">
+                Nothing matches “{q}” with these filters.{" "}
+                {hydrated ? (
+                  <button type="button" className="link-button" onClick={() => select((s) => clearAllFilters(s), "first-all")}>
+                    Clear filters
+                  </button>
+                ) : (
+                  <a href={browseHref(BASE_PATH, clearAllFilters(committed), { q })} data-vike="false">
+                    Clear filters
+                  </a>
+                )}
+                .
+              </p>
+            ) : (
+              <p className="search-empty-copy" data-testid="zero-results">
+                Nothing matches “{q}”. Check the spelling or try fewer words — or{" "}
+                <a href="/report?type=correct">tell us about a variety or seller we’re missing</a>.
+              </p>
+            )}
             {initial.suggestion ? (
               <p className="search-empty-copy" data-testid="did-you-mean">
                 Did you mean{" "}
