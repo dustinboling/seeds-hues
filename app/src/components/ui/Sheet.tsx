@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode, type TouchEvent } from "react";
+import { useEffect, useId, useRef, type ReactNode, type RefObject, type TouchEvent } from "react";
 import { createPortal } from "react-dom";
 
 /**
@@ -21,8 +21,22 @@ import { createPortal } from "react-dom";
  * in a real browser. A disconnected or <body> capture restores nothing.
  * Consumers with deliberate non-trigger landings move focus in their own
  * post-close effects, which run after this restore and win.
+ *
+ * initialFocusRef overrides the heading landing (the admin Sheet's
+ * precedent): the wishlist picker passes its create field in the
+ * zero-lists state, and the list-deletion confirmation passes Cancel.
  */
-export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children?: ReactNode }) {
+export function Sheet({
+  title,
+  onClose,
+  initialFocusRef,
+  children,
+}: {
+  title: string;
+  onClose: () => void;
+  initialFocusRef?: RefObject<HTMLElement | null>;
+  children?: ReactNode;
+}) {
   const titleId = useId();
   const dimmerRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -57,9 +71,12 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
     };
   }, []);
 
-  // Initial focus: the dialog heading, so the name/context announces first.
+  // Initial focus: the dialog heading, so the name/context announces first —
+  // or the consumer's override (the picker's create field, the confirm's
+  // Cancel), which is mounted by the time this runs.
   useEffect(() => {
-    headingRef.current?.focus();
+    (initialFocusRef?.current ?? headingRef.current)?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only, like the trap below
   }, []);
 
   // Esc dismissal + the focus trap (one document-level capture listener).

@@ -17,7 +17,16 @@ type Created = { verification: { email: string; phone: string | null }; next: st
  * function defaulting to a full navigation (v2's location.assign),
  * following this tree's ShopBrowse navigateFn precedent.
  */
-export function CreateAccountForm({ siteKey, navigateFn = (href: string) => window.location.assign(href) }: { siteKey: string | null; navigateFn?: (href: string) => void }) {
+export function CreateAccountForm({
+  siteKey,
+  navigateFn = (href: string) => window.location.assign(href),
+  nextOverride = null,
+}: {
+  siteKey: string | null;
+  navigateFn?: (href: string) => void;
+  /** Wishlist return intent: verify lands here instead of the server's next (skip still abandons). */
+  nextOverride?: string | null;
+}) {
   const [token, setToken] = useState<string | null>(null);
   const [reset, setReset] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -60,7 +69,7 @@ export function CreateAccountForm({ siteKey, navigateFn = (href: string) => wind
   }
 
   if (created) {
-    const done = () => navigateFn(created.next);
+    const done = () => navigateFn(nextOverride ?? created.next);
     return (
       <div className="card form-stack-tight field-pad" data-testid="signup-code-step">
         <p className="form-success-title">

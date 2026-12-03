@@ -15,6 +15,7 @@ import { Swatch } from "./Swatch";
 import { VarietyGrid } from "./VarietyCard";
 import { VarietyMediaFigure } from "./VarietyMediaFigure";
 import { ViewBeacon } from "./ViewBeacon";
+import { SaveControl } from "../wishlist/SaveControl";
 import { WaitlistBlock } from "./WaitlistBlock";
 import { RESTING_FLOOR, type FloorState } from "../../lib/waitlist-floor";
 
@@ -135,6 +136,10 @@ export function VarietyView({
             </p>
           ) : null}
         </header>
+
+        {/* The save block (SPEC §5.1): after the header, before About — the
+            variety page is the directory's only save surface. */}
+        <SaveControl slug={v.slug} varietyName={v.varietyName} />
 
         <div className="variety-core">
           {v.listings.length === 0 ? (

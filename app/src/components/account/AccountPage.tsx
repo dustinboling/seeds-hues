@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import { ThemeArt } from "../ThemeArt";
 import { callApi } from "./api";
 import { AccountPanel } from "./AccountPanel";
-import { CreateAccountForm } from "./CreateAccountForm";
-import { SignInForm } from "./SignInForm";
+import { SignedOutFrame } from "./SignedOutFrame";
 import type { AlertItem, AccountPublicUser } from "./types";
+import { C3_GENERIC, c3Named } from "../wishlist/copy";
+import { SAVE_HASH } from "../wishlist/lib";
+import type { WishlistList } from "../wishlist/types";
 
 /**
  * The /account SPA surface (Bea §6.1): the signed-out frame
@@ -14,11 +15,38 @@ import type { AlertItem, AccountPublicUser } from "./types";
  * follow v2/app/account/page.tsx; the session read replaces the
  * server's getCurrentUserRow (the app never renders another user's
  * state into shared HTML).
+ *
+ * Wishlist return intent (SPEC §3.3): a validated ?return= renders the
+ * C-3 context line above the forms (SSR-friendly — +data validates and
+ * resolves the variety name). The save flag alone drives
+ * navigate-on-success (§10.2 as amended): with it, sign-in and account
+ * creation land back on the return path with the picker opening once;
+ * without it (the no-JS floor, Q-8) the visitor stays on /account.
  */
 
-type Session = { status: "unknown" } | { status: "signed-out" } | { status: "signed-in"; user: AccountPublicUser; alerts: AlertItem[] };
+type Session =
+  | { status: "unknown" }
+  | { status: "signed-out" }
+  | { status: "signed-in"; user: AccountPublicUser; alerts: AlertItem[]; lists: WishlistList[] | undefined };
 
-export function AccountPage({ siteKey, deleted: deletedInitial }: { siteKey: string | null; deleted: boolean }) {
+export function AccountPage({
+  siteKey,
+  deleted: deletedInitial,
+  returnTo = null,
+  returnVarietyName = null,
+  saveIntent = false,
+  navigateFn = (href: string) => window.location.assign(href),
+}: {
+  siteKey: string | null;
+  deleted: boolean;
+  /** +data-validated ?return= (same-site absolute path) or null (plain /account). */
+  returnTo?: string | null;
+  /** The resolved variety name for a /variety/{slug} return (null → generic line). */
+  returnVarietyName?: string | null;
+  /** The JS-flow save flag: navigate-on-success (§10.2); absent in the no-JS floor. */
+  saveIntent?: boolean;
+  navigateFn?: (href: string) => void;
+}) {
   const [session, setSession] = useState<Session>({ status: "unknown" });
   const [deleted, setDeleted] = useState(deletedInitial);
 
@@ -27,8 +55,16 @@ export function AccountPage({ siteKey, deleted: deletedInitial }: { siteKey: str
     if (!me.ok || !me.data.signed_in || !me.data.user) {
       return { status: "signed-out" };
     }
-    const alerts = await callApi<AlertItem[]>("/api/v1/account/alerts", undefined, "GET");
-    return { status: "signed-in", user: me.data.user, alerts: alerts.ok ? alerts.data : [] };
+    const [alerts, lists] = await Promise.all([
+      callApi<AlertItem[]>("/api/v1/account/alerts", undefined, "GET"),
+      callApi<WishlistList[]>("/api/v1/account/lists", undefined, "GET"),
+    ]);
+    return { status: "signed-in", user: me.data.user, alerts: alerts.ok ? alerts.data : [], lists: lists.ok ? lists.data : undefined };
+  }, []);
+
+  const reloadLists = useCallback(async (): Promise<void> => {
+    const lists = await callApi<WishlistList[]>("/api/v1/account/lists", undefined, "GET");
+    setSession((prev) => (prev.status === "signed-in" ? { ...prev, lists: lists.ok ? lists.data : undefined } : prev));
   }, []);
 
   useEffect(() => {
@@ -41,12 +77,23 @@ export function AccountPage({ siteKey, deleted: deletedInitial }: { siteKey: str
     };
   }, [load]);
 
+  const returnHref = returnTo && saveIntent ? `${returnTo}${SAVE_HASH}` : null;
+  const signedIn = useCallback(() => {
+    if (returnHref) {
+      navigateFn(returnHref);
+      return;
+    }
+    void load().then((next) => setSession(next));
+  }, [load, navigateFn, returnHref]);
+
   if (session.status === "signed-in") {
     return (
       <article className="form-page" aria-labelledby="account-title">
         <AccountPanel
           user={session.user}
           alerts={session.alerts}
+          lists={session.lists}
+          onReloadLists={() => void reloadLists()}
           onChanged={() => {
             void load().then((next) => setSession(next));
           }}
@@ -60,50 +107,13 @@ export function AccountPage({ siteKey, deleted: deletedInitial }: { siteKey: str
   }
 
   return (
-    <article className="form-page" aria-labelledby="account-title">
-      {/* Page head (spot-slots §3, §5): text first, then the decorative seed-packet organiser —
-          beside it from md up, centred below the intro on phones. Signed-out render only; the
-          signed-in panel above carries no painting and reserves no space for one. */}
-      <div className="form-head-grid">
-        <div>
-          <h1 id="account-title" className="page-title">
-            Your Seed Directory account
-          </h1>
-          {deleted ? (
-            <p role="status" className="card field-pad form-message">
-              Your account and everything in it has been deleted.
-            </p>
-          ) : null}
-          <p className="page-lede">
-            An account lets you join waiting lists: we’ll text and email you when a seller lists a variety you’re after. No password — you sign in with your email and phone number.
-          </p>
-        </div>
-        <div>
-          <ThemeArt name="account-organizer" priority className="form-head-art" />
-        </div>
-      </div>
-      <div className="account-cols">
-        <section aria-labelledby="create-title" className="form-stack">
-          <h2 id="create-title" className="section-heading">
-            New here? Create an account
-          </h2>
-          <CreateAccountForm siteKey={siteKey} />
-        </section>
-        <section aria-labelledby="signin-title" className="form-stack">
-          <h2 id="signin-title" className="section-heading">
-            Already have one? Sign in
-          </h2>
-          <SignInForm
-            siteKey={siteKey}
-            onSignedIn={() => {
-              void load().then((next) => setSession(next));
-            }}
-          />
-          <p className="form-note">
-            Changed your phone number? Create a fresh account and ask us (see <a href="/about">About</a>) to move your waiting lists across.
-          </p>
-        </section>
-      </div>
-    </article>
+    <SignedOutFrame
+      siteKey={siteKey}
+      deleted={deleted}
+      contextLine={returnTo ? (returnVarietyName ? c3Named(returnVarietyName) : C3_GENERIC) : null}
+      onSignedIn={signedIn}
+      navigateFn={navigateFn}
+      nextOverride={returnHref}
+    />
   );
 }

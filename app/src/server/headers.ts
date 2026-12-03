@@ -128,6 +128,9 @@ export function routeClassFor(pathname: string): RouteClass {
   if (pathname === "/robots.txt" || pathname === "/llms.txt") return "machine-file";
   if (pathname === "/sitemap.xml" || (pathname.startsWith("/sitemap-") && pathname.endsWith(".xml"))) return "machine-file";
   if (pathname === "/admin" || pathname.startsWith("/admin/")) return "admin";
+  // The visitor-lists routes ride the /account no-store class (exact
+  // index + numeric-id pages — no other /account/* surface exists).
+  if (pathname === "/account/lists" || pathname.startsWith("/account/lists/")) return "spa-shell";
   if (NO_STORE_PATHS.has(pathname)) return "spa-shell";
   if (PRERENDERED_PATHS.has(pathname)) return "prerendered";
   if (

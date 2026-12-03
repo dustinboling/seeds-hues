@@ -1,0 +1,656 @@
+/* ---------- Wishlist surfaces (wishlist-design/UI-DESIGN.md) ---------- */
+/* Every value below resolves to a shipped token, a shipped class, or the
+   app's spacing ladder — no new tokens, no new sizes. Shipped classes are
+   reused directly wherever the design names them (.btn, .field, .card,
+   .alerts-list, .field-error, .art-frame); the classes here carry only
+   the composition the design fixes per surface. Static throughout: the
+   skeleton blocks and the sheet take no keyframed motion. */
+
+/* ----- Save control (variety page header, §1) ----- */
+/* The reserved block: 44px button + 0.5rem gap + 1.25rem line = 72px, in
+   both states, from first paint — membership landing moves nothing. */
+.save-block {
+  margin-top: 1rem;
+}
+
+.save-control-glyph {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+/* The saved dress at tint chroma (Iris: tint, never a filled green):
+   ground steps surface → tint, border steps to accent-strong. The triple
+   class outranks the shipped secondary hover from any sheet order. */
+.btn.btn-secondary.save-control-saved {
+  background: var(--sys-color-accent-tint);
+  border-color: var(--sys-color-accent-strong);
+  color: var(--sys-color-accent-strong);
+}
+
+.save-summary {
+  margin-top: 0.5rem;
+  margin-bottom: 0;
+  min-height: 1.25rem;
+  font-family:
+    "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--sys-color-text-soft);
+  overflow-wrap: anywhere;
+}
+
+/* ----- Picker rows (§2.3: Alerts-row anatomy, pressed dress) ----- */
+.picker-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid var(--sys-color-border);
+  background: var(--sys-color-surface);
+  font-family:
+    "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+}
+
+.picker-rows > li + li {
+  border-top: 1px solid var(--sys-color-border);
+}
+
+.picker-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 64px;
+  padding: 0.75rem 1rem;
+}
+
+.picker-row-pressed {
+  background: var(--sys-color-accent-tint);
+}
+
+/* The whole row except the View link is the toggle; the <li> carries
+   the dress, the button is transparent inside it. */
+.picker-toggle {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.picker-row-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.picker-row-name {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.375;
+  color: var(--sys-color-text);
+  overflow-wrap: anywhere;
+}
+
+.picker-row-pressed .picker-row-name {
+  color: var(--sys-color-accent-strong);
+}
+
+/* Q-6: the count lives in its own line box, tabular, so ±1 in place
+   never moves the row, the slots, or any row below. */
+.picker-row-count {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--sys-color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fixed 20px check slot, always rendered (empty when not in the list). */
+.picker-check {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--sys-color-accent-strong);
+}
+
+.picker-check svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+.picker-state {
+  min-width: 3.25rem;
+  flex-shrink: 0;
+  text-align: left;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--sys-color-text-muted);
+}
+
+.picker-row-pressed .picker-state {
+  color: var(--sys-color-accent-strong);
+}
+
+/* Fixed 52px View slot, reserved on every row; the link fills its full
+   52×44px box on in-list rows (Ada (f) binding condition). */
+.picker-view-slot {
+  width: 52px;
+  flex-shrink: 0;
+}
+
+.picker-view-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Zero-lists teaching line + the picker's in-body status lines. */
+.picker-teaching {
+  margin: 0;
+  font-family:
+    "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--sys-color-text-soft);
+}
+
+.picker-status {
+  margin: 0;
+  font-family:
+    "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--sys-color-text-soft);
+}
+
+/* ----- Picker frame (sticky head + sticky create footer, §2.5) ----- */
+/* The head is the shipped sticky sheet head; the footer pins to the
+   panel's bottom at its own ground so rows scroll between two opaque
+   bands. The sheet's scroll-padding clears both bands for focus-reveal
+   (Ada A6); it applies only when the picker footer is present. */
+.picker-footer {
+  position: sticky;
+  bottom: 0;
+  background: var(--sys-color-surface);
+  border-top: 1px solid var(--sys-color-border);
+  padding-top: 1rem;
+}
+
+.sheet:has(.picker-footer) {
+  scroll-padding-bottom: 14rem;
+}
+
+/* ----- Lists index (§3) ----- */
+.wishlist-index-intro {
+  margin-top: 0.75rem;
+  margin-bottom: 0;
+}
+
+.wishlist-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .wishlist-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .wishlist-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.wishlist-grid-item {
+  display: flex;
+}
+
+.wishlist-card {
+  display: block;
+  height: 100%;
+  width: 100%;
+  text-decoration: none;
+}
+
+.wishlist-card-name {
+  display: block;
+  margin: 0;
+  font-family:
+    "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, ui-serif, serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--sys-color-text);
+  overflow-wrap: anywhere;
+}
+
+.wishlist-card-counts {
+  display: block;
+  margin-top: 0.25rem;
+  font-family:
+    "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--sys-color-text-soft);
+}
+
+/* The ready segment: the card's (and row's, and summary's) single accent —
+   weight + color + the words themselves, never color alone. */
+.wishlist-ready {
+  font-weight: 600;
+  color: var(--sys-color-accent-strong);
+}
+
+/* The index's own reserved status region (delete landings): the line's
+   presence never shifts the page. */
+.wishlist-status {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-top: 1rem;
+  font-family:
+    "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--sys-color-text);
+}
+
+.wishlist-status:empty {
+  visibility: hidden;
+}
+
+/* No-lists state: teaching copy, the family's 220px art presentation,
+   the create block in the state itself. */
+.wishlist-empty-copy {
+  margin-top: 0.75rem;
+  margin-bottom: 0;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--sys-color-text);
+}
+
+.wishlist-empty-art {
+  display: block;
+  margin: 1rem auto 0;
+  height: 220px;
+  width: auto;
+}
+
+.wishlist-empty-create {
+  margin-top: 1.5rem;
+  max-width: 42rem;
+}
+
+/* ----- Account section rows (§4.2: Alerts-mirrored) ----- */
+.wishlist-account-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+}
+
+.wishlist-row-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+/* The name link takes the row's height: the row's only control is its
+   link, so the link is the 44px target. */
+.wishlist-row-name {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+
+.wishlist-row-chevron {
+  flex-shrink: 0;
+  color: var(--sys-color-text-muted);
+}
+
+/* ----- List page (§5) ----- */
+.wishlist-list {
+  max-width: 48rem;
+  margin-inline: auto;
+}
+
+.wishlist-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 44px;
+  font-family:
+    "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.wishlist-back svg {
+  width: 20px;
+  height: 20px;
+}
+
+.wishlist-head-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.wishlist-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Plain text, silent — never a live region (Ada B3). Tabular so count
+   changes never shift the line's width. */
+.wishlist-summary {
+  margin-top: 0.625rem;
+  margin-bottom: 0;
+  font-family:
+    "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--sys-color-text-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.wishlist-ordering {
+  margin-top: 0.5rem;
+  margin-bottom: 0;
+  font-family:
+    "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--sys-color-text-soft);
+}
+
+.wishlist-honesty {
+  margin-top: 0.625rem;
+  margin-bottom: 0;
+  max-width: 34ch;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--sys-color-text-muted);
+}
+
+/* Groups: the uniform 2rem step everywhere, including across the
+   invisible section boundaries and around the anchored notice. */
+.wishlist-group {
+  margin-top: 2rem;
+}
+
+.wishlist-group-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+/* The plate rail: one fixed box per breakpoint, every tier, every group.
+   Whole plates (contain), never cropped. */
+.wishlist-rail {
+  width: 56px;
+  height: 112px;
+  flex-shrink: 0;
+  background: var(--sys-color-bg);
+  border: 1px solid var(--sys-color-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .wishlist-rail {
+    width: 64px;
+    height: 128px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .wishlist-rail {
+    width: 72px;
+    height: 144px;
+  }
+}
+
+/* Ada G1's hard rule: at 320 CSS px the rail does not render. */
+@media (max-width: 320px) {
+  .wishlist-rail {
+    display: none;
+  }
+}
+
+/* Tiers 3–4 step the inner ground to paper-deep; geometry unchanged. */
+.wishlist-rail-deep {
+  background: var(--sys-color-bg-deep);
+}
+
+.wishlist-rail-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.wishlist-group-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.wishlist-group-name {
+  margin: 0;
+  font-family:
+    "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, ui-serif, serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--sys-color-text);
+  overflow-wrap: anywhere;
+}
+
+.wishlist-group-name a {
+  color: var(--sys-color-text);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.wishlist-group-name a:hover {
+  color: var(--sys-color-accent-strong);
+  text-decoration-color: var(--sys-color-text-soft);
+}
+
+.wishlist-group-crop {
+  margin-top: 0.125rem;
+  margin-bottom: 0;
+  font-family:
+    "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--sys-color-text-muted);
+}
+
+.wishlist-group-latin {
+  margin-top: 0.125rem;
+  margin-bottom: 0;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--sys-color-text-muted);
+}
+
+/* Terminal groups: stepped-down name (a record, not a door) + statement. */
+.wishlist-terminal-name {
+  color: var(--sys-color-text-soft);
+}
+
+.wishlist-terminal-statement {
+  margin-top: 0.25rem;
+  margin-bottom: 0;
+  font-family:
+    "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--sys-color-text-muted);
+}
+
+.wishlist-group-body {
+  margin-top: 0.75rem;
+}
+
+.wishlist-zero-copy {
+  margin: 0;
+  color: var(--sys-color-text-muted);
+}
+
+.wishlist-handoff {
+  margin-top: 0.75rem;
+}
+
+/* The anchored removal notice: a status row, not a surface — flex row at
+   the group's own step, height governed by the 44px Undo button. In-flow
+   always: never sticky, fixed, or overlaid. */
+.wishlist-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  margin-top: 2rem;
+}
+
+.wishlist-notice .btn {
+  flex-shrink: 0;
+}
+
+.wishlist-notice-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-family:
+    "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  color: var(--sys-color-text);
+  overflow-wrap: anywhere;
+}
+
+/* Rename: the h1's place takes the field + Save/Cancel in one row; the
+   field's 44px height matches the row's button-governed height exactly. */
+.wishlist-rename {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.wishlist-rename-field {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Delete zone: the quiet dress — page furniture, not another group. */
+.wishlist-delete-zone {
+  margin-top: 3rem;
+  border-top: 1px solid var(--sys-color-border);
+  padding-top: 1.5rem;
+}
+
+/* Delete confirmation body + actions (the picker sheet family). */
+.wishlist-confirm-body {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--sys-color-text);
+}
+
+.wishlist-confirm-actions {
+  margin-top: 1.25rem;
+}
+
+/* Empty list body at the first group's step. */
+.wishlist-empty-list {
+  margin-top: 2rem;
+}
+
+.wishlist-empty-list-copy {
+  margin: 0;
+}
+
+.wishlist-empty-list-doors {
+  margin-top: 1rem;
+}
+
+/* ----- Skeletons (§6: the app's first skeleton pattern, static) ----- */
+/* Parity by construction: the skeleton uses the loaded layout's own
+   containers, padding, gaps, and line-heights with text replaced by
+   paper-deep blocks — flat, no shimmer, no pulse. */
+.wishlist-skel-line {
+  background: var(--sys-color-bg-deep);
+  border-radius: 4px;
+}
+
+.wishlist-skel-rail {
+  background: var(--sys-color-bg-deep);
+  border: 1px solid var(--sys-color-border);
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.wishlist-skel-btn {
+  background: var(--sys-color-bg-deep);
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.wishlist-skel-pill {
+  background: var(--sys-color-bg-deep);
+  border-radius: 999px;
+}
+
+/* ----- Forced colors (Ada (i)): the tint grounds are stripped, so the
+   pressed/saved rows take the system selection outline instead. ----- */
+@media (forced-colors: active) {
+  .picker-row-pressed {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .btn.btn-secondary.save-control-saved {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}

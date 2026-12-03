@@ -33,8 +33,8 @@ export default function Page() {
       </p>
       <p>
         You can delete your account at any time from <a href="/account">your account page</a>; that removes your
-        account, your sign-in sessions, your waiting lists and any queued alerts. If you send us a farm through Add Your
-        Farm, those business details stay in our review queue.
+        account, your sign-in sessions, your waiting lists, your wishlists and any queued alerts. If you send us a farm
+        through Add Your Farm, those business details stay in our review queue.
       </p>
       <h2>Cookies</h2>
       <p>
