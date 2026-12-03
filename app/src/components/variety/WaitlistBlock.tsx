@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { CODE_TTL_MINUTES } from "../../lib/accounts";
 import { Turnstile } from "../ui/Turnstile";
+import { Sheet } from "../ui/Sheet";
 import { FieldErrorLine, FieldSummary, focusFailureTarget, syncFilledClass } from "../ui/field-states";
 import { callApi, deliveryNote } from "../account/api";
 import {
@@ -151,6 +152,10 @@ export function WaitlistBlock({ varietySlug, varietyName, floor = RESTING_FLOOR 
   const [recognized, setRecognized] = useState<{ email: string; delivery: string | null } | null>(null);
   /** Escape hatch from the recognized state back to the alert step (a mistyped email). */
   const [showAlertForm, setShowAlertForm] = useState(false);
+  /** The join sheet is open (resting invitation only — never for floor landings or signed-in states). */
+  const [sheetOpen, setSheetOpen] = useState(false);
+  /** Closed mid-code-entry: the in-session code state now renders inline (stranded). */
+  const [stranded, setStranded] = useState(false);
   const [joinFailure, setJoinFailure] = useState<MappedFormFailure>({ fields: [], form: null });
   const [finishDismissed, setFinishDismissed] = useState(false);
   const [profileFailureState, setProfileFailureState] = useState<MappedFormFailure>({ fields: [], form: null });
@@ -173,6 +178,14 @@ export function WaitlistBlock({ varietySlug, varietyName, floor = RESTING_FLOOR 
   const successHeadingRef = useRef<HTMLHeadingElement>(null);
   const joinHeadingRef = useRef<HTMLHeadingElement>(null);
   const recognizedHeadingRef = useRef<HTMLHeadingElement>(null);
+  /** The in-sheet code heading (one of the two recognized headings renders at a time). */
+  const sheetCodeHeadingRef = useRef<HTMLHeadingElement>(null);
+  /** The invitation's Join button — the pure-abandon focus landing. */
+  const joinButtonRef = useRef<HTMLButtonElement>(null);
+  /** The alert step's email field (in-sheet or inline — one renders at a time). */
+  const alertEmailRef = useRef<HTMLInputElement>(null);
+  /** "Use a different email" into the sheet lands focus on the email field. */
+  const alertReturnRef = useRef(false);
   const joinSummaryRef = useRef<HTMLDivElement | null>(null);
   const profileSummaryRef = useRef<HTMLDivElement | null>(null);
   /** The floor's server-rendered summaries are never focus targets (no focus move on load). */
@@ -202,10 +215,24 @@ export function WaitlistBlock({ varietySlug, varietyName, floor = RESTING_FLOOR 
   }, [status]);
 
   // The recognized-contact transition moves focus to the code state's heading — the block's
-  // deliberate-focus discipline, after this session's join submit (never on page load).
+  // deliberate-focus discipline, after this session's join submit (never on page load). The
+  // heading lives in the sheet for in-sheet joins, inline for inline joins.
   useEffect(() => {
-    if (recognized) recognizedHeadingRef.current?.focus();
+    if (recognized) (sheetCodeHeadingRef.current ?? recognizedHeadingRef.current)?.focus();
   }, [recognized]);
+
+  // Closing mid-code-entry strands the code state inline — focus follows it there.
+  useEffect(() => {
+    if (stranded) recognizedHeadingRef.current?.focus();
+  }, [stranded]);
+
+  // "Use a different email" into the sheet lands on the email field (the next act is typing).
+  useEffect(() => {
+    if (alertReturnRef.current && sheetOpen && recognized === null) {
+      alertReturnRef.current = false;
+      alertEmailRef.current?.focus();
+    }
+  }, [sheetOpen, recognized]);
 
   const joinEntries = joinFailure.fields.map((f) => ({ fieldId: f.key === "phone" ? "waitlist-phone" : "waitlist-email", message: f.message }));
   const showJoinSummary = joinFailure.form !== null || joinEntries.length >= 2;
@@ -277,6 +304,9 @@ export function WaitlistBlock({ varietySlug, varietyName, floor = RESTING_FLOOR 
     }
     if (r.data.waitlist?.error) setError(r.data.waitlist.message ?? "We couldn’t add you to this list.");
     setCreatedDelivery(r.data.verification?.email ?? null);
+    // A successful join closes the sheet; the celebration renders inline (pendingFocus below).
+    setSheetOpen(false);
+    setStranded(false);
     pendingFocusRef.current = "success";
     load();
   }
@@ -299,6 +329,8 @@ export function WaitlistBlock({ varietySlug, varietyName, floor = RESTING_FLOOR 
   function handleVerified() {
     setRecognized(null);
     setShowAlertForm(false);
+    setSheetOpen(false);
+    setStranded(false);
     pendingFocusRef.current = "success";
     load();
   }
@@ -309,6 +341,45 @@ export function WaitlistBlock({ varietySlug, varietyName, floor = RESTING_FLOOR 
     setFloorValues({ email: String(form.get("email") ?? ""), phone: String(form.get("phone") ?? "") });
     const c = form.get("channel");
     if (c === "email" || c === "sms") setChannel(c);
+  }
+
+  /**
+   * Every sheet dismissal path lands here. Close requests are ignored
+   * while a submit is in flight; a mid-code-entry close strands the code
+   * state inline (focus follows it there); a pure abandon returns focus
+   * to the Join button. Typed values already sit in the shared
+   * value-carry state, so reopening restores them.
+   */
+  function requestClose() {
+    if (joinBusy) return;
+    if (recognized) {
+      setSheetOpen(false);
+      setStranded(true);
+      return;
+    }
+    setSheetOpen(false);
+    joinButtonRef.current?.focus();
+  }
+
+  /** From the stranded inline code state, back into the sheet at the alert step. */
+  function differentEmailFromInline() {
+    if (recognized) {
+      setRecognized(null);
+      setStranded(false);
+      setShowAlertForm(true);
+      alertReturnRef.current = true;
+      setSheetOpen(true);
+    } else {
+      setRecognized(null);
+      setShowAlertForm(true);
+    }
+  }
+
+  /** Inside the sheet, back to the alert step without leaving the sheet. */
+  function differentEmailInSheet() {
+    setRecognized(null);
+    setShowAlertForm(true);
+    alertReturnRef.current = true;
   }
 
   if (status?.variety.listed) return null;
@@ -649,7 +720,10 @@ export function WaitlistBlock({ varietySlug, varietyName, floor = RESTING_FLOOR 
   // the alert step.
   const continuity = !showAlertForm && floor.kind === "recognized" ? { email: floor.email, delivery: null as string | null } : null;
   const rec = recognized ?? continuity;
-  if (rec) {
+  // An in-session recognized contact renders inside the open sheet; the stranded (closed
+  // mid-code-entry) and floor-continuity code states render inline, exactly as shipped.
+  const sheetCode = recognized !== null && sheetOpen && !stranded;
+  if (rec && !sheetCode) {
     return (
       <section aria-labelledby="waitlist-code-title" className="card waitlist-block" data-testid="waitlist-block" id={WAITLIST_BLOCK_ID}>
         <h3 id="waitlist-code-title" ref={recognizedHeadingRef} tabIndex={-1} className="waitlist-title">
@@ -664,14 +738,7 @@ export function WaitlistBlock({ varietySlug, varietyName, floor = RESTING_FLOOR 
           unauth={{ email: rec.email, verifyPath: "/api/v1/account/waitlist/verify", resendPath: "/api/v1/account/waitlist/code" }}
         />
         <p className="form-note">
-          <button
-            type="button"
-            className="underline"
-            onClick={() => {
-              setRecognized(null);
-              setShowAlertForm(true);
-            }}
-          >
+          <button type="button" className="underline" onClick={differentEmailFromInline}>
             {DIFFERENT_EMAIL}
           </button>
         </p>
@@ -681,7 +748,118 @@ export function WaitlistBlock({ varietySlug, varietyName, floor = RESTING_FLOOR 
   }
 
   // The alert step (§3.2.1): email + channel choice, nothing else. No name, no ZIP, no account
-  // type on this step.
+  // type on this step. One form, two mount points — inside the sheet for the resting
+  // invitation, inline for non-resting floor landings. The change sync keeps the shared
+  // value-carry state fresh so a sheet close loses nothing.
+  const alertStepForm = (
+    <form
+      onSubmit={createAndJoin}
+      onChange={syncFloorValues}
+      aria-busy={joinBusy || undefined}
+      className="waitlist-form"
+      aria-label={`Join the waiting list for ${varietyName}`}
+    >
+      {showJoinSummary ? <FieldSummary heading={joinFailure.form ?? WAITLIST_JOIN_SUMMARY_HEADING} entries={joinEntries} summaryRef={joinSummaryRef} /> : null}
+      <p className="waitlist-account-note">Joining creates a free Seed Directory account.</p>
+      <div className="waitlist-field">
+        <label htmlFor="waitlist-email" className="waitlist-label">
+          Email
+        </label>
+        <input
+          id="waitlist-email"
+          ref={alertEmailRef}
+          name="email"
+          type="email"
+          required
+          maxLength={320}
+          autoComplete="email"
+          defaultValue={floorValues.email}
+          aria-invalid={joinEmailError ? true : undefined}
+          aria-describedby={joinEmailError ? "waitlist-email-error" : undefined}
+          onBlur={syncFilledClass}
+          onChange={syncFilledClass}
+          className={`field${floorValues.email !== "" ? " field-filled" : ""}`}
+        />
+        {joinEmailError ? <FieldErrorLine id="waitlist-email-error" message={joinEmailError} /> : null}
+      </div>
+      <fieldset className="waitlist-channels">
+        <legend className="waitlist-label">How should we tell you?</legend>
+        <label className="waitlist-channel">
+          <input type="radio" name="channel" value="email" id="waitlist-channel-email" checked={channel === "email"} onChange={() => setChannel("email")} />
+          <span>Email only</span>
+        </label>
+        <label className="waitlist-channel">
+          <input
+            type="radio"
+            name="channel"
+            value="sms"
+            id="waitlist-channel-sms"
+            checked={channel === "sms"}
+            onChange={() => setChannel("sms")}
+            aria-describedby="waitlist-sms-consent"
+          />
+          <span>
+            Email and text
+            <span id="waitlist-sms-consent" className="waitlist-consent">
+              {FLOOR_SMS_TEXT}
+            </span>
+          </span>
+        </label>
+      </fieldset>
+      {channel === "sms" ? (
+        <div className="waitlist-field">
+          <label htmlFor="waitlist-phone" className="waitlist-label">
+            Phone number
+          </label>
+          <input
+            id="waitlist-phone"
+            name="phone"
+            type="tel"
+            required
+            maxLength={32}
+            autoComplete="tel-national"
+            inputMode="tel"
+            defaultValue={floorValues.phone}
+            aria-invalid={joinPhoneError ? true : undefined}
+            aria-describedby={joinPhoneError ? "waitlist-phone-hint waitlist-phone-error" : "waitlist-phone-hint"}
+            onBlur={syncFilledClass}
+            onChange={syncFilledClass}
+            className={`field${floorValues.phone !== "" ? " field-filled" : ""}`}
+          />
+          <span id="waitlist-phone-hint" className="field-hint">
+            US number. Your email + phone are how you sign in — there’s no password. We never show your phone number.
+          </span>
+          {joinPhoneError ? <FieldErrorLine id="waitlist-phone-error" message={joinPhoneError} /> : null}
+        </div>
+      ) : null}
+      <Turnstile siteKey={status.turnstile_site_key} onToken={setToken} resetKey={reset} action="waitlist-join" />
+      <div>
+        <button type="submit" className="btn btn-primary" disabled={joinBusy}>
+          {joinBusy ? "Joining…" : "Join the waiting list"}
+        </button>
+      </div>
+      </form>
+  );
+
+  // Non-resting floor landings (verify / recognized-dismissed / active / error): the alert
+  // step renders inline, exactly as shipped — the collapse is resting-only.
+  if (floor.kind !== "resting") {
+    return (
+      <section aria-labelledby="waitlist-title" className="card waitlist-block" data-testid="waitlist-block" id={WAITLIST_BLOCK_ID}>
+        <h3 id="waitlist-title" ref={joinHeadingRef} tabIndex={-1} className="waitlist-title">
+          Join the waiting list — we’ll let you know when a seller lists {varietyName}.
+        </h3>
+        <p className="waitlist-sub">You can also choose a text alert. One alert when it’s first found; leave the list any time.</p>
+        {noteBlock}
+        {alertStepForm}
+        {errorBlock}
+      </section>
+    );
+  }
+
+  // The collapsed resting invitation: heading, sub, account note, and one button. The join
+  // flow mounts inside the sheet while it is open — the alert step, or the in-session
+  // recognized code state (same CodeEntry props as the inline rendering).
   return (
     <section aria-labelledby="waitlist-title" className="card waitlist-block" data-testid="waitlist-block" id={WAITLIST_BLOCK_ID}>
       <h3 id="waitlist-title" ref={joinHeadingRef} tabIndex={-1} className="waitlist-title">
@@ -689,87 +867,48 @@ export function WaitlistBlock({ varietySlug, varietyName, floor = RESTING_FLOOR 
       </h3>
       <p className="waitlist-sub">You can also choose a text alert. One alert when it’s first found; leave the list any time.</p>
       {noteBlock}
-      <form onSubmit={createAndJoin} aria-busy={joinBusy || undefined} className="waitlist-form" aria-label={`Join the waiting list for ${varietyName}`}>
-        {showJoinSummary ? <FieldSummary heading={joinFailure.form ?? WAITLIST_JOIN_SUMMARY_HEADING} entries={joinEntries} summaryRef={joinSummaryRef} /> : null}
-        <p className="waitlist-account-note">Joining creates a free Seed Directory account.</p>
-        <div className="waitlist-field">
-          <label htmlFor="waitlist-email" className="waitlist-label">
-            Email
-          </label>
-          <input
-            id="waitlist-email"
-            name="email"
-            type="email"
-            required
-            maxLength={320}
-            autoComplete="email"
-            defaultValue={floorValues.email}
-            aria-invalid={joinEmailError ? true : undefined}
-            aria-describedby={joinEmailError ? "waitlist-email-error" : undefined}
-            onBlur={syncFilledClass}
-            onChange={syncFilledClass}
-            className={`field${floorValues.email !== "" ? " field-filled" : ""}`}
-          />
-          {joinEmailError ? <FieldErrorLine id="waitlist-email-error" message={joinEmailError} /> : null}
-        </div>
-        <fieldset className="waitlist-channels">
-          <legend className="waitlist-label">How should we tell you?</legend>
-          <label className="waitlist-channel">
-            <input type="radio" name="channel" value="email" id="waitlist-channel-email" checked={channel === "email"} onChange={() => setChannel("email")} />
-            <span>Email only</span>
-          </label>
-          <label className="waitlist-channel">
-            <input
-              type="radio"
-              name="channel"
-              value="sms"
-              id="waitlist-channel-sms"
-              checked={channel === "sms"}
-              onChange={() => setChannel("sms")}
-              aria-describedby="waitlist-sms-consent"
-            />
-            <span>
-              Email and text
-              <span id="waitlist-sms-consent" className="waitlist-consent">
-                {FLOOR_SMS_TEXT}
-              </span>
-            </span>
-          </label>
-        </fieldset>
-        {channel === "sms" ? (
-          <div className="waitlist-field">
-            <label htmlFor="waitlist-phone" className="waitlist-label">
-              Phone number
-            </label>
-            <input
-              id="waitlist-phone"
-              name="phone"
-              type="tel"
-              required
-              maxLength={32}
-              autoComplete="tel-national"
-              inputMode="tel"
-              defaultValue={floorValues.phone}
-              aria-invalid={joinPhoneError ? true : undefined}
-              aria-describedby={joinPhoneError ? "waitlist-phone-hint waitlist-phone-error" : "waitlist-phone-hint"}
-              onBlur={syncFilledClass}
-              onChange={syncFilledClass}
-              className={`field${floorValues.phone !== "" ? " field-filled" : ""}`}
-            />
-            <span id="waitlist-phone-hint" className="field-hint">
-              US number. Your email + phone are how you sign in — there’s no password. We never show your phone number.
-            </span>
-            {joinPhoneError ? <FieldErrorLine id="waitlist-phone-error" message={joinPhoneError} /> : null}
-          </div>
-        ) : null}
-        <Turnstile siteKey={status.turnstile_site_key} onToken={setToken} resetKey={reset} action="waitlist-join" />
-        <div>
-          <button type="submit" className="btn btn-primary" disabled={joinBusy}>
-            {joinBusy ? "Joining…" : "Join the waiting list"}
-          </button>
-        </div>
-      </form>
-      {errorBlock}
+      <p className="waitlist-account-note">Joining creates a free Seed Directory account.</p>
+      <div>
+        <button
+          type="button"
+          ref={joinButtonRef}
+          className="btn btn-primary waitlist-join-btn"
+          aria-haspopup="dialog"
+          aria-expanded={sheetOpen}
+          onClick={() => setSheetOpen(true)}
+        >
+          Join the waiting list
+        </button>
+      </div>
+      {sheetOpen ? null : errorBlock}
+      {sheetOpen ? (
+        <Sheet title="Join the waiting list" onClose={requestClose}>
+          <p className="waitlist-sub">You can also choose a text alert. One alert when it’s first found; leave the list any time.</p>
+          {recognized ? (
+            <>
+              <h3 ref={sheetCodeHeadingRef} tabIndex={-1} className="waitlist-title">
+                {RECOGNIZED_HEADING}
+              </h3>
+              <p className="form-note">{recognizedCopy(recognized.email)}</p>
+              <CodeEntry
+                channel="email"
+                idPrefix="waitlist-recognized"
+                initialNote={recognized.delivery !== null ? deliveryNote(recognized.delivery, "email") : null}
+                onVerified={handleVerified}
+                unauth={{ email: recognized.email, verifyPath: "/api/v1/account/waitlist/verify", resendPath: "/api/v1/account/waitlist/code" }}
+              />
+              <p className="form-note">
+                <button type="button" className="underline" onClick={differentEmailInSheet}>
+                  {DIFFERENT_EMAIL}
+                </button>
+              </p>
+            </>
+          ) : (
+            alertStepForm
+          )}
+          {errorBlock}
+        </Sheet>
+      ) : null}
     </section>
   );
 }
