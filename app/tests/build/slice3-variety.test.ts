@@ -14,6 +14,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startStubApi, type StubApi } from "../stub/api-server";
+import { COLOR_FAMILY_SWATCHES } from "../../src/lib/color-chip";
 import { fakeCatalogState } from "../unit/fake-catalog";
 import { findPriceViolations, stripScriptElements } from "../unit/price-guard";
 
@@ -198,6 +199,10 @@ describe("SSR render, with-sellers (raw-HTML drive, no JavaScript)", () => {
     expect(html).toContain("<h1");
     expect(html).toContain("King's Ransom");
     expect(html).toContain("Sweet Pea seeds");
+    // The H1 is the variety name only; the crop line lives in the title + buy H2, never the H1.
+    const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? "";
+    expect(h1.trim()).toBe("King's Ransom");
+    expect(html).not.toContain("variety-title-crop");
     expect(html).toContain("Lathyrus odoratus");
     expect(html).toContain(`data-testid="answer">${WITH_ANSWER}`);
     expect(meta(html, "name", "robots")).toBe("index, follow");
@@ -211,36 +216,41 @@ describe("SSR render, with-sellers (raw-HTML drive, no JavaScript)", () => {
     expect(html).toContain('width="1120"');
     expect(html).toContain('height="2240"');
     expect(html).toContain("images.seeds.hues.flowers");
+    expect(html).toContain('sizes="(max-width: 767px) 224px, (max-width: 1023px) 240px, (max-width: 1279px) 248px, 320px"');
+    expect(html).toContain("King's Ransom — illustration.");
   });
 
-  it("renders every facts row with links, plus rating, aliases, tags, and the swatch", async () => {
+  it("renders every known fact, with the series line in the header and no removed rows", async () => {
     const html = decodeHtml((await get(`/variety/${WITH_SELLERS}`)).text);
-    for (const label of ["Crop", "Latin name", "Series", "Hue", "Season", "Sowing method", "Pollination", "Height", "Days to bloom"]) {
+    for (const label of ["Hue", "Season", "Sowing method", "Pollination", "Height", "Days to bloom"]) {
       expect(html, `facts label ${label}`).toContain(`>${label}<`);
     }
-    expect(html).toContain('<a href="/crop/sweet-pea"');
     expect(html).toContain("Lathyrus odoratus");
-    expect(html).toContain('<a href="/series/spencer-mix"');
-    expect(html).toContain(">Spencer<");
+    expect(html).toContain('<a href="/series/spencer-mix">Spencer</a>');
+    expect(html).toContain("Part of the");
     expect(html).toContain(">Pink<");
     expect(html).toContain("Cool Season Hardy Annuals");
     expect(html).toContain("Direct Sow · Start indoors");
     expect(html).toContain("Open-pollinated");
     expect(html).toContain("180 cm (about 71 in)");
     expect(html).toContain("70 days–80 days");
-    expect(html).toContain("Not yet rated");
     expect(html).toContain(">Also sold as<");
     expect(html).toContain(">Tags<");
-    expect(html).toContain(">Swatch<");
     expect(html).toContain("Fragrant");
-    expect(html).toContain("#E87A9E");
+    expect(html).toContain("Ransom");
+    for (const label of ["Crop", "Latin name", "Series", "Rating", "Swatch"]) {
+      expect(html, `removed facts label ${label}`).not.toContain(`>${label}<`);
+    }
+    expect(html).not.toContain("Not yet rated");
+    expect(html).not.toContain("No other names on file");
+    expect(html).not.toContain(COLOR_FAMILY_SWATCHES.pink!);
   });
 
-  it("renders description prose with the directory summary", async () => {
+  it("renders description prose alone, with no directory summary shadow", async () => {
     const html = decodeHtml((await get(`/variety/${WITH_SELLERS}`)).text);
     expect(html).toContain("King's Ransom bears large, ruffled blooms in deep rose on strong stems.");
-    expect(html).toContain("Directory summary:");
-    expect(html).toContain(
+    expect(html).not.toContain("Directory summary:");
+    expect(html).not.toContain(
       "King's Ransom is a Sweet Pea variety (Lathyrus odoratus). It is listed by 2 seed sellers in this directory.",
     );
   });
@@ -248,12 +258,14 @@ describe("SSR render, with-sellers (raw-HTML drive, no JavaScript)", () => {
   it("renders the buy section: summary line, honesty line, chips, and every listing card in full", async () => {
     const html = decodeHtml((await get(`/variety/${WITH_SELLERS}`)).text);
     expect(html).toContain("Where to buy King's Ransom Sweet Pea seeds");
-    expect(html).toContain("2 shops · 1 in stock");
+    expect(html).not.toContain("listing-summary");
     expect(html).toContain(HONESTY);
     expect(html).toContain(`href="/variety/${WITH_SELLERS}"`);
     expect(html).toContain(`href="/variety/${WITH_SELLERS}?small_farm=true"`);
     expect(html).toMatch(/aria-current="true"[^>]*>\s*All sellers/s);
-    expect(html).toContain("3 listings.");
+    expect(html).toContain("3 listings · 1 in stock");
+    expect(html).toContain('<details class="small-farm-gloss">');
+    expect(html).toContain("What does 'Small farm' mean?");
     // Exactly one seller anchor per listing — a dropped card fails here.
     expect(countOf(html, /<a[^>]*href="\/seller\//g)).toBe(3);
     for (const seller of ["/seller/blue-ridge-seeds", "/seller/prairie-seed-house"]) {
@@ -261,7 +273,7 @@ describe("SSR render, with-sellers (raw-HTML drive, no JavaScript)", () => {
     }
     expect(html).toContain("Blue Ridge Seeds");
     expect(html).toContain("Prairie Seed House");
-    expect(countOf(html, /data-small-farm-badge/g)).toBe(3); // two cards + the legend
+    expect(countOf(html, /data-small-farm-badge/g)).toBe(3); // two cards + the gloss panel
     expect(html).toContain("Portland, OR");
     expect(html).toContain("Lawrence, KS");
     expect(html).toContain("In stock");
@@ -275,6 +287,8 @@ describe("SSR render, with-sellers (raw-HTML drive, no JavaScript)", () => {
     expect(html).toContain("Packet sizes vary by season.");
     expect(html).toContain("Treated seed.");
     expect(countOf(html, /href="\/report\?/g)).toBe(4); // three cards + the page-level link
+    expect(countOf(html, /Report this listing/g)).toBe(3);
+    expect(countOf(html, /Report a problem with this page/g)).toBe(1);
     expect(html).toContain("/report?type=correct&seller=blue-ridge-seeds&variety=sweet-pea-kings-ransom");
     // SSR sort: in-stock first, sold-out last, stable.
     const order = ["/go/1", "/go/3", "/go/2"].map((href) => html.indexOf(`href="${href}"`));
@@ -289,8 +303,11 @@ describe("SSR render, with-sellers (raw-HTML drive, no JavaScript)", () => {
     expect(html).toContain('<a href="/">Home</a>');
     expect(html).toContain('<a href="/crop/sweet-pea">Sweet Pea</a>');
     expect(html).toContain('<a href="/series/spencer-mix">Spencer series</a>');
-    expect(html).toContain("Sowing and growing");
+    expect(html).toContain("Sowing & growing");
+    expect(html).not.toContain("sowing-title");
+    expect(html).not.toContain("Crop-level guidance");
     expect(html).toContain("Sow indoors 4 weeks before last frost.");
+    expect(html).toContain("For Sweet Pea generally —");
     expect(html).toContain("More sweet pea varieties");
     for (const slug of ["sweet-pea-blue-ribbon", "sweet-pea-rose-queen", "sweet-pea-giant-wave"]) {
       expect(html, `sibling ${slug}`).toContain(`href="/variety/${slug}"`);
@@ -360,8 +377,14 @@ describe("SSR render, zero-seller (indexable, with waitlist)", () => {
     expect(meta(html, "name", "description")).toBe(ZERO_DESCRIPTION);
     expect(html).toContain(`<link rel="canonical" href="${SITE}/variety/${ZERO_SELLER}"`);
     expect(html).toContain(`data-testid="answer">${ZERO_ANSWER}`);
-    expect(html).toContain("No seller found selling Lonely Bloom yet.");
-    expect(html).toContain("empty-no-sellers");
+    expect(html).toContain(">Not listed yet<");
+    expect(html).not.toContain("Where to buy Lonely Bloom Cosmos seeds");
+    expect(html).not.toContain("empty-no-sellers");
+    expect(html).not.toContain(HONESTY);
+    // The fact appears twice on the page: the header answer + the region's one statement.
+    expect(countOf(html, /No seller found selling Lonely Bloom yet\./g)).toBe(2);
+    expect(html).toContain('<a href="/seller">Browse all sellers</a>');
+    expect(html).toContain("Tell us about a seller");
   });
 
   it("stays indexable: no noindex anywhere (decision 27)", async () => {
@@ -396,13 +419,16 @@ describe("SSR render, zero-seller (indexable, with waitlist)", () => {
     expect(sellers.itemListElement).toEqual([]);
   });
 
-  it("renders facts with explicit unknowns and no seller filter", async () => {
+  it("renders known facts with the sowing absence line and no seller filter", async () => {
     const html = decodeHtml((await get(`/variety/${ZERO_SELLER}`)).text);
-    expect(html).toContain(">Latin name<");
+    expect(html).toContain(">Hue<");
+    expect(html).toContain(">White<");
     expect(html).toContain("Cosmos bipinnatus");
-    expect(html).toContain(">Series<");
-    expect(html).toContain(">None<");
-    expect(html).toContain("No other names on file");
+    expect(html).toContain("Sowing notes for Cosmos are still being gathered.");
+    expect(html).not.toContain(">Latin name<");
+    expect(html).not.toContain(">Series<");
+    expect(html).not.toContain(">None<");
+    expect(html).not.toContain("No other names on file");
     expect(html).not.toContain("Sowing and growing");
     expect(html).not.toContain('data-testid="variety-seller-filter"');
     expect(html).toContain("More cosmos varieties");
@@ -451,7 +477,8 @@ describe("small-farms variant (?small_farm=true)", () => {
   it("narrows the listing region to badged sellers, with legend and aria-current", async () => {
     const html = decodeHtml((await get(`/variety/${WITH_SELLERS}?small_farm=true`)).text);
     expect(html).toMatch(/aria-current="true"[^>]*>\s*Small farms only/s);
-    expect(html).toContain("2 of 3 listings · Small farms only.");
+    expect(html).toContain("2 of 3 listings · Small farms only · 1 in stock");
+    expect(html).toContain('<details class="small-farm-gloss">');
     expect(html).toContain("The Small farm badge marks a seller we judge to be a small family farm");
     const region = listingRegion(html);
     expect(region).toContain("Blue Ridge Seeds");
@@ -473,7 +500,7 @@ describe("small-farms variant (?small_farm=true)", () => {
     expect(html).toContain("No seller with the Small farm badge lists Candy Stripe yet.");
     expect(html).toContain("Show all sellers");
     expect(html).toContain('href="/variety/cosmos-candy-stripe"');
-    expect(html).toContain("0 of 2 listings · Small farms only.");
+    expect(html).toContain("0 of 2 listings · Small farms only · 0 in stock");
     expect(countOf(html, /<a[^>]*href="\/seller\//g)).toBe(0);
     expect(html).not.toContain("The Small farm badge marks");
   });
@@ -485,22 +512,23 @@ describe("small-farms variant (?small_farm=true)", () => {
       const html = decodeHtml(res.text);
       expect(meta(html, "name", "robots"), search).toBe("index, follow");
       expect(html, search).toContain(`<link rel="canonical" href="${SITE}/variety/${WITH_SELLERS}"`);
-      expect(html, search).toContain("3 listings.");
+      expect(html, search).toContain("3 listings · 1 in stock");
       expect(countOf(html, /<a[^>]*href="\/seller\//g), search).toBe(3);
       expect(html, search).toMatch(/aria-current="true"[^>]*>\s*All sellers/s);
     }
   });
 });
 
-describe("unknown facts render 'Unknown', never omitted", () => {
-  it("renders every unknown fact row on the unknowns sample", async () => {
+describe("unknown facts never render", () => {
+  it("renders no unknown-value row on the unknowns sample", async () => {
     const html = decodeHtml(stripScripts((await get(`/variety/${UNKNOWNS}`)).text));
-    for (const label of ["Crop", "Latin name", "Series", "Hue", "Season", "Sowing method", "Pollination", "Height", "Days to bloom"]) {
-      expect(html, `facts label ${label}`).toContain(`>${label}<`);
+    for (const label of ["Crop", "Latin name", "Series", "Hue", "Season", "Sowing method", "Pollination", "Height", "Days to bloom", "Rating", "Swatch", "Also sold as", "Tags"]) {
+      expect(html, `facts label ${label}`).not.toContain(`>${label}<`);
     }
-    expect(countOf(html, />Unknown</g)).toBe(7);
-    expect(countOf(html, />None</g)).toBe(1);
-    expect(html).not.toContain(">Swatch<");
+    expect(countOf(html, />Unknown</g)).toBe(0);
+    expect(countOf(html, />None</g)).toBe(0);
+    expect(html).toContain("1 listing · 1 in stock");
+    expect(html).toContain("Sowing notes for Cosmos are still being gathered.");
     expect(html).not.toContain('data-testid="variety-seller-filter"');
   });
 });
@@ -648,7 +676,7 @@ describe("cache-invalidation proof on the built artifact", () => {
       const html = decodeHtml((await get(url)).text);
       expect(html, url).toContain(`data-testid="answer">${freshAnswer}`);
       expect(html, url).toContain("Checked Nov 21");
-      expect(html, url).toContain("2 shops · 0 in stock");
+      expect(html, url).toContain("3 listings · 0 in stock");
     }
   });
 

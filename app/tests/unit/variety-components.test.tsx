@@ -7,7 +7,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { RatingDisplay } from "../../src/components/RatingDisplay";
-import { SmallFarmBadge, SmallFarmLegend } from "../../src/components/seller/SmallFarmBadge";
+import { SmallFarmBadge, SmallFarmLegend, SmallFarmMark } from "../../src/components/seller/SmallFarmBadge";
 import { ListingRow } from "../../src/components/variety/ListingRow";
 import { PacketList } from "../../src/components/variety/PacketList";
 import { ProtectionBadge, showsProtection } from "../../src/components/variety/ProtectionBadge";
@@ -50,7 +50,9 @@ describe("ListingRow", () => {
     expect(text).toContain("25 seeds · 1 g (90 seeds)");
     expect(text).toContain("Packet sizes vary by season.");
     expect(html).toContain('href="/report?type=correct&amp;seller=blue-ridge-seeds&amp;variety=sweet-pea-kings-ransom"');
-    expect(text).toContain("Report a problem");
+    expect(text).toContain("Report this listing");
+    expect(text).not.toContain("Report a problem");
+    expect(text).not.toContain("Packet sizes not listed");
     expect(html).toContain('href="/go/1"');
     expect(html).toContain('rel="nofollow noopener noreferrer"');
     expect(html).toContain('target="_blank"');
@@ -58,7 +60,7 @@ describe("ListingRow", () => {
     expect(text).toContain("Shop at Blue Ridge Seeds (opens in a new tab)");
   });
 
-  it("renders the sold-out card without badge or note", () => {
+  it("renders the sold-out card without badge or note, its pill demoted but working", () => {
     const html = renderToStaticMarkup(ListingRow({ listing: kingsRansom().listings[1]! }));
     const text = decode(html);
     expect(html).toContain('data-availability="sold_out"');
@@ -67,6 +69,8 @@ describe("ListingRow", () => {
     expect(text).not.toContain("Small farm");
     expect(text).toContain("50 seeds");
     expect(html).toContain('href="/go/2"');
+    expect(html).toContain("visit-pill-outline");
+    expect(html).not.toContain("disabled");
   });
 
   it("renders unchecked listings with notes but no packets", () => {
@@ -76,6 +80,7 @@ describe("ListingRow", () => {
     expect(text).toContain("Not yet checked");
     expect(text).toContain("Treated seed.");
     expect(text).not.toContain("Packets:");
+    expect(text).not.toContain("Packet sizes not listed");
   });
 });
 
@@ -112,7 +117,12 @@ describe("SellerFilterSection (server render: real links, server-correct state)"
     expect(html).toContain('<a href="/variety/sweet-pea-kings-ransom"');
     expect(html).toContain('<a href="/variety/sweet-pea-kings-ransom?small_farm=true"');
     expect(html).toMatch(/aria-current="true"[^>]*>\s*All sellers/s);
-    expect(text).toContain("3 listings.");
+    expect(text).toContain("3 listings · 1 in stock");
+    expect(html).toContain('id="variety-listing-count"');
+    expect(html).toContain('aria-live="polite"');
+    expect(html).toContain("buy-status");
+    expect(html).toContain("small-farm-gloss");
+    expect(text).toContain("What does 'Small farm' mean?");
     expect(text).toContain("The Small farm badge marks a seller we judge to be a small family farm");
     // Quiet Ledger SSR sort: in-stock first, sold-out last, stable.
     const positions = ["/go/1", "/go/3", "/go/2"].map((href) => html.indexOf(`href="${href}"`));
@@ -127,7 +137,7 @@ describe("SellerFilterSection (server render: real links, server-correct state)"
     );
     const text = decode(html);
     expect(html).toMatch(/aria-current="true"[^>]*>\s*Small farms only/s);
-    expect(text).toContain("2 of 3 listings · Small farms only.");
+    expect(text).toContain("2 of 3 listings · Small farms only · 1 in stock");
     expect(text).toContain("Blue Ridge Seeds");
     expect(text).not.toContain("Prairie Seed House");
     expect(html.match(/href="\/go\/\d+"/g)).toHaveLength(2);
@@ -140,7 +150,7 @@ describe("SellerFilterSection (server render: real links, server-correct state)"
     );
     const text = decode(html);
     expect(html).not.toContain('data-testid="variety-seller-filter"');
-    expect(text).toContain("2 listings.");
+    expect(text).toContain("2 listings · 1 in stock");
     expect(text).not.toContain("The Small farm badge marks");
     expect(html.match(/href="\/go\/\d+"/g)).toHaveLength(2);
   });
@@ -237,12 +247,15 @@ describe("card + hero images", () => {
     expect(html).toContain('height="2240"');
     expect(html).toContain("images.seeds.hues.flowers");
     expect(html).toContain('loading="eager"');
+    expect(html).toContain('sizes="(max-width: 767px) 224px, (max-width: 1023px) 240px, (max-width: 1279px) 248px, 320px"');
   });
 });
 
 describe("badges + facts atoms", () => {
   it("renders the Small farm badge and legend", () => {
     expect(decode(renderToStaticMarkup(SmallFarmBadge({})))).toContain("Small farm");
+    expect(renderToStaticMarkup(SmallFarmBadge({}))).toContain('class="small-farm-mark"');
+    expect(renderToStaticMarkup(<SmallFarmMark />)).toContain('class="small-farm-mark"');
     expect(renderToStaticMarkup(SmallFarmBadge({ size: "large" }))).toContain('data-small-farm-badge="large"');
     const legend = decode(renderToStaticMarkup(SmallFarmLegend({})));
     expect(legend).toContain("Small farm");
