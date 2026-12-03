@@ -100,22 +100,29 @@ describe("overhaul: unpainted parity (one grid, three assets)", () => {
     }
   });
 
-  it("falls back to the decorative pod-motif device where the crop has no seed-form plate", () => {
-    // Cosmos: crop pod art exists, seed-form plate does not.
+  it("renders the seed-form figure for an unpainted variety of any catalogued crop (full registry)", () => {
+    // Cosmos was this suite's no-plate fixture in the pilot era; since the
+    // full-registry landing (PR #124) it has a plate like every crop, so
+    // its unpainted varieties render the seed-form figure, never the motif.
     const cosmos = view(candyStripe());
-    expect(cosmos).toContain('data-testid="variety-motif"');
-    expect(cosmos).toContain("motif-cosmos");
-    expect(cosmos).toContain("Crop plate — in seed");
-    expect(cosmos).toContain("Cosmos seed pods — a placeholder motif, not this variety.");
-    // A crop with no pod art either: the generic device, still decorative.
-    const exotic = view({ ...candyStripe(), plant: { ...candyStripe().plant, slug: "eucalyptus", commonName: "Eucalyptus", latinName: null } });
+    expect(cosmos).toContain('data-testid="variety-seed-form"');
+    expect(cosmos).toContain("artwork/seed-form/cosmos.webp");
+    expect(cosmos).toContain("Cosmos with dried seed pods — not this variety.");
+    expect(cosmos).not.toContain('data-testid="variety-motif"');
+  });
+
+  it("falls back to the decorative pod-motif device where the crop has no seed-form plate", () => {
+    // Every catalogued crop now has a seed-form plate, so the motif tier is
+    // reachable only for a slug absent from the table. An unlisted plant
+    // with no pod art either gets the generic device, still decorative.
+    const exotic = view({ ...candyStripe(), plant: { ...candyStripe().plant, slug: "not-a-crop", commonName: "Mystery Plant", latinName: null } });
+    expect(exotic).toContain('data-testid="variety-motif"');
     expect(exotic).toContain("motif-poppy");
-    expect(exotic).toContain("Eucalyptus seed pods — a placeholder motif, not this variety.");
-    for (const html of [cosmos, exotic]) {
-      const img = html.match(/<img[^>]*data-testid="variety-motif-img"[^>]*>/)?.[0] ?? "";
-      expect(img).toContain('alt=""');
-      expect(img).toContain('aria-hidden="true"');
-    }
+    expect(exotic).toContain("Crop plate — in seed");
+    expect(exotic).toContain("Mystery Plant seed pods — a placeholder motif, not this variety.");
+    const img = exotic.match(/<img[^>]*data-testid="variety-motif-img"[^>]*>/)?.[0] ?? "";
+    expect(img).toContain('alt=""');
+    expect(img).toContain('aria-hidden="true"');
   });
 
   it("keeps structure free of media-presence conditionals", () => {
@@ -269,24 +276,29 @@ describe("overhaul: seed-form registry", () => {
     }
   });
 
-  it("maps exactly the five pilot crops, absent everywhere else", async () => {
-    const { seedFormPlateFor } = await import("../../src/lib/seed-form-plates");
+  it("maps the five pilot crops — and, since the full-registry landing, every crop", async () => {
+    const { SEED_FORM_PLATES, seedFormPlateFor } = await import("../../src/lib/seed-form-plates");
     for (const slug of slugs) {
       expect(seedFormPlateFor(slug)).toEqual({ path: `/artwork/seed-form/${slug}.webp` });
     }
-    expect(seedFormPlateFor("cosmos")).toBeNull();
-    expect(seedFormPlateFor("eucalyptus")).toBeNull();
+    // The pilot-era absence assertions (cosmos/eucalyptus → null) were
+    // superseded when the card-placeholder build completed the table to
+    // all 124 crops (PR #124): those crops now resolve to their plates.
+    expect(seedFormPlateFor("cosmos")).toEqual({ path: "/artwork/seed-form/cosmos.webp" });
+    expect(seedFormPlateFor("eucalyptus")).toEqual({ path: "/artwork/seed-form/eucalyptus.webp" });
+    expect(Object.keys(SEED_FORM_PLATES)).toHaveLength(124);
+    expect(seedFormPlateFor("not-a-crop")).toBeNull();
     expect(seedFormPlateFor(null)).toBeNull();
   });
 
-  it("registers the five identity entries in v2's table and the synced app encoding", () => {
+  it("registers the identity entries in v2's table and the synced app encoding", () => {
     const v2 = readFileSync(`${APP_ROOT}/../v2/lib/images-data.ts`, "utf8");
-    expect(v2).toContain("1081 entries");
+    expect(v2).toContain("1200 entries");
     for (const slug of slugs) {
       expect(v2).toContain(`"/artwork/seed-form/${slug}.webp": "artwork/seed-form/${slug}.webp"`);
     }
     const app = readFileSync(`${APP_ROOT}/src/lib/images-data.ts`, "utf8");
-    expect(app).toContain("1081-entry manifest");
+    expect(app).toContain("1200-entry manifest");
   });
 });
 

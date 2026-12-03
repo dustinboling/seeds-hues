@@ -1,10 +1,17 @@
 /**
- * Dried seed-form plates, keyed by crop slug — the pilot set (breadseed
- * poppy, nigella, snapdragon, sunflower, zinnia), following the
- * state-plates.ts precedent shape. The R2 originals are the final .webp
- * files themselves (identity keys). A crop absent from this table has no
- * seed-form plate — that absence is the single source of truth for whether
- * the variety page's media slot shows one.
+ * Dried seed-form plates, keyed by crop slug — one per crop, painted by
+ * Elena: the plant at the seed-pod stage. The R2 originals are the final
+ * .webp files themselves (identity keys). This table is the single source
+ * of truth for both seed-form consumers: the variety page's media slot
+ * (VarietyMediaFigure — an unpainted variety shows its crop's seed-form
+ * plate, labelled as the crop in its seed phase) and the variety card's
+ * fallback tier (VarietyCardImage — never the crop's bloom plate: one
+ * variety's bloom misleads on varieties of other colours, while the
+ * seed-form plate is colour-neutral and makes no bloom promise). A crop
+ * absent from this table has no seed-form plate, and both consumers fall
+ * through to the pod-device tiers. First registered as the variety-page
+ * overhaul's five-crop pilot set (2026-12-02); completed to all 124 crops
+ * with the card placeholder build (2026-12-03).
  */
 
 export type SeedFormPlateArt = {
@@ -13,10 +20,129 @@ export type SeedFormPlateArt = {
 };
 
 export const SEED_FORM_PLATES: Readonly<Record<string, SeedFormPlateArt>> = {
+  ageratum: { path: "/artwork/seed-form/ageratum.webp" },
+  amaranth: { path: "/artwork/seed-form/amaranth.webp" },
+  "anise-hyssop": { path: "/artwork/seed-form/anise-hyssop.webp" },
+  "annual-babys-breath": { path: "/artwork/seed-form/annual-babys-breath.webp" },
+  "apple-of-peru": { path: "/artwork/seed-form/apple-of-peru.webp" },
+  "argentine-forget-me-not": { path: "/artwork/seed-form/argentine-forget-me-not.webp" },
+  "balloon-flower": { path: "/artwork/seed-form/balloon-flower.webp" },
+  basil: { path: "/artwork/seed-form/basil.webp" },
+  "bee-balm": { path: "/artwork/seed-form/bee-balm.webp" },
+  "bees-friend": { path: "/artwork/seed-form/bees-friend.webp" },
+  "bells-of-ireland": { path: "/artwork/seed-form/bells-of-ireland.webp" },
   "breadseed-poppy": { path: "/artwork/seed-form/breadseed-poppy.webp" },
+  bupleurum: { path: "/artwork/seed-form/bupleurum.webp" },
+  calendula: { path: "/artwork/seed-form/calendula.webp" },
+  "california-poppy": { path: "/artwork/seed-form/california-poppy.webp" },
+  candytuft: { path: "/artwork/seed-form/candytuft.webp" },
+  "canterbury-bells": { path: "/artwork/seed-form/canterbury-bells.webp" },
+  carnation: { path: "/artwork/seed-form/carnation.webp" },
+  celosia: { path: "/artwork/seed-form/celosia.webp" },
+  "china-aster": { path: "/artwork/seed-form/china-aster.webp" },
+  "chinese-forget-me-not": { path: "/artwork/seed-form/chinese-forget-me-not.webp" },
+  "chinese-lantern": { path: "/artwork/seed-form/chinese-lantern.webp" },
+  "chocolate-lace-flower": { path: "/artwork/seed-form/chocolate-lace-flower.webp" },
+  clarkia: { path: "/artwork/seed-form/clarkia.webp" },
+  "clary-sage": { path: "/artwork/seed-form/clary-sage.webp" },
+  cleome: { path: "/artwork/seed-form/cleome.webp" },
+  coleus: { path: "/artwork/seed-form/coleus.webp" },
+  columbine: { path: "/artwork/seed-form/columbine.webp" },
+  "corn-cockle": { path: "/artwork/seed-form/corn-cockle.webp" },
+  cornflower: { path: "/artwork/seed-form/cornflower.webp" },
+  cosmos: { path: "/artwork/seed-form/cosmos.webp" },
+  craspedia: { path: "/artwork/seed-form/craspedia.webp" },
+  cress: { path: "/artwork/seed-form/cress.webp" },
+  "cup-and-saucer-vine": { path: "/artwork/seed-form/cup-and-saucer-vine.webp" },
+  dahlia: { path: "/artwork/seed-form/dahlia.webp" },
+  delphinium: { path: "/artwork/seed-form/delphinium.webp" },
+  dill: { path: "/artwork/seed-form/dill.webp" },
+  "dusty-miller": { path: "/artwork/seed-form/dusty-miller.webp" },
+  echinacea: { path: "/artwork/seed-form/echinacea.webp" },
+  eryngium: { path: "/artwork/seed-form/eryngium.webp" },
+  eucalyptus: { path: "/artwork/seed-form/eucalyptus.webp" },
+  euphorbia: { path: "/artwork/seed-form/euphorbia.webp" },
+  "false-indigo": { path: "/artwork/seed-form/false-indigo.webp" },
+  "false-sunflower": { path: "/artwork/seed-form/false-sunflower.webp" },
+  feverfew: { path: "/artwork/seed-form/feverfew.webp" },
+  figwort: { path: "/artwork/seed-form/figwort.webp" },
+  flax: { path: "/artwork/seed-form/flax.webp" },
+  "flowering-kale": { path: "/artwork/seed-form/flowering-kale.webp" },
+  "flowering-tobacco": { path: "/artwork/seed-form/flowering-tobacco.webp" },
+  "formosa-lily": { path: "/artwork/seed-form/formosa-lily.webp" },
+  foxglove: { path: "/artwork/seed-form/foxglove.webp" },
+  "globe-thistle": { path: "/artwork/seed-form/globe-thistle.webp" },
+  godetia: { path: "/artwork/seed-form/godetia.webp" },
+  goldenrod: { path: "/artwork/seed-form/goldenrod.webp" },
+  gomphrena: { path: "/artwork/seed-form/gomphrena.webp" },
+  hollyhock: { path: "/artwork/seed-form/hollyhock.webp" },
+  honesty: { path: "/artwork/seed-form/honesty.webp" },
+  honeywort: { path: "/artwork/seed-form/honeywort.webp" },
+  "hyacinth-bean": { path: "/artwork/seed-form/hyacinth-bean.webp" },
+  "iceland-poppy": { path: "/artwork/seed-form/iceland-poppy.webp" },
+  "jewels-of-opar": { path: "/artwork/seed-form/jewels-of-opar.webp" },
+  "kiss-me-over-the-garden-gate": { path: "/artwork/seed-form/kiss-me-over-the-garden-gate.webp" },
+  "lace-flower": { path: "/artwork/seed-form/lace-flower.webp" },
+  larkspur: { path: "/artwork/seed-form/larkspur.webp" },
+  lavatera: { path: "/artwork/seed-form/lavatera.webp" },
+  lavender: { path: "/artwork/seed-form/lavender.webp" },
+  linaria: { path: "/artwork/seed-form/linaria.webp" },
+  lisianthus: { path: "/artwork/seed-form/lisianthus.webp" },
+  "love-in-a-puff": { path: "/artwork/seed-form/love-in-a-puff.webp" },
+  lupine: { path: "/artwork/seed-form/lupine.webp" },
+  malope: { path: "/artwork/seed-form/malope.webp" },
+  marigold: { path: "/artwork/seed-form/marigold.webp" },
+  masterwort: { path: "/artwork/seed-form/masterwort.webp" },
+  mignonette: { path: "/artwork/seed-form/mignonette.webp" },
+  milkweed: { path: "/artwork/seed-form/milkweed.webp" },
+  mullein: { path: "/artwork/seed-form/mullein.webp" },
+  nasturtium: { path: "/artwork/seed-form/nasturtium.webp" },
   nigella: { path: "/artwork/seed-form/nigella.webp" },
+  orach: { path: "/artwork/seed-form/orach.webp" },
+  oregano: { path: "/artwork/seed-form/oregano.webp" },
+  orlaya: { path: "/artwork/seed-form/orlaya.webp" },
+  "ornamental-grass": { path: "/artwork/seed-form/ornamental-grass.webp" },
+  "ornamental-squash": { path: "/artwork/seed-form/ornamental-squash.webp" },
+  "painted-tongue": { path: "/artwork/seed-form/painted-tongue.webp" },
+  pansy: { path: "/artwork/seed-form/pansy.webp" },
+  "paper-daisy": { path: "/artwork/seed-form/paper-daisy.webp" },
+  pea: { path: "/artwork/seed-form/pea.webp" },
+  "perennial-babys-breath": { path: "/artwork/seed-form/perennial-babys-breath.webp" },
+  phlox: { path: "/artwork/seed-form/phlox.webp" },
+  "pincushion-flower": { path: "/artwork/seed-form/pincushion-flower.webp" },
+  "poor-mans-orchid": { path: "/artwork/seed-form/poor-mans-orchid.webp" },
+  "queen-annes-lace": { path: "/artwork/seed-form/queen-annes-lace.webp" },
+  quinoa: { path: "/artwork/seed-form/quinoa.webp" },
+  ranunculus: { path: "/artwork/seed-form/ranunculus.webp" },
+  "red-leaf-hibiscus": { path: "/artwork/seed-form/red-leaf-hibiscus.webp" },
+  rudbeckia: { path: "/artwork/seed-form/rudbeckia.webp" },
+  safflower: { path: "/artwork/seed-form/safflower.webp" },
+  salvia: { path: "/artwork/seed-form/salvia.webp" },
+  "shirley-poppy": { path: "/artwork/seed-form/shirley-poppy.webp" },
+  shiso: { path: "/artwork/seed-form/shiso.webp" },
+  silene: { path: "/artwork/seed-form/silene.webp" },
+  "silver-lace": { path: "/artwork/seed-form/silver-lace.webp" },
   snapdragon: { path: "/artwork/seed-form/snapdragon.webp" },
+  soapwort: { path: "/artwork/seed-form/soapwort.webp" },
+  "spike-speedwell": { path: "/artwork/seed-form/spike-speedwell.webp" },
+  statice: { path: "/artwork/seed-form/statice.webp" },
+  stock: { path: "/artwork/seed-form/stock.webp" },
+  strawflower: { path: "/artwork/seed-form/strawflower.webp" },
   sunflower: { path: "/artwork/seed-form/sunflower.webp" },
+  "sweet-pea": { path: "/artwork/seed-form/sweet-pea.webp" },
+  "sweet-rocket": { path: "/artwork/seed-form/sweet-rocket.webp" },
+  "sweet-sultan": { path: "/artwork/seed-form/sweet-sultan.webp" },
+  "sweet-william": { path: "/artwork/seed-form/sweet-william.webp" },
+  tickseed: { path: "/artwork/seed-form/tickseed.webp" },
+  tomato: { path: "/artwork/seed-form/tomato.webp" },
+  trachelium: { path: "/artwork/seed-form/trachelium.webp" },
+  verbena: { path: "/artwork/seed-form/verbena.webp" },
+  viola: { path: "/artwork/seed-form/viola.webp" },
+  "virginia-stock": { path: "/artwork/seed-form/virginia-stock.webp" },
+  wallflower: { path: "/artwork/seed-form/wallflower.webp" },
+  "winged-everlasting": { path: "/artwork/seed-form/winged-everlasting.webp" },
+  xeranthemum: { path: "/artwork/seed-form/xeranthemum.webp" },
+  yarrow: { path: "/artwork/seed-form/yarrow.webp" },
   zinnia: { path: "/artwork/seed-form/zinnia.webp" },
 };
 

@@ -1,45 +1,61 @@
 import { GENERIC_POD_MOTIF, podArtForPlant } from "../../lib/pod-ornaments";
 import { imageSrcSet, imageUrl } from "../../lib/images";
+import { seedFormPlateFor } from "../../lib/seed-form-plates";
 import type { ApiMedia } from "../../data/types";
 
 /**
  * Card illustration for the unified variety card (every grid): the art
  * frame resolves the tier order, first hit wins —
  *  1. the variety's own first plate — alt "{varietyName} — illustration";
- *  2. the crop's first plate — alt "{crop common name} — illustration";
+ *  2. the crop's dried seed-form plate — browse contexts: decorative
+ *     (alt="", aria-hidden); shop contexts: "{cropName} with seed pods —
+ *     generic crop illustration, not the variety" (Ada's ruling: the
+ *     variety name never appears in this alt);
  *  3. the crop's seed-pod device (`podArtForPlant`), decorative;
  *  4. the generic seed-pod device (GENERIC_POD_MOTIF), decorative.
- * Ported from v2/components/variety/VarietyCardImage.tsx. Plates render
- * whole (contain-fit on paper, our own image CDN — never cropped, never
- * hotlinked); the fixed aspect reserves the space before the file arrives,
- * so grids have no layout shift. Cards never load the 1120-wide hero size.
+ * The crop's bloom plate is never a card fallback: one variety's bloom
+ * misleads on varieties of other colours, while the seed-form plate is
+ * colour-neutral (app-only divergence from
+ * v2/components/variety/VarietyCardImage.tsx, which keeps the crop plate).
+ * Plates render whole (contain-fit on paper, our own image CDN — never
+ * cropped, never hotlinked); the fixed aspect reserves the space before
+ * the file arrives, so grids have no layout shift. Cards never load the
+ * 1120-wide hero size.
  */
 export function VarietyCardImage({
   media,
-  cropMedia,
   varietyName,
   cropName,
   plantSlug,
+  context = "browse",
 }: {
   media: ApiMedia[];
-  cropMedia: ApiMedia[];
   varietyName: string;
   cropName: string;
   plantSlug?: string;
+  context?: "browse" | "shop";
 }) {
   const varietyPlate = media[0];
-  const plate = varietyPlate ?? cropMedia[0];
-  if (plate) {
-    const isVarietyArtwork = Boolean(varietyPlate) && plate.url.startsWith("/artwork/") && !plate.url.startsWith("/artwork/crops/");
-    const srcSet = isVarietyArtwork ? imageSrcSet(plate.url, [480, 768]) : undefined;
+  const plateUrl = varietyPlate?.url ?? seedFormPlateFor(plantSlug)?.path;
+  if (plateUrl) {
+    const isSeedForm = !varietyPlate;
+    const srcSet =
+      plateUrl.startsWith("/artwork/") && !plateUrl.startsWith("/artwork/crops/") ? imageSrcSet(plateUrl, [480, 768]) : undefined;
     return (
       <div className="variety-card-image" data-testid="variety-card-image">
         {/* A plain <img>: sizing is done by the image CDN's transformations. */}
         <img
-          src={imageUrl(plate.url, { width: 480 })}
+          src={imageUrl(plateUrl, { width: 480 })}
           srcSet={srcSet}
           sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 22vw"
-          alt={varietyPlate ? `${varietyName} — illustration` : `${cropName} — illustration`}
+          alt={
+            varietyPlate
+              ? `${varietyName} — illustration`
+              : context === "shop"
+                ? `${cropName} with seed pods — generic crop illustration, not the variety`
+                : ""
+          }
+          aria-hidden={isSeedForm && context !== "shop" ? true : undefined}
           width={480}
           height={960}
           loading="lazy"

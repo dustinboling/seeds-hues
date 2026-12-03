@@ -211,30 +211,38 @@ describe("WaitlistBlock (no-JS floor, server-rendered)", () => {
 describe("card + hero images", () => {
   const siblings = () => state().listItems;
 
-  it("tiers the card art: variety plate, crop plate, pod motif, generic device", () => {
-    const [blueRibbon, roseQueen, , , whiteNight] = siblings();
+  it("tiers the card art: variety plate, seed-form plate, pod devices", () => {
+    const [blueRibbon] = siblings();
+    // Tier 1: the variety's own plate (unchanged).
     const tier1 = renderToStaticMarkup(
-      VarietyCardImage({ media: blueRibbon!.media, cropMedia: [], varietyName: "Blue Ribbon", cropName: "Sweet Pea", plantSlug: "sweet-pea" }),
+      VarietyCardImage({ media: blueRibbon!.media, varietyName: "Blue Ribbon", cropName: "Sweet Pea", plantSlug: "sweet-pea" }),
     );
     expect(tier1).toContain('data-testid="variety-card-image"');
     expect(decode(tier1)).toContain('alt="Blue Ribbon — illustration"');
     expect(tier1).toContain("images.seeds.hues.flowers");
     expect(tier1).toMatch(/srcset/i);
+    // Tier 2: the crop's seed-form plate — never the crop's bloom plate —
+    // through the plate branch, decorative in browse context (the card
+    // link already names the variety). The original is the identity WEBP.
     const tier2 = renderToStaticMarkup(
-      VarietyCardImage({ media: [], cropMedia: roseQueen!.cropMedia, varietyName: "Rose Queen", cropName: "Sweet Pea", plantSlug: "sweet-pea" }),
+      VarietyCardImage({ media: [], varietyName: "Rose Queen", cropName: "Sweet Pea", plantSlug: "sweet-pea" }),
     );
-    expect(decode(tier2)).toContain('alt="Sweet Pea — illustration"');
-    expect(tier2).not.toMatch(/srcset/i);
-    const tier3 = renderToStaticMarkup(
-      VarietyCardImage({ media: [], cropMedia: whiteNight!.cropMedia, varietyName: "White Night", cropName: "Cosmos", plantSlug: "cosmos" }),
-    );
-    expect(tier3).toContain('data-testid="variety-card-placeholder"');
-    expect(tier3).toContain("motif-cosmos");
-    expect(tier3).toContain('alt=""');
+    expect(tier2).toContain('data-testid="variety-card-image"');
+    expect(tier2).toContain("artwork/seed-form/sweet-pea.webp");
+    expect(tier2).not.toContain("artwork/seed-form/sweet-pea.png");
+    expect(tier2).not.toContain("artwork/crops/sweet-pea");
+    expect(tier2).toMatch(/srcset/i);
+    expect(tier2).toContain('alt=""');
+    expect(tier2).toContain('aria-hidden="true"');
+    // Tiers 3/4: no seed-form entry — the pod-device tiers. Every
+    // catalogued crop has a seed-form plate, so only an unknown slug
+    // reaches these (here the generic device).
     const tier4 = renderToStaticMarkup(
-      VarietyCardImage({ media: [], cropMedia: [], varietyName: "X", cropName: "Eucalyptus", plantSlug: "eucalyptus" }),
+      VarietyCardImage({ media: [], varietyName: "X", cropName: "Quinoa-ish", plantSlug: "not-a-crop" }),
     );
+    expect(tier4).toContain('data-testid="variety-card-placeholder"');
     expect(tier4).toContain("motif-poppy");
+    expect(tier4).toContain('alt=""');
   });
 
   it("renders the hero plate whole with fixed dimensions", () => {
