@@ -226,7 +226,7 @@ describe("Slice 2 built surface", () => {
       const html = read("crop/index.html");
       const text = decodeHtml(html);
       expect(text).toContain("Crops");
-      const m = text.match(/(\d+) crops in the directory, alphabetical\./);
+      const m = text.match(/(\d+) crops in the directory, alphabetical by common name\./);
       expect(m, "count line present").not.toBeNull();
       expect(Number(m?.[1]), "rendered crop total equals the live total").toBe(cropsTotal);
       for (const c of firstCrops) {
