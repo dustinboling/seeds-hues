@@ -9,6 +9,7 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Head } from "../../pages/+Head.js";
 import { preloadFaces } from "../../src/design-system/fonts.js";
+import { sysValue } from "../../src/design-system/tokens.js";
 import { SW_URL, buildRegistrationScript } from "../../src/pwa.js";
 import {
   APP_NAME,
@@ -75,8 +76,11 @@ describe("manifest.webmanifest", () => {
   });
 
   it("follows the warmed ground", () => {
-    expect(THEME_COLOR).toBe("#f8f6ec");
-    expect(BACKGROUND_COLOR).toBe("#f8f6ec");
+    // Warmth alignment 2026-12-02 (Iris Q1): the ground — and the PWA colors
+    // that follow it — moved from seeds-ground #f8f6ec to park paper-1.
+    expect(THEME_COLOR).toBe("#f7f1de");
+    expect(BACKGROUND_COLOR).toBe("#f7f1de");
+    expect(THEME_COLOR).toBe(sysValue("sys.color.bg"));
   });
 
   it("names only icons committed in public/icons", () => {

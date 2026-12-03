@@ -1,46 +1,47 @@
 {
-  "$comment": "Slice-1 mirror of the @hues package theme.seeds.json directory theme (see SWAP.md). The seven ruled sys slots below adopt the package values per brief §3 (QUINN-GATE-spa-slice-1 F1 cure); every other slot ports the live seeds value as-is pending its ruling.",
+  "$comment": "Slice-1 mirror of the @hues package theme.seeds.json directory theme (see SWAP.md), as repointed by the 2026-12-02 warmth alignment (record: specialist-consults/warmth-alignment-2026-12-02/). The seven brief-§3 slots (QUINN-GATE-spa-slice-1 F1 cure) keep their ruled status with four values repointed below; bg-deep, surface, text and text-soft are newly ruled to park values; text-strong is added for the park deep (strong text + link hover). Every other slot ports the live seeds value as-is pending its ruling — except border-strong, whose KEEP is itself a ruling (park line-2 fails the 3:1 floor).",
   "sys.color.bg": {
-    "value": "#f8f6ec",
-    "from": "design.seeds-ground",
-    "note": "Q3 DELTA (Dustin 2026-11-23): warmed ground replaces live paper #f8f1e1 as the ground. PWA theme-color follows this value."
+    "value": "#f7f1de",
+    "from": "design.paper-1",
+    "note": "Warmth alignment 2026-12-02 (Iris Q1; Dustin direction — SUPERSEDES the Q3 seeds-ground #f8f6ec): park paper-1 adopted whole; the ground doubles its yellow chroma and is the primary warmth carrier. PWA theme-color follows this value."
   },
   "sys.color.link": {
-    "value": "#1B5E37",
-    "from": "design.seeds-link",
-    "note": "Adopted from the @hues package theme per brief §3 (live seeds.link #1f5c3d superseded)."
+    "value": "#7d621c",
+    "from": "design.gold-ink-seeds",
+    "note": "Warmth alignment 2026-12-02 (Iris Q4; Ada §2 — supersedes brief §3 seeds-link #1B5E37): the green link retires — on the park, gold means link and green is the text color itself. Park gold-ink #86691f fails AA on recessed grounds (4.24:1 on paper-2), so the slot takes the AA-adjusted same-hue value (5.11 ground / 5.67 surface / 4.73 recessed). Hover takes park deep via sys.color.text-strong."
   },
   "sys.color.accent": {
     "value": "#2D6A4F",
     "from": "design.fern",
-    "note": "Adopted from the @hues package theme per brief §3 (live seeds.leaf-600 #2e6b4f superseded)."
+    "note": "Adopted from the @hues package theme per brief §3 (live seeds.leaf-600 #2e6b4f superseded). RETAINED by the 2026-12-02 warmth alignment (Iris Q5: the seeds property green; gold-2/gold-3 fail Ada's floors in accent roles)."
   },
   "sys.color.accent-strong": {
     "value": "#1B4332",
     "from": "design.seeds-deep",
-    "note": "Adopted from the @hues package theme per brief §3 (live seeds.leaf #1e4634 superseded)."
+    "note": "Adopted from the @hues package theme per brief §3 (live seeds.leaf #1e4634 superseded). RETAINED by the 2026-12-02 warmth alignment (Iris Q5)."
   },
   "sys.color.text-muted": {
-    "value": "#595959",
-    "from": "design.seeds-muted",
-    "note": "Adopted from the @hues package theme per brief §3 (live seeds.muted #6a5f4c superseded)."
+    "value": "#4e5d47",
+    "from": "design.sage-ink",
+    "note": "Warmth alignment 2026-12-02 (Iris Q3 — supersedes brief §3 seeds-muted #595959): the neutral grey (C* 0.0, the coldest element on the property) is deleted; the slot takes park sage-ink at the same value step with foliage-family chroma (6.24:1 on paper-1). The faintest text value permitted on seeds."
   },
   "sys.color.accent-ink": {
-    "value": "#86691f",
-    "from": "design.gold-ink",
-    "note": "Adopted from the @hues package theme per brief §3 (live seeds.warn #8a5e08 superseded)."
+    "value": "#7d621c",
+    "from": "design.gold-ink-seeds",
+    "note": "Warmth alignment 2026-12-02 (Iris Q4; Ada §2 — supersedes brief §3 gold-ink #86691f for seeds text roles): park gold-ink fails AA on recessed grounds (4.24:1 on paper-2), so the slot takes the AA-adjusted same-hue value — one gold text value with sys.color.link. Carries the wordmark, nav active/hover states, quiet-button and card-CTA text."
   },
   "sys.color.border-field": {
     "value": "#71806c",
     "from": "design.ink-soft",
-    "note": "Adopted from the @hues package theme per brief §3; wired as the field border via comp.field.border."
+    "note": "Adopted from the @hues package theme per brief §3; wired as the field border via comp.field.border. RETAINED by the 2026-12-02 warmth alignment (already shared park value, 3.71:1 on paper-1)."
   },
-  "sys.color.bg-deep": { "value": "#f0e5cb", "from": "seeds.paper-deep", "provisional": true, "note": "As-is." },
-  "sys.color.surface": { "value": "#fffdf6", "from": "seeds.surface", "provisional": true, "note": "As-is." },
-  "sys.color.text": { "value": "#2e2a23", "from": "seeds.ink", "provisional": true, "note": "As-is." },
-  "sys.color.text-soft": { "value": "#4a4438", "from": "seeds.ink-soft", "provisional": true, "note": "As-is." },
-  "sys.color.border": { "value": "#e0d5b8", "from": "seeds.line", "provisional": true, "note": "As-is." },
-  "sys.color.border-strong": { "value": "#91825C", "from": "seeds.line-strong", "provisional": true, "note": "As-is." },
+  "sys.color.bg-deep": { "value": "#f1e8cf", "from": "design.paper-2", "provisional": true, "note": "Warmth alignment 2026-12-02 (Iris Q6): park paper-2 adopted whole (ΔE 1.3 from seeds.paper-deep #f0e5cb — unification is free). All ruled text rechecked on it." },
+  "sys.color.surface": { "value": "#fffdf4", "from": "design.paper-0", "provisional": true, "note": "Warmth alignment 2026-12-02 (Iris Q6): park paper-0 adopted whole (ΔE 1.0 from seeds.surface #fffdf6 — unification is free)." },
+  "sys.color.text": { "value": "#2e4438", "from": "design.ink", "provisional": true, "note": "Warmth alignment 2026-12-02 (Iris Q2): park ink adopted whole (9.30:1 on paper-1) — the direct fix for the near-black read (L* 17.3 → 26.7, hue onto the green axis). Exactly the logo master fill." },
+  "sys.color.text-strong": { "value": "#23362b", "from": "design.deep", "provisional": true, "note": "Warmth alignment 2026-12-02 (Iris Q2/Q4): park deep adopted whole (11.38:1 on paper-1) — strong/emphasis text and the park link-hover (comp.link.hover-text)." },
+  "sys.color.text-soft": { "value": "#43534a", "from": "design.pine-2", "provisional": true, "note": "Warmth alignment 2026-12-02 (Iris Q3): park pine-2 adopted whole (7.22:1 on paper-1) — darker tier to darker tier. Retires brown-grey seeds.ink-soft #4a4438." },
+  "sys.color.border": { "value": "#e0d5b8", "from": "seeds.line", "provisional": true, "note": "As-is. RETAINED by the 2026-12-02 warmth alignment (already identical to park line — no change)." },
+  "sys.color.border-strong": { "value": "#91825C", "from": "seeds.line-strong", "provisional": true, "note": "KEPT by the 2026-12-02 warmth alignment (Iris Q6; Ada §4): park line-2 #a08c5a computes 2.91:1 on paper-1, below the 3:1 boundary floor; #91825C passes at 3.35:1 — same hue (43°), one value step darker, already the AA-adjusted line-2." },
   "sys.color.accent-tint": { "value": "#e3ead8", "from": "seeds.leaf-50", "provisional": true, "note": "As-is." },
   "sys.color.petal": { "value": "#8e2a52", "from": "seeds.petal", "provisional": true, "note": "As-is." },
   "sys.color.petal-tint": { "value": "#f7e8ec", "from": "seeds.petal-50", "provisional": true, "note": "As-is." },

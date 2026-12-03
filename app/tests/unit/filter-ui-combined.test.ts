@@ -30,11 +30,11 @@ describe("filter-UI combined fix tokens", () => {
     expect(compValue("comp.chip.applied-background")).toBe(sysValue("sys.color.accent-ink-tint"));
     expect(compValue("comp.chip.applied-background")).toBe("#f7edd3");
     expect(compValue("comp.chip.applied-text")).toBe(sysValue("sys.color.text"));
-    expect(compValue("comp.chip.applied-text")).toBe("#2e2a23");
+    expect(compValue("comp.chip.applied-text")).toBe("#2e4438");
     expect(compValue("comp.chip.applied-border")).toBe(sysValue("sys.color.accent-ink"));
-    expect(compValue("comp.chip.applied-border")).toBe("#86691f");
+    expect(compValue("comp.chip.applied-border")).toBe("#7d621c");
     expect(compValue("comp.chip.applied-hover-background")).toBe(sysValue("sys.color.bg-deep"));
-    expect(compValue("comp.chip.applied-hover-background")).toBe("#f0e5cb");
+    expect(compValue("comp.chip.applied-hover-background")).toBe("#f1e8cf");
     for (const name of [
       "--comp-chip-applied-background",
       "--comp-chip-applied-text",
@@ -52,12 +52,15 @@ describe("filter-UI combined fix tokens", () => {
     expect(contrastRatio(sysValue("sys.color.accent-tint"), compValue("comp.chip.active-background"))).toBeGreaterThanOrEqual(4.5);
     // Selected + hover: white on the mid leaf.
     expect(contrastRatio(compValue("comp.chip.active-text"), sysValue("sys.color.accent"))).toBeGreaterThanOrEqual(4.5);
-    // Applied tag: ink on the gold tint (gold-on-gold fails and is banned).
+    // Applied tag: ink on the gold tint. The warmth alignment's AA-adjusted
+    // gold (#7d621c) passes on the tint (4.95) where park gold-ink failed
+    // (4.44) — the applied-text role stays ink by design (see the token test
+    // above), and the contrast-table accent-ink-on-tint row proves the pair.
     expect(contrastRatio(compValue("comp.chip.applied-text"), compValue("comp.chip.applied-background"))).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(sysValue("sys.color.accent-ink"), compValue("comp.chip.applied-background"))).toBeLessThan(4.5);
+    expect(contrastRatio(sysValue("sys.color.accent-ink"), compValue("comp.chip.applied-background"))).toBeGreaterThanOrEqual(4.5);
     // Remove disc glyph: surface on the gold ink.
     expect(contrastRatio(sysValue("sys.color.surface"), compValue("comp.chip.applied-border"))).toBeGreaterThanOrEqual(4.5);
-    // Clear All: link green on the ground.
+    // Clear All: link gold on the ground.
     expect(contrastRatio(sysValue("sys.color.link"), sysValue("sys.color.bg"))).toBeGreaterThanOrEqual(4.5);
     // At-end arrow glyph: muted on the button fill.
     expect(contrastRatio(sysValue("sys.color.text-muted"), sysValue("sys.color.surface"))).toBeGreaterThanOrEqual(4.5);
