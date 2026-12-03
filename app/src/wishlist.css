@@ -29,6 +29,7 @@
 
 .save-summary {
   margin-top: 0.5rem;
+  margin-bottom: 0;
   min-height: 1.25rem;
   font-family:
     "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
@@ -36,6 +37,7 @@
   font-size: 0.875rem;
   line-height: 1.25rem;
   color: var(--sys-color-text-soft);
+  overflow-wrap: anywhere;
 }
 
 /* ----- Picker rows (§2.3: Alerts-row anatomy, pressed dress) ----- */
@@ -47,6 +49,9 @@
   border-radius: 18px;
   border: 1px solid var(--sys-color-border);
   background: var(--sys-color-surface);
+  font-family:
+    "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
 }
 
 .picker-rows > li + li {
@@ -159,6 +164,9 @@
 /* Zero-lists teaching line + the picker's in-body status lines. */
 .picker-teaching {
   margin: 0;
+  font-family:
+    "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
   font-size: 1rem;
   line-height: 1.5;
   color: var(--sys-color-text-soft);
@@ -166,6 +174,9 @@
 
 .picker-status {
   margin: 0;
+  font-family:
+    "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
   font-size: 1rem;
   line-height: 1.5;
   color: var(--sys-color-text-soft);
@@ -191,6 +202,7 @@
 /* ----- Lists index (§3) ----- */
 .wishlist-index-intro {
   margin-top: 0.75rem;
+  margin-bottom: 0;
 }
 
 .wishlist-grid {
@@ -226,6 +238,7 @@
 }
 
 .wishlist-card-name {
+  display: block;
   margin: 0;
   font-family:
     "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, ui-serif, serif;
@@ -237,6 +250,7 @@
 }
 
 .wishlist-card-counts {
+  display: block;
   margin-top: 0.25rem;
   font-family:
     "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
@@ -276,6 +290,7 @@
    the create block in the state itself. */
 .wishlist-empty-copy {
   margin-top: 0.75rem;
+  margin-bottom: 0;
   font-size: 1.0625rem;
   line-height: 1.6;
   color: var(--sys-color-text);
@@ -363,6 +378,7 @@
    changes never shift the line's width. */
 .wishlist-summary {
   margin-top: 0.625rem;
+  margin-bottom: 0;
   font-family:
     "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
     sans-serif;
@@ -374,6 +390,7 @@
 
 .wishlist-ordering {
   margin-top: 0.5rem;
+  margin-bottom: 0;
   font-family:
     "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
     sans-serif;
@@ -384,6 +401,7 @@
 
 .wishlist-honesty {
   margin-top: 0.625rem;
+  margin-bottom: 0;
   max-width: 34ch;
   font-size: 0.9375rem;
   line-height: 1.45;
@@ -474,9 +492,20 @@
   text-decoration-color: var(--sys-color-text-soft);
 }
 
-.wishlist-group-crop,
+.wishlist-group-crop {
+  margin-top: 0.125rem;
+  margin-bottom: 0;
+  font-family:
+    "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--sys-color-text-muted);
+}
+
 .wishlist-group-latin {
   margin-top: 0.125rem;
+  margin-bottom: 0;
   font-size: 0.875rem;
   line-height: 1.25rem;
   color: var(--sys-color-text-muted);
@@ -489,6 +518,7 @@
 
 .wishlist-terminal-statement {
   margin-top: 0.25rem;
+  margin-bottom: 0;
   font-family:
     "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
     sans-serif;
@@ -515,10 +545,15 @@
    always: never sticky, fixed, or overlaid. */
 .wishlist-notice {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
   min-height: 2.75rem;
   margin-top: 2rem;
+}
+
+.wishlist-notice .btn {
+  flex-shrink: 0;
 }
 
 .wishlist-notice-text {
@@ -532,6 +567,7 @@
   font-weight: 500;
   line-height: 1.25rem;
   color: var(--sys-color-text);
+  overflow-wrap: anywhere;
 }
 
 /* Rename: the h1's place takes the field + Save/Cancel in one row; the
@@ -568,6 +604,10 @@
 /* Empty list body at the first group's step. */
 .wishlist-empty-list {
   margin-top: 2rem;
+}
+
+.wishlist-empty-list-copy {
+  margin: 0;
 }
 
 .wishlist-empty-list-doors {

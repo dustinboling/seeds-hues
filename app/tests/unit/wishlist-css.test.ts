@@ -36,6 +36,10 @@ describe("wishlist.css — save block (§1, WL-2/ADA-12)", () => {
     expect(rules).toMatch(/border-color:\s*var\(--sys-color-accent-strong\)/);
     expect(rules).toMatch(/color:\s*var\(--sys-color-accent-strong\)/);
   });
+
+  it("the C-2 line wraps unbroken names in place (G4 — the 60-char case grows, never scrolls)", () => {
+    expect(rulesFor(".save-summary")).toMatch(/overflow-wrap:\s*anywhere/);
+  });
 });
 
 describe("wishlist.css — picker (§2, WL-2/ADA-1)", () => {
@@ -56,6 +60,12 @@ describe("wishlist.css — picker (§2, WL-2/ADA-1)", () => {
 
   it("counts are tabular-nums in their own line box (Q-6, no layout shift)", () => {
     expect(rulesFor(".picker-row-count")).toMatch(/font-variant-numeric:\s*tabular-nums/);
+  });
+
+  it("picker rows, teaching, and status render in the UI face (Source Sans 3, §8)", () => {
+    for (const selector of [".picker-rows", ".picker-teaching", ".picker-status"]) {
+      expect(rulesFor(selector), selector).toMatch(/"Source Sans 3"/);
+    }
   });
 
   it("sticky head + sticky create footer with A6 scroll-padding on the sheet", () => {
@@ -108,6 +118,27 @@ describe("wishlist.css — list page (§5, B-3 rail, WL-5/WL-9)", () => {
     expect(notice).not.toMatch(/background:|border:|box-shadow:/);
   });
 
+  it("heading rhythm is exact: summary/ordering/honesty carry no bottom margin past their steps", () => {
+    for (const selector of [".wishlist-summary", ".wishlist-ordering", ".wishlist-honesty"]) {
+      expect(rulesFor(selector), selector).toMatch(/margin-bottom:\s*0/);
+    }
+  });
+
+  it("group header text keeps the 68px text block: crop/Latin/terminal carry no trailing margin", () => {
+    for (const selector of [".wishlist-group-crop", ".wishlist-group-latin", ".wishlist-terminal-statement"]) {
+      expect(rulesFor(selector), selector).toMatch(/margin-bottom:\s*0/);
+    }
+  });
+
+  it("the crop line renders in the UI face (Source Sans 3; Latin keeps its serif italic, §8)", () => {
+    expect(rulesFor(".wishlist-group-crop")).toMatch(/"Source Sans 3"/);
+  });
+
+  it("the notice wraps at the squeeze (Undo below the text) and wraps unbroken names (G4)", () => {
+    expect(rulesFor(".wishlist-notice")).toMatch(/flex-wrap:\s*wrap/);
+    expect(rulesFor(".wishlist-notice-text")).toMatch(/overflow-wrap:\s*anywhere/);
+  });
+
   it("no danger red anywhere on wishlist surfaces (Iris)", () => {
     expect(CSS).not.toContain("--sys-color-danger");
     expect(CSS).not.toMatch(/#8[fF]1[dD]12/);
@@ -121,6 +152,11 @@ describe("wishlist.css — index, account, skeletons, floor", () => {
     expect(CSS).toMatch(/min-width:\s*1024px[\s\S]*?\.wishlist-grid\s*\{[^}]*repeat\(3/);
     expect(rulesFor(".wishlist-empty-art")).toMatch(/height:\s*220px/);
     expect(rulesFor(".wishlist-status")).toMatch(/min-height:\s*2\.75rem/);
+  });
+
+  it("index cards stack name over counts (top-aligned composition, §3.2)", () => {
+    expect(rulesFor(".wishlist-card-name")).toMatch(/display:\s*block/);
+    expect(rulesFor(".wishlist-card-counts")).toMatch(/display:\s*block/);
   });
 
   it("skeletons are static bg-deep blocks (no animation anywhere in this sheet)", () => {

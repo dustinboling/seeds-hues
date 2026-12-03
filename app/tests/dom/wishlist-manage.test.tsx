@@ -106,6 +106,21 @@ describe("WL-8 create (lists index)", () => {
     expect((screen.getByLabelText("Name your list") as HTMLInputElement).value).toBe("FALL PLANTING");
   });
 
+  it("session-expiry on index create transitions in place to the signed-out frame (§8.4)", async () => {
+    mockFetch({
+      "/api/v1/account/me": { ...ME },
+      "GET /api/v1/account/lists": { status: 200, json: { data: [fixtureList("Fall planting", { id: 1 })] } },
+      "POST /api/v1/account/lists": { status: 401, json: { code: "signed_out", detail: "expired" } },
+    });
+    render(<ListsIndexPage siteKey={null} />);
+    await screen.findByRole("heading", { level: 1, name: "Your wishlists" });
+
+    fireEvent.change(screen.getByLabelText("Name your list"), { target: { value: "Summer" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create list" }));
+    expect(await screen.findByText("Sign in to see your wishlists.")).toBeDefined();
+    expect(screen.getByRole("heading", { name: "New here? Create an account" })).toBeDefined();
+  });
+
   it("empty submits and cap-coded failures map to their C-8/C-19 lines (never try-again for caps)", async () => {
     mockFetch({
       "/api/v1/account/me": { ...ME },
@@ -235,6 +250,24 @@ describe("WL-8 delete (confirmation + index landing)", () => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });
     expect(document.activeElement!.textContent).toContain("Delete this list");
+  });
+
+  it("a failed delete stays in the dialog with the failure associated to its control (B5)", async () => {
+    mockFetch({
+      "/api/v1/account/me": { ...ME },
+      [DETAIL_URL]: { status: 200, json: { data: mixedDetail("Fall planting", 7) } },
+      "POST /api/v1/account/lists/delete": { status: 500, json: { code: "error", detail: "boom" } },
+    });
+    render(<ListPage siteKey={null} listId="7" />);
+    await screen.findByRole("heading", { level: 1, name: "Fall planting" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Delete this list" }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
+    await within(dialog).findByText("That change didn’t save — the list is as it was. Try again.");
+    const commit = within(dialog).getByRole("button", { name: "Delete" });
+    expect(commit.getAttribute("aria-describedby")).toBe("wishlist-delete-error");
+    expect(screen.queryByRole("dialog")).not.toBeNull();
   });
 
   it("confirming deletes, stores the name, and lands on the index with the C-12 line + h1 focus", async () => {

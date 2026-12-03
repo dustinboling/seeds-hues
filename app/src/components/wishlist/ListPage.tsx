@@ -19,6 +19,7 @@ import {
   C11_REMOVE,
   C12_UNDO,
   C18_EMPTY_LIST,
+  C4_HEADING,
   C19_JOIN_FAILED,
   C19_LOAD_LIST,
   C19_PICKER_TOGGLE,
@@ -236,7 +237,7 @@ export function ListPage({
     return (
       <article className="form-page" aria-labelledby="wishlist-failed-title">
         <h1 id="wishlist-failed-title" className="page-title">
-          Your wishlists
+          {C4_HEADING}
         </h1>
         <p className="form-message-alert">{offline ? C21_OFFLINE : C19_LOAD_LIST}</p>
         <div>
@@ -459,13 +460,20 @@ export function ListPage({
         </>
       );
     }
+    const joinErrorId = `wishlist-join-error-${item.id}`;
     return (
       <>
-        <button type="button" className="btn btn-secondary" disabled={state === "joining"} onClick={() => void join(item)}>
+        <button
+          type="button"
+          className="btn btn-secondary"
+          disabled={state === "joining"}
+          aria-describedby={state === "failed" ? joinErrorId : undefined}
+          onClick={() => void join(item)}
+        >
           {C9_JOIN}
         </button>
         {state === "failed" ? (
-          <p className="form-message-alert" style={{ marginTop: "0.5rem" }}>
+          <p id={joinErrorId} className="form-message-alert" style={{ marginTop: "0.5rem" }}>
             {C19_JOIN_FAILED}
           </p>
         ) : null}
@@ -547,12 +555,24 @@ export function ListPage({
     );
   }
 
+  // A failed Undo states its line directly below the notice (§8.4 in
+  // place) — beside the Undo that caused it, never after the groups.
+  function renderUndoError(): ReactNode {
+    return undoError ? <FieldErrorLine key="undo-error" id="wishlist-undo-error" message={undoError} /> : null;
+  }
+
   const blocks: ReactNode[] = [];
   items.forEach((item, index) => {
-    if (notice && notice.index === index) blocks.push(renderNotice());
+    if (notice && notice.index === index) {
+      blocks.push(renderNotice());
+      blocks.push(renderUndoError());
+    }
     blocks.push(renderGroup(item));
   });
-  if (notice && notice.index >= items.length) blocks.push(renderNotice());
+  if (notice && notice.index >= items.length) {
+    blocks.push(renderNotice());
+    blocks.push(renderUndoError());
+  }
 
   return (
     <article className="form-page" aria-labelledby="wishlist-list-title" ref={rootRef}>
@@ -617,11 +637,10 @@ export function ListPage({
         </header>
 
         {blocks}
-        {undoError ? <FieldErrorLine id="wishlist-undo-error" message={undoError} /> : null}
 
         {items.length === 0 ? (
           <div className="wishlist-empty-list">
-            <p>{C18_EMPTY_LIST}</p>
+            <p className="wishlist-empty-list-copy">{C18_EMPTY_LIST}</p>
             <div className="form-row wishlist-empty-list-doors">
               {EMPTY_LIST_DOORS.map((door) => (
                 <a key={door.href} className="btn btn-secondary" href={door.href}>
@@ -650,7 +669,13 @@ export function ListPage({
             <button ref={cancelRef} type="button" className="btn btn-secondary" onClick={() => setConfirmingDelete(false)}>
               {DELETE_CANCEL}
             </button>
-            <button type="button" className="btn btn-primary" disabled={deleteBusy} onClick={() => void commitDelete()}>
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={deleteBusy}
+              aria-describedby={deleteError ? "wishlist-delete-error" : undefined}
+              onClick={() => void commitDelete()}
+            >
               {DELETE_COMMIT}
             </button>
           </div>
