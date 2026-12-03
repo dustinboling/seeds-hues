@@ -123,7 +123,7 @@ describe("lib/images imageSrcSet", () => {
 });
 
 describe("lib/images-data (generated)", () => {
-  it("matches the migration manifest's shape: 1076 entries, valid paths and keys", () => {
+  it("matches the migration manifest's shape: 1200 entries, valid paths and keys", () => {
     const entries = Object.entries(IMAGE_KEYS);
     // 759 at the 2026-11-18 migration; +1 for divider motif B (2026-11-19);
     // +10 for the crop-painting redraw Batch 1 + Snapdragon/Silene v2 (2026-11-19);
@@ -309,7 +309,12 @@ describe("lib/images-data (generated)", () => {
     // Yellow (Batch 38) — the varieties the scout added
     // 2026-11-23/24, painted under the standing scout pairing
     // (2026-11-24, Quinn PASS WITH NOTES both batches).
-    expect(entries).toHaveLength(1076);
+    // +124 for the dried seed-form plates (one per crop, Elena;
+    // identity-WEBP originals at artwork/seed-form/<crop-slug>.webp,
+    // R2-verified 124/124): the app's variety-card placeholder,
+    // replacing the crop bloom plate (2026-12-03, app-only; v2
+    // rendering unchanged).
+    expect(entries).toHaveLength(1200);
     expect(IMAGE_KEYS["/ornaments/motif-divider-b.webp"]).toBe("ornaments/motif-divider-b.webp");
     for (const [path, key] of entries) {
       expect(path).toMatch(/^\/(?:artwork|theme|ornaments)\/[a-z0-9/._-]+\.(?:webp|svg)$/);
