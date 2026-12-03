@@ -100,22 +100,29 @@ describe("overhaul: unpainted parity (one grid, three assets)", () => {
     }
   });
 
-  it("falls back to the decorative pod-motif device where the crop has no seed-form plate", () => {
-    // Cosmos: crop pod art exists, seed-form plate does not.
+  it("renders the seed-form figure for an unpainted variety of any catalogued crop (full registry)", () => {
+    // Cosmos was this suite's no-plate fixture in the pilot era; since the
+    // full-registry landing (PR #124) it has a plate like every crop, so
+    // its unpainted varieties render the seed-form figure, never the motif.
     const cosmos = view(candyStripe());
-    expect(cosmos).toContain('data-testid="variety-motif"');
-    expect(cosmos).toContain("motif-cosmos");
-    expect(cosmos).toContain("Crop plate — in seed");
-    expect(cosmos).toContain("Cosmos seed pods — a placeholder motif, not this variety.");
-    // A crop with no pod art either: the generic device, still decorative.
-    const exotic = view({ ...candyStripe(), plant: { ...candyStripe().plant, slug: "eucalyptus", commonName: "Eucalyptus", latinName: null } });
+    expect(cosmos).toContain('data-testid="variety-seed-form"');
+    expect(cosmos).toContain("artwork/seed-form/cosmos.webp");
+    expect(cosmos).toContain("Cosmos with dried seed pods — not this variety.");
+    expect(cosmos).not.toContain('data-testid="variety-motif"');
+  });
+
+  it("falls back to the decorative pod-motif device where the crop has no seed-form plate", () => {
+    // Every catalogued crop now has a seed-form plate, so the motif tier is
+    // reachable only for a slug absent from the table. An unlisted plant
+    // with no pod art either gets the generic device, still decorative.
+    const exotic = view({ ...candyStripe(), plant: { ...candyStripe().plant, slug: "not-a-crop", commonName: "Mystery Plant", latinName: null } });
+    expect(exotic).toContain('data-testid="variety-motif"');
     expect(exotic).toContain("motif-poppy");
-    expect(exotic).toContain("Eucalyptus seed pods — a placeholder motif, not this variety.");
-    for (const html of [cosmos, exotic]) {
-      const img = html.match(/<img[^>]*data-testid="variety-motif-img"[^>]*>/)?.[0] ?? "";
-      expect(img).toContain('alt=""');
-      expect(img).toContain('aria-hidden="true"');
-    }
+    expect(exotic).toContain("Crop plate — in seed");
+    expect(exotic).toContain("Mystery Plant seed pods — a placeholder motif, not this variety.");
+    const img = exotic.match(/<img[^>]*data-testid="variety-motif-img"[^>]*>/)?.[0] ?? "";
+    expect(img).toContain('alt=""');
+    expect(img).toContain('aria-hidden="true"');
   });
 
   it("keeps structure free of media-presence conditionals", () => {
