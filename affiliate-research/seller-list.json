@@ -1,0 +1,500 @@
+[
+ {
+  "slug": "3-porch-farm",
+  "name": "3 Porch Farm",
+  "homepage": "https://www.3porchfarm.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "adaptive-seeds",
+  "name": "Adaptive Seeds",
+  "homepage": "https://www.adaptiveseeds.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "alliance-of-native-seedkeepers",
+  "name": "Alliance of Native Seedkeepers",
+  "homepage": "https://www.allianceofnativeseedkeepers.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "american-meadows",
+  "name": "American Meadows",
+  "homepage": "https://www.americanmeadows.com",
+  "type": "retail"
+ },
+ {
+  "slug": "autumn-prairie-pumpkins",
+  "name": "Autumn Prairie Pumpkins",
+  "homepage": "https://shop.fromthelandofkansas.com/autumn-prairie-pumpkins",
+  "type": "specialty"
+ },
+ {
+  "slug": "baker-creek-heirloom-seed-co",
+  "name": "Baker Creek Heirloom Seed Co.",
+  "homepage": "https://www.rareseeds.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "blomma-flower-farm",
+  "name": "Blomma Flower Farm",
+  "homepage": "https://www.blommaflowerfarm.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "botanical-interests",
+  "name": "Botanical Interests",
+  "homepage": "https://www.botanicalinterests.com",
+  "type": "retail"
+ },
+ {
+  "slug": "bucktown-seed-co",
+  "name": "Bucktown Seed Co.",
+  "homepage": "https://bucktownseed.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "davids-garden-seeds",
+  "name": "David's Garden Seeds",
+  "homepage": "https://davidsgardenseeds.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "dawn-creek-farm",
+  "name": "Dawn Creek Farm",
+  "homepage": "https://dawncreekfarm.squarespace.com/donate",
+  "type": "specialty"
+ },
+ {
+  "slug": "deep-harvest-farm",
+  "name": "Deep Harvest Farm",
+  "homepage": "https://deepharvestfarm.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "eden-brothers",
+  "name": "Eden Brothers",
+  "homepage": "https://www.edenbrothers.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "epic-gardening",
+  "name": "Epic Gardening",
+  "homepage": "https://www.epicgardening.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "everwilde-farms",
+  "name": "Everwilde Farms",
+  "homepage": "https://www.everwilde.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "fedco-seeds",
+  "name": "Fedco Seeds",
+  "homepage": "https://fedcoseeds.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "fellabees-nativeseeds",
+  "name": "Fellabees & Nativeseeds",
+  "homepage": "https://www.fellabees.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "floret",
+  "name": "Floret",
+  "homepage": "https://www.floretflowers.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "flower-people",
+  "name": "Flower People",
+  "homepage": "https://flowerpeople.com/",
+  "type": "specialty"
+ },
+ {
+  "slug": "garden-pro-hub",
+  "name": "Garden Pro Hub",
+  "homepage": "https://www.gardenprohub.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "garden-tree-nursery",
+  "name": "Garden Tree Nursery",
+  "homepage": "https://gardentreenursery.com/",
+  "type": "specialty"
+ },
+ {
+  "slug": "geoseed",
+  "name": "GeoSeed",
+  "homepage": "https://www.geoseed.com",
+  "type": "wholesale"
+ },
+ {
+  "slug": "gertens-garden-center",
+  "name": "Gertens Garden Center",
+  "homepage": "https://www.gertens.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "great-basin-seed",
+  "name": "Great Basin Seed",
+  "homepage": "https://www.greatbasinseeds.com",
+  "type": "wholesale"
+ },
+ {
+  "slug": "grow-hoss",
+  "name": "Grow Hoss",
+  "homepage": "https://growhoss.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "grow-organic-peaceful-valley-farm-garden-supply",
+  "name": "Grow Organic (Peaceful Valley Farm & Garden Supply)",
+  "homepage": "https://www.GrowOrganic.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "halden-garden",
+  "name": "Halden Garden",
+  "homepage": "https://haldengarden.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "half-moons-farm",
+  "name": "Half Moon's Farm",
+  "homepage": "https://www.halfmoonsfarm.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "harris-seeds",
+  "name": "Harris Seeds",
+  "homepage": "https://www.harrisseeds.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "high-country-gardens",
+  "name": "High Country Gardens",
+  "homepage": "https://www.highcountrygardens.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "high-mowing-organic-seeds",
+  "name": "High Mowing Organic Seeds",
+  "homepage": "https://www.highmowingseeds.com",
+  "type": "retail"
+ },
+ {
+  "slug": "hirts-gardens",
+  "name": "Hirt's Gardens",
+  "homepage": "https://hirts.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "homestead-culture",
+  "name": "Homestead Culture",
+  "homepage": "https://homesteadculture.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "hudson-valley-seed-co",
+  "name": "Hudson Valley Seed Co.",
+  "homepage": "https://hudsonvalleyseed.com",
+  "type": "retail"
+ },
+ {
+  "slug": "j-l-hudson-seeds",
+  "name": "J.L. Hudson Seeds",
+  "homepage": "https://www.jlhudsonseeds.net/",
+  "type": "specialty"
+ },
+ {
+  "slug": "jerras-garden",
+  "name": "Jerra's Garden",
+  "homepage": "https://www.jerrasgarden.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "jig-bee-flower-farm",
+  "name": "Jig-Bee Flower Farm",
+  "homepage": "https://www.jig-bee.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "johnnys-selected-seeds",
+  "name": "Johnny's Selected Seeds",
+  "homepage": "https://www.johnnyseeds.com",
+  "type": "retail"
+ },
+ {
+  "slug": "marys-heirloom-seeds",
+  "name": "Mary's Heirloom Seeds",
+  "homepage": "https://www.marysheirloomseeds.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "millay-and-meadowlark-flower-farm",
+  "name": "Millay & Meadowlark Flower Farm",
+  "homepage": "https://www.millayandmeadowlark.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "osborne-seed",
+  "name": "Osborne Seed",
+  "homepage": "https://www.osborneseed.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "outsidepride",
+  "name": "Outsidepride",
+  "homepage": "https://www.outsidepride.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "park-seed",
+  "name": "Park Seed",
+  "homepage": "https://www.parkseed.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "peace-seedlings",
+  "name": "Peace Seedlings",
+  "homepage": "https://www.peaceseedlingsseeds.blogspot.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "plant-good-seed",
+  "name": "Plant Good Seed",
+  "homepage": "https://www.plantgoodseed.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "prairie-moon-nursery",
+  "name": "Prairie Moon Nursery",
+  "homepage": "https://www.prairiemoon.com",
+  "type": "retail"
+ },
+ {
+  "slug": "prairie-road-organic-seed",
+  "name": "Prairie Road Organic Seed",
+  "homepage": "https://www.prairieroadorganic.co/",
+  "type": "specialty"
+ },
+ {
+  "slug": "reimer-seeds",
+  "name": "Reimer Seeds",
+  "homepage": "https://www.reimerseeds.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "renees-garden",
+  "name": "Renee's Garden",
+  "homepage": "https://www.reneesgarden.com",
+  "type": "retail"
+ },
+ {
+  "slug": "rupp-seeds",
+  "name": "Rupp Seeds",
+  "homepage": "https://www.ruppseeds.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "san-diego-seed-company",
+  "name": "San Diego Seed Company",
+  "homepage": "https://sandiegoseedcompany.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "sandhill-preservation",
+  "name": "Sandhill Preservation",
+  "homepage": "https://www.sandhillpreservation.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "seed-savers-exchange",
+  "name": "Seed Savers Exchange",
+  "homepage": "https://www.seedsavers.org",
+  "type": "retail"
+ },
+ {
+  "slug": "seedman",
+  "name": "Seedman",
+  "homepage": "https://www.seedman.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "seedtime",
+  "name": "Seedtime",
+  "homepage": "https://seedtime.us",
+  "type": "specialty"
+ },
+ {
+  "slug": "seedway",
+  "name": "Seedway",
+  "homepage": "https://www.seedway.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "select-seeds",
+  "name": "Select Seeds",
+  "homepage": "https://www.selectseeds.com",
+  "type": "retail"
+ },
+ {
+  "slug": "songbird-seed-co",
+  "name": "Songbird Seed Co.",
+  "homepage": "https://www.songbirdseeds.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "south-ga-seed-co",
+  "name": "South GA Seed Co.",
+  "homepage": "https://stores.southgaseedco.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "southern-seeds",
+  "name": "Southern Seeds",
+  "homepage": "https://seedtherapy.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "sow-true-seed",
+  "name": "Sow True Seed",
+  "homepage": "https://sowtrueseed.com/",
+  "type": "specialty"
+ },
+ {
+  "slug": "strictly-medicinal-seeds",
+  "name": "Strictly Medicinal Seeds",
+  "homepage": "https://strictlymedicinalseeds.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "summertime-seed-co",
+  "name": "Summertime Seed Co.",
+  "homepage": "https://www.summertimeseed.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "sunflower-selections",
+  "name": "Sunflower Selections",
+  "homepage": "https://www.sunflowerselections.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "sunflower-steve-seed-co",
+  "name": "Sunflower Steve Seed Co.",
+  "homepage": "https://www.sunflowersteveseedco.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "survival-garden-seeds",
+  "name": "Survival Garden Seeds",
+  "homepage": "https://survivalgardenseeds.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "sweet-pea-gardens",
+  "name": "Sweet Pea Gardens",
+  "homepage": "https://sweetpeagardens.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "territorial-seed-company",
+  "name": "Territorial Seed Company",
+  "homepage": "https://territorialseed.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "the-gardeners-workshop",
+  "name": "The Gardener's Workshop",
+  "homepage": "https://thegardenersworkshop.com/collections/seeds",
+  "type": "specialty"
+ },
+ {
+  "slug": "three-brothers-blooms",
+  "name": "Three Brothers Blooms",
+  "homepage": "https://www.threebrothersblooms.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "thresh-seed-co",
+  "name": "Thresh Seed Co.",
+  "homepage": "https://www.threshseed.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "tomato-growers-supply-co",
+  "name": "Tomato Growers Supply Co.",
+  "homepage": "https://tomatogrowers.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "tomorrowseeds",
+  "name": "TomorrowSeeds",
+  "homepage": "https://tomorrowseeds.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "trailing-petunia",
+  "name": "Trailing Petunia",
+  "homepage": "https://www.trailingpetunia.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "trf-la",
+  "name": "TRF-LA",
+  "homepage": "https://trf-la.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "true-leaf-market",
+  "name": "True Leaf Market",
+  "homepage": "https://trueleafmarket.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "ujamaa-seeds",
+  "name": "UJAMAA Seeds",
+  "homepage": "https://ujamaaseeds.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "uprising-seeds",
+  "name": "Uprising Seeds",
+  "homepage": "https://www.uprisingorganics.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "urban-farmer",
+  "name": "Urban Farmer",
+  "homepage": "https://www.ufseeds.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "vermont-wildflower-farm",
+  "name": "Vermont Wildflower Farm",
+  "homepage": "https://www.vermontwildflowerfarm.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "walnut-creek-supply",
+  "name": "Walnut Creek Supply",
+  "homepage": "https://walnutcreeksupply.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "wild-garden-seed",
+  "name": "Wild Garden Seed",
+  "homepage": "https://www.wildgardenseed.com",
+  "type": "specialty"
+ },
+ {
+  "slug": "wild-west-seed",
+  "name": "Wild West Seed",
+  "homepage": "http://www.wildwestseed.com/",
+  "type": "wholesale"
+ }
+]
