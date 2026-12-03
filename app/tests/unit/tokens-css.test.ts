@@ -27,7 +27,9 @@ describe("tokens.css", () => {
 
   it("carries the warmed ground and keeps comp symbolic over sys", () => {
     const css = readFileSync(CSS_PATH, "utf8");
-    expect(css).toContain("--sys-color-bg: #f8f6ec;");
+    expect(css).toContain("--sys-color-bg: #f7f1de;");
+    expect(css).toContain("--sys-color-link: #7d621c;");
     expect(css).toContain("--comp-card-background: var(--sys-color-surface)");
+    expect(css).toContain("--comp-link-hover-text: var(--sys-color-text-strong)");
   });
 });

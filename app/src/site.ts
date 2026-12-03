@@ -1,7 +1,8 @@
 /**
  * Site constants for the new app tree. Names, description, and URLs port
  * verbatim from v2/lib/config.ts; THEME_COLOR/BACKGROUND_COLOR take the warmed
- * ground per Dustin's Q3 ruling (PWA theme-color follows the ground delta).
+ * ground per the 2026-12-02 warmth alignment (Iris Q1 — supersedes Dustin's Q3
+ * seeds-ground; PWA theme-color follows the ground).
  */
 export const SITE_URL = "https://seeds.hues.flowers";
 export const SITE_NAME = "seeds.hues.flowers";
@@ -23,8 +24,8 @@ export const CROP_BROWSE_LIMIT = 500;
 export const HOME_CROP_CAP = 12;
 export const BOT_USER_AGENT = "HuesSeedFinderBot/1.0 (+https://seeds.hues.flowers/about/bot)";
 export const BOT_NAME = "HuesSeedFinderBot";
-export const THEME_COLOR = "#f8f6ec";
-export const BACKGROUND_COLOR = "#f8f6ec";
+export const THEME_COLOR = "#f7f1de";
+export const BACKGROUND_COLOR = "#f7f1de";
 export const OWNER_SITE_URL = "https://hues.flowers";
 export const TRADEMARK_DISCLAIMER =
   "Variety and cultivar names are trademarks of their respective owners. seeds.hues.flowers is an independent directory, not affiliated with or endorsed by any listed seller.";
