@@ -1,14 +1,15 @@
 /**
  * Token-mapping guard: fails if any live seeds color token is unmapped, if any
- * mapped value differs from the source, if any of the seven ruled sys slots
- * drifts from the adopted @hues package values, or if a `replaced` entry
- * appears outside the ruled six. A silent token miss renders as an unstyled
- * surface; this test is what catches it.
+ * mapped value differs from the source, if any ruled sys slot drifts from its
+ * adopted @hues package value (brief §3 seven plus the 2026-12-02 warmth
+ * alignment repoints), or if a `replaced` entry appears outside the ruled ten.
+ * A silent token miss renders as an unstyled surface; this test is what
+ * catches it.
  *
  * Sources of truth: the `@theme` block of v2/app/globals.css, parsed live, so
  * a value change on the live side breaks this test until the mirror follows
- * it — and the brief §3 / @hues package theme.seeds.json resolution below,
- * which fails if any ruled slot is reverted to its old live value.
+ * it — and the brief §3 / warmth-alignment / @hues package theme.seeds.json
+ * resolution below, which fails if any ruled slot is reverted to an older value.
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -69,10 +70,13 @@ describe("token mapping", () => {
     }
   });
 
-  it("supersedes exactly the six ruled live values with the adopted package values", () => {
+  it("supersedes exactly the ten ruled live values with the adopted package values", () => {
+    // Brief §3 six (leaf, leaf-600, link, muted, paper, warn) plus the
+    // 2026-12-02 warmth-alignment four (paper-deep, surface, ink, ink-soft).
+    // Record: specialist-consults/warmth-alignment-2026-12-02/.
     const replaced = entries.filter((entry) => entry.status === "replaced");
     expect(replaced.map((entry) => entry.seeds).sort()).toEqual(
-      ["leaf", "leaf-600", "link", "muted", "paper", "warn"].sort(),
+      ["ink", "ink-soft", "leaf", "leaf-600", "link", "muted", "paper", "paper-deep", "surface", "warn"].sort(),
     );
     for (const entry of replaced) {
       // A replaced entry renders the package ref value, never the live value.
@@ -113,16 +117,23 @@ describe("token mapping", () => {
     }
   });
 
-  it("resolves the seven ruled sys slots to the briefed package values", () => {
+  it("resolves the ruled sys slots to the briefed package values", () => {
     // Brief §3 / @hues package theme.seeds.json (QUINN-GATE-spa-slice-1 F1
-    // cure). Reverting any slot to its old live value must fail this test.
+    // cure) as repointed by the 2026-12-02 warmth alignment (Iris/Elena/Ada;
+    // record: specialist-consults/warmth-alignment-2026-12-02/). Reverting any
+    // slot to an older value must fail this test.
     const ruled: Array<[string, string, string]> = [
-      ["sys.color.bg", "design.seeds-ground", "#f8f6ec"],
-      ["sys.color.link", "design.seeds-link", "#1B5E37"],
+      ["sys.color.bg", "design.paper-1", "#f7f1de"],
+      ["sys.color.surface", "design.paper-0", "#fffdf4"],
+      ["sys.color.bg-deep", "design.paper-2", "#f1e8cf"],
+      ["sys.color.text", "design.ink", "#2e4438"],
+      ["sys.color.text-strong", "design.deep", "#23362b"],
+      ["sys.color.text-soft", "design.pine-2", "#43534a"],
+      ["sys.color.text-muted", "design.sage-ink", "#4e5d47"],
+      ["sys.color.link", "design.gold-ink-seeds", "#7d621c"],
       ["sys.color.accent", "design.fern", "#2D6A4F"],
       ["sys.color.accent-strong", "design.seeds-deep", "#1B4332"],
-      ["sys.color.text-muted", "design.seeds-muted", "#595959"],
-      ["sys.color.accent-ink", "design.gold-ink", "#86691f"],
+      ["sys.color.accent-ink", "design.gold-ink-seeds", "#7d621c"],
       ["sys.color.border-field", "design.ink-soft", "#71806c"],
     ];
     for (const [slot, ref, value] of ruled) {
@@ -130,6 +141,16 @@ describe("token mapping", () => {
       expect(sysValue(slot), `slot drift for "${slot}"`).toBe(value);
       expect(themeFrom(slot), `broken from-chain for "${slot}"`).toBe(ref);
     }
+  });
+
+  it("guards the three unchanged warmth-alignment values (Iris Q5/Q6 stand)", () => {
+    // The warmth alignment deliberately keeps these slots on their values:
+    // accent + accent-strong are the retained seeds property greens (Q5),
+    // border-strong keeps #91825C because park line-2 fails the 3:1 floor (Q6).
+    expect(sysValue("sys.color.accent")).toBe("#2D6A4F");
+    expect(sysValue("sys.color.accent-strong")).toBe("#1B4332");
+    expect(sysValue("sys.color.border-strong")).toBe("#91825C");
+    expect(sysValue("sys.color.border")).toBe("#e0d5b8");
   });
 
   it("wires the field border to sys.color.border-field (not held unreferenced)", () => {
@@ -140,5 +161,15 @@ describe("token mapping", () => {
     // fail even if values ever coincided.
     const table = compJson as unknown as Record<string, { sys?: string }>;
     expect(table["comp.field.border"]?.sys).toBe("sys.color.border-field");
+  });
+
+  it("wires link hover to sys.color.text-strong (park deep, Iris Q4)", () => {
+    // Resolved value first: the old wiring rendered accent-strong (#1B4332).
+    expect(compValue("comp.link.hover-text")).toBe(sysValue("sys.color.text-strong"));
+    expect(compValue("comp.link.hover-text")).toBe("#23362b");
+    // Then the pointer itself: re-pointing the alias at any other slot must
+    // fail even if values ever coincided.
+    const table = compJson as unknown as Record<string, { sys?: string }>;
+    expect(table["comp.link.hover-text"]?.sys).toBe("sys.color.text-strong");
   });
 });
