@@ -988,6 +988,6 @@ describe("invalidation spot proof (runs last — mutates the stub)", () => {
     const varietyAfter = decodeHtml((await get("/variety/sweet-pea-kings-ransom")).text);
     expect(varietyAfter).toContain("Checked Nov 22");
     expect(varietyAfter).toContain("Nov 22, 2026");
-    expect(varietyAfter).toContain("2 shops · 0 in stock");
+    expect(varietyAfter).toContain("3 listings · 0 in stock");
   });
 });

@@ -7,7 +7,7 @@
  */
 import { MIX_GRADIENT, type ColorChip } from "../../lib/color-chip";
 
-export function Swatch({ chip, size = "md", label }: { chip: ColorChip; size?: "sm" | "md" | "lg"; label?: string }) {
+export function Swatch({ chip, size = "md", label }: { chip: ColorChip; size?: "xs" | "sm" | "md" | "lg"; label?: string }) {
   const frame = `swatch swatch-${size}`;
   if (chip.kind === "none") {
     return (

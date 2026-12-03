@@ -27,18 +27,18 @@ describe("SellerFilterSection hydration", () => {
     expect(all.getAttribute("aria-pressed")).toBe("true");
     expect(small.getAttribute("aria-pressed")).toBe("false");
     expect(document.querySelector("[aria-current]")).toBeNull();
-    expect(screen.getByText("3 listings.").textContent).toBe("3 listings.");
+    expect(screen.getByText("3 listings · 1 in stock").textContent).toBe("3 listings · 1 in stock");
 
     fireEvent.click(small);
     expect(window.location.search).toBe("?small_farm=true");
     expect(small.getAttribute("aria-pressed")).toBe("true");
-    expect(screen.getByText("2 of 3 listings · Small farms only.")).toBeDefined();
+    expect(screen.getByText("2 of 3 listings · Small farms only · 1 in stock")).toBeDefined();
     expect(screen.queryByText("Prairie Seed House")).toBeNull();
     expect(screen.getAllByText("Blue Ridge Seeds").length).toBeGreaterThan(0);
 
     fireEvent.click(all);
     expect(window.location.search).toBe("");
-    expect(screen.getByText("3 listings.")).toBeDefined();
+    expect(screen.getByText("3 listings · 1 in stock")).toBeDefined();
     expect(screen.getByText("Prairie Seed House")).toBeDefined();
   });
 
