@@ -515,7 +515,8 @@ a.crop-sort-pill:focus-visible {
 }
 
 /* Scroll cue 2 of 2: the 24px right-edge fade (bar surface to
-   transparent; taps pass through). Cue 1 is the natural cut-off. */
+   transparent; taps pass through). Cue 1 is the natural cut-off.
+   Disabled at ≥768px, where the fitted row leaves nothing beyond the bar. */
 .az-sticky::after {
   content: "";
   position: absolute;
@@ -541,10 +542,11 @@ a.crop-sort-pill:focus-visible {
   display: none;
 }
 
-/* Letter keys: 44px cells that grow, never shrink. The inset pill (hover
-   wash, current fill) is the background clipped to the content box — 4px
-   clearance top and bottom inside the unchanged 44px hit area, no extra
-   markup, no stacking tricks. */
+/* Letter keys: 44px cells that grow, and never shrink below 768px (a
+   media rule below permits shrink at ≥768px so the row fits its
+   container). The inset pill (hover wash, current fill) is the background
+   clipped to the content box — 4px clearance top and bottom inside the
+   unchanged 44px hit area, no extra markup, no stacking tricks. */
 .az-key {
   flex: 1 0 44px;
   height: 44px;
@@ -604,6 +606,28 @@ a.az-key[aria-current="location"]:focus-visible {
   font-weight: 400;
   color: var(--sys-color-text-muted);
   opacity: 1;
+}
+
+/* Fit at ≥768px: the content column never reaches the keys' 26 × 44px +
+   28px scroll floor, so at these widths the row fits its container
+   instead of scrolling — all 26 keys fully visible, Z flush at the bar's
+   right edge. Below 768px the base rules above stand (swipe scroll). */
+@media (min-width: 768px) {
+  /* Keys may shrink (grow and the 44px basis retained): wide columns
+     still fill the bar exactly as today. */
+  .az-key {
+    flex: 1 1 44px;
+  }
+
+  /* No scroll runway once the row fits: Z ends flush, like A at the left. */
+  .az-scroll {
+    padding-inline-end: 0;
+  }
+
+  /* No fade: nothing lies beyond the bar at these widths. */
+  .az-sticky::after {
+    display: none;
+  }
 }
 
 /* Letter groups: flex column with the 1rem heading→grid gap, so the
