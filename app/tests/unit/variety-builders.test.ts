@@ -235,10 +235,12 @@ describe("small-farm vocabulary", () => {
     }
   });
 
-  it("writes the count line with the required 'of N' after narrowing", () => {
-    expect(varietyListingCountLine(3, 3, false)).toBe("3 listings.");
-    expect(varietyListingCountLine(3, 2, true)).toBe("2 of 3 listings · Small farms only.");
-    expect(varietyListingCountLine(1, 1, false)).toBe("1 listing.");
+  it("writes the status line with the required 'of N' after narrowing", () => {
+    expect(varietyListingCountLine(3, 3, false, 1, 1)).toBe("3 listings · 1 in stock");
+    expect(varietyListingCountLine(3, 2, true, 1, 1)).toBe("2 of 3 listings · Small farms only · 1 in stock");
+    expect(varietyListingCountLine(1, 1, false, 1, 1)).toBe("1 listing · 1 in stock");
+    expect(varietyListingCountLine(2, 0, true, 1, 0)).toBe("0 of 2 listings · Small farms only · 0 in stock");
+    expect(varietyListingCountLine(3, 3, false, 0, 0)).toBe("3 listings · 0 in stock");
   });
 
   it("narrows without re-sorting; the control renders only for mixed pages", () => {
@@ -249,8 +251,10 @@ describe("small-farm vocabulary", () => {
     expect(all.showControl).toBe(true);
     expect(all.showLegend).toBe(true);
     expect(all.shown.map((l) => l.id)).toEqual([1, 2, 3]);
+    expect(all.countLine).toBe("3 listings · 1 in stock");
     const narrowed = sellerFilterView(listings, true);
     expect(narrowed.shown.map((l) => l.id)).toEqual([1, 3]);
+    expect(narrowed.countLine).toBe("2 of 3 listings · Small farms only · 1 in stock");
     const unbadged = sellerFilterView(candyStripe().listings, false);
     expect(unbadged.showControl).toBe(false);
     expect(unbadged.showLegend).toBe(false);

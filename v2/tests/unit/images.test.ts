@@ -123,7 +123,7 @@ describe("lib/images imageSrcSet", () => {
 });
 
 describe("lib/images-data (generated)", () => {
-  it("matches the migration manifest's shape: 1076 entries, valid paths and keys", () => {
+  it("matches the migration manifest's shape: 1081 entries, valid paths and keys", () => {
     const entries = Object.entries(IMAGE_KEYS);
     // 759 at the 2026-11-18 migration; +1 for divider motif B (2026-11-19);
     // +10 for the crop-painting redraw Batch 1 + Snapdragon/Silene v2 (2026-11-19);
@@ -309,7 +309,10 @@ describe("lib/images-data (generated)", () => {
     // Yellow (Batch 38) — the varieties the scout added
     // 2026-11-23/24, painted under the standing scout pairing
     // (2026-11-24, Quinn PASS WITH NOTES both batches).
-    expect(entries).toHaveLength(1076);
+    // +5 for the variety-page-overhaul seed-form pilot plates: breadseed-poppy,
+    // nigella, snapdragon, sunflower, zinnia identity entries
+    // (artwork/seed-form/<slug>.webp, 2026-12-02, R2-verified).
+    expect(entries).toHaveLength(1081);
     expect(IMAGE_KEYS["/ornaments/motif-divider-b.webp"]).toBe("ornaments/motif-divider-b.webp");
     for (const [path, key] of entries) {
       expect(path).toMatch(/^\/(?:artwork|theme|ornaments)\/[a-z0-9/._-]+\.(?:webp|svg)$/);

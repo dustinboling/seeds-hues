@@ -10,10 +10,11 @@ import { PacketList } from "./PacketList";
  * the seller page; the Small Farm badge inline after the name when the
  * seller's real `isSmallFarm` flag is true; location; the quiet status line
  * (coloured dot + sentence-case word + friendly checked date — never an ISO
- * string); packet sizes and notes; the footer ("Report a problem" left, the
+ * string); packet sizes and notes in their band (or the compact no-packets
+ * line when neither exists); the footer ("Report this listing" left, the
  * working "Visit shop →" pill right through /go/{id} — never disabled, even
- * sold out). Sold out: the card ground steps down (see variety.css). No
- * price is ever shown (R1).
+ * sold out). Sold out: the card ground steps down, the name quiets, the pill
+ * loses its fill (see variety.css). No price is ever shown (R1).
  */
 
 /**
@@ -43,32 +44,36 @@ export function ListingRow({ listing: l }: { listing: ApiPublicListing }) {
       aria-labelledby={`listing-${l.id}`}
       data-availability={l.availability}
     >
-      <div className="listing-name-row">
-        <h3 id={`listing-${l.id}`} className="listing-name">
-          <a href={`/seller/${l.seller.slug}`} className="listing-seller-link">
-            {l.seller.name}
-          </a>
-        </h3>
-        {showBadge ? <SmallFarmBadge /> : null}
-      </div>
-      <p className="listing-location">{l.seller.location ?? (region || "Location unknown")}</p>
-      <p className="listing-status">
-        <span aria-hidden="true" className={`status-dot ${tone.dot}`} />
-        <span className={`status-word ${tone.word}`}>{AVAILABILITY_LABEL[l.availability]}</span>
-        {checked ? ` · Checked ${checked}` : " · Not yet checked"}
-      </p>
-      {l.packetSizes.length > 0 || l.notes ? (
-        <div className="listing-details">
-          <PacketList packets={l.packetSizes} />
-          {l.notes ? <p className="listing-notes">{l.notes}</p> : null}
+      <div className="listing-main">
+        <div className="listing-name-row">
+          <h3 id={`listing-${l.id}`} className="listing-name">
+            <a href={`/seller/${l.seller.slug}`} className="listing-seller-link">
+              {l.seller.name}
+            </a>
+          </h3>
+          {showBadge ? <SmallFarmBadge /> : null}
         </div>
-      ) : null}
+        <p className="listing-location">{l.seller.location ?? (region || "Location unknown")}</p>
+        <p className="listing-status">
+          <span aria-hidden="true" className={`status-dot ${tone.dot}`} />
+          <span className={`status-word ${tone.word}`}>{AVAILABILITY_LABEL[l.availability]}</span>
+          {checked ? ` · Checked ${checked}` : " · Not yet checked"}
+        </p>
+        {l.packetSizes.length > 0 || l.notes ? (
+          <div className="listing-details">
+            <PacketList packets={l.packetSizes} />
+            {l.notes ? <p className="listing-notes">{l.notes}</p> : null}
+          </div>
+        ) : (
+          <p className="listing-nopackets">Packet sizes not listed — see the shop for details.</p>
+        )}
+      </div>
       <div aria-hidden="true" className="listing-stem-rule">
         <span />
       </div>
       <div className="listing-footer">
         <a href={reportHref} className="listing-report">
-          Report a problem
+          Report this listing
         </a>
         <a
           href={`/go/${l.id}`}

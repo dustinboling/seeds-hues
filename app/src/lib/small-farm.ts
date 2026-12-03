@@ -75,13 +75,21 @@ export function smallFarmOnlyFromSearch(search: string): boolean {
 }
 
 /**
- * Variety-page count line: "{N} listings." when off; "{B} of {N} listings ·
- * Small farms only." when on (the "of N" is required — a bare count after
- * narrowing would read as the variety's whole market).
+ * Variety-page status line (the buy region's single status line): "{N}
+ * listings · {M} in stock" when off; "{B} of {N} listings · Small farms
+ * only · {K} in stock" when on (the "of N" is required — a bare count
+ * after narrowing would read as the variety's whole market). Counts are
+ * listing counts in both clauses — one vocabulary, no shops/listings mix.
  */
-export function varietyListingCountLine(total: number, shown: number, smallFarmOnly: boolean): string {
-  if (!smallFarmOnly) return `${plural(total, "listing")}.`;
-  return `${shown} of ${plural(total, "listing")} · ${SMALL_FARM_CHIP_LABEL}.`;
+export function varietyListingCountLine(
+  total: number,
+  shown: number,
+  smallFarmOnly: boolean,
+  totalInStock: number,
+  shownInStock: number,
+): string {
+  if (!smallFarmOnly) return `${plural(total, "listing")} · ${totalInStock} in stock`;
+  return `${shown} of ${plural(total, "listing")} · ${SMALL_FARM_CHIP_LABEL} · ${shownInStock} in stock`;
 }
 
 /**
@@ -92,12 +100,14 @@ export function varietyListingCountLine(total: number, shown: number, smallFarmO
 export function sellerFilterView(listings: ApiPublicListing[], smallFarmOnly: boolean) {
   const total = listings.length;
   const badged = listings.filter((l) => l.seller.isSmallFarm);
+  const shown = smallFarmOnly ? badged : listings;
+  const inStock = (ls: ApiPublicListing[]): number => ls.filter((l) => l.availability === "in_stock").length;
   return {
     total,
     badged: badged.length,
     showControl: badged.length > 0 && badged.length < total,
     showLegend: badged.length > 0,
-    shown: smallFarmOnly ? badged : listings,
-    countLine: varietyListingCountLine(total, badged.length, smallFarmOnly),
+    shown,
+    countLine: varietyListingCountLine(total, badged.length, smallFarmOnly, inStock(listings), inStock(shown)),
   };
 }

@@ -422,7 +422,9 @@ function candyStripe(): ApiVarietyDetail {
 /**
  * Fixture (v): facts with unknowns — no height, no days-to-bloom, no Latin,
  * no season, no sowing methods, unknown pollination and color family, no
- * series. Every unknown renders the word "Unknown" (series renders "None").
+ * series. Unknown-value rows do not render (the overhaul re-ruled the
+ * slice-3 "Unknown" delta); only the sowing block's designed-absence line
+ * marks the gap.
  */
 function mysteryBloom(): ApiVarietyDetail {
   return {

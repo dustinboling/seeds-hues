@@ -30,8 +30,13 @@ export async function data(pageContext: PageContextServer) {
     query[key] = all.length > 1 ? all : all[0];
   }
   const floor = params.has(WAITLIST_PARAM) ? parseFloorState(query) : RESTING_FLOOR;
+  // The page renders its market statement from the listings below
+  // (answerSentence, same builder, same data) and never renders the
+  // directory summary — so the API's two prose strings stay out of the
+  // serialized page data instead of echoing in the page JSON.
+  const { answer: _answer, templateDescription: _templateDescription, ...detail } = resolved.detail;
   return {
-    detail: resolved.detail,
+    detail,
     siblings: resolved.siblings,
     smallFarmOnly: resolved.smallFarmOnly,
     floor,

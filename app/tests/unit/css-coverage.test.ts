@@ -40,10 +40,10 @@ const DYNAMIC_FAMILIES: Array<{
   note: string;
 }> = [
   {
-    classes: ["swatch", "swatch-sm", "swatch-md", "swatch-lg"],
+    classes: ["swatch", "swatch-xs", "swatch-sm", "swatch-md", "swatch-lg"],
     source: "src/components/variety/Swatch.tsx",
     marker: "swatch swatch-${size}",
-    note: "Swatch frame: `swatch swatch-${size}`, size sm | md | lg.",
+    note: "Swatch frame: `swatch swatch-${size}`, size xs | sm | md | lg.",
   },
   {
     classes: [
