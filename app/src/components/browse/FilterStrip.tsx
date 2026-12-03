@@ -3,9 +3,18 @@
  * (never wraps) — ported from v2/components/ui/FilterStrip.tsx (same
  * measure/scroll/fade/chevron behavior; plain CSS classes instead of
  * Tailwind). Edge fades show which side has more chips (all pointer
- * types); chevron buttons scroll by ~70% of the visible width and show
- * only on hover-capable fine pointers. Fades and buttons appear after
- * hydration measures the row; the SSR markup is just the list.
+ * types); chevron buttons scroll by ~70% of the visible width. Fades and
+ * buttons appear after hydration measures the row; the SSR markup is just
+ * the list.
+ *
+ * Arrow layout (combined filter-UI fix): on fine pointers an overflowing
+ * strip becomes a 3-column grid (left arrow, list, right arrow) via the
+ * `filter-strip--scrollable` modifier, so the buttons sit in reserved
+ * space and never overlay a chip. DOM order matches visual order (left
+ * button, list, right button) so tab order follows the eye. The at-end
+ * button uses aria-disabled — never the native disabled attribute, which
+ * would drop focus to <body> when it disabled under focus — stays
+ * focusable with its full silhouette, and its click is a no-op.
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeftIcon, ChevronRightIcon } from "../icons";
@@ -54,33 +63,37 @@ export function FilterStrip({ legend, children }: { legend: string; children: Re
   };
 
   return (
-    <div className="filter-strip">
+    <div className={state.overflow ? "filter-strip filter-strip--scrollable" : "filter-strip"}>
+      {state.overflow ? (
+        <button
+          type="button"
+          className="filter-strip-btn filter-strip-btn-left"
+          aria-label={`Scroll ${legend} left`}
+          aria-disabled={!state.canLeft}
+          onClick={() => {
+            if (state.canLeft) scroll(-1);
+          }}
+        >
+          <ChevronLeftIcon />
+        </button>
+      ) : null}
       <ul ref={ref} className="filter-strip-list">
         {children}
       </ul>
       {state.canLeft ? <div aria-hidden="true" className="filter-strip-fade filter-strip-fade-left" /> : null}
       {state.canRight ? <div aria-hidden="true" className="filter-strip-fade filter-strip-fade-right" /> : null}
       {state.overflow ? (
-        <>
-          <button
-            type="button"
-            className="filter-strip-btn filter-strip-btn-left"
-            aria-label={`Scroll ${legend} left`}
-            disabled={!state.canLeft}
-            onClick={() => scroll(-1)}
-          >
-            <ChevronLeftIcon />
-          </button>
-          <button
-            type="button"
-            className="filter-strip-btn filter-strip-btn-right"
-            aria-label={`Scroll ${legend} right`}
-            disabled={!state.canRight}
-            onClick={() => scroll(1)}
-          >
-            <ChevronRightIcon />
-          </button>
-        </>
+        <button
+          type="button"
+          className="filter-strip-btn filter-strip-btn-right"
+          aria-label={`Scroll ${legend} right`}
+          aria-disabled={!state.canRight}
+          onClick={() => {
+            if (state.canRight) scroll(1);
+          }}
+        >
+          <ChevronRightIcon />
+        </button>
       ) : null}
     </div>
   );

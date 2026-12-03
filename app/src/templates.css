@@ -988,11 +988,12 @@ button.chip-filter[aria-pressed="true"] {
   border-color: var(--comp-chip-active-border);
   background: var(--comp-chip-active-background);
   color: var(--comp-chip-active-text);
+  font-weight: 700;
 }
 
-/* Hover sits after the active rule so it wins ties, as in v2 (a hovered
-   active chip takes the hover dress); the color holds the ink against the
-   base link hover. */
+/* Hover sits after the active rule so it wins ties, as in v2; the color
+   holds the ink against the base link hover. The tint wash no longer
+   impersonates selection: selection is the dark fill now. */
 a.chip-filter:hover,
 button.chip-filter:hover {
   border-color: var(--sys-color-accent);
@@ -1000,8 +1001,33 @@ button.chip-filter:hover {
   color: var(--comp-chip-text);
 }
 
-/* Applied-filter remover: same chip plus the 6px gap the drawn close glyph
-   sits in after the label (v2's .chip-removable). */
+/* Selected + hover: the fill steps to the mid leaf and the text stays
+   light — a selected pill never lightens back to the tint under the
+   pointer. */
+a.chip-filter[aria-current="true"]:hover,
+button.chip-filter[aria-pressed="true"]:hover {
+  border-color: var(--sys-color-accent);
+  background: var(--sys-color-accent);
+  color: var(--comp-chip-active-text);
+}
+
+/* The count inside a selected pill: the global muted count color is
+   unreadable on the dark fill, so selected pills carry the tint count. */
+a.chip-filter[aria-current="true"] .chip-count,
+button.chip-filter[aria-pressed="true"] .chip-count,
+a.chip-filter[aria-current="true"] .browse-chip-count,
+button.chip-filter[aria-pressed="true"] .browse-chip-count {
+  color: var(--sys-color-accent-tint);
+}
+
+/* Hue dots stay defined on the dark fill via the surface ring. */
+a.chip-filter[aria-current="true"] .swatch-dot,
+button.chip-filter[aria-pressed="true"] .swatch-dot {
+  border-color: var(--sys-color-surface);
+}
+
+/* v2's .chip-removable gap (kept for reference; the applied row's
+   removers are .chip-applied tags now, not picker pills). */
 .chip-removable {
   gap: 6px;
 }
@@ -1148,7 +1174,7 @@ button.chip-filter:hover {
   align-items: center;
   gap: 0.5rem;
   overflow-x: auto;
-  scroll-padding-inline: 3rem;
+  scroll-padding-inline: 0.375rem;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
@@ -1176,7 +1202,8 @@ button.chip-filter:hover {
 }
 
 /* Chevron buttons: mouse/trackpad only (v2's .filter-strip-btn media rule);
-   touch users swipe, cued by the fades. */
+   touch users swipe, cued by the fades. Flat 44px circles on the surface
+   fill — no shadow. */
 .filter-strip-btn {
   display: none;
   position: absolute;
@@ -1189,22 +1216,31 @@ button.chip-filter:hover {
   justify-content: center;
   border-radius: 999px;
   border: 1px solid var(--sys-color-border-strong);
-  background: var(--sys-color-bg);
+  background: var(--sys-color-surface);
   color: var(--sys-color-text);
-  box-shadow:
-    0 1px 3px 0 rgb(0 0 0 / 0.1),
-    0 1px 2px -1px rgb(0 0 0 / 0.1);
+  cursor: pointer;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .filter-strip-btn {
-    display: flex;
-  }
+.filter-strip-btn:hover {
+  background: var(--sys-color-accent-tint);
+  border-color: var(--sys-color-accent);
+  color: var(--sys-color-accent-strong);
 }
 
-.filter-strip-btn:disabled {
+.filter-strip-btn:active {
+  background: var(--sys-color-accent-strong);
+  border-color: var(--sys-color-accent-strong);
+  color: var(--sys-color-surface);
+}
+
+/* At-end state: the button keeps its FULL silhouette — same fill, same
+   border, opacity 1 — and only the glyph dims. Keyed off aria-disabled:
+   the button stays a focusable, clickable no-op at the end (a native
+   disabled button would drop focus to <body> when it disabled under
+   focus). */
+.filter-strip-btn[aria-disabled="true"] {
   cursor: default;
-  opacity: 0.4;
+  color: var(--sys-color-text-muted);
 }
 
 .filter-strip-btn-left {
@@ -1213,6 +1249,49 @@ button.chip-filter:hover {
 
 .filter-strip-btn-right {
   right: 0;
+}
+
+/* Scrollable strips on fine pointers: a 3-column grid — left arrow, list,
+   right arrow — so the buttons sit in reserved space and never overlay a
+   chip. Fades inset to the list column. Coarse pointers keep today's
+   swipe + edge-fade layout (no grid, no arrows, no shift). */
+@media (hover: hover) and (pointer: fine) {
+  .filter-strip-btn {
+    display: flex;
+  }
+
+  .filter-strip--scrollable {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
+    column-gap: 0.5rem;
+    align-items: center;
+  }
+
+  .filter-strip--scrollable > .filter-strip-btn {
+    position: static;
+    transform: none;
+  }
+
+  .filter-strip--scrollable > .filter-strip-btn-left {
+    grid-column: 1;
+  }
+
+  .filter-strip--scrollable > .filter-strip-list {
+    grid-column: 2;
+    margin: 0;
+  }
+
+  .filter-strip--scrollable > .filter-strip-btn-right {
+    grid-column: 3;
+  }
+
+  .filter-strip--scrollable > .filter-strip-fade-left {
+    left: 3.25rem;
+  }
+
+  .filter-strip--scrollable > .filter-strip-fade-right {
+    right: 3.25rem;
+  }
 }
 
 /* ---------- Applied row (v2's InPlaceAppliedRow) ---------- */
@@ -1233,6 +1312,106 @@ button.chip-filter:hover {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+}
+
+/* Visible row identity: the eyebrow label at the row's start. */
+.applied-filters-label {
+  flex: none;
+}
+
+/* Applied-filter remover: a squared tag, never the picker pill. The whole
+   tag is the 44px hit target; the disc is the affordance, not the target. */
+.chip-applied {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.375rem 0.5rem 0.375rem 0.875rem;
+  border-radius: 8px;
+  border: 1px solid var(--comp-chip-applied-border);
+  background: var(--comp-chip-applied-background);
+  color: var(--comp-chip-applied-text);
+  font-family:
+    "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+a.chip-applied:hover,
+button.chip-applied:hover {
+  background: var(--comp-chip-applied-hover-background);
+  color: var(--comp-chip-applied-text);
+}
+
+/* The remove-well: a 24px filled disc at the tag's trailing edge. */
+.chip-applied-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--comp-chip-applied-border);
+  color: var(--sys-color-surface);
+}
+
+/* Remove-intent preview, hover only, never at rest. */
+a.chip-applied:hover .chip-applied-x,
+button.chip-applied:hover .chip-applied-x {
+  background: var(--sys-color-petal);
+}
+
+/* Clear All: an underlined text action — not a pill, not a tag — standing
+   apart from the tag cluster. Never danger red: this is reversible
+   housekeeping, and petal is reserved for the disc's hover preview. */
+.clear-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 44px;
+  padding: 0.375rem 0.25rem;
+  margin-inline-start: 0.5rem;
+  background: transparent;
+  border: 0;
+  color: var(--sys-color-link);
+  font-family:
+    "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+a.clear-all:hover,
+button.clear-all:hover {
+  color: var(--sys-color-accent-strong);
+  text-decoration-thickness: 2px;
+}
+
+/* Forced-colors dress for the filter UI: the selected pill takes the
+   system selection, the applied tag keeps its boundary, and the at-end
+   arrow glyph takes the system disabled gray. */
+@media (forced-colors: active) {
+  a.chip-filter[aria-current="true"],
+  button.chip-filter[aria-pressed="true"] {
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+
+  .chip-applied {
+    border-color: Highlight;
+  }
+
+  .filter-strip-btn[aria-disabled="true"] {
+    color: GrayText;
+  }
 }
 
 .browse-failure {

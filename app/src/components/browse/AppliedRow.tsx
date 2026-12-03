@@ -50,28 +50,33 @@ export function AppliedRow<S>({
     hydrated ? (
       <button
         type="button"
-        className="chip-filter chip-removable"
+        className="chip-applied"
         aria-label={r.removeLabel}
         data-filter-remove={r.key}
         onClick={() => select(r.clear, hasActive(r.clear(shown)) ? "clear-all" : "first-all")}
       >
         {r.label}
-        <ChipRemoveIcon />
+        <span className="chip-applied-x">
+          <ChipRemoveIcon />
+        </span>
       </button>
     ) : (
       <a
         href={hrefFor(r.clear(shown))}
-        className="chip-filter chip-removable"
+        className="chip-applied"
         aria-label={r.removeLabel}
         data-filter-remove={r.key}
         data-vike="false"
       >
         {r.label}
-        <ChipRemoveIcon />
+        <span className="chip-applied-x">
+          <ChipRemoveIcon />
+        </span>
       </a>
     );
   return (
     <div role="group" aria-label="Applied filters" className="applied-filters" data-testid="applied-filters">
+      <span className="eyebrow applied-filters-label">Applied filters</span>
       {removers.length > 0 ? (
         <ul className="applied-filters-list">
           {removers.map((r) => (
@@ -81,11 +86,13 @@ export function AppliedRow<S>({
       ) : null}
       {removers.length > 0 && showClearAll ? (
         hydrated ? (
-          <button ref={clearAllRef} type="button" className="chip-filter" onClick={() => select((s) => clearAll(s), "first-all")}>
+          <button ref={clearAllRef} type="button" className="clear-all" onClick={() => select((s) => clearAll(s), "first-all")}>
+            <ChipRemoveIcon />
             {clearAllLabel}
           </button>
         ) : (
-          <a href={hrefFor(clearAll(shown))} className="chip-filter" data-vike="false">
+          <a href={hrefFor(clearAll(shown))} className="clear-all" data-vike="false">
+            <ChipRemoveIcon />
             {clearAllLabel}
           </a>
         )

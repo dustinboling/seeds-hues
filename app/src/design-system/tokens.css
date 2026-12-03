@@ -50,8 +50,12 @@
   --comp-chip-background: var(--sys-color-surface) /* #fffdf6 */;
   --comp-chip-text: var(--sys-color-text) /* #2e2a23 */;
   --comp-chip-active-border: var(--sys-color-accent-strong) /* #1B4332 */;
-  --comp-chip-active-background: var(--sys-color-accent-tint) /* #e3ead8 */;
-  --comp-chip-active-text: var(--sys-color-accent-strong) /* #1B4332 */;
+  --comp-chip-active-background: var(--sys-color-accent-strong) /* #1B4332 */;
+  --comp-chip-active-text: #ffffff;
+  --comp-chip-applied-background: var(--sys-color-accent-ink-tint) /* #f7edd3 */;
+  --comp-chip-applied-text: var(--sys-color-text) /* #2e2a23 */;
+  --comp-chip-applied-border: var(--sys-color-accent-ink) /* #86691f */;
+  --comp-chip-applied-hover-background: var(--sys-color-bg-deep) /* #f0e5cb */;
   --comp-badge-in-stock-background: var(--sys-color-accent-tint) /* #e3ead8 */;
   --comp-badge-in-stock-text: var(--sys-color-accent-strong) /* #1B4332 */;
   --comp-badge-sold-out-background: var(--sys-color-petal-tint) /* #f7e8ec */;
