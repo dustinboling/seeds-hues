@@ -13,6 +13,9 @@ import { FieldErrorLine, FieldSummary, focusFailureTarget, syncFilledClass } fro
 import { CodeEntry } from "./CodeEntry";
 import { FinishProfileFields, profileBody } from "./FinishProfileFields";
 import { SMS_CONSENT } from "./SignupFields";
+import { WishlistSection } from "../wishlist/WishlistSection";
+import { c13Deletion } from "../wishlist/copy";
+import type { WishlistList } from "../wishlist/types";
 
 /**
  * The signed-in account surface, ported from
@@ -61,7 +64,22 @@ function StatusLine({ s }: { s: AlertItem["status"] }) {
 
 const EMPTY_FAILURE: MappedFormFailure = { fields: [], form: null };
 
-export function AccountPanel({ user, alerts, onChanged, onDeleted }: { user: AccountPublicUser; alerts: AlertItem[]; onChanged: () => void; onDeleted: () => void }) {
+export function AccountPanel({
+  user,
+  alerts,
+  lists,
+  onReloadLists,
+  onChanged,
+  onDeleted,
+}: {
+  user: AccountPublicUser;
+  alerts: AlertItem[];
+  /** The visitor's lists (undefined = the lists read failed; the section offers Retry). */
+  lists: WishlistList[] | undefined;
+  onReloadLists: () => void;
+  onChanged: () => void;
+  onDeleted: () => void;
+}) {
   const refresh = onChanged;
   const [msg, setMsg] = useState<{ kind: "status" | "alert"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -266,6 +284,8 @@ export function AccountPanel({ user, alerts, onChanged, onDeleted }: { user: Acc
         )}
       </section>
 
+      <WishlistSection lists={lists} onReload={onReloadLists} />
+
       <section aria-labelledby="email-title" className="card form-stack-tight field-pad">
         <h2 id="email-title" className="form-heading">
           Email alerts
@@ -449,7 +469,7 @@ export function AccountPanel({ user, alerts, onChanged, onDeleted }: { user: Acc
         {confirmDelete ? (
           <form onSubmit={deleteAccount} aria-busy={busy || undefined} className="card form-stack-tight field-pad" aria-label="Confirm account deletion">
             {deleteFailure.form ? <FieldSummary heading={deleteFailure.form} entries={[]} summaryRef={deleteSummaryRef} /> : null}
-            <p>This permanently deletes your account, your waiting lists and any queued alerts. It can’t be undone.</p>
+            <p>{c13Deletion()}</p>
             <label htmlFor="delete-confirm" className="form-label">
               Type DELETE to confirm
             </label>

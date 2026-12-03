@@ -215,6 +215,48 @@ export function FieldSuccessIcon({ className = "" }: { className?: string }) {
   );
 }
 
+/** Bookmark ribbon — the wishlist Save control's glyph, identical in both states (UI-DESIGN §1.2). The button label + summary line carry the meaning. */
+export function BookmarkIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      width={20}
+      height={20}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M7 3.5h10V21l-5-3.8L7 21Z" />
+    </svg>
+  );
+}
+
+/** Bare check — the wishlist picker row's in-list mark (UI-DESIGN §2.3; the circle belongs to field success). The state word + pressed state carry the meaning. */
+export function CheckIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      width={20}
+      height={20}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="m5 12.5 4.5 4.5L19 7.5" />
+    </svg>
+  );
+}
+
 /** Remover cross — the applied row's remover chips. The chip's aria-label carries the meaning. */
 export function ChipRemoveIcon({ className = "" }: { className?: string }) {
   return (

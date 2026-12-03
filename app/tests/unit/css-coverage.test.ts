@@ -27,9 +27,9 @@ const APP_ROOT = fileURLToPath(new URL("../..", import.meta.url));
  * one line; the test fails on stale entries (unused, or styled after all).
  */
 const ALLOWLIST: Record<string, string> = {
-  // No intentional state/hook classes on this tree: every class token the
-  // port introduced is a styled semantic class. Entries land here only with
-  // a one-line justification each (see the record type above).
+  // The wishlist Save control's hook: test/JS handle only — the dress is
+  // .btn.btn-secondary (+ .save-control-saved), which carry every property.
+  "save-control": "unstyled hook class on the Save button/link.",
 };
 
 /** Opaque class dynamics: exact expansions each source can yield. */
