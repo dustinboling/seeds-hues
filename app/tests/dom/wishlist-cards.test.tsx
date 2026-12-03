@@ -6,7 +6,7 @@
  * guards the same property against future drift).
  */
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { URL as NodeURL, fileURLToPath } from "node:url";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { VarietyCard, VarietyGrid } from "../../src/components/variety/VarietyCard";
@@ -14,7 +14,8 @@ import { SearchBrowse } from "../../src/components/search/SearchBrowse";
 import type { SearchBrowseData } from "../../src/data/load";
 import { fixtureListing, fixtureVariety } from "../unit/wishlist-fixtures";
 
-const APP_ROOT = fileURLToPath(new URL("../..", import.meta.url));
+// NodeURL: the jsdom global URL builds objects fileURLToPath rejects.
+const APP_ROOT = fileURLToPath(new NodeURL("../..", import.meta.url));
 
 const SAVE_MARKERS = ["save-control", "Save to a list", "wishlist", "Wishlist", "ListPicker", "BookmarkIcon"];
 
