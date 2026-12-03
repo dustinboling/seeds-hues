@@ -122,7 +122,7 @@
 }
 
 .link-button:hover {
-  color: var(--sys-color-accent-strong);
+  color: var(--sys-color-text-strong);
 }
 
 /* Buttons. */
@@ -281,6 +281,14 @@
 
 .prose-plain p + p {
   margin-top: 0.75rem;
+}
+
+/* Links embedded in body prose always carry an underline: the gold link sits
+   only 2.03:1 from the body ink, below the 3:1 G183 separation, so hue alone
+   must not identify a prose link (Ada §2, WCAG 1.4.1). Nav, chip, button and
+   card links are identified by position/shape and keep their own dress. */
+.prose-plain a {
+  text-decoration: underline;
 }
 
 .prose-plain h2 {
