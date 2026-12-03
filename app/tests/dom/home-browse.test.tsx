@@ -91,6 +91,25 @@ describe("walkthrough learning path", () => {
     expect(step2.textContent).toContain("planting class");
   });
 
+  it("pluralizes the feature-card counts at one (Card A sellers, Card B no-seller varieties)", async () => {
+    mockHomeData = await resolveHomeBrowse(
+      createHomeFakeApi({
+        counts: { varieties: 2, plants: 3, sellers: 1, listings: 5 },
+        coverage: [
+          { crop: { slug: "aster", name: "Aster" }, varieties: 2, varieties_with_sellers: 1, last_updated: "2026-11-22" },
+        ],
+      }) as never,
+      createDataCache(),
+      { search: "" },
+    );
+    const ui = render(<Page />);
+    const cards = [...ui.container.querySelectorAll("ul.home-feature-grid > li")];
+    expect(cards[0]!.textContent).toContain("Each of the 1 seller in the directory");
+    expect(cards[0]!.textContent).not.toContain("1 sellers");
+    expect(cards[1]!.textContent).toContain("1 variety in the catalog");
+    expect(cards[1]!.textContent).not.toContain("1 varieties");
+  });
+
   it("renders the two feature cards unnumbered with their links", async () => {
     const ui = await renderHome();
     expect(ui.container.querySelector(".home-feature-intro")!.textContent).toBe("Two more things, here when you need them:");

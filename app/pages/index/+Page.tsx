@@ -130,7 +130,7 @@ export default function Page() {
           <li className="card">
             <h3>Every seller has a shop page</h3>
             <p>
-              Each of the {counts.sellers} sellers in the directory has a shop page of their own, gathering everything
+              Each of the {plural(counts.sellers, "seller")} in the directory has a shop page of their own, gathering everything
               they list in one place, with where they are and their notes on ordering.
             </p>
             <a className="home-section-link tap" href="/seller">
@@ -140,7 +140,7 @@ export default function Page() {
           <li className="card">
             <h3>Waiting for a variety?</h3>
             <p>
-              {noSellerCount} varieties in the catalog have no seller yet, and each of those pages carries a waiting
+              {plural(noSellerCount, "variety", "varieties")} in the catalog have no seller yet, and each of those pages carries a waiting
               list. Join with your email address, and you can add text alerts too. Your alerts start once your contact
               is confirmed, and the first seller to list the variety is the news you'll hear.
             </p>
