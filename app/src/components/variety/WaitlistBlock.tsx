@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { CODE_TTL_MINUTES } from "../../lib/accounts";
 import { Turnstile } from "../ui/Turnstile";
 import { Sheet } from "../ui/Sheet";
@@ -22,6 +22,9 @@ import {
   type FloorJoinError,
   type FloorState,
 } from "../../lib/waitlist-floor";
+
+/** Layout effect on the client, passive on the server (React warns for a bare useLayoutEffect during SSR). */
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 type Channel = "email" | "sms";
 
@@ -203,7 +206,13 @@ export function WaitlistBlock({ varietySlug, varietyName, floor = RESTING_FLOOR 
   }, [varietySlug, version]);
 
   // Focus rescue after an in-session transition: the control that held focus has unmounted.
-  useEffect(() => {
+  // A layout effect, so the landing is synchronous with the commit — a passive effect
+  // flushes on the Scheduler, which can lose a race with MutationObserver-driven
+  // findBy* queries (and their follow-up focus assertions) under load, stranding
+  // focus on <body>. This still runs after the Sheet primitive's unmount restore
+  // (an earlier commit, or a guarded no-op when batched into this one), so the
+  // deliberate heading landing wins either way.
+  useIsomorphicLayoutEffect(() => {
     if (!status) return;
     const pending = pendingFocusRef.current;
     if (!pending) return;
