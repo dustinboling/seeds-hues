@@ -5,8 +5,8 @@
  * to the API origin. /go answers are rewritten on relay: the Bea m-3
  * utm_source rename and the brief's 410→404 mapping.
  */
-import { describe, expect, it } from "vitest";
-import { backendTarget, forwardHeaders, isGoId, mapGoStatus, rewriteGoLocation } from "../../src/server/api-relay";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { backendTarget, forwardHeaders, isGoId, mapGoStatus, relayHttp, rewriteGoLocation } from "../../src/server/api-relay";
 
 describe("backendTarget", () => {
   it("joins the API origin to the backend-owned path + query", () => {
@@ -41,6 +41,41 @@ describe("forwardHeaders", () => {
     expect(out).not.toHaveProperty("host");
     expect(out).not.toHaveProperty("connection");
     expect(out).not.toHaveProperty("content-length");
+  });
+
+  it("forwards authorization verbatim (v2's Bearer key credential)", () => {
+    const out = forwardHeaders(new Headers({ authorization: "Bearer test-key-123", "content-type": "application/json" }));
+    expect(out.authorization).toBe("Bearer test-key-123");
+  });
+});
+
+describe("relayHttp", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("carries the Authorization header to the backend on /api/v1/* paths", async () => {
+    let seenUrl = "";
+    let seenHeaders: Record<string, string> = {};
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init?: RequestInit) => {
+        seenUrl = url;
+        seenHeaders = { ...((init?.headers ?? {}) as Record<string, string>) };
+        return new Response('{"data":true}', { status: 200, headers: { "content-type": "application/json" } });
+      }),
+    );
+    const out = await relayHttp("https://backend.example.net/api/v1", {
+      method: "GET",
+      path: "/api/v1/admin/review",
+      query: "?limit=1",
+      headers: new Headers({ authorization: "Bearer test-key-123", "content-type": "application/json" }),
+      body: null,
+      socketIp: null,
+    });
+    expect(out.status).toBe(200);
+    expect(seenUrl).toBe("https://backend.example.net/api/v1/admin/review?limit=1");
+    expect(seenHeaders.authorization).toBe("Bearer test-key-123");
   });
 });
 
