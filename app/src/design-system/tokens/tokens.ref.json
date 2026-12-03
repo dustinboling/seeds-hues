@@ -1,33 +1,65 @@
 {
-  "$comment": "Slice-1 mirror of the @hues ref layer (see SWAP.md). Two namespaces: `design` holds the design-system ref values quoted in the slice brief §3; `seeds` holds seeds' live values from v2/app/globals.css @theme, ported as-is. Namespaces exist so the ink-soft collision (design #71806c vs seeds #4a4438) cannot silently merge.",
+  "$comment": "Slice-1 mirror of the @hues ref layer (see SWAP.md), as repointed by the 2026-12-02 warmth alignment (record: specialist-consults/warmth-alignment-2026-12-02/). Two namespaces: `design` holds the design-system ref values quoted in the slice brief §3 plus the park refs the warmth alignment adopts; `seeds` holds seeds' live values from v2/app/globals.css @theme, ported as-is. Namespaces exist so the ink-soft collision (design #71806c vs seeds #4a4438) cannot silently merge.",
   "design": {
     "seeds-ground": {
       "value": "#f8f6ec",
-      "note": "Brief §3: the seeds directory ground. Taken as sys.color.bg per Dustin's Q3 ruling (the conversion's only color delta)."
+      "note": "Brief §3: the seeds directory ground per Dustin's Q3 ruling. SUPERSEDED by the 2026-12-02 warmth alignment (Iris Q1; Dustin's later direction to match the main site): sys.color.bg now takes design.paper-1. Kept as the audit record."
     },
     "seeds-link": {
       "value": "#1B5E37",
-      "note": "Brief §3: package value for sys.color.link, adopted in theme.seeds.json (live seeds.link #1f5c3d superseded)."
+      "note": "Brief §3: package value for sys.color.link (live seeds.link #1f5c3d superseded). SUPERSEDED by the 2026-12-02 warmth alignment (Iris Q4): the green link retires and sys.color.link takes design.gold-ink-seeds. Kept as the audit record."
     },
     "fern": {
       "value": "#2D6A4F",
-      "note": "Brief §3: package value for sys.color.accent, adopted in theme.seeds.json (live seeds.leaf-600 #2e6b4f superseded)."
+      "note": "Brief §3: package value for sys.color.accent, adopted in theme.seeds.json (live seeds.leaf-600 #2e6b4f superseded). RETAINED by the 2026-12-02 warmth alignment (Iris Q5: the seeds property green)."
     },
     "seeds-deep": {
       "value": "#1B4332",
-      "note": "Brief §3: package value for sys.color.accent-strong, adopted in theme.seeds.json (live seeds.leaf #1e4634 superseded)."
+      "note": "Brief §3: package value for sys.color.accent-strong, adopted in theme.seeds.json (live seeds.leaf #1e4634 superseded). RETAINED by the 2026-12-02 warmth alignment (Iris Q5)."
     },
     "seeds-muted": {
       "value": "#595959",
-      "note": "Brief §3: package value for sys.color.text-muted, adopted in theme.seeds.json (live seeds.muted #6a5f4c superseded)."
+      "note": "Brief §3: package value for sys.color.text-muted (live seeds.muted #6a5f4c superseded). SUPERSEDED by the 2026-12-02 warmth alignment (Iris Q3): the neutral grey is deleted and sys.color.text-muted takes design.sage-ink. Kept as the audit record."
     },
     "gold-ink": {
       "value": "#86691f",
-      "note": "Brief §3: package value for sys.color.accent-ink, adopted in theme.seeds.json (live seeds.warn #8a5e08 superseded)."
+      "note": "Brief §3: package value for sys.color.accent-ink (live seeds.warn #8a5e08 superseded). SUPERSEDED for seeds text roles by the 2026-12-02 warmth alignment (Iris Q4; Ada §2): park gold-ink fails AA on recessed grounds (4.24:1 on paper-2), so sys.color.link and sys.color.accent-ink take design.gold-ink-seeds. The park value stays correct for non-text gold. Kept as the audit record."
     },
     "ink-soft": {
       "value": "#71806c",
-      "note": "Brief §3: design-system default for sys.color.border-field. NOT seeds' live ink-soft (#4a4438, refs.seeds.ink-soft) — same stem, different value."
+      "note": "Brief §3: design-system default for sys.color.border-field. NOT seeds' live ink-soft (#4a4438, refs.seeds.ink-soft) — same stem, different value. RETAINED by the 2026-12-02 warmth alignment (already shared park value)."
+    },
+    "paper-1": {
+      "value": "#f7f1de",
+      "note": "Warmth alignment 2026-12-02 (Iris Q1): @hues park value, adopted whole as sys.color.bg (supersedes design.seeds-ground per Dustin's 2026-12-02 direction). PWA theme-color follows it."
+    },
+    "paper-0": {
+      "value": "#fffdf4",
+      "note": "Warmth alignment 2026-12-02 (Iris Q6): @hues park value, adopted whole as sys.color.surface (ΔE 1.0 from seeds.surface — unification is free)."
+    },
+    "paper-2": {
+      "value": "#f1e8cf",
+      "note": "Warmth alignment 2026-12-02 (Iris Q6): @hues park value, adopted whole as sys.color.bg-deep (ΔE 1.3 from seeds.paper-deep — unification is free)."
+    },
+    "ink": {
+      "value": "#2e4438",
+      "note": "Warmth alignment 2026-12-02 (Iris Q2): @hues park value, adopted whole as sys.color.text (9.30:1 on paper-1; exactly the Hues logo master SVG fill, so body text, wordmark and mark are one color as on the park)."
+    },
+    "deep": {
+      "value": "#23362b",
+      "note": "Warmth alignment 2026-12-02 (Iris Q2/Q4): @hues park value, adopted whole as sys.color.text-strong (strong/emphasis text and the park link-hover, 11.38:1 on paper-1)."
+    },
+    "pine-2": {
+      "value": "#43534a",
+      "note": "Warmth alignment 2026-12-02 (Iris Q3): @hues park value (the park text-muted value), adopted whole as sys.color.text-soft — darker tier to darker tier (7.22:1 on paper-1)."
+    },
+    "sage-ink": {
+      "value": "#4e5d47",
+      "note": "Warmth alignment 2026-12-02 (Iris Q3): @hues park value (the park text-faint value), adopted whole as sys.color.text-muted — lighter tier to lighter tier (6.24:1 on paper-1). Same value step as the retired neutral grey, with foliage-family chroma. The faintest text value permitted on seeds."
+    },
+    "gold-ink-seeds": {
+      "value": "#7d621c",
+      "note": "gold-ink, AA-adjusted one value step for seeds grounds (Iris Q4; Ada §2): park gold-ink #86691f computes 4.24:1 on paper-2 and fails AA as link/accent text on recessed grounds; #7d621c is the same hue and passes everywhere."
     }
   },
   "seeds": {
