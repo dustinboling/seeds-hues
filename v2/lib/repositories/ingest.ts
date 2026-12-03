@@ -202,11 +202,14 @@ export async function matchContextRows(db: Db, cropSlug: string) {
     .from(varieties)
     .where(and(eq(varieties.plantId, plant.id), eq(varieties.status, "active"), isNull(varieties.deletedAt)))
     .orderBy(asc(varieties.varietyName));
+  // Join to the crop's active varieties: constant bound parameters (D1 caps a statement
+  // at 100, so a per-variety inArray breaks on crops past 100 varieties).
   const names = vs.length
     ? await db
         .select({ varietyId: varietyAliases.varietyId, alias: varietyAliases.alias, normalized: varietyAliases.nameNormalized, kind: varietyAliases.kind })
         .from(varietyAliases)
-        .where(inArray(varietyAliases.varietyId, vs.map((v) => v.id)))
+        .innerJoin(varieties, eq(varieties.id, varietyAliases.varietyId))
+        .where(and(eq(varieties.plantId, plant.id), eq(varieties.status, "active"), isNull(varieties.deletedAt)))
     : [];
   return { plant, varieties: vs.map((v) => ({ ...v, names: names.filter((n) => n.varietyId === v.id) })) };
 }

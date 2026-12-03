@@ -373,19 +373,22 @@
   margin: 1.5rem 0 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  /* minmax(0, 1fr): tracks yield below content minimums, so enlarged
+     text can never force the grid (and the page) sideways. Identical to
+     1fr whenever content fits. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
 }
 
 @media (min-width: 640px) {
   .crop-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 1024px) {
   .crop-grid {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -398,10 +401,13 @@
   box-shadow: 0 0 0 2px var(--sys-color-focus);
 }
 
-.crop-card h2 {
+.crop-card h3 {
   font-size: 1.125rem;
   font-weight: 600;
   margin: 0;
+  /* Long names break before they can force the page sideways at enlarged
+     text; wrap points only engage past the card edge. */
+  overflow-wrap: anywhere;
 }
 
 .crop-card-link {
@@ -424,6 +430,296 @@
   font-size: 0.875rem;
   color: var(--sys-color-text-muted);
   margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ── Crop A–Z index: selector, bar, letter groups (ONE contiguous block;
+      PRs #89/#102 also touch this file — keep this block together so a
+      rebase stays trivial). Tokens only, never hex. ── */
+
+/* 60px-line guard: the shell's scroll-padding-top (1rem) would land
+   fragment jumps at 76px; the scrollspy detection line is exactly 60px
+   (52px bar + 8px), so the crop index neutralizes the top padding —
+   route-scoped via :has, other pages untouched. */
+html:has(.az-sticky) {
+  scroll-padding-top: 0;
+}
+
+/* Selector row: muted label + the two mode pills. In flow, left-aligned,
+   never sticky; wraps instead of overflowing narrow viewports. */
+.crop-sort {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.crop-sort-label {
+  font-family:
+    "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--sys-color-text-muted);
+}
+
+.crop-sort-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.crop-sort-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 16px;
+  border: 1px solid var(--sys-color-border-field);
+  border-radius: 999px;
+  font-family:
+    "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  font-size: 1rem;
+  text-decoration: none;
+}
+
+a.crop-sort-pill:not([aria-current]) {
+  background: var(--sys-color-surface);
+  color: var(--sys-color-text);
+  font-weight: 400;
+}
+
+a.crop-sort-pill:not([aria-current]):hover {
+  background: var(--sys-color-accent-tint);
+  color: var(--sys-color-accent-strong);
+}
+
+a.crop-sort-pill[aria-current="true"] {
+  background: var(--sys-color-accent);
+  border-color: var(--sys-color-accent);
+  color: var(--sys-color-on-accent);
+  font-weight: 700;
+}
+
+a.crop-sort-pill:focus-visible {
+  outline: 2px solid var(--sys-color-focus);
+  outline-offset: 2px;
+}
+
+/* Latin-mode note: one muted line under the selector, never sticky. */
+.crop-latin-note {
+  margin: 0.5rem 0 0;
+  color: var(--sys-color-text-muted);
+}
+
+/* The A–Z bar: one instance, all form factors. The OUTER wrapper only is
+   sticky (un-sticks at the list's end — its parent wraps bar + groups);
+   overflow lives on the INNER scroller only. Bar box: 44px keys + 4px +
+   4px padding = 52px, invariant (fixed heights; weight/color state changes
+   never resize a key). */
+.az-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  margin-top: 1rem;
+  padding-block: 4px;
+  background: var(--sys-color-surface);
+  border-bottom: 1px solid var(--sys-color-border-strong);
+}
+
+/* Scroll cue 2 of 2: the 24px right-edge fade (bar surface to
+   transparent; taps pass through). Cue 1 is the natural cut-off. */
+.az-sticky::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 24px;
+  background: linear-gradient(to left, var(--sys-color-surface), transparent);
+  pointer-events: none;
+}
+
+.az-scroll {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+  padding-inline-end: 28px;
+}
+
+.az-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Letter keys: 44px cells that grow, never shrink. The inset pill (hover
+   wash, current fill) is the background clipped to the content box — 4px
+   clearance top and bottom inside the unchanged 44px hit area, no extra
+   markup, no stacking tricks. */
+.az-key {
+  flex: 1 0 44px;
+  height: 44px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 2px;
+  background-clip: content-box;
+  border-radius: 999px;
+  font-family:
+    "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--sys-color-link);
+  text-decoration: none;
+  touch-action: manipulation;
+}
+
+a.az-key:not([aria-current]):hover {
+  background-color: var(--sys-color-accent-tint);
+  color: var(--sys-color-accent-strong);
+  text-decoration: underline;
+}
+
+a.az-key:not([aria-current]):active {
+  background-color: var(--sys-color-accent-tint);
+}
+
+a.az-key:focus-visible {
+  outline: 2px solid var(--sys-color-focus);
+  outline-offset: -2px;
+}
+
+a.az-key[aria-current="location"] {
+  background-color: var(--sys-color-accent-strong);
+  color: var(--sys-color-on-accent);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+a.az-key[aria-current="location"]:focus-visible {
+  outline-offset: 2px;
+}
+
+/* Empty letters: the identical box, a bare muted glyph — emptiness reads
+   from the absent link color/weight/shape, never from fading (100%
+   opacity holds in forced-colors too). No hover, no focus, no chip. */
+.az-key-empty {
+  /* Relative so the visually-hidden "no crops" text takes this cell as
+     its containing block: absolutely-positioned descendants whose
+     containing block sits outside the scroller escape its clipping and
+     stretch the PAGE sideways (measured 919px at a 320px viewport). */
+  position: relative;
+  font-weight: 400;
+  color: var(--sys-color-text-muted);
+  opacity: 1;
+}
+
+/* Letter groups: flex column with the 1rem heading→grid gap, so the
+   heading's margin 0 and the grid's reset margin 0 never stack. */
+.crop-group {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  scroll-margin-top: 60px;
+}
+
+.crop-group + .crop-group {
+  margin-top: 2.5rem;
+}
+
+.crop-group .crop-grid {
+  margin-top: 0;
+}
+
+/* Letter heading: Fraunces gold glyph (a real 640 in the variable face —
+   never synthesized, never 600; no font-variation-settings), muted count,
+   straw hairline to the row's edge, centred on the optical mid-height. */
+.crop-letter-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  scroll-margin-top: 60px;
+}
+
+.crop-letter-heading:focus-visible {
+  outline: 2px solid var(--sys-color-focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.crop-letter-glyph {
+  flex: none;
+  font-family:
+    "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, ui-serif, serif;
+  font-weight: 640;
+  font-size: 1.625rem;
+  font-optical-sizing: auto;
+  letter-spacing: 0;
+  line-height: 1.1;
+  color: var(--sys-color-accent-ink);
+}
+
+.crop-letter-count {
+  flex: none;
+  white-space: nowrap;
+  font-family:
+    "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--sys-color-text-muted);
+}
+
+.crop-letter-rule {
+  flex: 1;
+  height: 1px;
+  min-width: 2rem;
+  background: var(--sys-color-border);
+}
+
+/* Latin-mode card swap: the Latin name takes the heading slot (italic,
+   full text color — never muted, never accent), the common name drops to
+   the secondary slot in roman soft. Common mode's card is untouched. */
+.crop-card-latin-heading {
+  font-style: italic;
+}
+
+.crop-card-common {
+  font-size: 0.9375rem;
+  font-weight: 400;
+  font-style: normal;
+  color: var(--sys-color-text-soft);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (forced-colors: active) {
+  a.az-key[aria-current="location"] {
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  .az-key-empty {
+    color: GrayText;
+  }
+
+  a.crop-sort-pill[aria-current="true"] {
+    background-color: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+
+  a.crop-sort-pill:not([aria-current]) {
+    border-color: CanvasText;
+  }
 }
 
 /* Home. */
