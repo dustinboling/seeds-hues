@@ -40,6 +40,11 @@ Method (the #119/#126 precedent): the PR tree built locally, served by the app's
 - **Forced colors** (`forcedColors: active`, 390px): H1 renders in system CanvasText, step numerals visible, the invitation link renders in the system link color — content and affordances survive forced-colors remapping.
 - **Environment boundary (note, not a defect):** artwork images (hero, motif divider, pod bundles) are served from the production image CDN (`images.seeds.hues.flowers`), which this VM's browser cannot reach; in the local drive their frames render empty at their reserved dimensions. The image machinery is unchanged by this PR and the same URLs serve correctly in production. Layout, copy, and structure — everything this PR changes — were fully observable.
 
+## CI addendum (2026-12-03, pre-merge)
+
+- PR-branch **Verify** at head `bc06465`: SUCCESS (run 47148561036).
+- PR-branch **Lighthouse CI** at `bc06465`: the first run (47148560499) FAILED on a single assertion — homepage Total Blocking Time median **203ms** (runs 202/203/214) against the 200ms budget; every other assertion on all five routes passed. The gate lane investigated before merging: the F1 commit changes two rendered strings and adds a test, so it cannot move TBT; a local same-conditions comparison (parity stub, this VM) measured the PR tree shipping **less** homepage JS than current main (138,825 vs 151,902 script transfer bytes) with better LCP, and its TBT ranges overlapped main's entirely (local absolute values are ~5× CI's on this throttled shared VM and are not themselves evidence). A fresh `workflow_dispatch` re-run of Lighthouse CI at the same head (47152254594) returned **SUCCESS** on all assertions. Disposition: boundary variance on a metric sitting at the budget line — recorded here so the flip is not mistaken for a silent pass; if homepage TBT fails again on a future branch, treat it as a real budget problem, not noise.
+
 ## Notes
 
 1. F1 and F3 were both found by the first gate and are both closed by this re-gate with evidence, not waived.
