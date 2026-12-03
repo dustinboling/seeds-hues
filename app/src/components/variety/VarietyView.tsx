@@ -4,6 +4,7 @@ import { Breadcrumbs } from "../Breadcrumbs";
 import { JsonLd } from "../../seo/JsonLd";
 import { breadcrumbJsonLd, varietySellersJsonLd } from "../../seo/jsonld";
 import { formatHeight, proseCommonName, shortCommonName, titleCaseTag } from "../../lib/format";
+import { answerSentence } from "../../lib/variety-text";
 import { SEASON_LABELS, SOWING_METHOD_LABELS } from "../../lib/browse-labels";
 import { resolveColorChip } from "../../lib/color-chip";
 import { zeroSellerSentence } from "../../lib/zero-seller";
@@ -51,7 +52,7 @@ function rangeText(r: { min: number | null; max: number | null }, fmt: (n: numbe
   return fmt((r.min ?? r.max)!);
 }
 
-function heightText(v: ApiVarietyDetail): string | null {
+function heightText(v: Pick<ApiVarietyDetail, "heightCm" | "facts">): string | null {
   if (v.heightCm !== null) return formatHeight(v.heightCm);
   return rangeText(v.facts.height_cm, (n) => `${n} cm`);
 }
@@ -62,7 +63,7 @@ export function VarietyView({
   smallFarmOnly,
   floor = RESTING_FLOOR,
 }: {
-  detail: ApiVarietyDetail;
+  detail: Omit<ApiVarietyDetail, "answer" | "templateDescription">;
   siblings: ApiVarietyListItem[];
   smallFarmOnly: boolean;
   /** The no-JS waitlist floor state (?waitlist=…), resting when absent. */
@@ -126,7 +127,7 @@ export function VarietyView({
             {v.varietyName}
           </h1>
           <p className="variety-answer" data-testid="answer">
-            {v.answer}
+            {answerSentence(v.varietyName, v.listings)}
           </p>
           {v.series ? (
             <p className="variety-series-line">

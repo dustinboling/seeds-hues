@@ -243,7 +243,9 @@ describe("SSR render, with-sellers (raw-HTML drive, no JavaScript)", () => {
     }
     expect(html).not.toContain("Not yet rated");
     expect(html).not.toContain("No other names on file");
-    expect(html).not.toContain(COLOR_FAMILY_SWATCHES.pink!);
+    // Visible text only: the required header chip (treatment §3) carries the
+    // family hex in its inline style + accessible label, never as words.
+    expect(visibleText(html)).not.toContain(COLOR_FAMILY_SWATCHES.pink!);
   });
 
   it("renders description prose alone, with no directory summary shadow", async () => {
@@ -672,11 +674,16 @@ describe("cache-invalidation proof on the built artifact", () => {
     // After: the page AND its variant carry the new state and date — no
     // rebuild ran, no cache-busting parameter was sent.
     const freshAnswer = "As of Nov 21, 2026, 2 sellers list King's Ransom: Blue Ridge Seeds and Prairie Seed House.";
-    for (const url of [page, variant]) {
+    const expectedStatus: [string, string][] = [
+      [page, "3 listings · 0 in stock"],
+      // The variant keys separately and carries the §4 filtered format with the fresh counts.
+      [variant, "2 of 3 listings · Small farms only · 0 in stock"],
+    ];
+    for (const [url, status] of expectedStatus) {
       const html = decodeHtml((await get(url)).text);
       expect(html, url).toContain(`data-testid="answer">${freshAnswer}`);
       expect(html, url).toContain("Checked Nov 21");
-      expect(html, url).toContain("3 listings · 0 in stock");
+      expect(html, url).toContain(status);
     }
   });
 
