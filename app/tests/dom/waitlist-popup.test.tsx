@@ -198,6 +198,9 @@ describe("WP-3 pure-abandon close", () => {
       mockFetch({ "/api/v1/account/waitlist": signedOutStatus() });
       render(<WaitlistBlock varietySlug={VARIETY.slug} varietyName={VARIETY.name} />);
       const join = await findJoinButton();
+      // A real click focuses the trigger first; fireEvent.click does not. The
+      // primitive restores to the opener, so mirror the browser here.
+      join.focus();
       fireEvent.click(join);
       const dialog = (await screen.findByRole("dialog")) as HTMLElement;
       await flushWidget();
@@ -227,6 +230,9 @@ describe("WP-3 pure-abandon close", () => {
     mockFetch({ "/api/v1/account/waitlist": signedOutStatus() });
     render(<WaitlistBlock varietySlug={VARIETY.slug} varietyName={VARIETY.name} />);
     const join = await findJoinButton();
+    // A real click focuses the trigger first; fireEvent.click does not. The
+    // primitive restores to the opener, so mirror the browser here.
+    join.focus();
     fireEvent.click(join);
     const dialog = (await screen.findByRole("dialog")) as HTMLElement;
 
@@ -277,6 +283,9 @@ describe("WP-4 recognized inside, stranded inline", () => {
     });
     render(<WaitlistBlock varietySlug={VARIETY.slug} varietyName={VARIETY.name} />);
     const join = await findJoinButton();
+    // Mirror a real click (which focuses the trigger): the primitive restores
+    // to this opener on close, then the stranded effect must win over it.
+    join.focus();
     fireEvent.click(join);
     const dialog = (await screen.findByRole("dialog")) as HTMLElement;
     await flushWidget();
@@ -319,6 +328,59 @@ describe("WP-4 recognized inside, stranded inline", () => {
   });
 });
 
+describe("reopen-then-abandon (repair addendum 1)", () => {
+  const paths = [
+    ["Escape", (dialog: HTMLElement) => fireEvent.keyDown(dialog, { key: "Escape" })],
+    ["backdrop click", () => fireEvent.click(document.querySelector(".sheet-dimmer")!)],
+    ["close control", (dialog: HTMLElement) => fireEvent.click(within(dialog).getByRole("button", { name: "Close" }))],
+  ] as const;
+
+  /** Drive to the reopened sheet: open → recognized → strand inline → "Use a different email". */
+  async function reachReopenedSheet(): Promise<{ join: HTMLElement; dialog: HTMLElement }> {
+    mockTurnstile();
+    mockFetch({
+      "/api/v1/account/waitlist": signedOutStatus(),
+      "/api/v1/account": { status: 200, json: { data: { recognized: true, email: "willa@example.com", delivery: "sent" } } },
+    });
+    render(<WaitlistBlock varietySlug={VARIETY.slug} varietyName={VARIETY.name} />);
+    const join = await findJoinButton();
+    join.focus();
+    fireEvent.click(join);
+    const dialog = (await screen.findByRole("dialog")) as HTMLElement;
+    await flushWidget();
+    fireEvent.change(within(dialog).getByLabelText("Email"), { target: { value: "willa@example.com" } });
+    fireEvent.submit(within(dialog).getByLabelText("Email").closest("form")!);
+    await within(dialog).findByText("Check your email for a code");
+
+    // Close mid-code-entry: the code state strands inline, focus to its heading.
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    const block = screen.getByTestId("waitlist-block");
+    expect(document.activeElement).toBe(within(block).getByText("Check your email for a code"));
+
+    // "Use a different email" reopens the sheet at the alert step. The clicked
+    // button unmounts in the same commit the Sheet mounts, so the primitive's
+    // opener capture reads <body> and its restore skips — the reopen path the
+    // primitive cannot cover alone. A real click focuses the button first.
+    const different = within(block).getByRole("button", { name: "Use a different email" });
+    different.focus();
+    fireEvent.click(different);
+    const reopened = (await screen.findByRole("dialog")) as HTMLElement;
+    expect(within(reopened).getByLabelText("Email")).toBeDefined();
+    return { join: await findJoinButton(), dialog: reopened };
+  }
+
+  for (const [name, dismiss] of paths) {
+    it(`${name} from the reopened sheet returns focus to Join`, async () => {
+      const { join, dialog } = await reachReopenedSheet();
+      dismiss(dialog);
+      expect(screen.queryByRole("dialog")).toBeNull();
+      expect(document.activeElement).toBe(join);
+      expect(join.getAttribute("aria-expanded")).toBe("false");
+    });
+  }
+});
+
 describe("WP-5 success", () => {
   it("direct join from the sheet closes it and lands focus on the success heading", async () => {
     mockTurnstile();
@@ -335,7 +397,11 @@ describe("WP-5 success", () => {
       "/api/v1/account": { status: 201, json: { data: { verification: { email: "sent", phone: null }, waitlist: { joined: true } } } },
     });
     render(<WaitlistBlock varietySlug={VARIETY.slug} varietyName={VARIETY.name} />);
-    fireEvent.click(await findJoinButton());
+    const directJoin = await findJoinButton();
+    // Mirror a real click (which focuses the trigger): the primitive restores
+    // to this opener on close, then the success effect must win over it.
+    directJoin.focus();
+    fireEvent.click(directJoin);
     const dialog = (await screen.findByRole("dialog")) as HTMLElement;
     await flushWidget();
     fireEvent.change(within(dialog).getByLabelText("Email"), { target: { value: "ada@example.com" } });
@@ -358,7 +424,11 @@ describe("WP-5 success", () => {
       },
     });
     render(<WaitlistBlock varietySlug={VARIETY.slug} varietyName={VARIETY.name} />);
-    fireEvent.click(await findJoinButton());
+    const verifyJoin = await findJoinButton();
+    // Mirror a real click (which focuses the trigger): the primitive restores
+    // to this opener on close, then the success effect must win over it.
+    verifyJoin.focus();
+    fireEvent.click(verifyJoin);
     const dialog = (await screen.findByRole("dialog")) as HTMLElement;
     await flushWidget();
     fireEvent.change(within(dialog).getByLabelText("Email"), { target: { value: "willa@example.com" } });

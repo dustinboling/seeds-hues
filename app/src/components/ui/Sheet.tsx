@@ -14,9 +14,13 @@ import { createPortal } from "react-dom";
  *
  * Dismissal: Esc, backdrop click, the close control, and (touch) a
  * downward swipe starting in the handle/head region only — never from the
- * scrolling body. Close is exposed through onClose; where focus lands
- * after close is the consumer's call — this primitive never moves focus
- * on unmount and never forces it to <body> on any path.
+ * scrolling body. Close is exposed through onClose; on unmount this
+ * primitive returns focus to the element that held it at open time (the
+ * invoking trigger) — after the inert/scroll-lock teardown in the same
+ * cleanup pass, because restoring into a still-inert subtree is a no-op
+ * in a real browser. A disconnected or <body> capture restores nothing.
+ * Consumers with deliberate non-trigger landings move focus in their own
+ * post-close effects, which run after this restore and win.
  */
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children?: ReactNode }) {
   const titleId = useId();
@@ -30,6 +34,28 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
   useEffect(() => {
     closeRef.current = onClose;
   }, [onClose]);
+
+  // Background inert + page scroll locked while open; both restored on unmount,
+  // then focus returns to the opener. This effect runs before the initial-focus
+  // effect below so the capture below sees the invoking trigger, not the sheet
+  // heading; the restore runs after the teardown in the same cleanup pass, so
+  // the target is no longer inert when focus lands (a real browser ignores
+  // focus() into an inert subtree). Every dismissal path funnels through
+  // unmount, so every path restores.
+  useEffect(() => {
+    const dimmer = dimmerRef.current;
+    if (!dimmer) return;
+    const opener = document.activeElement;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const siblings = Array.from(document.body.children).filter((el) => el !== dimmer);
+    for (const el of siblings) el.setAttribute("inert", "");
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      for (const el of siblings) if (el.isConnected) el.removeAttribute("inert");
+      if (opener instanceof HTMLElement && opener.isConnected && opener !== document.body) opener.focus();
+    };
+  }, []);
 
   // Initial focus: the dialog heading, so the name/context announces first.
   useEffect(() => {
@@ -68,20 +94,6 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
     };
     document.addEventListener("keydown", onKey, true);
     return () => document.removeEventListener("keydown", onKey, true);
-  }, []);
-
-  // Background inert + page scroll locked while open; both restored on unmount.
-  useEffect(() => {
-    const dimmer = dimmerRef.current;
-    if (!dimmer) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const siblings = Array.from(document.body.children).filter((el) => el !== dimmer);
-    for (const el of siblings) el.setAttribute("inert", "");
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      for (const el of siblings) if (el.isConnected) el.removeAttribute("inert");
-    };
   }, []);
 
   function onTouchStart(event: TouchEvent<HTMLDivElement>): void {
