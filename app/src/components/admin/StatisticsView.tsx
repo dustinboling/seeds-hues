@@ -118,7 +118,7 @@ function PopularityTables({ data }: { data: PopularityData }) {
               <th scope="col" className="admin-table-num">Rank</th>
               <th scope="col">Variety</th>
               <th scope="col" className="admin-table-num">{data.valueLabel}</th>
-              <th scope="col">Movement</th>
+              <th scope="col" className="admin-table-num">Movement</th>
             </tr>
           </thead>
           <tbody>
@@ -129,7 +129,7 @@ function PopularityTables({ data }: { data: PopularityData }) {
                   {r.name} <span className="admin-muted">· {r.crop}</span>
                 </th>
                 <td className="admin-table-num">{r.value.toLocaleString("en-US")}</td>
-                <td>{r.movement?.text ?? "—"}</td>
+                <td className="admin-table-num">{r.movement?.text ?? "—"}</td>
               </tr>
             ))}
           </tbody>

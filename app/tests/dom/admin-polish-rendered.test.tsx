@@ -7,10 +7,17 @@
  * both deliverables below were absent in the rendered product: a lower-
  * specificity rule won the cascade (F1), and a tied rule in a later
  * stylesheet won the order tiebreak (F2). These tests load the REAL shipped
- * stylesheets in the REAL page import order (admin.css first, forms.css
- * second — the code and statistics pages import them in that order) and
- * assert getComputedStyle on the REAL component markup, so this defect
- * class cannot pass silently again.
+ * stylesheets in the REAL production page link order (tokens.css,
+ * fonts.css, shell.css, templates.css, admin.css, forms.css — the full
+ * six-sheet set the production code page links) and assert
+ * getComputedStyle on the REAL component markup, so this defect class
+ * cannot pass silently again.
+ *
+ * Follow-up (live proof 2026-12-03, Movement + code-field fidelity): the
+ * F2 defect IS the order tiebreak, so the check must run under the FULL
+ * production cascade — an earlier two-sheet version (admin.css +
+ * forms.css only) passed without proving production conditions. F1 now
+ * also pins the views/clicks Movement column to the numeric dress.
  */
 import { readFileSync } from "node:fs";
 import { URL as NodeURL, fileURLToPath } from "node:url";
@@ -29,9 +36,17 @@ vi.mock("vike-react/useData", () => ({
 const APP_ROOT = fileURLToPath(new NodeURL("../..", import.meta.url));
 
 beforeAll(() => {
-  // One <style> per sheet, in the pages' real import order: the F2 defect
-  // IS the order tiebreak, so collapsing the sheets would void the test.
-  for (const rel of ["src/components/admin/admin.css", "src/forms.css"]) {
+  // One <style> per sheet, in the production pages' real <link> order:
+  // the F2 defect IS the order tiebreak, so collapsing the sheets or
+  // loading a subset would void the test.
+  for (const rel of [
+    "src/design-system/tokens.css",
+    "src/design-system/fonts.css",
+    "src/shell.css",
+    "src/templates.css",
+    "src/components/admin/admin.css",
+    "src/forms.css",
+  ]) {
     const style = document.createElement("style");
     style.textContent = readFileSync(`${APP_ROOT}/${rel}`, "utf8");
     document.head.appendChild(style);
@@ -71,6 +86,13 @@ describe("F1: statistics numeric columns right-align in the rendered DOM", () =>
       expect(style.getPropertyValue("text-align")).toBe("right");
       expect(style.getPropertyValue("font-variant-numeric")).toBe("tabular-nums");
     }
+    // Movement column: a numeric column, so it carries the same dress.
+    const movementHeader = screen.getByRole("columnheader", { name: "Movement" });
+    expect(getComputedStyle(movementHeader).getPropertyValue("text-align")).toBe("right");
+    expect(getComputedStyle(movementHeader).getPropertyValue("font-variant-numeric")).toBe("tabular-nums");
+    const movementCell = screen.getByRole("cell", { name: "▲ 1" });
+    expect(getComputedStyle(movementCell).getPropertyValue("text-align")).toBe("right");
+    expect(getComputedStyle(movementCell).getPropertyValue("font-variant-numeric")).toBe("tabular-nums");
     // The name column keeps the base table dress: left-aligned.
     const nameCell = screen.getByRole("rowheader", { name: "Candy Stripe · Cosmos" });
     expect(getComputedStyle(nameCell).getPropertyValue("text-align")).toBe("left");
@@ -78,7 +100,7 @@ describe("F1: statistics numeric columns right-align in the rendered DOM", () =>
 });
 
 describe("F2: code field renders at the specified 20px in the rendered DOM", () => {
-  it("the code input computes 20px font / 7px letter-spacing with the cascade order intact", () => {
+  it("the code input computes 20px font / 7px letter-spacing under the full six-sheet production cascade", () => {
     render(<CodePage />);
     const input = screen.getByLabelText("6-digit code");
     expect(input.classList.contains("field"), "public field primitive class").toBe(true);
