@@ -219,6 +219,7 @@ label {
   height: 32px;
   width: auto;
   display: block;
+  color: var(--sys-color-accent-ink);
 }
 
 @media (min-width: 768px) {
@@ -518,6 +519,7 @@ button.header-icon-button {
   height: 24px;
   width: auto;
   display: block;
+  color: var(--sys-color-accent-ink);
 }
 
 .site-footer-divider {
