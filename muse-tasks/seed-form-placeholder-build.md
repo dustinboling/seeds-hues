@@ -60,3 +60,13 @@ bucket `seeds-hues-images` at `artwork/seed-form/<crop-slug>.png` (verified).
 ## Proof in the PR body
 Builder accounting: files changed, tests added with starting-red evidence,
 verify output. Deploy + live verification happen after merge (coordinator).
+
+---
+
+> **⛔ HOLD FIX ADDENDUM (2026-12-02, Quinn gate on PR #117 — READ FIRST; gate record `QUINN-GATE-seed-form-placeholder-pr117.md` on main):** PR #117 (run 47026656625) was HELD. Its component work is correct and must be reproduced as built there — seed-form table (124 identity WEBP stored paths), the VarietyCardImage tier swap, and Ada's alt rules are all approved as-is. The defect is ONLY the image registry: the run followed this brief's superseded original step 2 (manifest `originalKey: .png`) instead of the CORRECTION ADDENDUM at the top. It put all 124 seed-form paths into `PNG_TWIN_PATHS` (app) and mapped them to `.png` keys (v2), so every seed-form render would fetch the PNG — which returns **404 for snapdragon and zinnia** (live-proven at the gate) and is not the verified final for any crop. **This repair run must:**
+> 1. In `v2/lib/images-data.ts`, hand-add the 124 seed-form entries as IDENTITY entries: `"/artwork/seed-form/<slug>.webp": "artwork/seed-form/<slug>.webp"`. (Skip the manifest regen — `image-migration/manifest.json` is local-only, per the CORRECTION ADDENDUM.)
+> 2. Run `node app/scripts/sync-image-keys.mjs`; the resulting `app/src/lib/images-data.ts` must contain NO seed-form path in `PNG_TWIN_PATHS` (png-twin count stays 870) and none in `KEY_OVERRIDES`.
+> 3. Keep the component/table work from PR #117 exactly (reproduce it fresh on current main — main has moved since #117: PRs #114/#116/#118 are in; build on top, do not resurrect #117's branch).
+> 4. Tests: `originalKey()` of every seed-form path returns the identity `.webp` key; rendered card HTML for an unpainted snapdragon variety contains `artwork/seed-form/snapdragon.webp` and NEVER a seed-form `.png`; tier + alt assertions as in PR #117 otherwise. Do NOT repeat PR #117's `.png` assertions or its false "R2-verified at .png" comment.
+> 5. PR body carries BOTH verify tallies (app/ and v2/), labelled.
+> Deploy + live verification happen after merge (coordinator); v2 is NOT redeployed (data-only change; og stays the pristine rollback copy).
