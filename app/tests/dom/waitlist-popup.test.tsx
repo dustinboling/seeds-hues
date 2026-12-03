@@ -198,6 +198,9 @@ describe("WP-3 pure-abandon close", () => {
       mockFetch({ "/api/v1/account/waitlist": signedOutStatus() });
       render(<WaitlistBlock varietySlug={VARIETY.slug} varietyName={VARIETY.name} />);
       const join = await findJoinButton();
+      // A real click focuses the trigger first; fireEvent.click does not. The
+      // primitive restores to the opener, so mirror the browser here.
+      join.focus();
       fireEvent.click(join);
       const dialog = (await screen.findByRole("dialog")) as HTMLElement;
       await flushWidget();
@@ -227,6 +230,9 @@ describe("WP-3 pure-abandon close", () => {
     mockFetch({ "/api/v1/account/waitlist": signedOutStatus() });
     render(<WaitlistBlock varietySlug={VARIETY.slug} varietyName={VARIETY.name} />);
     const join = await findJoinButton();
+    // A real click focuses the trigger first; fireEvent.click does not. The
+    // primitive restores to the opener, so mirror the browser here.
+    join.focus();
     fireEvent.click(join);
     const dialog = (await screen.findByRole("dialog")) as HTMLElement;
 
@@ -277,6 +283,9 @@ describe("WP-4 recognized inside, stranded inline", () => {
     });
     render(<WaitlistBlock varietySlug={VARIETY.slug} varietyName={VARIETY.name} />);
     const join = await findJoinButton();
+    // Mirror a real click (which focuses the trigger): the primitive restores
+    // to this opener on close, then the stranded effect must win over it.
+    join.focus();
     fireEvent.click(join);
     const dialog = (await screen.findByRole("dialog")) as HTMLElement;
     await flushWidget();
@@ -335,7 +344,11 @@ describe("WP-5 success", () => {
       "/api/v1/account": { status: 201, json: { data: { verification: { email: "sent", phone: null }, waitlist: { joined: true } } } },
     });
     render(<WaitlistBlock varietySlug={VARIETY.slug} varietyName={VARIETY.name} />);
-    fireEvent.click(await findJoinButton());
+    const directJoin = await findJoinButton();
+    // Mirror a real click (which focuses the trigger): the primitive restores
+    // to this opener on close, then the success effect must win over it.
+    directJoin.focus();
+    fireEvent.click(directJoin);
     const dialog = (await screen.findByRole("dialog")) as HTMLElement;
     await flushWidget();
     fireEvent.change(within(dialog).getByLabelText("Email"), { target: { value: "ada@example.com" } });
@@ -358,7 +371,11 @@ describe("WP-5 success", () => {
       },
     });
     render(<WaitlistBlock varietySlug={VARIETY.slug} varietyName={VARIETY.name} />);
-    fireEvent.click(await findJoinButton());
+    const verifyJoin = await findJoinButton();
+    // Mirror a real click (which focuses the trigger): the primitive restores
+    // to this opener on close, then the success effect must win over it.
+    verifyJoin.focus();
+    fireEvent.click(verifyJoin);
     const dialog = (await screen.findByRole("dialog")) as HTMLElement;
     await flushWidget();
     fireEvent.change(within(dialog).getByLabelText("Email"), { target: { value: "willa@example.com" } });

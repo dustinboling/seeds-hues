@@ -180,8 +180,6 @@ export function WaitlistBlock({ varietySlug, varietyName, floor = RESTING_FLOOR 
   const recognizedHeadingRef = useRef<HTMLHeadingElement>(null);
   /** The in-sheet code heading (one of the two recognized headings renders at a time). */
   const sheetCodeHeadingRef = useRef<HTMLHeadingElement>(null);
-  /** The invitation's Join button — the pure-abandon focus landing. */
-  const joinButtonRef = useRef<HTMLButtonElement>(null);
   /** The alert step's email field (in-sheet or inline — one renders at a time). */
   const alertEmailRef = useRef<HTMLInputElement>(null);
   /** "Use a different email" into the sheet lands focus on the email field. */
@@ -346,9 +344,11 @@ export function WaitlistBlock({ varietySlug, varietyName, floor = RESTING_FLOOR 
   /**
    * Every sheet dismissal path lands here. Close requests are ignored
    * while a submit is in flight; a mid-code-entry close strands the code
-   * state inline (focus follows it there); a pure abandon returns focus
-   * to the Join button. Typed values already sit in the shared
-   * value-carry state, so reopening restores them.
+   * state inline (focus follows it there via the stranded effect); a pure
+   * abandon returns focus to the Join button via the Sheet primitive's
+   * unmount restore — no synchronous focus() here, which would fire while
+   * the Join button's subtree is still inert. Typed values already sit in
+   * the shared value-carry state, so reopening restores them.
    */
   function requestClose() {
     if (joinBusy) return;
@@ -358,7 +358,6 @@ export function WaitlistBlock({ varietySlug, varietyName, floor = RESTING_FLOOR 
       return;
     }
     setSheetOpen(false);
-    joinButtonRef.current?.focus();
   }
 
   /** From the stranded inline code state, back into the sheet at the alert step. */
@@ -871,7 +870,6 @@ export function WaitlistBlock({ varietySlug, varietyName, floor = RESTING_FLOOR 
       <div>
         <button
           type="button"
-          ref={joinButtonRef}
           className="btn btn-primary waitlist-join-btn"
           aria-haspopup="dialog"
           aria-expanded={sheetOpen}
