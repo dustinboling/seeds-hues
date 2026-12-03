@@ -3,7 +3,7 @@
  * codes (email + alert phone, one shape), the farm-owner audit trail, and account deletion.
  * PRIVATE data — nothing here is ever read by the snapshot, sync or public API paths.
  */
-import { and, count, desc, eq, gt, isNull, sql } from "drizzle-orm";
+import { and, count, desc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 import type { Db } from "@/lib/db/client";
 import {
   authAttempts,
@@ -16,6 +16,8 @@ import {
   users,
   waitlistEntries,
   waitlistPendingJoins,
+  wishlistItems,
+  wishlistLists,
 } from "@/lib/db/schema";
 import { atomic, type AtomicOp } from "./atomic";
 
@@ -233,10 +235,11 @@ export async function farmOwnerAuditFor(db: Db, userId: number) {
 
 /**
  * Delete an account (design §6): user, sessions, verification codes, waiting-list entries,
- * pending joins and outbox rows go; a farm submission it made stays in the review queue unlinked
- * (user_id NULL); the append-only farm_owner_audit trail is kept.
+ * pending joins, outbox rows and wishlist lists + items go; a farm submission it made stays in
+ * the review queue unlinked (user_id NULL); the append-only farm_owner_audit trail is kept.
  */
 export async function deleteUserCascade(db: Db, userId: number): Promise<void> {
+  const ownLists = db.select({ id: wishlistLists.id }).from(wishlistLists).where(eq(wishlistLists.userId, userId));
   await atomic(db, [
     db.delete(sessions).where(eq(sessions.userId, userId)) as unknown as AtomicOp,
     db.delete(emailVerificationCodes).where(eq(emailVerificationCodes.userId, userId)) as unknown as AtomicOp,
@@ -244,6 +247,9 @@ export async function deleteUserCascade(db: Db, userId: number): Promise<void> {
     db.delete(waitlistPendingJoins).where(eq(waitlistPendingJoins.userId, userId)) as unknown as AtomicOp,
     db.delete(notificationOutbox).where(eq(notificationOutbox.userId, userId)) as unknown as AtomicOp,
     db.delete(waitlistEntries).where(eq(waitlistEntries.userId, userId)) as unknown as AtomicOp,
+    // C-3(b): the visitor's wishlist items (scoped through their own lists), then their lists.
+    db.delete(wishlistItems).where(inArray(wishlistItems.listId, ownLists)) as unknown as AtomicOp,
+    db.delete(wishlistLists).where(eq(wishlistLists.userId, userId)) as unknown as AtomicOp,
     db.update(farmSubmissions).set({ userId: null }).where(eq(farmSubmissions.userId, userId)) as unknown as AtomicOp,
     db.delete(users).where(eq(users.id, userId)) as unknown as AtomicOp,
   ]);

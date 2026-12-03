@@ -22,6 +22,7 @@ import {
   UnauthedCodeVerifySchema,
   VarietyRefSchema,
 } from "@/lib/services/accounts";
+import { AddItemSchema, CreateListSchema, DeleteListSchema, RemoveItemSchema, RenameListSchema } from "@/lib/services/wishlists";
 import type { UserRow } from "@/lib/repositories/accounts";
 import { ServiceError } from "@/lib/services/ingest";
 import { joinErrorRedirect } from "@/lib/waitlist-floor";
@@ -216,6 +217,60 @@ export const ACCOUNT_ROUTES: RouteSpec[] = [
     scope: null,
     bucket: "public",
     handler: async (ctx) => formRedirect(ctx, (raw, user) => ctx.services.accounts.verifyFromForm(raw, user)),
+  },
+  // ── wishlists (visitor lists, SPEC §10.2) ──
+  authed("lists", (u, ctx) => ctx.services.wishlists.lists(u), "GET"),
+  {
+    method: "POST",
+    pattern: "lists",
+    scope: null,
+    bucket: "public",
+    handler: async (ctx) => {
+      const u = await requireUser(ctx);
+      const body = parseBody(CreateListSchema, ctx.body ?? {});
+      return { status: 201, data: await ctx.services.wishlists.createList(u, body.name) };
+    },
+  },
+  authed("lists/rename", (u, ctx) => {
+    const body = parseBody(RenameListSchema, ctx.body ?? {});
+    return ctx.services.wishlists.renameList(u, body.list_id, body.name);
+  }),
+  authed("lists/delete", (u, ctx) => {
+    const body = parseBody(DeleteListSchema, ctx.body ?? {});
+    return ctx.services.wishlists.deleteList(u, body.list_id);
+  }),
+  {
+    method: "GET",
+    pattern: "lists/detail",
+    scope: null,
+    bucket: "public",
+    handler: async (ctx) => {
+      const u = await requireUser(ctx);
+      // A non-numeric id can never be owned: -1 falls through to the service's no-leak
+      // not-found (one shape for malformed, missing and not-mine — §8.5).
+      const list = ctx.url.searchParams.get("list") ?? "";
+      return { data: await ctx.services.wishlists.detail(u, /^\d{1,12}$/.test(list) ? Number(list) : -1) };
+    },
+  },
+  authed("lists/items/add", (u, ctx) => {
+    const body = parseBody(AddItemSchema, ctx.body ?? {});
+    return ctx.services.wishlists.addItem(u, body.list_id, body.variety);
+  }),
+  authed("lists/items/remove", (u, ctx) => {
+    const body = parseBody(RemoveItemSchema, ctx.body ?? {});
+    return ctx.services.wishlists.removeItem(u, body.list_id, body.variety);
+  }),
+  {
+    // The variety-page read (signed-out answers { signed_in: false }, like `me` — not an error).
+    method: "GET",
+    pattern: "lists/membership",
+    scope: null,
+    bucket: "public",
+    handler: async (ctx) => {
+      const variety = ctx.url.searchParams.get("variety") ?? "";
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(variety)) throw new Problem(400, "validation_error", "variety must be a variety slug");
+      return { data: await ctx.services.wishlists.membership(await sessionUser(ctx), variety) };
+    },
   },
 ];
 
