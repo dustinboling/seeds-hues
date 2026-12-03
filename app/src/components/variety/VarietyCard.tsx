@@ -46,7 +46,6 @@ export function VarietyCard(props: VarietyCardProps) {
       <span className="variety-card-art">
         <VarietyCardImage
           media={v.media}
-          cropMedia={v.cropMedia}
           varietyName={v.varietyName}
           cropName={v.plant.commonName}
           plantSlug={v.plant.slug}
@@ -73,10 +72,10 @@ function ShopVarietyCard({ listing: l }: { listing: ApiPublicListing }) {
       <span className="variety-card-art">
         <VarietyCardImage
           media={l.variety.media}
-          cropMedia={l.variety.cropMedia}
           varietyName={l.variety.varietyName}
           cropName={l.variety.plant.commonName}
           plantSlug={l.variety.plant.slug}
+          context="shop"
         />
       </span>
       <div className="shop-card-text">
