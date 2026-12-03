@@ -4,7 +4,7 @@
  * these shapes; the app reads them, never redefines their meaning. No
  * wishlist field enters any public payload type in data/types.ts (§10.3).
  */
-import type { ApiPublicListing, ApiVarietyListItem } from "../../../data/types";
+import type { ApiPublicListing, ApiVarietyListItem } from "../../data/types";
 
 /** One named list with its C-5 deduped counts (GET /api/v1/account/lists item). */
 export interface WishlistList {

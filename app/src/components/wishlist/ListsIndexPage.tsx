@@ -35,7 +35,7 @@ type State =
 async function readState(): Promise<Exclude<State, { kind: "loading" }>> {
   const me = await callApi<{ signed_in: boolean }>("/api/v1/account/me", undefined, "GET");
   if (!me.ok && me.code === "network" && isOffline()) return { kind: "failed", offline: true };
-  if (!me.ok || !me.data.signed_in || isSessionExpired(me.status)) return { kind: "signed-out" };
+  if (!me.ok || !me.data.signed_in) return { kind: "signed-out" };
   const lists = await fetchLists();
   if (!lists.ok && isSessionExpired(lists.status)) return { kind: "signed-out" };
   if (!lists.ok) return { kind: "failed", offline: lists.code === "network" && isOffline() };

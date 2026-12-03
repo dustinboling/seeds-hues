@@ -88,7 +88,7 @@ async function readListState(numericId: number): Promise<ListState> {
   if (numericId < 0) return { phase: "not-found", offline: false, detail: null };
   const me = await callApi<{ signed_in: boolean }>("/api/v1/account/me", undefined, "GET");
   if (!me.ok && me.code === "network" && isOffline()) return { phase: "failed", offline: true, detail: null };
-  if (!me.ok || !me.data.signed_in || isSessionExpired(me.status)) return { phase: "signed-out", offline: false, detail: null };
+  if (!me.ok || !me.data.signed_in) return { phase: "signed-out", offline: false, detail: null };
   const r = await fetchListDetail(numericId);
   if (!r.ok && isSessionExpired(r.status)) return { phase: "signed-out", offline: false, detail: null };
   if (!r.ok && r.status === 404) return { phase: "not-found", offline: false, detail: null };
@@ -290,11 +290,13 @@ export function ListPage({
 
   async function undo(): Promise<void> {
     if (!notice || undoBusy) return;
+    const d = detail;
+    if (!d) return;
     setUndoBusy(true);
     setUndoError(null);
     const target = notice.item;
     const identifier = target.terminal || !target.variety ? target.variety_id : target.variety.slug;
-    const r = await addToList(detail.list.id, identifier);
+    const r = await addToList(d.list.id, identifier);
     setUndoBusy(false);
     if (!r.ok && isSessionExpired(r.status)) {
       setPhase("signed-out");
@@ -306,13 +308,15 @@ export function ListPage({
       setUndoError(C19_PICKER_TOGGLE);
       return;
     }
-    setDetail({ ...detail, items: [...detail.items, target] });
+    setDetail((prev) => (prev ? { ...prev, items: [...prev.items, target] } : prev));
     setNotice(null);
     focusIntent.current = { kind: "h2", itemId: target.id };
   }
 
   function startRename(): void {
-    setRenameValue(detail.list.name);
+    const d = detail;
+    if (!d) return;
+    setRenameValue(d.list.name);
     setRenameError(null);
     setRenaming(true);
     void fetchLists().then((r) => {
@@ -321,19 +325,21 @@ export function ListPage({
   }
 
   async function saveRename(): Promise<void> {
+    const d = detail;
+    if (!d) return;
     const checked = validateListName(renameValue);
     if (!checked.ok) {
       setRenameError(checked.error);
       renameFieldRef.current?.focus();
       return;
     }
-    const r = await renameList(detail.list.id, checked.name);
+    const r = await renameList(d.list.id, checked.name);
     if (!r.ok && isSessionExpired(r.status)) {
       setPhase("signed-out");
       return;
     }
     if (!r.ok && r.code === "duplicate_list_name") {
-      setRenameError(duplicateLineFor(knownLists ?? [], checked.name, detail.list.id));
+      setRenameError(duplicateLineFor(knownLists ?? [], checked.name, d.list.id));
       renameFieldRef.current?.focus();
       return;
     }
@@ -344,7 +350,7 @@ export function ListPage({
       renameFieldRef.current?.focus();
       return;
     }
-    setDetail({ ...detail, list: r.data });
+    setDetail((prev) => (prev ? { ...prev, list: r.data } : prev));
     setRenaming(false);
     setRenameError(null);
     focusIntent.current = { kind: "rename" };
@@ -352,9 +358,11 @@ export function ListPage({
 
   async function commitDelete(): Promise<void> {
     if (deleteBusy) return;
+    const d = detail;
+    if (!d) return;
     setDeleteBusy(true);
     setDeleteError(null);
-    const r = await deleteList(detail.list.id);
+    const r = await deleteList(d.list.id);
     setDeleteBusy(false);
     if (!r.ok && isSessionExpired(r.status)) {
       setConfirmingDelete(false);
@@ -365,7 +373,7 @@ export function ListPage({
       setDeleteError(C19_PICKER_TOGGLE);
       return;
     }
-    writeDeletedListName(detail.list.name);
+    writeDeletedListName(d.list.name);
     navigateFn("/account/lists");
   }
 

@@ -23,7 +23,7 @@ describe("lists routes are private-class (WL-11)", () => {
   it("route config mirrors /account: prerender off, no-store, generic title", () => {
     for (const config of [listsConfig, listDetailConfig]) {
       expect(config.prerender).toBe(false);
-      expect(config.headersResponse?.["Cache-Control"]).toBe("no-store");
+      expect((config.headersResponse as Record<string, string> | undefined)?.["Cache-Control"]).toBe("no-store");
       // Generic = the surface name (house suffix stays); the visitor's list name never reaches the title.
       expect(config.title).toBe("Your wishlists | seeds.hues.flowers");
     }
