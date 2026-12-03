@@ -22,5 +22,6 @@
   "sys.color.focus": { "ref": "seeds.focus", "provisional": true },
   "sys.color.listing": { "ref": "seeds.listing", "provisional": true },
   "sys.color.visit": { "ref": "seeds.visit", "provisional": true },
-  "sys.color.stem-rule": { "ref": "seeds.stem-rule", "provisional": true }
+  "sys.color.stem-rule": { "ref": "seeds.stem-rule", "provisional": true },
+  "sys.color.on-accent": { "ref": "seeds.surface", "provisional": true }
 }

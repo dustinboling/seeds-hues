@@ -610,6 +610,49 @@ describe("the static-prerender bypass for filtered homepage requests", () => {
   });
 });
 
+describe("the static-prerender bypass for /crop?sort= requests", () => {
+  // Crop A–Z: /crop is prerendered (Common), so the binding carries the
+  // resting crop/index.html — and asset matching ignores the query string.
+  // A parameterized crop request must reach the renderer instead, or the
+  // sort floor is inert end-to-end (Latin URL serving Common HTML, then a
+  // hydration mismatch). The unparameterized crop page keeps its prerender.
+  const RESTING_CROP_HTML = "<!doctype html><html><body>resting prerender: common crops</body></html>";
+
+  const cropPrerenderDeps = (overrides: Partial<WorkerDeps> = {}) =>
+    testDeps({
+      assets: stubAssets({
+        "/crop": { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" }, body: RESTING_CROP_HTML },
+        "/crop/index.html": { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" }, body: RESTING_CROP_HTML },
+      }),
+      ...overrides,
+    });
+
+  it("routes GET /crop?sort=latin to the renderer, not the resting prerender", async () => {
+    const { deps, vike } = cropPrerenderDeps();
+    const res = await handleWorkerRequest(req("/crop?sort=latin"), deps);
+    expect(res.status).toBe(200);
+    expect(vike.calls).toHaveLength(1);
+    expect(vike.calls[0]!.urlOriginal).toBe("/crop?sort=latin");
+    expect(await textOf(res)).toContain("stub page for /crop?sort=latin");
+  });
+
+  it("bypasses for any sort value (parsing stays forgiving downstream)", async () => {
+    const { deps, vike } = cropPrerenderDeps();
+    expect(await textOf(await handleWorkerRequest(req("/crop?sort=bogus"), deps))).toContain("stub page for /crop?sort=bogus");
+    expect(await textOf(await handleWorkerRequest(req("/crop/index.html?sort=latin"), deps))).toContain(
+      "stub page for /crop/index.html?sort=latin",
+    );
+    expect(vike.calls).toHaveLength(2);
+  });
+
+  it("keeps serving the prerender for the unparameterized crop page", async () => {
+    const { deps, vike } = cropPrerenderDeps();
+    expect(await textOf(await handleWorkerRequest(req("/crop"), deps))).toBe(RESTING_CROP_HTML);
+    expect(await textOf(await handleWorkerRequest(req("/crop?utm_source=x"), deps))).toBe(RESTING_CROP_HTML);
+    expect(vike.calls).toHaveLength(0);
+  });
+});
+
 describe("the edge mock + Vike catch-all", () => {
   it("caches variety 200s per variant and bypasses floor states", async () => {
     const vike = stubVike((args) => ({
