@@ -201,10 +201,10 @@ function stateDescriptionText(st: { name: string; sellerCount: number }): string
 
 const LIVE_STATIC: Record<string, { title: string; absolute?: boolean; description: string; robots: string; types: string[] }> = {
   "/": {
-    title: "seeds.hues.flowers — Find Where to Buy Any Flower Seed",
+    title: "seeds.hues.flowers — Discover Cut Flower Seed, and Where to Buy It",
     absolute: true,
     description:
-      "Search a hard-to-find variety, see US sellers who have it — with stock state as last seen, the date each listing was checked, and a direct link to the seller.",
+      "Discover cut flower varieties, learn the basics, and see which US farms and seed companies sell each one — stock as last seen, the date checked, and a direct link to the seller.",
     robots: "index, follow",
     types: ["Organization", "WebSite"],
   },

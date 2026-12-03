@@ -1012,20 +1012,131 @@ a.az-key[aria-current="location"]:focus-visible {
   }
 }
 
-.home-how-grid li {
+.home-how-grid li,
+.home-feature-grid li {
   padding: 1rem;
 }
 
-.home-how-grid h3 {
+.home-how-grid h3,
+.home-feature-grid h3 {
   font-weight: 600;
   margin: 0;
   font-size: 1.0625rem;
 }
 
-.home-how-grid p {
+.home-how-grid p,
+.home-feature-grid p {
   margin: 0.25rem 0 0;
   font-size: 0.875rem;
   color: var(--sys-color-text-muted);
+}
+
+/* Walkthrough step numeral: real text above the heading, H2 size at the
+   shell heading settings, darkest green on the card surface. */
+.home-step-num {
+  display: block;
+  margin: 0 0 0.5rem;
+  font-family:
+    "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, ui-serif, serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--sys-color-accent-strong);
+}
+
+/* Each step/card link rides its own 44px row below the paragraph. */
+.home-how-grid .home-section-link,
+.home-feature-grid .home-section-link {
+  margin-top: 0.75rem;
+}
+
+/* Feature cards: the same card family as the steps, unnumbered, two-across
+   at desktop width. */
+.home-feature-grid {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+@media (min-width: 768px) {
+  .home-feature-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.home-feature-intro {
+  margin: 1.5rem 0 0;
+  color: var(--sys-color-text-soft);
+}
+
+/* Moved-filters notice (Ruling 3): rendered only when the URL carried a
+   known season/method filter. Page content, not a banner — no icon, no
+   alert vocabulary. The primary label must wrap at 320px, so no nowrap. */
+.home-notice {
+  background: var(--comp-notice-background);
+  border: 1px solid var(--sys-color-border-strong);
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  margin-block: 0.5rem 0;
+}
+
+.home-notice p {
+  margin: 0;
+  color: var(--sys-color-text);
+}
+
+.home-notice-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: 0.5rem;
+  align-items: center;
+}
+
+.home-notice-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--sys-color-link);
+}
+
+/* Seller invitation band: the deeper ground tint, plate geometry, the
+   border stepped to the nearest passing sibling per Ada's rule. */
+.home-invite {
+  margin-block: 1.5rem;
+  border-radius: 18px;
+  background: var(--sys-color-bg-deep);
+  border: 1px solid var(--sys-color-border-strong);
+  padding: 1.5rem 1rem;
+}
+
+@media (min-width: 768px) {
+  .home-invite {
+    padding-inline: 1.5rem;
+  }
+}
+
+.home-invite h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.home-invite-text {
+  margin: 0.75rem 0 0;
+  max-width: 42rem;
+  color: var(--sys-color-text-soft);
+}
+
+.home-invite .home-coverage {
+  margin-top: 0.75rem;
+}
+
+.home-invite-cta {
+  margin-top: 1rem;
 }
 
 /* Search form (no-JS GET core). */

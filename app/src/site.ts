@@ -7,21 +7,16 @@
 export const SITE_URL = "https://seeds.hues.flowers";
 export const SITE_NAME = "seeds.hues.flowers";
 export const SITE_DESCRIPTION =
-  "Search a hard-to-find variety, see US sellers who have it — with stock state as last seen, the date each listing was checked, and a direct link to the seller.";
+  "Discover cut flower varieties, learn the basics, and see which US farms and seed companies sell each one — stock as last seen, the date checked, and a direct link to the seller.";
 export const APP_NAME = "seeds.hues.flowers — Seed Directory";
 export const APP_SHORT_NAME = "Seed Directory";
-export const SITE_TITLE = "seeds.hues.flowers — Find Where to Buy Any Flower Seed";
+export const SITE_TITLE = "seeds.hues.flowers — Discover Cut Flower Seed, and Where to Buy It";
 export const PAGE_SIZE = 24;
 /**
- * The crop browse window (home "Browse by crop", the /crop index): the whole
- * catalog on one page — one home so the surfaces can never disagree.
+ * The crop browse window (the /crop index): the whole catalog on one
+ * page.
  */
 export const CROP_BROWSE_LIMIT = 500;
-/**
- * The home "Browse by crop" resting cap: at rest the grid shows the top 12
- * crops by varieties-with-sellers (then name) with a "see all crops" line.
- */
-export const HOME_CROP_CAP = 12;
 export const BOT_USER_AGENT = "HuesSeedFinderBot/1.0 (+https://seeds.hues.flowers/about/bot)";
 export const BOT_NAME = "HuesSeedFinderBot";
 export const THEME_COLOR = "#f7f1de";
