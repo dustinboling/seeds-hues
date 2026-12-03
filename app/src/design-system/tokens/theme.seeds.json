@@ -52,5 +52,5 @@
   "sys.color.listing": { "value": "#E9DFC2", "from": "seeds.listing", "provisional": true, "note": "As-is." },
   "sys.color.visit": { "value": "#DFE9D6", "from": "seeds.visit", "provisional": true, "note": "As-is." },
   "sys.color.stem-rule": { "value": "rgb(151 134 95 / 0.45)", "from": "seeds.stem-rule", "provisional": true, "note": "As-is (frozen; do not re-derive)." },
-  "sys.color.on-accent": { "value": "#fffdf6", "from": "seeds.surface", "provisional": true, "note": "Crop A–Z (Elena §7): on-accent text; the surface value, never a new hex." }
+  "sys.color.on-accent": { "value": "#fffdf4", "from": "design.paper-0", "provisional": true, "note": "Crop A–Z (Elena §7): on-accent text; the surface value, never a new hex — follows design.paper-0 per the 2026-12-02 warmth alignment." }
 }

@@ -24,7 +24,7 @@
   --sys-color-listing: #E9DFC2;
   --sys-color-visit: #DFE9D6;
   --sys-color-stem-rule: rgb(151 134 95 / 0.45);
-  --sys-color-on-accent: #fffdf6;
+  --sys-color-on-accent: #fffdf4;
 
   /* comp layer (symbolic over sys; literals are live literals from globals.css) */
   --comp-card-background: var(--sys-color-surface) /* #fffdf4 */;

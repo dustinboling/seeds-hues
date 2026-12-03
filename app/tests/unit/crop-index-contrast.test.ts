@@ -10,7 +10,7 @@ import { sysValue } from "../../src/design-system/tokens";
 describe("crop A–Z contrast floors", () => {
   it("defines --sys-color-on-accent as the surface value", () => {
     expect(sysValue("sys.color.on-accent")).toBe(sysValue("sys.color.surface"));
-    expect(sysValue("sys.color.on-accent")).toBe("#fffdf6");
+    expect(sysValue("sys.color.on-accent")).toBe("#fffdf4");
   });
 
   it("holds on-accent text on the active pill fill at ≥4.5:1 (est. ~6.3)", () => {
