@@ -56,9 +56,11 @@ export async function duplicateNameRow(db: Db, userId: number, normalized: strin
 /**
  * Create a list iff the account holds fewer than MAX_LISTS_PER_ACCOUNT lists AND no list of
  * the account carries this normalized name — one statement, so concurrent creates can neither
- * overshoot the cap nor slip a duplicate past the service-layer arbiter (no unique index on
- * (user_id, name_normalized) exists by the build brief's explicit instruction). Returns the
- * new row's id, or null when either guard refused (the caller classifies which).
+ * overshoot the cap nor slip a duplicate past the guards. The C-2 unique index
+ * (wishlist_lists_user_name_uq) is the backstop for a create racing a rename past the guards
+ * (ON CONFLICT DO NOTHING — the insertItemCapped precedent). Returns the new row's id, or
+ * null when a guard refused or the arbiter swallowed a raced duplicate (the caller classifies
+ * which: duplicate first, then cap).
  */
 export async function insertListCapped(db: Db, args: { userId: number; name: string; normalized: string; at: string }): Promise<{ id: number } | null> {
   const { userId, name, normalized, at } = args;
@@ -69,6 +71,7 @@ export async function insertListCapped(db: Db, args: { userId: number; name: str
         where (select count(*) from ${wishlistLists} where ${wishlistLists.userId} = ${userId}) < ${MAX_LISTS_PER_ACCOUNT}
         and not exists (select 1 from ${wishlistLists} where ${wishlistLists.userId} = ${userId} and ${wishlistLists.nameNormalized} = ${normalized})`,
     )
+    .onConflictDoNothing({ target: [wishlistLists.userId, wishlistLists.nameNormalized] })
     .returning({ id: wishlistLists.id });
   return rows[0] ?? null;
 }

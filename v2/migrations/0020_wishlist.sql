@@ -12,13 +12,13 @@
 -- is account data that is never re-created, so only the list_id FK is safe. Items are unique
 -- per (list_id, variety_id): the same variety in different lists stays legal.
 --
--- Name uniqueness is enforced by the service layer (the build brief's explicit instruction):
--- there is deliberately NO unique index on (user_id, name_normalized). NOTE the discrepancy:
--- DATA-RULINGS C-2 / re-gate B-2 describe the unique index as the final arbiter; the brief's
--- scope overrules them here ("C-1 dropped it — the service layer is the arbiter"), so the
--- create path uses a single-statement conditional insert (cap + no-duplicate guards) and the
--- rename path checks for a colliding DIFFERENT list (Q-5 self-exclusion). The (user_id,
--- updated_at) index's user_id prefix serves both checks (an account holds at most 50 lists).
+-- Name uniqueness is per-visitor (user_id, name_normalized), normalized in application
+-- code (C-2). The unique index below is the final arbiter under concurrency: the service
+-- keeps its sequential checks (create's conditional insert guards, rename's colliding
+-- DIFFERENT-list check with Q-5 self-exclusion) and translates a uniqueness violation into
+-- the §6.2 duplicate-name problem response, never a 500. (Correction 2026-12-03: an earlier
+-- revision of this header claimed C-1 dropped this index — it did not; C-1 dropped
+-- wishlist_items_list_idx, a different index. The name index stands per C-2, repair round 2.)
 -- Additive only. Applied to production D1 at deploy time by direct execute (as 0016–0018
 -- were), never by this build and never by `wrangler d1 migrations apply` without reconciling
 -- production's d1_migrations table (which tops at 0015).
@@ -33,6 +33,8 @@ CREATE TABLE `wishlist_lists` (
 );
 --> statement-breakpoint
 CREATE INDEX `wishlist_lists_user_idx` ON `wishlist_lists` (`user_id`,`updated_at`);
+--> statement-breakpoint
+CREATE UNIQUE INDEX `wishlist_lists_user_name_uq` ON `wishlist_lists` (`user_id`,`name_normalized`);
 --> statement-breakpoint
 CREATE TABLE `wishlist_items` (
 	`id` integer PRIMARY KEY NOT NULL,

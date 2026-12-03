@@ -5,9 +5,10 @@
  * public payload type. Every read and write resolves through the repository's shared
  * merge-chain resolver before any stored row is matched (Q-D2/C-5 as amended): display
  * identity is the resolved, deduped identity, so a list holding both a merged variety and its
- * survivor counts and renders it once. Name uniqueness is enforced here (the service layer is
- * the arbiter — no unique index exists); `name_normalized` is trimmed + Unicode-lowercased in
- * this code, never SQL lower() (C-2). Caps refuse 409 with distinct codes (Q-D1).
+ * survivor counts and renders it once. `name_normalized` is trimmed + Unicode-lowercased in
+ * this code, never SQL lower() (C-2); the unique index is the final arbiter under concurrency
+ * and its violations translate to the §6.2 duplicate response here, never a 500. Caps refuse
+ * 409 with distinct codes (Q-D1).
  */
 import { z } from "zod";
 import type { Db } from "@/lib/db/client";
@@ -73,6 +74,14 @@ export interface WishlistDeps {
 /** C-2: trimmed + Unicode-lowercased in application code (case-insensitive only — no accent/punctuation folding, no inner-whitespace collapsing). */
 function normalizeListName(name: string): string {
   return name.trim().toLowerCase();
+}
+
+/** A uniqueness violation from the C-2 arbiter, through drizzle/D1's error wrapping (the D1_ERROR cause carries SQLite's "UNIQUE constraint failed"). */
+function isUniqueViolation(err: unknown): boolean {
+  for (let cur: unknown = err; cur instanceof Error; cur = cur.cause) {
+    if (/UNIQUE constraint failed/i.test(cur.message)) return true;
+  }
+  return false;
 }
 
 const listNotFound = () => new ServiceError(404, "list_not_found", "That list isn’t here.");
@@ -181,11 +190,21 @@ export function createWishlistService(db: Db, deps: WishlistDeps) {
       const trimmed = name.trim();
       const normalized = normalizeListName(trimmed);
       // Q-5: the duplicate check excludes the list being renamed — unchanged and case-only
-      // saves succeed and store the name as typed.
+      // saves succeed and store the name as typed. The check is sequential; the C-2 unique
+      // index arbitrates when two renames (or a rename and a create) race past it.
       const clash = await repo.duplicateNameRow(db, u.id, normalized, listId);
       if (clash) throw duplicateName(clash.name);
       const at = iso();
-      await repo.renameList(db, listId, { name: trimmed, normalized, at });
+      try {
+        await repo.renameList(db, listId, { name: trimmed, normalized, at });
+      } catch (err) {
+        if (!isUniqueViolation(err)) throw err;
+        // A rival committed this normalized name between the check and the update: the §6.2
+        // duplicate response, never a 500. The re-read names the winning list as typed (the
+        // requested name covers a rival deleted inside the same window).
+        const raced = await repo.duplicateNameRow(db, u.id, normalized, listId);
+        throw duplicateName(raced?.name ?? trimmed);
+      }
       const [counts] = await listsWithCounts(u.id).then((all) => all.filter((l) => l.row.id === listId));
       return summarize({ row: { ...row, name: trimmed, nameNormalized: normalized, updatedAt: at }, itemCount: counts?.itemCount ?? 0, readyCount: counts?.readyCount ?? 0 });
     },

@@ -1099,9 +1099,9 @@ export const waitlistPendingJoins = sqliteTable("waitlist_pending_joins", {
  * Visitor wishlists (migration 0020, wishlist-design/DATA-RULINGS C-1…C-8): named
  * per-account lists of saved varieties. PRIVATE, like every other account table.
  *
- * Name uniqueness is service-layer enforced (see the migration header): there is NO unique
- * index on (user_id, name_normalized) — the (user_id, updated_at) index's prefix serves the
- * duplicate check (≤ 50 lists per account). variety_id is a plain integer with no FK (the
+ * Name uniqueness is per-visitor via wishlist_lists_user_name_uq (user_id,
+ * name_normalized) — the C-2 final arbiter under concurrency; the service translates its
+ * violations into the §6.2 duplicate response. variety_id is a plain integer with no FK (the
  * 0008 precedent); the list_id FK is safe because wishlist_lists is never re-created.
  */
 export const wishlistLists = sqliteTable(
@@ -1120,7 +1120,7 @@ export const wishlistLists = sqliteTable(
     /** Bumped on rename and on any item add/remove that changes a row (C-4). */
     updatedAt: text("updated_at").notNull(),
   },
-  (t) => [index("wishlist_lists_user_idx").on(t.userId, t.updatedAt)],
+  (t) => [index("wishlist_lists_user_idx").on(t.userId, t.updatedAt), uniqueIndex("wishlist_lists_user_name_uq").on(t.userId, t.nameNormalized)],
 );
 
 export const wishlistItems = sqliteTable(
