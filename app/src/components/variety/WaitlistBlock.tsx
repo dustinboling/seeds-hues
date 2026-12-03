@@ -187,6 +187,15 @@ export function WaitlistBlock({ varietySlug, varietyName, floor = RESTING_FLOOR 
   const alertEmailRef = useRef<HTMLInputElement>(null);
   /** "Use a different email" into the sheet lands focus on the email field. */
   const alertReturnRef = useRef(false);
+  /** The resting invitation's Join button — the reopen-then-abandon landing. */
+  const joinButtonRef = useRef<HTMLButtonElement>(null);
+  /**
+   * Set when the stranded inline state reopens the sheet: the clicked button
+   * unmounts in the same commit the Sheet mounts, so the primitive's opener
+   * capture reads <body> and its restore skips. A pure abandon from the
+   * reopened sheet is then a resting-invitation abandon — land on Join.
+   */
+  const reopenedRef = useRef(false);
   const joinSummaryRef = useRef<HTMLDivElement | null>(null);
   const profileSummaryRef = useRef<HTMLDivElement | null>(null);
   /** The floor's server-rendered summaries are never focus targets (no focus move on load). */
@@ -240,6 +249,20 @@ export function WaitlistBlock({ varietySlug, varietyName, floor = RESTING_FLOOR 
       alertEmailRef.current?.focus();
     }
   }, [sheetOpen, recognized]);
+
+  // Reopen-then-abandon (repair addendum 1): the primitive's restore skipped
+  // (its opener capture read <body> — the reopening button unmounted in the
+  // mount commit), so this consumer landing covers the pure abandon: the
+  // block is back at its resting invitation, and RULINGS lands an abandon
+  // with no state change on the Join button. Runs after the primitive's
+  // unmount restore (a guarded no-op on this path). Stranded and success
+  // landings clear the flag on their paths and win.
+  useEffect(() => {
+    if (sheetOpen || !reopenedRef.current) return;
+    reopenedRef.current = false;
+    if (recognized || stranded) return;
+    joinButtonRef.current?.focus();
+  }, [sheetOpen, recognized, stranded]);
 
   const joinEntries = joinFailure.fields.map((f) => ({ fieldId: f.key === "phone" ? "waitlist-phone" : "waitlist-email", message: f.message }));
   const showJoinSummary = joinFailure.form !== null || joinEntries.length >= 2;
@@ -312,6 +335,7 @@ export function WaitlistBlock({ varietySlug, varietyName, floor = RESTING_FLOOR 
     if (r.data.waitlist?.error) setError(r.data.waitlist.message ?? "We couldn’t add you to this list.");
     setCreatedDelivery(r.data.verification?.email ?? null);
     // A successful join closes the sheet; the celebration renders inline (pendingFocus below).
+    reopenedRef.current = false;
     setSheetOpen(false);
     setStranded(false);
     pendingFocusRef.current = "success";
@@ -336,6 +360,7 @@ export function WaitlistBlock({ varietySlug, varietyName, floor = RESTING_FLOOR 
   function handleVerified() {
     setRecognized(null);
     setShowAlertForm(false);
+    reopenedRef.current = false;
     setSheetOpen(false);
     setStranded(false);
     pendingFocusRef.current = "success";
@@ -353,15 +378,18 @@ export function WaitlistBlock({ varietySlug, varietyName, floor = RESTING_FLOOR 
   /**
    * Every sheet dismissal path lands here. Close requests are ignored
    * while a submit is in flight; a mid-code-entry close strands the code
-   * state inline (focus follows it there via the stranded effect); a pure
-   * abandon returns focus to the Join button via the Sheet primitive's
-   * unmount restore — no synchronous focus() here, which would fire while
-   * the Join button's subtree is still inert. Typed values already sit in
-   * the shared value-carry state, so reopening restores them.
+   * state inline (focus follows it there via the stranded effect, which
+   * wins over the reopen landing); a pure abandon returns focus to the
+   * Join button via the Sheet primitive's unmount restore — or via the
+   * reopen landing when the primitive's capture read <body> (a reopened
+   * sheet). No synchronous focus() here, which would fire while the Join
+   * button's subtree is still inert. Typed values already sit in the
+   * shared value-carry state, so reopening restores them.
    */
   function requestClose() {
     if (joinBusy) return;
     if (recognized) {
+      reopenedRef.current = false;
       setSheetOpen(false);
       setStranded(true);
       return;
@@ -376,6 +404,7 @@ export function WaitlistBlock({ varietySlug, varietyName, floor = RESTING_FLOOR 
       setStranded(false);
       setShowAlertForm(true);
       alertReturnRef.current = true;
+      reopenedRef.current = true;
       setSheetOpen(true);
     } else {
       setRecognized(null);
@@ -879,6 +908,7 @@ export function WaitlistBlock({ varietySlug, varietyName, floor = RESTING_FLOOR 
       <div>
         <button
           type="button"
+          ref={joinButtonRef}
           className="btn btn-primary waitlist-join-btn"
           aria-haspopup="dialog"
           aria-expanded={sheetOpen}
