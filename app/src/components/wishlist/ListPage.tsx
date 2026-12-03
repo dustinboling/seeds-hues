@@ -40,7 +40,6 @@ import {
   RENAME_CANCEL,
   RENAME_SAVE,
   c10Joined,
-  c11RemoveSr,
   c12AnnouncementTwin,
   c12RemovedTwin,
   c16ZeroSeller,
@@ -78,6 +77,25 @@ type FocusIntent = { kind: "h2"; itemId: number } | { kind: "notice" } | { kind:
 
 let noticeKey = 0;
 
+interface ListState {
+  phase: Exclude<Phase, "loading">;
+  offline: boolean;
+  detail: WishlistDetail | null;
+}
+
+/** The mount/retry read as data (no setters): callers commit it, the effect in .then like the index. */
+async function readListState(numericId: number): Promise<ListState> {
+  if (numericId < 0) return { phase: "not-found", offline: false, detail: null };
+  const me = await callApi<{ signed_in: boolean }>("/api/v1/account/me", undefined, "GET");
+  if (!me.ok && me.code === "network" && isOffline()) return { phase: "failed", offline: true, detail: null };
+  if (!me.ok || !me.data.signed_in || isSessionExpired(me.status)) return { phase: "signed-out", offline: false, detail: null };
+  const r = await fetchListDetail(numericId);
+  if (!r.ok && isSessionExpired(r.status)) return { phase: "signed-out", offline: false, detail: null };
+  if (!r.ok && r.status === 404) return { phase: "not-found", offline: false, detail: null };
+  if (!r.ok) return { phase: "failed", offline: r.code === "network" && isOffline(), detail: null };
+  return { phase: "ready", offline: false, detail: r.data };
+}
+
 export function ListPage({
   siteKey,
   listId,
@@ -113,42 +131,24 @@ export function ListPage({
   const focusIntent = useRef<FocusIntent>(null);
 
   const readDetail = useCallback(async (): Promise<void> => {
-    if (numericId < 0) {
-      setPhase("not-found");
-      return;
-    }
-    const me = await callApi<{ signed_in: boolean }>("/api/v1/account/me", undefined, "GET");
-    if (!me.ok && me.code === "network" && isOffline()) {
-      setOffline(true);
-      setPhase("failed");
-      return;
-    }
-    if (!me.ok || !me.data.signed_in || isSessionExpired(me.status)) {
-      setPhase("signed-out");
-      return;
-    }
-    const r = await fetchListDetail(numericId);
-    if (!r.ok && isSessionExpired(r.status)) {
-      setPhase("signed-out");
-      return;
-    }
-    if (!r.ok && r.status === 404) {
-      setPhase("not-found");
-      return;
-    }
-    if (!r.ok) {
-      setOffline(r.code === "network" && isOffline());
-      setPhase("failed");
-      return;
-    }
-    setDetail(r.data);
-    setPhase("ready");
+    const next = await readListState(numericId);
+    setOffline(next.offline);
+    setDetail(next.detail);
+    setPhase(next.phase);
   }, [numericId]);
 
   useEffect(() => {
-    void readDetail();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only read; retries call readDetail directly
-  }, []);
+    let live = true;
+    void readListState(numericId).then((next) => {
+      if (!live) return;
+      setOffline(next.offline);
+      setDetail(next.detail);
+      setPhase(next.phase);
+    });
+    return () => {
+      live = false;
+    };
+  }, [numericId]);
 
   // Consume focus intents after the render that honors them committed.
   useEffect(() => {

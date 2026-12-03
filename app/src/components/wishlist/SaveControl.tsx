@@ -11,7 +11,7 @@
  * renders the signed-in button (+ picker) or the signed-out link (with
  * the save flag, so the return reopens the picker exactly once).
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { BookmarkIcon } from "../icons";
 import { C1_SAVE, C2_NOT_SAVED } from "./copy";
 import { fetchMembership } from "./api";
@@ -24,47 +24,49 @@ type Resolved =
   | { signedIn: true; lists: WishlistList[]; memberIds: number[] }
   | { signedIn: true; loadError: "offline" | "failed" };
 
+const noopSubscribe = () => () => {};
+
 export function SaveControl({ slug, varietyName }: { slug: string; varietyName: string }) {
-  // Hydration-safe: the first client render matches SSR exactly (plain
-  // link, no flag); the JS upgrades land in effects.
-  const [js, setJs] = useState(false);
+  // Hydration-safe (the GuideTabs pattern): false on the server and during
+  // hydration — the first client render matches SSR exactly (plain link, no
+  // flag) — true once running in the browser, with no setState-in-effect.
+  const js = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const [resolved, setResolved] = useState<Resolved | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickerInitial, setPickerInitial] = useState<PickerInitial | null>(null);
   const saveConsumed = useRef(false);
 
   useEffect(() => {
-    setJs(true);
     let live = true;
     void fetchMembership(slug).then((r) => {
       if (!live) return;
+      let next: Resolved;
       if ((r.ok && !r.data.signed_in) || (!r.ok && r.status === 401)) {
-        setResolved({ signedIn: false });
+        next = { signedIn: false };
       } else if (r.ok && r.data.signed_in) {
-        setResolved({ signedIn: true, lists: r.data.lists, memberIds: r.data.member_list_ids });
+        next = { signedIn: true, lists: r.data.lists, memberIds: r.data.member_list_ids };
       } else {
         // A failed membership read leaves the control working (SPEC
         // §5.1): neutral dress, and the picker re-reads on open.
-        setResolved({ signedIn: true, loadError: !r.ok && r.code === "network" && isOffline() ? "offline" : "failed" });
+        next = { signedIn: true, loadError: !r.ok && r.code === "network" && isOffline() ? "offline" : "failed" };
       }
+      setResolved(next);
+      // The return landing (SPEC §3.3 step 4): #save opens the picker exactly
+      // once, with nothing auto-saved. The hash is consumed by replaceState —
+      // no history entry, no second opening. It runs here, on the membership
+      // read that resolves the session, so the picker opens on fresh data.
+      if (saveConsumed.current) return;
+      if (typeof window === "undefined" || window.location.hash !== SAVE_HASH) return;
+      saveConsumed.current = true;
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      if (!next.signedIn) return;
+      setPickerInitial("loadError" in next ? { loadError: next.loadError } : { lists: next.lists, memberIds: next.memberIds });
+      setPickerOpen(true);
     });
     return () => {
       live = false;
     };
   }, [slug]);
-
-  // The return landing (SPEC §3.3 step 4): #save opens the picker exactly
-  // once, with nothing auto-saved. The hash is consumed by replaceState —
-  // no history entry, no second opening.
-  useEffect(() => {
-    if (saveConsumed.current || resolved === null || pickerOpen) return;
-    if (typeof window === "undefined" || window.location.hash !== SAVE_HASH) return;
-    saveConsumed.current = true;
-    window.history.replaceState(null, "", window.location.pathname + window.location.search);
-    if (!resolved.signedIn) return;
-    setPickerInitial("loadError" in resolved ? { loadError: resolved.loadError } : { lists: resolved.lists, memberIds: resolved.memberIds });
-    setPickerOpen(true);
-  }, [resolved, pickerOpen]);
 
   /** Open the picker, re-reading membership first (SPEC §5.1). */
   async function open(): Promise<void> {

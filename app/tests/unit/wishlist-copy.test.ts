@@ -44,7 +44,6 @@ import {
   c3Named,
   C4_HEADING,
   C5_INTRO,
-  C6_ALL,
   C6_BACK,
   C6_VIEW_ALL,
   c6ViewSr,

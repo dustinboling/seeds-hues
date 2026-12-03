@@ -23,7 +23,7 @@ function mockFetch(routes: Record<string, MockRoute | MockRoute[]>) {
   const queues: Record<string, MockRoute[]> = Object.fromEntries(
     Object.entries(routes).map(([k, v]) => [k, Array.isArray(v) ? [...v] : [v]]),
   );
-  const fn = vi.fn(async (url: string, init?: { method?: string; body?: string }) => {
+  const fn = vi.fn(async (url: string) => {
     const full = String(url);
     const queue = queues[full] ?? queues[full.split("?")[0]!];
     const route = queue && queue.length > 1 ? queue.shift()! : (queue?.[0] ?? { status: 404, json: { code: "not_found", detail: "no mock" } });

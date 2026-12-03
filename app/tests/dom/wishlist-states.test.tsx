@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ListsIndexPage } from "../../src/components/wishlist/ListsIndexPage";
 import { ListPage } from "../../src/components/wishlist/ListPage";
 import { withText } from "../unit/wishlist-queries";
-import { fixtureItem, fixtureListing, fixtureVariety, mixedDetail } from "../unit/wishlist-fixtures";
+import { fixtureItem, fixtureVariety, mixedDetail } from "../unit/wishlist-fixtures";
 
 interface MockRoute {
   status: number;

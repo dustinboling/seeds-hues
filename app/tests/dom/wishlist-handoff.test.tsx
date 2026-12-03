@@ -8,7 +8,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ListPage } from "../../src/components/wishlist/ListPage";
-import { fixtureListing, fixtureVariety, mixedDetail } from "../unit/wishlist-fixtures";
+import { fixtureListing, mixedDetail } from "../unit/wishlist-fixtures";
 import { textIs } from "../unit/wishlist-queries";
 
 interface MockRoute {

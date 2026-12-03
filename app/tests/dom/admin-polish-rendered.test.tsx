@@ -21,7 +21,6 @@ import type { Data as CodeData } from "../../pages/admin/sign-in-code/+data";
 import { StatisticsView } from "../../src/components/admin/StatisticsView";
 
 vi.mock("vike-react/useData", () => ({
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   useData: () => (globalThis as unknown as { __codeData: CodeData }).__codeData,
 }));
 

@@ -5,7 +5,7 @@
  * terminal varieties render the terminal state (snapshot name, C-17, no
  * link, Remove only, sorted last) with a working Remove path.
  */
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ListPage } from "../../src/components/wishlist/ListPage";
 import { fixtureItem, fixtureListing, fixtureVariety, terminalItem } from "../unit/wishlist-fixtures";
