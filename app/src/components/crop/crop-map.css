@@ -1,0 +1,464 @@
+/**
+ * /crop state-flower hero (page-scoped; imported by pages/crop/index/+Page).
+ * Hand-written, no Tailwind. Colors only via existing tokens (brief v2
+ * --color-* names resolve to their ruled --sys-* slots per
+ * token-mapping.json); no new raw values, no new tokens. The lift shade
+ * uses --sys-color-text-strong (the darkest existing token; no
+ * card-shadow color token exists in the app tree).
+ */
+.sfm-hero {
+  --sfm-ease-out: cubic-bezier(0.22, 0.61, 0.21, 1);
+  --sfm-ease-in: cubic-bezier(0.55, 0.06, 0.68, 0.19);
+  -webkit-tap-highlight-color: transparent;
+  margin: 0 0 1rem;
+}
+
+.sfm-title {
+  font-size: 1.25rem;
+  line-height: 1.3;
+  margin: 0.75rem 0 0.5rem;
+  color: var(--sys-color-text);
+}
+
+.crop-index-intro {
+  margin: 0.5rem 0 0;
+  color: var(--sys-color-text-soft);
+  max-width: 44rem;
+}
+
+/* Figure: box reserved before art loads (width/height attrs + aspect). */
+.sfm-figure {
+  margin: 0.75rem 0 0;
+  padding: 0;
+}
+
+.sfm-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 960 / 600;
+  border-radius: 4px;
+}
+
+.sfm-map * {
+  pointer-events: none;
+}
+
+.sfm-bg {
+  fill: var(--sys-color-bg);
+  pointer-events: all;
+}
+
+/* Per-state layers. Defs paths carry no paint; each use paints its own. */
+.sfm-state:focus {
+  outline: none;
+}
+
+.sfm-state[data-sel="1"] {
+  cursor: default;
+}
+
+a.sfm-state {
+  cursor: pointer;
+}
+
+.sfm-base {
+  fill: var(--sys-color-bg-deep);
+  stroke: none;
+}
+
+.sfm-art {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transform-box: view-box;
+  transform-origin: var(--cx) var(--cy);
+  transition:
+    transform 0.16s var(--sfm-ease-out),
+    opacity 0.16s var(--sfm-ease-out);
+}
+
+.sfm-veil {
+  fill: var(--sys-color-bg);
+  stroke: none;
+  opacity: 0;
+  transition: opacity 0.18s var(--sfm-ease-out);
+}
+
+.sfm-shade {
+  fill: var(--sys-color-text-strong);
+  stroke: none;
+  opacity: 0;
+  transition: opacity 0.16s var(--sfm-ease-out);
+}
+
+.sfm-line {
+  fill: none;
+  stroke: var(--sys-color-text);
+  stroke-width: 1.6;
+  stroke-opacity: 0.55;
+  stroke-linejoin: round;
+  transition:
+    opacity 0.16s var(--sfm-ease-out),
+    stroke-opacity 0.16s var(--sfm-ease-out);
+}
+
+.sfm-ring {
+  opacity: 0;
+  transition: opacity 0.12s var(--sfm-ease-out);
+}
+
+.sfm-ring-halo {
+  fill: none;
+  stroke: var(--sys-color-bg);
+  stroke-width: 4.2;
+  stroke-opacity: 0.9;
+  stroke-linejoin: round;
+}
+
+.sfm-ring-core {
+  fill: none;
+  stroke: var(--comp-focus-ring);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.sfm-hit {
+  fill: var(--sys-color-text);
+  stroke: var(--sys-color-text);
+  opacity: 0;
+}
+
+/* Hovered state: lift + shade 0.14 + line 80%/1.9u. */
+.sfm-state[data-hover="1"] .sfm-art {
+  transform: translateY(-2px) scale(1.07);
+  transition-duration: 0.22s;
+}
+
+.sfm-state[data-hover="1"] .sfm-shade {
+  opacity: 0.14;
+  transition-duration: 0.22s;
+}
+
+.sfm-state[data-hover="1"] .sfm-line {
+  stroke-width: 1.9;
+  stroke-opacity: 0.8;
+  transition-duration: 0.22s;
+}
+
+/* Selected state: lift + shade 0.22 + line full/2.2u; others veiled 0.15. */
+.sfm-state[data-sel="1"] .sfm-art {
+  transform: translateY(-2px) scale(1.07);
+  transition-duration: 0.22s;
+}
+
+.sfm-state[data-sel="1"] .sfm-shade {
+  opacity: 0.22;
+  transition-duration: 0.22s;
+}
+
+.sfm-state[data-sel="1"] .sfm-line {
+  stroke-width: 2.2;
+  stroke-opacity: 1;
+  transition-duration: 0.22s;
+}
+
+.sfm-figure[data-selected] .sfm-state:not([data-sel="1"]) .sfm-veil {
+  opacity: 0.15;
+  transition-duration: 0.22s;
+}
+
+/* Focused state: the dual-stroke ring joins the selected treatment. */
+.sfm-state[data-focus="1"] .sfm-ring {
+  opacity: 1;
+}
+
+/* Pressed state: shade 0.3, settle back, fast to first change. */
+.sfm-state[data-pressed="1"] .sfm-art {
+  transform: translateY(0) scale(0.985);
+  transition-duration: 0.09s;
+}
+
+.sfm-state[data-pressed="1"] .sfm-shade {
+  opacity: 0.3;
+  transition-duration: 0.09s;
+}
+
+.sfm-state[data-pressed="1"] .sfm-line {
+  stroke-width: 2.2;
+  stroke-opacity: 1;
+  transition-duration: 0.09s;
+}
+
+/* Departing: pressed held, transitions frozen until the page swaps. */
+.sfm-figure[data-departing] .sfm-state .sfm-art,
+.sfm-figure[data-departing] .sfm-state .sfm-veil,
+.sfm-figure[data-departing] .sfm-state .sfm-shade,
+.sfm-figure[data-departing] .sfm-state .sfm-line,
+.sfm-figure[data-departing] .sfm-state .sfm-ring {
+  transition: none;
+}
+
+/* Bloom-in entrance (armed by enhancement only; server plate never hidden). */
+.sfm-figure[data-enter="armed"] .sfm-art {
+  opacity: 0;
+  transform: translateY(3px);
+  transition: none;
+}
+
+.sfm-figure[data-enter="run"] .sfm-art {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 0.42s var(--sfm-ease-out),
+    transform 0.42s var(--sfm-ease-out);
+  transition-delay: calc(var(--col) * 24ms);
+}
+
+/* Northeast inset: opaque paper window, frame, tabbed label, leaders. */
+.sfm-window {
+  fill: var(--sys-color-bg);
+  stroke: none;
+}
+
+.sfm-frame {
+  fill: none;
+  stroke: var(--sys-color-text);
+  stroke-width: 2;
+  stroke-opacity: 0.8;
+}
+
+.sfm-keyline {
+  fill: none;
+  stroke: var(--sys-color-border-strong);
+  stroke-width: 1;
+}
+
+.sfm-inset-tab {
+  fill: var(--sys-color-bg-deep);
+  stroke: none;
+}
+
+.sfm-inset-label {
+  fill: var(--sys-color-text-soft);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.sfm-leaders {
+  fill: none;
+  stroke: var(--sys-color-border-strong);
+  stroke-width: 0.9;
+}
+
+.sfm-dot {
+  fill: var(--sys-color-border-strong);
+  stroke: none;
+}
+
+/* Caption bar: fixed-height grid stack, two crossfading layers. */
+.sfm-caption {
+  margin-top: 0.5rem;
+  background: var(--sys-color-surface);
+  border-top: 1px solid var(--sys-color-border);
+  border-bottom: 1px solid var(--sys-color-border);
+  border-radius: 4px;
+  display: grid;
+}
+
+.sfm-caplayer {
+  grid-area: 1 / 1;
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.625rem 0.75rem;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.19s var(--sfm-ease-out),
+    visibility 0s;
+}
+
+.sfm-caplayer-hidden {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.19s var(--sfm-ease-in),
+    visibility 0s 0.19s;
+}
+
+.sfm-caplayer-hidden .sfm-swatch {
+  transform: scale(0.96);
+}
+
+.sfm-swatch {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border: 1px solid var(--sys-color-border-strong);
+  box-shadow: inset 0 0 0 1px var(--sys-color-bg);
+  border-radius: 2px;
+  background-repeat: no-repeat;
+  background-size: 555% auto;
+  transform: scale(1);
+  transition: transform 0.19s var(--sfm-ease-out);
+}
+
+.sfm-captext {
+  min-width: 0;
+  flex: 1;
+}
+
+.sfm-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--sys-color-text-soft);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sfm-rule {
+  display: inline-block;
+  width: 24px;
+  height: 2px;
+  background: var(--sys-color-petal);
+}
+
+.sfm-capmain {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--sys-color-text);
+  min-height: 2.5em;
+}
+
+.sfm-capaction {
+  font-size: 15px;
+  line-height: 1.5;
+  /* Fixed 44px slot (the linked action's height): the bar never resizes. */
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--sys-color-text-muted);
+}
+
+.sfm-caplink {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--sys-color-link);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sfm-caplink:hover,
+.sfm-caplink:focus-visible {
+  text-decoration: underline;
+}
+
+.sfm-live {
+  position: absolute;
+}
+
+/* A–Z supplement: native disclosure, 44px rows. */
+.sfm-az {
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--sys-color-border);
+  padding-top: 0.5rem;
+}
+
+.sfm-az > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--sys-color-text);
+  min-height: 44px;
+  align-content: center;
+}
+
+.sfm-az-list {
+  list-style: none;
+  margin: 0.25rem 0 0;
+  padding: 0;
+}
+
+.sfm-az-row {
+  margin: 0;
+  padding: 0;
+}
+
+.sfm-az-link,
+.sfm-az-btn {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--sys-color-text);
+  text-decoration: none;
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s var(--sfm-ease-out);
+}
+
+.sfm-az-link:hover,
+.sfm-az-btn:hover,
+.sfm-az-link:focus-visible,
+.sfm-az-btn:focus-visible {
+  background-color: var(--sys-color-bg-deep);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sfm-hero .sfm-art,
+  .sfm-hero .sfm-veil,
+  .sfm-hero .sfm-shade,
+  .sfm-hero .sfm-line,
+  .sfm-hero .sfm-ring,
+  .sfm-hero .sfm-caplayer,
+  .sfm-hero .sfm-swatch,
+  .sfm-hero .sfm-az-link,
+  .sfm-hero .sfm-az-btn {
+    transition: none;
+  }
+
+  .sfm-figure[data-enter] .sfm-art {
+    opacity: 1;
+    transform: none;
+  }
+
+  .sfm-state[data-sel="1"] .sfm-art {
+    transform: none;
+  }
+
+  .sfm-state[data-sel="1"] .sfm-shade {
+    opacity: 0.26;
+  }
+
+  .sfm-state[data-sel="1"] .sfm-line {
+    stroke-width: 2.2;
+    stroke-opacity: 1;
+  }
+
+  .sfm-state[data-hover="1"] .sfm-line {
+    stroke-width: 1.9;
+    stroke-opacity: 0.8;
+  }
+
+  .sfm-state[data-focus="1"] .sfm-ring {
+    opacity: 1;
+  }
+
+  .sfm-state[data-pressed="1"] .sfm-art {
+    transform: none;
+  }
+
+  .sfm-state[data-pressed="1"] .sfm-shade {
+    opacity: 0.34;
+  }
+}
