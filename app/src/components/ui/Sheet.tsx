@@ -1,5 +1,8 @@
-import { useEffect, useId, useRef, type ReactNode, type RefObject, type TouchEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, type ReactNode, type RefObject, type TouchEvent } from "react";
 import { createPortal } from "react-dom";
+
+/** Layout effect on the client, passive on the server (React warns for a bare useLayoutEffect during SSR). */
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /**
  * The public sheet/dialog family (waitlist pop-up RULINGS §2/§4, built to
@@ -44,8 +47,12 @@ export function Sheet({
   const swipeRef = useRef<{ y: number; fromHead: boolean } | null>(null);
 
   // The close callback stays fresh without re-subscribing the listeners.
+  // A layout effect, so the fresh callback is committed synchronously with
+  // the render — a passive effect flushes on the Scheduler and can lose a
+  // race with a dismissal fired right after the commit (e.g. Escape after a
+  // submit settles), invoking the previous render's stale guard.
   const closeRef = useRef(onClose);
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     closeRef.current = onClose;
   }, [onClose]);
 

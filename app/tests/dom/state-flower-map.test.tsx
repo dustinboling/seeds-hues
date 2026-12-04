@@ -122,6 +122,46 @@ const pointerAt = (map: StateFlowerMapData, code: string, type: string, pointerT
 
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
+/**
+ * Pointer events the way the browser delivers them on this map: every
+ * layer is pointer-events:none except the paper background, so the target
+ * is always the paper rect and the component resolves the state from
+ * coordinates. (Dispatching pointerover directly on state elements is why
+ * the stuck-hover defect shipped — these helpers never do that.)
+ */
+const paperPointerAt = (
+  container: HTMLElement,
+  map: StateFlowerMapData,
+  code: string,
+  type: string,
+  pointerType: string,
+  extra?: PointerEventInit,
+): void => {
+  const { x, y } = clientOf(map, code);
+  const paper = container.querySelector("rect.sfm-bg")!;
+  const event = new PointerEvent(type, {
+    bubbles: true,
+    cancelable: true,
+    clientX: x,
+    clientY: y,
+    pointerType,
+    ...extra,
+  });
+  act(() => {
+    paper.dispatchEvent(event);
+  });
+};
+
+/** Flush the rAF-coalesced hover path (jsdom fires rAF on a ~16ms tick). */
+const flushHover = async (): Promise<void> => {
+  await act(async () => {
+    await sleep(50);
+  });
+};
+
+const flowerOf = (map: StateFlowerMapData, code: string): string =>
+  map.entries.find((e) => e.code === code)!.flower;
+
 /** Real focus + the focus event jsdom omits on programmatic SVG focus. */
 const focusEl = (el: Element): void => {
   (el as HTMLElement).focus();
@@ -451,5 +491,108 @@ describe("D-5 reduced-motion + entrance + restore guards", () => {
     });
     expect(figure.getAttribute("data-enter")).toBe("run");
     expect(disconnect).toHaveBeenCalled();
+  });
+});
+
+describe("R-1 pressed lands on pointerdown (F-1)", () => {
+  it("pointerdown on a linked state shows pressed synchronously, before any click", () => {
+    const map = mapData();
+    const ui = render(<StateFlowerMap map={map} />);
+    mockFigureRect(ui.container);
+    paperPointerAt(ui.container, map, "KS", "pointerdown", "mouse");
+    expect(controlOf(ui.container, "KS").getAttribute("data-pressed")).toBe("1");
+    expect(navigate).not.toHaveBeenCalled();
+    expect(ui.container.querySelector(".sfm-figure")!.hasAttribute("data-departing")).toBe(false);
+  });
+
+  it("pointerdown on a non-linked state shows pressed too (every pointer type)", () => {
+    for (const pointerType of ["mouse", "pen", "touch"]) {
+      const map = mapData();
+      const ui = render(<StateFlowerMap map={map} />);
+      mockFigureRect(ui.container);
+      paperPointerAt(ui.container, map, "TX", "pointerdown", pointerType);
+      expect(controlOf(ui.container, "TX").getAttribute("data-pressed")).toBe("1");
+      ui.unmount();
+    }
+  });
+
+  it("pointerup clears pressed", () => {
+    const map = mapData();
+    const ui = render(<StateFlowerMap map={map} />);
+    mockFigureRect(ui.container);
+    paperPointerAt(ui.container, map, "CA", "pointerdown", "mouse");
+    expect(controlOf(ui.container, "CA").getAttribute("data-pressed")).toBe("1");
+    paperPointerAt(ui.container, map, "CA", "pointerup", "mouse");
+    expect(ui.container.querySelector("[data-pressed]")).toBeNull();
+  });
+
+  it("pointercancel and leaving the figure clear pressed", () => {
+    const map = mapData();
+    const ui = render(<StateFlowerMap map={map} />);
+    mockFigureRect(ui.container);
+    paperPointerAt(ui.container, map, "CA", "pointerdown", "mouse");
+    expect(controlOf(ui.container, "CA").getAttribute("data-pressed")).toBe("1");
+    paperPointerAt(ui.container, map, "CA", "pointercancel", "mouse");
+    expect(ui.container.querySelector("[data-pressed]")).toBeNull();
+
+    paperPointerAt(ui.container, map, "CA", "pointerdown", "mouse");
+    expect(controlOf(ui.container, "CA").getAttribute("data-pressed")).toBe("1");
+    paperPointerAt(ui.container, map, "CA", "pointerout", "mouse", { relatedTarget: document.body });
+    expect(ui.container.querySelector("[data-pressed]")).toBeNull();
+  });
+});
+
+describe("R-2 hover tracks the pointer across states (F-2)", () => {
+  it("pointermove from state A to state B moves selection and caption to B", async () => {
+    const map = mapData();
+    const ui = render(<StateFlowerMap map={map} />);
+    mockFigureRect(ui.container);
+    paperPointerAt(ui.container, map, "CA", "pointermove", "mouse");
+    await flushHover();
+    expect(ui.container.querySelector(".sfm-figure")!.getAttribute("data-selected")).toBe("CA");
+    expect(within(visibleCaption(ui.container)).getByText(flowerOf(map, "CA"))).toBeDefined();
+
+    paperPointerAt(ui.container, map, "TX", "pointermove", "mouse");
+    await flushHover();
+    expect(ui.container.querySelector(".sfm-figure")!.getAttribute("data-selected")).toBe("TX");
+    expect(within(visibleCaption(ui.container)).getByText(flowerOf(map, "TX"))).toBeDefined();
+  });
+
+  it("a fast A→B→C sweep ends with exactly the final state selected", async () => {
+    const map = mapData();
+    const ui = render(<StateFlowerMap map={map} />);
+    mockFigureRect(ui.container);
+    // Back-to-back moves within one frame: the coalesced path resolves once, latest-wins.
+    paperPointerAt(ui.container, map, "CA", "pointermove", "mouse");
+    paperPointerAt(ui.container, map, "TX", "pointermove", "mouse");
+    paperPointerAt(ui.container, map, "NE", "pointermove", "mouse");
+    await flushHover();
+    expect(ui.container.querySelector(".sfm-figure")!.getAttribute("data-selected")).toBe("NE");
+    const selected = ui.container.querySelectorAll('[data-sel="1"]');
+    expect(selected).toHaveLength(1);
+    expect(selected[0]!.getAttribute("data-code")).toBe("NE");
+    expect(within(visibleCaption(ui.container)).getByText(flowerOf(map, "NE"))).toBeDefined();
+  });
+
+  it("pointermove with keyboard focus inside the map does not steal the focused selection", async () => {
+    const map = mapData();
+    const ui = render(<StateFlowerMap map={map} />);
+    mockFigureRect(ui.container);
+    focusEl(controlOf(ui.container, "TX"));
+    expect(ui.container.querySelector(".sfm-figure")!.getAttribute("data-selected")).toBe("TX");
+    paperPointerAt(ui.container, map, "CA", "pointermove", "mouse");
+    await flushHover();
+    expect(ui.container.querySelector(".sfm-figure")!.getAttribute("data-selected")).toBe("TX");
+    expect(within(visibleCaption(ui.container)).getByText(flowerOf(map, "TX"))).toBeDefined();
+    expect(ui.container.querySelector("[data-hover]")).toBeNull();
+  });
+
+  it("touch pointermove never creates hover selection", async () => {
+    const map = mapData();
+    const ui = render(<StateFlowerMap map={map} />);
+    mockFigureRect(ui.container);
+    paperPointerAt(ui.container, map, "CA", "pointermove", "touch");
+    await flushHover();
+    expect(ui.container.querySelector(".sfm-figure")!.getAttribute("data-selected")).toBeNull();
   });
 });

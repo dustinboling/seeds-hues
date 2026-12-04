@@ -237,6 +237,9 @@ export function StateFlowerMap({ map }: { map: StateFlowerMapData }) {
     let hoverTimer: ReturnType<typeof setTimeout> | null = null;
     let fadeTimer: ReturnType<typeof setTimeout> | null = null;
     let enterTimer: ReturnType<typeof setTimeout> | null = null;
+    // rAF-coalesced hover: moves only record the latest point; one resolve per frame.
+    let moveRaf = 0;
+    let movePt: { x: number; y: number } | null = null;
     const clearHoverTimer = (): void => {
       if (hoverTimer) {
         clearTimeout(hoverTimer);
@@ -351,8 +354,38 @@ export function StateFlowerMap({ map }: { map: StateFlowerMapData }) {
       if (!code) return;
       select(code, "hover");
     };
+    const dropMove = (): void => {
+      movePt = null;
+      if (moveRaf) {
+        cancelAnimationFrame(moveRaf);
+        moveRaf = 0;
+      }
+    };
+    const flushMove = (): void => {
+      moveRaf = 0;
+      const pt = movePt;
+      movePt = null;
+      if (!pt) return;
+      const active = document.activeElement;
+      if (active && active !== document.body && figure.contains(active)) return;
+      const code = resolve(pt.x, pt.y);
+      if (!code) return;
+      select(code, "hover");
+    };
+    const onPointerMove = (e: PointerEvent): void => {
+      if (e.pointerType === "touch") return;
+      movePt = { x: e.clientX, y: e.clientY };
+      if (moveRaf) return;
+      if (typeof requestAnimationFrame === "function") {
+        moveRaf = requestAnimationFrame(flushMove);
+      } else {
+        flushMove();
+      }
+    };
     const onPointerOut = (e: PointerEvent): void => {
       if (e.relatedTarget instanceof Node && figure.contains(e.relatedTarget)) return;
+      setPressed(null);
+      dropMove();
       clearHoverTimer();
       hoverTimer = setTimeout(() => {
         hoverTimer = null;
@@ -362,6 +395,10 @@ export function StateFlowerMap({ map }: { map: StateFlowerMapData }) {
     const onPointerDown = (e: PointerEvent): void => {
       lastPointerRef.current = e.pointerType || "mouse";
       clearHoverTimer();
+      setPressed(resolve(e.clientX, e.clientY));
+    };
+    const clearPressed = (): void => {
+      setPressed(null);
     };
     const onClick = (e: MouseEvent): void => {
       const code = resolve(e.clientX, e.clientY);
@@ -475,8 +512,11 @@ export function StateFlowerMap({ map }: { map: StateFlowerMapData }) {
     };
 
     figure.addEventListener("pointerover", onPointerOver);
+    figure.addEventListener("pointermove", onPointerMove);
     figure.addEventListener("pointerout", onPointerOut);
     figure.addEventListener("pointerdown", onPointerDown);
+    figure.addEventListener("pointerup", clearPressed);
+    figure.addEventListener("pointercancel", clearPressed);
     figure.addEventListener("click", onClick);
     figure.addEventListener("auxclick", onAuxClick);
     figure.addEventListener("keydown", onKeyDown);
@@ -573,8 +613,11 @@ export function StateFlowerMap({ map }: { map: StateFlowerMapData }) {
 
     return () => {
       figure.removeEventListener("pointerover", onPointerOver);
+      figure.removeEventListener("pointermove", onPointerMove);
       figure.removeEventListener("pointerout", onPointerOut);
       figure.removeEventListener("pointerdown", onPointerDown);
+      figure.removeEventListener("pointerup", clearPressed);
+      figure.removeEventListener("pointercancel", clearPressed);
       figure.removeEventListener("click", onClick);
       figure.removeEventListener("auxclick", onAuxClick);
       figure.removeEventListener("keydown", onKeyDown);
@@ -587,6 +630,7 @@ export function StateFlowerMap({ map }: { map: StateFlowerMapData }) {
       for (const layer of layers) layer.removeEventListener("transitionend", onCapTransitionEnd);
       for (const cleanup of rowCleanups) cleanup();
       observer?.disconnect();
+      dropMove();
       clearHoverTimer();
       if (fadeTimer) clearTimeout(fadeTimer);
       if (enterTimer) clearTimeout(enterTimer);

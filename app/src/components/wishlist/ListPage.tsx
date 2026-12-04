@@ -6,7 +6,7 @@
  * rename, the quiet delete zone, and the anchored removal notice with
  * Undo at the removed group's own slot (Q-1/B-1/B-7 as amended).
  */
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Sheet } from "../ui/Sheet";
 import { FieldErrorLine } from "../ui/field-states";
 import { ChevronLeftIcon } from "../icons";
@@ -63,6 +63,9 @@ import { CountsLine } from "./CountsLine";
 import { WishlistRail } from "./WishlistRail";
 
 type Phase = "loading" | "signed-out" | "ready" | "failed" | "not-found";
+
+/** Layout effect on the client, passive on the server (React warns for a bare useLayoutEffect during SSR). */
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 interface Notice {
   key: number;
@@ -152,7 +155,10 @@ export function ListPage({
   }, [numericId]);
 
   // Consume focus intents after the render that honors them committed.
-  useEffect(() => {
+  // A layout effect: focus must land synchronously with the commit that
+  // renders its target, so an async settle (Undo) can never paint — or
+  // poll — the new DOM with focus still on the old landing.
+  useIsomorphicLayoutEffect(() => {
     const intent = focusIntent.current;
     if (!intent) return;
     focusIntent.current = null;
