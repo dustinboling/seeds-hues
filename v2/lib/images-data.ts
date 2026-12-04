@@ -3,7 +3,7 @@
  * Regenerate with `npm run images:data`.
  *
  * Stored image path (media.r2_key / the app's asset tables) → key of the full-quality original in
- * R2 bucket seeds-hues-images, served at images.seeds.hues.flowers. 1200 entries.
+ * R2 bucket seeds-hues-images, served at images.seeds.hues.flowers. 1201 entries.
  * Read through lib/images.ts only.
  */
 export const IMAGE_KEYS: Readonly<Record<string, string>> = Object.freeze({
@@ -1191,6 +1191,7 @@ export const IMAGE_KEYS: Readonly<Record<string, string>> = Object.freeze({
   "/theme/hero-cutting-garden-960.webp": "theme/hero-cutting-garden-1600.webp",
   "/theme/offline-path.webp": "theme/offline-path.webp",
   "/theme/paper-grain.webp": "theme/paper-grain.webp",
+  "/theme/state-flower-map.webp": "theme/state-flower-map.png",
   "/theme/state-scenes/california.webp": "theme/state-scenes/california.png",
   "/theme/state-scenes/colorado.webp": "theme/state-scenes/colorado.png",
   "/theme/state-scenes/connecticut.webp": "theme/state-scenes/connecticut.png",

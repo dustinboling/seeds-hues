@@ -1,13 +1,18 @@
 /**
- * /crop — the crop index with its A–Z bar and Common/Latin selector.
+ * /crop — the crop index with its state-flower hero, A–Z bar, and
+ * Common/Latin selector.
  *
- * Structure (both modes): Breadcrumbs → H1 → count line → selector row →
- * Latin note (Latin only) → A–Z bar → letter groups. The server renders
- * the complete mode for the URL (`+data` resolves `?sort=latin`); the JS
- * layer only enhances: pill taps re-sort in place from the data already
- * on the page (one pushState, no fetch), Back/Forward restore via popstate
- * (Vike skips same-page user-pushState pops — this listener is the sole
- * handler), and a scrollspy marks the current bar letter.
+ * Structure (both modes): Breadcrumbs → H1 → intro line → state-flower
+ * hero → count line → selector row → Latin note (Latin only) → A–Z bar →
+ * letter groups. The server renders the complete mode for the URL
+ * (`+data` resolves `?sort=latin`); the JS layer only enhances: pill taps
+ * re-sort in place from the data already on the page (one pushState, no
+ * fetch), Back/Forward restore via popstate (Vike skips same-page
+ * user-pushState pops — this listener is the sole handler), and a
+ * scrollspy marks the current bar letter. The hero sits above the count
+ * line, outside the sticky containment wrapper (it never sticks, never
+ * scrollspies); its own state lives in StateFlowerMap so it survives the
+ * Common/Latin re-render.
  *
  * Focus and live-region discipline: the count line and the pills keep
  * element identity across switches (React patches text/attributes in
@@ -15,12 +20,14 @@
  * count-line text flip is the single mode announcement.
  */
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import type { StateFlowerMapData } from "../../data/state-flowers";
 import type { ApiCrop } from "../../data/types";
 import { plural, proseCommonName } from "../../lib/format";
 import { breadcrumbJsonLd, itemListJsonLd } from "../../seo/jsonld";
 import { JsonLd } from "../../seo/JsonLd";
 import { Breadcrumbs } from "../Breadcrumbs";
 import { CropCardImage } from "../CropCardImage";
+import { StateFlowerMap } from "./StateFlowerMap";
 import {
   cropCardHeading,
   cropIndexCountText,
@@ -53,10 +60,12 @@ export function CropIndex({
   crops,
   total,
   initialSort,
+  mapData,
 }: {
   crops: ApiCrop[];
   total: number;
   initialSort: CropSortMode;
+  mapData?: StateFlowerMapData | null;
 }) {
   const [mode, setMode] = useState<CropSortMode>(initialSort);
   const [current, setCurrent] = useState<string | null>(null);
@@ -199,6 +208,11 @@ export function CropIndex({
       <JsonLd data={itemListJsonLd("Flower seed crops", jsonItems)} />
       <Breadcrumbs items={crumbs} />
       <h1 className="page-title">Crops</h1>
+      <p className="crop-index-intro">
+        Every state flower, painted. Tap a state to meet its flower — where it grows as a seed crop here, the flower
+        takes you to its crop page.
+      </p>
+      {mapData ? <StateFlowerMap map={mapData} /> : null}
       <p className="crop-index-count" aria-live="polite" aria-atomic="true">
         {cropIndexCountText(total, mode)}
       </p>
