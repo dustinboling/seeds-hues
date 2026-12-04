@@ -1,7 +1,7 @@
 /**
  * SYNCED by scripts/sync-image-keys.mjs from ../v2/lib/images-data.ts — do not edit by hand.
- * Closed-world encoding of v2's 1200-entry manifest: .webp stored paths whose
- * original is the .png twin (870), plus true key overrides (11).
+ * Closed-world encoding of v2's 1201-entry manifest: .webp stored paths whose
+ * original is the .png twin (871), plus true key overrides (11).
  * Identity entries (319) are omitted — lib/images.ts falls back to identity.
  * Read through lib/images.ts only. Equivalence with v2's table is asserted
  * at sync time (above) and on every run by tests/unit/image-manifest.test.ts.
@@ -861,6 +861,7 @@ export const PNG_TWIN_PATHS: ReadonlySet<string> = new Set([
   "/ornaments/motif-sunflower.webp",
   "/ornaments/motif-sweet-pea.webp",
   "/ornaments/motif-zinnia.webp",
+  "/theme/state-flower-map.webp",
   "/theme/state-scenes/california.webp",
   "/theme/state-scenes/colorado.webp",
   "/theme/state-scenes/connecticut.webp",
