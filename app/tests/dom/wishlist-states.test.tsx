@@ -9,8 +9,10 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ListsIndexPage } from "../../src/components/wishlist/ListsIndexPage";
 import { ListPage } from "../../src/components/wishlist/ListPage";
+import { C18_FULL, c12ListDeleted } from "../../src/components/wishlist/copy";
+import { DELETED_LIST_KEY } from "../../src/components/wishlist/lib";
 import { withText } from "../unit/wishlist-queries";
-import { fixtureItem, fixtureVariety, mixedDetail } from "../unit/wishlist-fixtures";
+import { fixtureItem, fixtureList, fixtureVariety, mixedDetail } from "../unit/wishlist-fixtures";
 
 interface MockRoute {
   status: number;
@@ -202,5 +204,37 @@ describe("WL-10 states", () => {
     expect(await screen.findByText("We couldn’t load this list just now.")).toBeDefined();
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     await screen.findByRole("heading", { level: 1, name: "Fall planting" });
+  });
+});
+
+describe("F-1: deleting the last list lands on the full no-lists state", () => {
+  it("post-delete-last-list: C-18 + art + create form in the state, C-12 line still in the status region", async () => {
+    sessionStorage.setItem(DELETED_LIST_KEY, "Fall planting");
+    mockFetch({ "/api/v1/account/me": { ...ME }, "/api/v1/account/lists": { status: 200, json: { data: [] } } });
+    render(<ListsIndexPage siteKey={null} />);
+    await screen.findByRole("heading", { level: 1, name: "Your wishlists" });
+    // The no-lists state of a fresh zero-lists visit: the C-18 sentence, the
+    // empty-no-sellers art, and the create form together in one state block.
+    const sentence = screen.getByText(C18_FULL);
+    const state = sentence.parentElement!;
+    expect(state.querySelector("img[src*='empty-no-sellers']")).not.toBeNull();
+    expect(within(state).getByLabelText("Name your list")).toBeDefined();
+    expect(within(state).getByRole("button", { name: "Create list" })).toBeDefined();
+    // The deletion is still announced in the index's reserved status region.
+    expect(within(screen.getByRole("status")).getByText(c12ListDeleted("Fall planting"))).toBeDefined();
+  });
+
+  it("delete landing with lists remaining: grid + C-12 line, no no-lists state", async () => {
+    sessionStorage.setItem(DELETED_LIST_KEY, "Fall planting");
+    mockFetch({
+      "/api/v1/account/me": { ...ME },
+      "/api/v1/account/lists": { status: 200, json: { data: [fixtureList("Spring", { id: 8 })] } },
+    });
+    render(<ListsIndexPage siteKey={null} />);
+    await screen.findByRole("heading", { level: 1, name: "Your wishlists" });
+    expect(within(screen.getByRole("status")).getByText(c12ListDeleted("Fall planting"))).toBeDefined();
+    expect(screen.getByRole("link", { name: /Spring/ }).getAttribute("href")).toBe("/account/lists/8");
+    expect(screen.queryByText(C18_FULL)).toBeNull();
+    expect(document.querySelector("img[src*='empty-no-sellers']")).toBeNull();
   });
 });

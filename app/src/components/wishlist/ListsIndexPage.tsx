@@ -152,7 +152,7 @@ export function ListsIndexPage({ siteKey }: { siteKey: string | null }) {
       <div role="status" className="wishlist-status">
         {deletedName ? c12ListDeleted(deletedName) : null}
       </div>
-      {lists.length === 0 && !deletedName ? (
+      {lists.length === 0 ? (
         <div>
           <p className="wishlist-empty-copy">{C18_FULL}</p>
           <ThemeArt name="empty-no-sellers" className="art-frame wishlist-empty-art" />
