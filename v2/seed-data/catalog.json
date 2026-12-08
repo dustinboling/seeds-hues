@@ -115,6 +115,14 @@
       "url": null,
       "checkedDate": "2026-11-18",
       "access": "public"
+    },
+    {
+      "id": "src-willa-floral-role-research",
+      "kind": "research",
+      "label": "Floral-design role mapping for all 124 crops, compiled 2026-12-03 (floral-design-basics/FLORAL-ROLE-RESEARCH.md §4; internal record)",
+      "url": null,
+      "checkedDate": "2026-12-03",
+      "access": "public"
     }
   ],
   "categories": [
@@ -155,6 +163,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "spike",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Biennial or short-lived perennial, usually grown as an annual",
       "hardiness": "Perennial in Zones 7-10; grown as an annual elsewhere.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -172,6 +183,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "spike",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Tender perennial, usually grown as an annual",
       "hardiness": "Perennial in Zones 7-10; grown as an annual in colder climates.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -190,6 +204,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "spike",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Annual — a cool-season flower; sow in fall in mild climates or early spring elsewhere.",
       "growerGuide": {
@@ -231,6 +248,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "airy-trailing",
+      "roleSecondary": "supporting",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Hardy annual",
       "hardiness": "Hardy annual — frost-hardy; fall sowings can come through snow in mild climates.",
       "growerGuide": {
@@ -272,6 +292,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "airy-trailing",
+      "roleSecondary": "filler",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Hardy annual",
       "hardiness": "Hardy annual — frost-hardy.",
       "growerGuide": {
@@ -313,6 +336,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "supporting",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Annual — frost-tolerant; it blooms from summer right up to a heavy frost.",
       "growerGuide": {
@@ -350,6 +376,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "airy-trailing",
+      "roleSecondary": "focal",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Hardy annual",
       "hardiness": "Hardy annual — seedlings tolerate light frost.",
       "growerGuide": {
@@ -390,6 +419,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "supporting",
+      "roleSecondary": "focal",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Short-lived perennial, often grown as a biennial or annual",
       "hardiness": "Perennial in Zones 2-8; often grown as a biennial or annual.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -408,6 +440,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "supporting",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Hardy annual",
       "hardiness": "Hardy annual — sown in fall or early spring; self-sows freely.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -419,6 +454,9 @@
       "category": "flowers",
       "description": null,
       "sowingNotes": null,
+      "rolePrimary": "filler",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Hardy annual",
       "hardiness": "Hardy annual — sow in spring or fall; self-seeds.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -436,6 +474,9 @@
         "direct_sow"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "focal",
+      "roleSecondary": "airy-trailing",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Hardy annual — the foliage shrugs off light frosts.",
       "growerGuide": {
@@ -476,6 +517,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "supporting",
+      "roleSecondary": "focal",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Annual — plant out after frost; the first frost ends it.",
       "growerGuide": {
@@ -514,6 +558,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "focal",
+      "roleSecondary": "supporting",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Annual — sow after the last frost.",
       "growerGuide": {
@@ -554,6 +601,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "focal",
+      "roleSecondary": "supporting",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Tender perennial, often grown as an annual",
       "hardiness": "Perennial in Zones 7-10 where the tubers are mulched; dig and store the tubers where winters are colder.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -572,6 +622,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "spike",
+      "roleSecondary": "focal",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Annual — plant out after the danger of frost; it wants real warmth.",
       "growerGuide": {
@@ -613,6 +666,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "supporting",
+      "roleSecondary": "airy-trailing",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Annual — plant out after frost.",
       "growerGuide": {
@@ -650,6 +706,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "supporting",
+      "roleSecondary": "filler",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Annual — grown in a single season.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -667,6 +726,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "supporting",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Biennial to short-lived perennial, usually grown as an annual",
       "hardiness": "Perennial in Zones 3-7; usually grown as an annual.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -684,6 +746,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "supporting",
+      "roleSecondary": "filler",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Annual — plant out after the danger of frost has passed.",
       "growerGuide": {
@@ -725,6 +790,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "supporting",
+      "roleSecondary": "airy-trailing",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Annual — frost-tender; grown in Zones 2-11.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -742,6 +810,9 @@
         "direct_sow"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "filler",
+      "roleSecondary": "airy-trailing",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Annual — grown in a single season.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -759,6 +830,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "filler",
+      "roleSecondary": "foliage",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Tender perennial, grown as an annual",
       "hardiness": "Perennial only where winters are frost-free; grown as an annual elsewhere.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -777,6 +851,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "airy-trailing",
+      "roleSecondary": "filler",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Annual — grown in a single season.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -794,6 +871,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "foliage",
+      "roleSecondary": "filler",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Tender perennial, grown as an annual",
       "hardiness": "Perennial in Zones 10-11; grown as an annual elsewhere.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -811,6 +891,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "supporting",
+      "roleSecondary": "airy-trailing",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Annual — grown in a single season.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -828,6 +911,9 @@
         "direct_sow"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "filler",
+      "roleSecondary": "airy-trailing",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Hardy annual",
       "hardiness": "Hardy annual — frost-tolerant to about 19°F; fall-sown in Zones 5 and up.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -845,6 +931,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "spike",
+      "roleSecondary": "foliage",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Annual — grown in a single season; only in frost-free Zones 10-11 does it persist as a short-lived perennial.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -863,6 +952,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "foliage",
+      "roleSecondary": "filler",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Hardy annual",
       "hardiness": "Hardy annual — tolerates light frost; fall-planted and overwintered in warmer zones.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -881,6 +973,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "supporting",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Short-lived perennial, usually grown as an annual",
       "hardiness": "Perennial in Zones 8-10; grown as an annual elsewhere; self-seeds freely.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -898,6 +993,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "filler",
+      "roleSecondary": "supporting",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Hardy annual",
       "hardiness": "Hardy annual — sown in spring or fall; self-seeds.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -915,6 +1013,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "spike",
+      "roleSecondary": "supporting",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Biennial",
       "hardiness": "Hardy in Zones 4-8 — sow in early summer and overwinter the rosette for second-year blooms.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -932,6 +1033,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "supporting",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Tender perennial, usually grown as an annual",
       "hardiness": "Perennial in Zones 6-8; usually grown as an annual.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -949,6 +1053,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "supporting",
+      "roleSecondary": "focal",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Annual — plant after the last frost; killed by frost.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -966,6 +1073,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "airy-trailing",
+      "roleSecondary": "filler",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Biennial, most often grown as an annual",
       "hardiness": "Grown as an annual in cold climates; behaves as a biennial in Zones 7 and warmer.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -983,6 +1093,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "filler",
+      "roleSecondary": "airy-trailing",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Annual — a cool-season flower; sow in fall or early spring.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1000,6 +1113,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "spike",
+      "roleSecondary": "supporting",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Annual — sow in fall in mild climates (Zones 8-10) or early spring; self-seeds.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1018,6 +1134,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "spike",
+      "roleSecondary": "filler",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Hardy annual",
       "hardiness": "Annual — a cool-season flower; sow in fall or early spring.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1036,6 +1155,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "airy-trailing",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Hardy annual",
       "hardiness": "Hardy annual — very cold-tolerant; sow in spring or fall.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1054,6 +1176,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "foliage",
+      "roleSecondary": "filler",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Annual — a fast cool-season crop; tolerates light frost but bolts in heat.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1071,6 +1196,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "airy-trailing",
+      "roleSecondary": "foliage",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Tender perennial, grown as an annual",
       "hardiness": "Perennial in Zones 9-11; grown as an annual in colder climates.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1089,6 +1217,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "filler",
+      "roleSecondary": "airy-trailing",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Annual — grown in a single season in Zones 2-11; self-seeds freely.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1106,6 +1237,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "foliage",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Tender perennial, usually grown as an annual",
       "hardiness": "Perennial in Zones 8-10; grown as an annual in colder climates.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1119,6 +1253,9 @@
       "sowingNotes": null,
       "seasonClass": "warm_season_tender_annual",
       "seasonSource": "src-tgw-warm-season-seeds",
+      "rolePrimary": "foliage",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Tender perennial, grown as an annual",
       "hardiness": "Perennial in Zones 9-11 where frost-free; grown as an annual in colder regions.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1136,6 +1273,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "filler",
+      "roleSecondary": "foliage",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Annual — frost-tender; plant after the last frost.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1153,6 +1293,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "filler",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Short-lived perennial",
       "hardiness": "Perennial in Zones 5-9; self-seeds freely.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1168,6 +1311,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "filler",
+      "roleSecondary": "foliage",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Perennial",
       "hardiness": "Perennial in Zones 4-9.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1184,6 +1330,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "airy-trailing",
+      "roleSecondary": "filler",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Annual — grown in Zones 4-9; direct sow, do not transplant.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1201,6 +1350,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "airy-trailing",
+      "roleSecondary": "supporting",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Tender perennial, usually grown as an annual",
       "hardiness": "Perennial in Zones 7-10; grown as an annual in colder climates.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1216,6 +1368,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "focal",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Perennial",
       "hardiness": "Perennial in Zones 6-9; often blooms the first year from seed.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1231,6 +1386,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "spike",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Biennial",
       "hardiness": "Hardy in Zones 4-8 — the rosette overwinters and flowers the second year.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1248,6 +1406,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "supporting",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Annual — a cool-season flower; sow in fall in mild climates or early spring.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1265,6 +1426,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "filler",
+      "roleSecondary": "airy-trailing",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual or short-lived perennial, usually grown as an annual",
       "hardiness": "Short-lived perennial in Zones 7-10; grown as an annual elsewhere; self-seeds freely.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1282,6 +1446,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "airy-trailing",
+      "roleSecondary": "foliage",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Tender perennial, grown as an annual",
       "hardiness": "Perennial in Zones 10-11; grown as an annual in colder climates.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1299,6 +1466,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "airy-trailing",
+      "roleSecondary": "filler",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Tender perennial, grown as an annual",
       "hardiness": "Perennial in Zones 8-11; grown as an annual elsewhere; reseeds readily.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1316,6 +1486,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "airy-trailing",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Hardy annual",
       "hardiness": "Hardy annual — grown in Zones 2-11; self-sows freely.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1333,6 +1506,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "filler",
+      "roleSecondary": "airy-trailing",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Hardy annual",
       "hardiness": "Hardy annual — tolerates light frost; self-seeds.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1350,6 +1526,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "supporting",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Annual — not frost-hardy; sow in spring after frost danger.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1367,6 +1546,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "airy-trailing",
+      "roleSecondary": "spike",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Annual — a cool-season flower; sow before the last frost, or in fall in Zones 8-10.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1384,6 +1566,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "airy-trailing",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Tender perennial, grown as an annual",
       "hardiness": "Perennial in Zones 9-11; grown as an annual in colder climates.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1401,6 +1586,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "spike",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Short-lived perennial",
       "hardiness": "Perennial in Zones 4-8 — short-lived, especially where summers are hot and humid; let it self-sow.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1418,6 +1606,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "supporting",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Hardy annual",
       "hardiness": "Hardy annual — direct sow a few weeks before the last frost.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1436,6 +1627,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "supporting",
+      "roleSecondary": "focal",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Annual — plant out after the danger of frost.",
       "growerGuide": {
@@ -1473,6 +1667,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "filler",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Hardy annual",
       "hardiness": "Hardy annual — direct sow in early spring; in Zones 8-10 sow from fall to late winter.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1490,6 +1687,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "airy-trailing",
+      "roleSecondary": "foliage",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Tender perennial, grown as an annual",
       "hardiness": "Perennial in Zones 9-11; grown as an annual elsewhere; self-seeds freely.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1508,6 +1708,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "foliage",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Annual — grown in Zones 2-11; frost-tolerant and self-sows.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1523,6 +1726,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "filler",
+      "roleSecondary": "foliage",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Perennial",
       "hardiness": "Perennial in Zones 4-10; dies back in cold winters and regrows in spring.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1541,6 +1747,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "airy-trailing",
+      "roleSecondary": "filler",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Hardy annual",
       "hardiness": "Hardy annual — fall-sown in Zones 5-8 or sown in spring; self-seeds.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1555,7 +1764,10 @@
       "sowingMethods": [
         "transplant"
       ],
-      "sowingMethodSource": "src-floret-library-sowing-notes"
+      "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "airy-trailing",
+      "roleSecondary": "foliage",
+      "roleSource": "src-willa-floral-role-research"
     },
     {
       "slug": "ornamental-squash",
@@ -1571,6 +1783,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "airy-trailing",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Annual — frost-tender; grown in Zones 2-11.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1588,6 +1803,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "supporting",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Half-hardy annual",
       "hardiness": "Annual — tender and frost-sensitive; grown in Zones 2-11, best where summers are cool.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1605,6 +1823,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "supporting",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Biennial or short-lived perennial, usually grown as an annual",
       "hardiness": "Hardy in Zones 6-10; fall-planted plants overwinter in mild climates.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1620,6 +1841,9 @@
         "direct_sow"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "filler",
+      "roleSecondary": "foliage",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Annual — grown in Zones 2-11; seedlings tolerate frost.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1638,6 +1862,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "supporting",
+      "roleSecondary": "filler",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Annual — grown in all zones; self-seeds in mild climates.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1655,6 +1882,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "supporting",
+      "roleSecondary": "airy-trailing",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Annual — grown in a single season.",
       "growerGuide": {
@@ -1692,6 +1922,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "supporting",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Half-hardy annual",
       "hardiness": "Annual — tender; grown in Zones 2-11, best where summers are cool.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1709,6 +1942,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "filler",
+      "roleSecondary": "airy-trailing",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Annual — sown in fall or early spring for summer bloom.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1727,6 +1963,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "filler",
+      "roleSecondary": "airy-trailing",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Annual — grown in Zones 4-10.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1744,6 +1983,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "foliage",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Tender perennial, grown as an annual",
       "hardiness": "Perennial in Zones 9-11; grown as an annual in colder climates.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1761,6 +2003,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "spike",
+      "roleSecondary": "filler",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Perennial",
       "growerGuideSource": "src-seed-saving-classifications"
     },
@@ -1775,6 +2020,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "foliage",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Annual — grown in Zones 2-11; self-seeds freely.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1790,6 +2038,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "filler",
+      "roleSecondary": "airy-trailing",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual or biennial",
       "hardiness": "Grown as a cool-season annual or biennial; hardy in Zones 5-8; self-seeds.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1805,6 +2056,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "foliage",
+      "roleSecondary": "filler",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Tender perennial, often grown as an annual",
       "hardiness": "Perennial in Zones 8-10; grown as an annual elsewhere.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1822,7 +2076,10 @@
         "direct_sow",
         "transplant"
       ],
-      "sowingMethodSource": "src-floret-library-sowing-notes"
+      "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "filler",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research"
     },
     {
       "slug": "statice",
@@ -1837,6 +2094,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "filler",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Tender short-lived perennial, grown as an annual",
       "hardiness": "Perennial in Zones 8-10; grown as an annual elsewhere.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1852,6 +2112,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "supporting",
+      "roleSecondary": "spike",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Biennial or short-lived perennial",
       "hardiness": "Hardy in Zones 3-8; self-seeds freely.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1869,6 +2132,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "supporting",
+      "roleSecondary": "airy-trailing",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Hardy annual",
       "hardiness": "Hardy annual — tolerates light frost; fall-sown in Zones 8-11.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1886,6 +2152,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "supporting",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Biennial or short-lived perennial, often grown as an annual",
       "hardiness": "Hardy in Zones 3-9; self-seeds freely.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1904,6 +2173,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "supporting",
+      "roleSecondary": "airy-trailing",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Annual — grown in Zones 2-11; self-seeds freely.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1921,6 +2193,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "foliage",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Tender perennial, grown as an annual",
       "hardiness": "Perennial in Zones 10-11; grown as an annual elsewhere.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1938,6 +2213,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "supporting",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Short-lived perennial, often grown as an annual",
       "hardiness": "Perennial in Zones 4-8; grown as a cool-season annual elsewhere; reseeds.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1956,6 +2234,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "filler",
+      "roleSecondary": "supporting",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Tender perennial, most often grown as an annual",
       "hardiness": "Perennial in Zones 9-10; grown as an annual elsewhere.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1973,6 +2254,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "filler",
+      "roleSecondary": "airy-trailing",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Hardy annual",
       "hardiness": "Hardy annual — grown in Zones 2-10.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -1990,6 +2274,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-floret-library-sowing-notes",
+      "rolePrimary": "supporting",
+      "roleSecondary": "filler",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Perennial",
       "hardiness": "Perennial in Zones 3-9.",
       "growerGuideSource": "src-seed-saving-classifications"
@@ -2008,6 +2295,9 @@
         "direct_sow"
       ],
       "sowingMethodSource": "src-new-crops-2026-11-18",
+      "rolePrimary": "supporting",
+      "roleSecondary": "focal",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Perennial",
       "hardiness": "Perennial in Zones 3–8.",
       "growerGuide": {
@@ -2047,6 +2337,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-new-crops-2026-11-18",
+      "rolePrimary": "focal",
+      "roleSecondary": "supporting",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Annual.",
       "growerGuideSource": "src-new-crops-2026-11-18"
@@ -2064,6 +2357,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-new-crops-2026-11-18",
+      "rolePrimary": "spike",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Perennial",
       "hardiness": "Perennial in Zones 3-7.",
       "growerGuideSource": "src-new-crops-2026-11-18"
@@ -2081,6 +2377,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-new-crops-2026-11-18",
+      "rolePrimary": "filler",
+      "roleSecondary": "airy-trailing",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Perennial",
       "hardiness": "Perennial in Zones 3-8.",
       "growerGuideSource": "src-new-crops-2026-11-18"
@@ -2098,6 +2397,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-new-crops-2026-11-18",
+      "rolePrimary": "filler",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Annual.",
       "growerGuideSource": "src-new-crops-2026-11-18"
@@ -2115,6 +2417,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-new-crops-2026-11-18",
+      "rolePrimary": "airy-trailing",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Tender Perennial",
       "hardiness": "Tender perennial in Zones 8-11.",
       "growerGuideSource": "src-new-crops-2026-11-18"
@@ -2131,7 +2436,10 @@
       "sowingMethods": [
         "transplant"
       ],
-      "sowingMethodSource": "src-new-crops-2026-11-18"
+      "sowingMethodSource": "src-new-crops-2026-11-18",
+      "rolePrimary": "filler",
+      "roleSecondary": "supporting",
+      "roleSource": "src-willa-floral-role-research"
     },
     {
       "slug": "flowering-kale",
@@ -2147,6 +2455,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-new-crops-2026-11-18",
+      "rolePrimary": "foliage",
+      "roleSecondary": "focal",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Winter hardy to Zone 7.",
       "growerGuideSource": "src-new-crops-2026-11-18"
@@ -2165,6 +2476,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-new-crops-2026-11-18",
+      "rolePrimary": "supporting",
+      "roleSecondary": "filler",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "hardiness": "Winter hardy to Zone 7.",
       "growerGuideSource": "src-new-crops-2026-11-18"
@@ -2182,6 +2496,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-new-crops-2026-11-18",
+      "rolePrimary": "filler",
+      "roleSecondary": "airy-trailing",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Perennial",
       "hardiness": "Perennial in Zones 5-8.",
       "growerGuideSource": "src-new-crops-2026-11-18"
@@ -2200,6 +2517,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-new-crops-2026-11-18",
+      "rolePrimary": "airy-trailing",
+      "roleSecondary": "filler",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Tender Perennial",
       "hardiness": "Perennial in Zones 7-10.",
       "growerGuideSource": "src-new-crops-2026-11-18"
@@ -2217,6 +2537,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-new-crops-2026-11-18",
+      "rolePrimary": "focal",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "growerGuideSource": "src-new-crops-2026-11-18"
     },
@@ -2234,6 +2557,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-new-crops-2026-11-18",
+      "rolePrimary": "airy-trailing",
+      "roleSecondary": "spike",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Perennial",
       "hardiness": "Perennial in Zones 3-9.",
       "growerGuideSource": "src-new-crops-2026-11-18"
@@ -2252,6 +2578,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-new-crops-2026-11-18",
+      "rolePrimary": "supporting",
+      "roleSecondary": "airy-trailing",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Perennial",
       "growerGuideSource": "src-new-crops-2026-11-18"
     },
@@ -2268,6 +2597,9 @@
         "direct_sow"
       ],
       "sowingMethodSource": "src-new-crops-2026-11-18",
+      "rolePrimary": "supporting",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Perennial",
       "hardiness": "Perennial in Zones 4-9.",
       "growerGuideSource": "src-new-crops-2026-11-18"
@@ -2286,6 +2618,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-new-crops-2026-11-18",
+      "rolePrimary": "airy-trailing",
+      "roleSecondary": "supporting",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "growerGuideSource": "src-new-crops-2026-11-18"
     },
@@ -2303,6 +2638,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-new-crops-2026-11-18",
+      "rolePrimary": "filler",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Perennial",
       "hardiness": "Perennial in Zones 3-9.",
       "growerGuideSource": "src-new-crops-2026-11-18"
@@ -2320,6 +2658,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-new-crops-2026-11-18",
+      "rolePrimary": "filler",
+      "roleSecondary": "airy-trailing",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Biennial",
       "hardiness": "Hardy",
       "growerGuideSource": "src-new-crops-2026-11-18"
@@ -2338,6 +2679,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-new-crops-2026-11-18",
+      "rolePrimary": "airy-trailing",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Perennial",
       "hardiness": "Perennial in USDA zones 3-9.",
       "growerGuideSource": "src-new-crops-2026-11-18"
@@ -2355,6 +2699,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-new-crops-2026-11-18",
+      "rolePrimary": "foliage",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Tender perennial, grown as an annual",
       "hardiness": "Perennial in USDA zones 10-11.",
       "growerGuideSource": "src-new-crops-2026-11-18"
@@ -2369,6 +2716,9 @@
       "seasonClass": null,
       "seasonSource": null,
       "sowingMethodSource": null,
+      "rolePrimary": "spike",
+      "roleSecondary": "supporting",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Perennial, often grown as a biennial or annual",
       "hardiness": "Perennial in Zones 7-9.",
       "growerGuideSource": "src-new-crops-2026-11-18"
@@ -2387,6 +2737,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-new-crops-2026-11-18",
+      "rolePrimary": "supporting",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Perennial",
       "hardiness": "Perennial in Zones 3-8.",
       "growerGuideSource": "src-new-crops-2026-11-18"
@@ -2405,6 +2758,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-new-crops-2026-11-18",
+      "rolePrimary": "supporting",
+      "roleSecondary": "filler",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Annual",
       "growerGuideSource": "src-new-crops-2026-11-18"
     },
@@ -2422,6 +2778,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-new-crops-2026-11-18",
+      "rolePrimary": "filler",
+      "roleSecondary": "airy-trailing",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Perennial",
       "hardiness": "Perennial in Zones 3-7.",
       "growerGuideSource": "src-new-crops-2026-11-18"
@@ -2440,6 +2799,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-new-crops-2026-11-18",
+      "rolePrimary": "spike",
+      "roleSecondary": "filler",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Perennial",
       "growerGuideSource": "src-new-crops-2026-11-18"
     },
@@ -2453,6 +2815,9 @@
       "seasonClass": null,
       "seasonSource": null,
       "sowingMethodSource": null,
+      "rolePrimary": "spike",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Short-lived perennial",
       "hardiness": "Perennial in Zones 6-10.",
       "growerGuideSource": "src-new-crops-2026-11-18"
@@ -2471,6 +2836,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-new-crops-2026-11-18",
+      "rolePrimary": "filler",
+      "roleSecondary": "airy-trailing",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Perennial",
       "hardiness": "Perennial in Zones 3-9.",
       "growerGuideSource": "src-new-crops-2026-11-18"
@@ -2488,6 +2856,9 @@
         "direct_sow"
       ],
       "sowingMethodSource": "src-new-crops-2026-11-18",
+      "rolePrimary": "foliage",
+      "roleSecondary": "spike",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Perennial",
       "hardiness": "Perennial in Zones 4-9.",
       "growerGuideSource": "src-new-crops-2026-11-18"
@@ -2506,6 +2877,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-new-crops-2026-11-18",
+      "rolePrimary": "spike",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Perennial",
       "hardiness": "Hardy to Zone 3a.",
       "growerGuideSource": "src-new-crops-2026-11-18"
@@ -2524,6 +2898,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-new-crops-2026-11-18",
+      "rolePrimary": "filler",
+      "roleSecondary": "airy-trailing",
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Perennial",
       "hardiness": "Perennial in Zones 4-7.",
       "growerGuideSource": "src-new-crops-2026-11-18"
@@ -2542,6 +2919,9 @@
         "transplant"
       ],
       "sowingMethodSource": "src-new-crops-2026-11-18",
+      "rolePrimary": "spike",
+      "roleSecondary": null,
+      "roleSource": "src-willa-floral-role-research",
       "lifeCycle": "Biennial",
       "hardiness": "Hardy in Zones 2-8.",
       "growerGuideSource": "src-new-crops-2026-11-18"

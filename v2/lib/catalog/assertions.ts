@@ -102,6 +102,15 @@ export function collectCatalogProblems(c: CatalogInput): string[] {
     if (new Set(methods).size !== methods.length) p.push(`plant ${pl.slug}: duplicate sowingMethods`);
     if ((methods.length > 0) !== hasMethodSource) p.push(`plant ${pl.slug}: sowingMethods and sowingMethodSource must be set together`);
     if (hasMethodSource && !sources.has(pl.sowingMethodSource!)) p.push(`plant ${pl.slug} has no valid sowing method source (${pl.sowingMethodSource})`);
+    // Floral-design roles travel with their source the same way; the secondary is optional
+    // but never equals the primary (it would say nothing).
+    const hasRole = pl.rolePrimary != null;
+    const hasRoleSource = pl.roleSource != null;
+    if (hasRole !== hasRoleSource) p.push(`plant ${pl.slug}: rolePrimary and roleSource must be set together`);
+    if (hasRoleSource && !sources.has(pl.roleSource!)) p.push(`plant ${pl.slug} has no valid role source (${pl.roleSource})`);
+    if (pl.roleSecondary != null && !hasRole) p.push(`plant ${pl.slug}: roleSecondary without a rolePrimary`);
+    if (pl.roleSecondary != null && pl.roleSecondary === pl.rolePrimary)
+      p.push(`plant ${pl.slug}: roleSecondary equals its rolePrimary`);
     // Grower guide content (life cycle, hardiness, guide) travels with its source the same way;
     // an empty guide object or section is not a value (omit it instead).
     const g = pl.growerGuide;

@@ -1058,6 +1058,9 @@ const plantSelect = {
   description: plants.description,
   sowingNotes: plants.sowingNotes,
   ...plantRefCols,
+  // Floral-design roles (crop payloads only; variety/listing payloads do not carry them).
+  rolePrimary: plants.rolePrimary,
+  roleSecondary: plants.roleSecondary,
   // Grower guide (crop detail only; the service parses the JSON text). The source id is
   // internal provenance and deliberately not selected.
   hardiness: plants.hardiness,

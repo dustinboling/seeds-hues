@@ -33,6 +33,14 @@ export interface ApiCrop {
   lifeCycle: string | null;
   season_class: ApiSeasonClass | null;
   sowing_methods: ApiSowingMethod[];
+  /**
+   * The crop's primary job in the arrangement (Willa's floral-role research, 2026-12-03).
+   * Null when the serving API predates the role publish (production until the post-merge
+   * runbook runs) — absent means "not classified", never a defaulted role.
+   */
+  rolePrimary: ApiRoleSlug | null;
+  /** The crop's optional "also serves" role; null when it has none. */
+  roleSecondary: ApiRoleSlug | null;
   varietyCount: number;
   varietiesWithSellers: number;
   lastUpdated: string | null;
@@ -241,6 +249,8 @@ export interface ApiMedia {
 
 export type ApiSeasonClass = "cool_season_hardy_annual" | "warm_season_tender_annual";
 export type ApiSowingMethod = "direct_sow" | "transplant";
+/** A crop's job in the arrangement, in /crop filter order (Mina §2.1). */
+export type ApiRoleSlug = "focal" | "spike" | "supporting" | "filler" | "foliage" | "airy-trailing";
 export type ApiPollination = "open_pollinated" | "f1_hybrid" | "unknown";
 export type ApiProtection = "pvp_us" | "utility_patent_us" | "pbr" | "none_stated" | "unknown";
 export type ApiContentLevel = "thin" | "factual";

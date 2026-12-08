@@ -108,6 +108,9 @@ const crop = (
   lifeCycle: "Annual",
   season_class: slug === "cosmos" ? "warm_season_tender_annual" : "cool_season_hardy_annual",
   sowing_methods: slug === "cosmos" ? ["direct_sow"] : ["direct_sow", "transplant"],
+  // Fixture values mirror the seeded research mapping (crop-roles.test.ts asserts them).
+  rolePrimary: slug === "cosmos" ? "supporting" : "airy-trailing",
+  roleSecondary: slug === "cosmos" ? "airy-trailing" : "focal",
   varietyCount,
   varietiesWithSellers,
   lastUpdated: "2026-11-20",
