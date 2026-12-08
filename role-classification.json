@@ -1,0 +1,749 @@
+{
+ "_about": "Crop-level floral-design role assignments for the Seed Directory (role in the arrangement). Source: Willa's FLORAL-ROLE-RESEARCH.md §4 mapping table (2026-12-03) — the per-crop table governs. NOTE: the research document's own coverage-check line (Focal 7 / Spike 19 / Supporting 38 / Filler 30 / Foliage 13 / Airy 17) does not match its table; the table's actual primary counts are Focal 6 / Spike 17 / Supporting 34 / Filler 31 / Foliage 13 / Airy & trailing 23 (= 124). Amaranth: the table names two also-serves roles (Airy & trailing for trailing types; Filler per Floret's filing) — roleSecondary carries airy-trailing, the first-named, form-based one; the Filler note stays in the research record. One primary role per crop (Dustin's crop-only ruling, 2026-12-03); roleSecondary is the optional 'also serves' tag — the /crop filter matches a crop under both, counts stay primary-only.",
+ "crops": {
+  "ageratum": {
+   "name": "Ageratum",
+   "rolePrimary": "filler",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "amaranth": {
+   "name": "Amaranth",
+   "rolePrimary": "supporting",
+   "roleSecondary": "airy-trailing",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "anise-hyssop": {
+   "name": "Anise Hyssop",
+   "rolePrimary": "spike",
+   "roleSecondary": "filler",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "annual-babys-breath": {
+   "name": "Annual Baby’s Breath",
+   "rolePrimary": "filler",
+   "roleSecondary": "airy-trailing",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "apple-of-peru": {
+   "name": "Apple of Peru",
+   "rolePrimary": "filler",
+   "roleSecondary": "foliage",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "argentine-forget-me-not": {
+   "name": "Argentine Forget-Me-Not",
+   "rolePrimary": "airy-trailing",
+   "roleSecondary": "filler",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "balloon-flower": {
+   "name": "Balloon Flower",
+   "rolePrimary": "supporting",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "basil": {
+   "name": "Basil",
+   "rolePrimary": "foliage",
+   "roleSecondary": "filler",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "bee-balm": {
+   "name": "Bee Balm",
+   "rolePrimary": "supporting",
+   "roleSecondary": "airy-trailing",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "bees-friend": {
+   "name": "Bee’s Friend",
+   "rolePrimary": "filler",
+   "roleSecondary": "airy-trailing",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "bells-of-ireland": {
+   "name": "Bells of Ireland",
+   "rolePrimary": "spike",
+   "roleSecondary": "foliage",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "breadseed-poppy": {
+   "name": "Breadseed Poppy",
+   "rolePrimary": "focal",
+   "roleSecondary": "airy-trailing",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "bupleurum": {
+   "name": "Bupleurum",
+   "rolePrimary": "foliage",
+   "roleSecondary": "filler",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "calendula": {
+   "name": "Calendula",
+   "rolePrimary": "supporting",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "california-poppy": {
+   "name": "California Poppy",
+   "rolePrimary": "supporting",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "candytuft": {
+   "name": "Candytuft",
+   "rolePrimary": "filler",
+   "roleSecondary": "supporting",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "canterbury-bells": {
+   "name": "Canterbury Bells",
+   "rolePrimary": "spike",
+   "roleSecondary": "supporting",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "carnation": {
+   "name": "Carnation",
+   "rolePrimary": "supporting",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "celosia": {
+   "name": "Celosia",
+   "rolePrimary": "spike",
+   "roleSecondary": "focal",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "china-aster": {
+   "name": "China Aster",
+   "rolePrimary": "supporting",
+   "roleSecondary": "focal",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "chinese-forget-me-not": {
+   "name": "Chinese Forget-Me-Not",
+   "rolePrimary": "airy-trailing",
+   "roleSecondary": "filler",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "chinese-lantern": {
+   "name": "Chinese Lantern",
+   "rolePrimary": "airy-trailing",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "chocolate-lace-flower": {
+   "name": "Chocolate Lace Flower",
+   "rolePrimary": "filler",
+   "roleSecondary": "airy-trailing",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "clarkia": {
+   "name": "Clarkia",
+   "rolePrimary": "spike",
+   "roleSecondary": "supporting",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "clary-sage": {
+   "name": "Clary Sage",
+   "rolePrimary": "spike",
+   "roleSecondary": "filler",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "cleome": {
+   "name": "Cleome (Spider Flower)",
+   "rolePrimary": "airy-trailing",
+   "roleSecondary": "supporting",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "coleus": {
+   "name": "Coleus",
+   "rolePrimary": "foliage",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "columbine": {
+   "name": "Columbine",
+   "rolePrimary": "airy-trailing",
+   "roleSecondary": "spike",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "corn-cockle": {
+   "name": "Corn Cockle",
+   "rolePrimary": "airy-trailing",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "cornflower": {
+   "name": "Cornflower / Bachelor's Buttons",
+   "rolePrimary": "airy-trailing",
+   "roleSecondary": "supporting",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "cosmos": {
+   "name": "Cosmos",
+   "rolePrimary": "supporting",
+   "roleSecondary": "airy-trailing",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "craspedia": {
+   "name": "Craspedia (Drumstick Flower)",
+   "rolePrimary": "airy-trailing",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "cress": {
+   "name": "Cress",
+   "rolePrimary": "foliage",
+   "roleSecondary": "filler",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "cup-and-saucer-vine": {
+   "name": "Cup and Saucer Vine",
+   "rolePrimary": "airy-trailing",
+   "roleSecondary": "foliage",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "dahlia": {
+   "name": "Dahlia",
+   "rolePrimary": "focal",
+   "roleSecondary": "supporting",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "delphinium": {
+   "name": "Delphinium",
+   "rolePrimary": "spike",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "dill": {
+   "name": "Dill",
+   "rolePrimary": "filler",
+   "roleSecondary": "airy-trailing",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "dusty-miller": {
+   "name": "Dusty Miller",
+   "rolePrimary": "foliage",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "echinacea": {
+   "name": "Echinacea (Coneflower)",
+   "rolePrimary": "supporting",
+   "roleSecondary": "focal",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "eryngium": {
+   "name": "Eryngium (Sea Holly)",
+   "rolePrimary": "filler",
+   "roleSecondary": "airy-trailing",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "eucalyptus": {
+   "name": "Eucalyptus",
+   "rolePrimary": "foliage",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "euphorbia": {
+   "name": "Euphorbia",
+   "rolePrimary": "filler",
+   "roleSecondary": "foliage",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "false-indigo": {
+   "name": "False Indigo",
+   "rolePrimary": "foliage",
+   "roleSecondary": "spike",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "false-sunflower": {
+   "name": "False Sunflower",
+   "rolePrimary": "supporting",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "feverfew": {
+   "name": "Feverfew",
+   "rolePrimary": "filler",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "figwort": {
+   "name": "Figwort",
+   "rolePrimary": "filler",
+   "roleSecondary": "foliage",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "flax": {
+   "name": "Flax",
+   "rolePrimary": "airy-trailing",
+   "roleSecondary": "filler",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "flowering-kale": {
+   "name": "Flowering Kale",
+   "rolePrimary": "foliage",
+   "roleSecondary": "focal",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "flowering-tobacco": {
+   "name": "Flowering Tobacco",
+   "rolePrimary": "airy-trailing",
+   "roleSecondary": "supporting",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "formosa-lily": {
+   "name": "Formosa Lily",
+   "rolePrimary": "focal",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "foxglove": {
+   "name": "Foxglove",
+   "rolePrimary": "spike",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "globe-thistle": {
+   "name": "Globe Thistle",
+   "rolePrimary": "filler",
+   "roleSecondary": "airy-trailing",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "godetia": {
+   "name": "Godetia",
+   "rolePrimary": "supporting",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "goldenrod": {
+   "name": "Goldenrod",
+   "rolePrimary": "filler",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "gomphrena": {
+   "name": "Gomphrena",
+   "rolePrimary": "supporting",
+   "roleSecondary": "filler",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "hollyhock": {
+   "name": "Hollyhock",
+   "rolePrimary": "spike",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "honesty": {
+   "name": "Honesty (Silver Dollar Plant)",
+   "rolePrimary": "filler",
+   "roleSecondary": "airy-trailing",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "honeywort": {
+   "name": "Honeywort",
+   "rolePrimary": "filler",
+   "roleSecondary": "airy-trailing",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "hyacinth-bean": {
+   "name": "Hyacinth Bean",
+   "rolePrimary": "airy-trailing",
+   "roleSecondary": "foliage",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "iceland-poppy": {
+   "name": "Iceland Poppy",
+   "rolePrimary": "supporting",
+   "roleSecondary": "focal",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "jewels-of-opar": {
+   "name": "Jewels of Opar",
+   "rolePrimary": "airy-trailing",
+   "roleSecondary": "filler",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "kiss-me-over-the-garden-gate": {
+   "name": "Kiss-Me-Over-the-Garden-Gate",
+   "rolePrimary": "airy-trailing",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "lace-flower": {
+   "name": "Lace Flower",
+   "rolePrimary": "filler",
+   "roleSecondary": "airy-trailing",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "larkspur": {
+   "name": "Larkspur",
+   "rolePrimary": "spike",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "lavatera": {
+   "name": "Lavatera",
+   "rolePrimary": "supporting",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "lavender": {
+   "name": "Lavender",
+   "rolePrimary": "filler",
+   "roleSecondary": "airy-trailing",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "linaria": {
+   "name": "Linaria",
+   "rolePrimary": "airy-trailing",
+   "roleSecondary": "spike",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "lisianthus": {
+   "name": "Lisianthus",
+   "rolePrimary": "focal",
+   "roleSecondary": "supporting",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "love-in-a-puff": {
+   "name": "Love-in-a-puff",
+   "rolePrimary": "airy-trailing",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "lupine": {
+   "name": "Lupine",
+   "rolePrimary": "spike",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "malope": {
+   "name": "Malope",
+   "rolePrimary": "supporting",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "marigold": {
+   "name": "Marigold",
+   "rolePrimary": "supporting",
+   "roleSecondary": "focal",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "masterwort": {
+   "name": "Masterwort",
+   "rolePrimary": "filler",
+   "roleSecondary": "airy-trailing",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "mignonette": {
+   "name": "Mignonette",
+   "rolePrimary": "filler",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "milkweed": {
+   "name": "Milkweed / Butterfly Weed",
+   "rolePrimary": "supporting",
+   "roleSecondary": "airy-trailing",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "mullein": {
+   "name": "Mullein",
+   "rolePrimary": "spike",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "nasturtium": {
+   "name": "Nasturtium",
+   "rolePrimary": "airy-trailing",
+   "roleSecondary": "foliage",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "nigella": {
+   "name": "Nigella / Love-in-a-Mist",
+   "rolePrimary": "airy-trailing",
+   "roleSecondary": "filler",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "orach": {
+   "name": "Orach",
+   "rolePrimary": "foliage",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "oregano": {
+   "name": "Oregano",
+   "rolePrimary": "filler",
+   "roleSecondary": "foliage",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "orlaya": {
+   "name": "Orlaya",
+   "rolePrimary": "airy-trailing",
+   "roleSecondary": "filler",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "ornamental-grass": {
+   "name": "Ornamental Grass",
+   "rolePrimary": "airy-trailing",
+   "roleSecondary": "foliage",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "ornamental-squash": {
+   "name": "Ornamental Squash",
+   "rolePrimary": "airy-trailing",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "painted-tongue": {
+   "name": "Painted Tongue",
+   "rolePrimary": "supporting",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "pansy": {
+   "name": "Pansy",
+   "rolePrimary": "supporting",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "paper-daisy": {
+   "name": "Paper Daisy",
+   "rolePrimary": "supporting",
+   "roleSecondary": "filler",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "pea": {
+   "name": "Pea",
+   "rolePrimary": "filler",
+   "roleSecondary": "foliage",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "perennial-babys-breath": {
+   "name": "Perennial Baby's Breath",
+   "rolePrimary": "filler",
+   "roleSecondary": "airy-trailing",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "phlox": {
+   "name": "Phlox",
+   "rolePrimary": "supporting",
+   "roleSecondary": "filler",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "pincushion-flower": {
+   "name": "Pincushion Flower",
+   "rolePrimary": "supporting",
+   "roleSecondary": "airy-trailing",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "poor-mans-orchid": {
+   "name": "Poor Man’s Orchid",
+   "rolePrimary": "supporting",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "queen-annes-lace": {
+   "name": "Queen Anne’s Lace",
+   "rolePrimary": "filler",
+   "roleSecondary": "airy-trailing",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "quinoa": {
+   "name": "Quinoa",
+   "rolePrimary": "filler",
+   "roleSecondary": "airy-trailing",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "ranunculus": {
+   "name": "Ranunculus",
+   "rolePrimary": "focal",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "red-leaf-hibiscus": {
+   "name": "Red-leaf Hibiscus",
+   "rolePrimary": "foliage",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "rudbeckia": {
+   "name": "Rudbeckia",
+   "rolePrimary": "supporting",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "safflower": {
+   "name": "Safflower",
+   "rolePrimary": "supporting",
+   "roleSecondary": "filler",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "salvia": {
+   "name": "Salvia",
+   "rolePrimary": "spike",
+   "roleSecondary": "filler",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "shirley-poppy": {
+   "name": "Shirley Poppy",
+   "rolePrimary": "supporting",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "shiso": {
+   "name": "Shiso",
+   "rolePrimary": "foliage",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "silene": {
+   "name": "Silene",
+   "rolePrimary": "filler",
+   "roleSecondary": "airy-trailing",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "silver-lace": {
+   "name": "Silver Lace",
+   "rolePrimary": "foliage",
+   "roleSecondary": "filler",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "snapdragon": {
+   "name": "Snapdragon",
+   "rolePrimary": "spike",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "soapwort": {
+   "name": "Soapwort",
+   "rolePrimary": "filler",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "spike-speedwell": {
+   "name": "Spike Speedwell",
+   "rolePrimary": "spike",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "statice": {
+   "name": "Statice",
+   "rolePrimary": "filler",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "stock": {
+   "name": "Stock",
+   "rolePrimary": "spike",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "strawflower": {
+   "name": "Strawflower",
+   "rolePrimary": "supporting",
+   "roleSecondary": "filler",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "sunflower": {
+   "name": "Sunflower",
+   "rolePrimary": "focal",
+   "roleSecondary": "supporting",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "sweet-pea": {
+   "name": "Sweet Pea",
+   "rolePrimary": "airy-trailing",
+   "roleSecondary": "focal",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "sweet-rocket": {
+   "name": "Sweet Rocket",
+   "rolePrimary": "supporting",
+   "roleSecondary": "spike",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "sweet-sultan": {
+   "name": "Sweet Sultan",
+   "rolePrimary": "supporting",
+   "roleSecondary": "airy-trailing",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "sweet-william": {
+   "name": "Sweet William",
+   "rolePrimary": "supporting",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "tickseed": {
+   "name": "Tickseed",
+   "rolePrimary": "supporting",
+   "roleSecondary": "airy-trailing",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "tomato": {
+   "name": "Tomato",
+   "rolePrimary": "foliage",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "trachelium": {
+   "name": "Trachelium",
+   "rolePrimary": "filler",
+   "roleSecondary": "supporting",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "verbena": {
+   "name": "Verbena (Tall Verbena)",
+   "rolePrimary": "airy-trailing",
+   "roleSecondary": "filler",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "viola": {
+   "name": "Viola",
+   "rolePrimary": "supporting",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "virginia-stock": {
+   "name": "Virginia Stock",
+   "rolePrimary": "filler",
+   "roleSecondary": null,
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "wallflower": {
+   "name": "Wallflower",
+   "rolePrimary": "spike",
+   "roleSecondary": "supporting",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "winged-everlasting": {
+   "name": "Winged Everlasting",
+   "rolePrimary": "filler",
+   "roleSecondary": "supporting",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "xeranthemum": {
+   "name": "Xeranthemum",
+   "rolePrimary": "filler",
+   "roleSecondary": "airy-trailing",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "yarrow": {
+   "name": "Yarrow",
+   "rolePrimary": "supporting",
+   "roleSecondary": "filler",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  },
+  "zinnia": {
+   "name": "Zinnia",
+   "rolePrimary": "supporting",
+   "roleSecondary": "focal",
+   "basis": "Willa floral-role research 2026-12-03, FLORAL-ROLE-RESEARCH.md §4 (crop-level assignment; primary + also-serves)"
+  }
+ }
+}
