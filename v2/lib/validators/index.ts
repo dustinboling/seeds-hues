@@ -15,6 +15,7 @@ import {
   AVAILABILITY,
   CLAIM_STATUS,
   CONTENT_LEVELS,
+  FLORAL_ROLES,
   IMPORTED_RATING_SOURCES,
   LISTING_EVENT,
   MATCH_METHOD,
@@ -64,6 +65,11 @@ const SeasonClassSchema = z.enum(SEASON_CLASSES).meta({
 const SowingMethodSchema = z.enum(SOWING_METHODS).meta({
   id: "SowingMethod",
   description: "How a crop is sown (Floret Library sowing notes): direct_sow and/or transplant (start indoors).",
+});
+
+const RoleSlugSchema = z.enum(FLORAL_ROLES).meta({
+  id: "RoleSlug",
+  description: "A crop's job in the arrangement (Willa's floral-role research, 2026-12-03).",
 });
 
 /**
@@ -421,6 +427,10 @@ export const CategoryDetailSchema = CategorySchema.extend({
 }).meta({ id: "CategoryDetail" });
 
 export const CropListItemSchema = PlantRefSchema.extend({
+  /** The crop's primary role in the arrangement; null when not classified (never defaulted). */
+  rolePrimary: RoleSlugSchema.nullable(),
+  /** The crop's optional "also serves" role; null when it has none. */
+  roleSecondary: RoleSlugSchema.nullable(),
   category: CategoryRefSchema,
   varietyCount: z.number().int().nonnegative(),
   varietiesWithSellers: z.number().int().nonnegative(),
@@ -816,6 +826,7 @@ export type CategoryRef = z.infer<typeof CategoryRefSchema>;
 export type PlantRef = z.infer<typeof PlantRefSchema>;
 export type SeasonClass = z.infer<typeof SeasonClassSchema>;
 export type SowingMethod = z.infer<typeof SowingMethodSchema>;
+export type RoleSlug = z.infer<typeof RoleSlugSchema>;
 export type SeriesRef = z.infer<typeof SeriesRefSchema>;
 export type PacketSize = z.infer<typeof PacketSizeSchema>;
 export type SellerRef = z.infer<typeof SellerRefSchema>;

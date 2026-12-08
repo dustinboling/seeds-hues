@@ -628,6 +628,8 @@ export async function startStubApi(state: FakeCatalogState): Promise<StubApi> {
             lifeCycle: crop.lifeCycle,
             season_class: crop.season_class,
             sowing_methods: crop.sowing_methods,
+            rolePrimary: crop.rolePrimary,
+            roleSecondary: crop.roleSecondary,
             varietyCount: crop.varietyCount,
             varietiesWithSellers: crop.varietiesWithSellers,
             lastUpdated: crop.lastUpdated,

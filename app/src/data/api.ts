@@ -47,6 +47,7 @@ import type {
   CatalogCounts,
   OpenApiDoc,
   SyncSnapshotData,
+  ApiRoleSlug,
   ApiSeasonClass,
   ApiSowingMethod,
 } from "./types";
@@ -74,6 +75,7 @@ type FetchImpl = typeof fetch;
 const AVAILABILITY: ReadonlySet<string> = new Set(["in_stock", "sold_out", "preorder", "shop_closed", "unknown"]);
 const SEASON_CLASSES: ReadonlySet<string> = new Set(["cool_season_hardy_annual", "warm_season_tender_annual"]);
 const SOWING_METHODS: ReadonlySet<string> = new Set(["direct_sow", "transplant"]);
+const ROLE_SLUGS: ReadonlySet<string> = new Set(["focal", "spike", "supporting", "filler", "foliage", "airy-trailing"]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -142,6 +144,8 @@ function parseCrop(row: unknown): ApiCrop {
     lifeCycle: optString(row, "lifeCycle", "crop"),
     season_class: optEnum<ApiSeasonClass>(row, "season_class", "crop", SEASON_CLASSES),
     sowing_methods: parseSowingMethods(row, "sowing_methods", "crop"),
+    rolePrimary: optEnum<ApiRoleSlug>(row, "rolePrimary", "crop", ROLE_SLUGS),
+    roleSecondary: optEnum<ApiRoleSlug>(row, "roleSecondary", "crop", ROLE_SLUGS),
     varietyCount: reqNumber(row, "varietyCount", "crop"),
     varietiesWithSellers: reqNumber(row, "varietiesWithSellers", "crop"),
     lastUpdated: optString(row, "lastUpdated", "crop"),

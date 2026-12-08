@@ -116,6 +116,8 @@ export const TESTBLOOM_CROP: ApiCrop = {
   lifeCycle: "Annual",
   season_class: "cool_season_hardy_annual",
   sowing_methods: ["direct_sow"],
+  rolePrimary: "supporting",
+  roleSecondary: null,
   varietyCount: 50,
   varietiesWithSellers: 38,
   lastUpdated: "2026-11-20",

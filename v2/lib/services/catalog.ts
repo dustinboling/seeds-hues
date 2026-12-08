@@ -767,6 +767,8 @@ export function createCatalogService(db: Db) {
       CropListItemSchema,
       {
         ...plantRefOf({ ...p, plantSlug: p.slug }),
+        rolePrimary: p.rolePrimary,
+        roleSecondary: p.roleSecondary,
         category: { slug: p.categorySlug, name: p.categoryName },
         varietyCount: p.coverage.varieties,
         varietiesWithSellers: p.coverage.withSellers,

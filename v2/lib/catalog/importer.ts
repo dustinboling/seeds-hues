@@ -134,6 +134,10 @@ export function planRows(c: CatalogInput, batchId: number, now: string) {
     seasonClass: p.seasonClass ?? null,
     seasonSourceId: p.seasonSource ? must(sourceIds, p.seasonSource, "season source") : null,
     sowingMethodSourceId: p.sowingMethodSource ? must(sourceIds, p.sowingMethodSource, "sowing method source") : null,
+    // Unclassified crops stay NULL (never defaulted into a role).
+    rolePrimary: p.rolePrimary ?? null,
+    roleSecondary: p.roleSecondary ?? null,
+    roleSourceId: p.roleSource ? must(sourceIds, p.roleSource, "role source") : null,
     // Crops without grower content stay NULL; the guide is stored as JSON text (as given).
     lifeCycle: p.lifeCycle ?? null,
     hardiness: p.hardiness ?? null,

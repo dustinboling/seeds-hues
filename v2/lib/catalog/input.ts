@@ -7,6 +7,7 @@ import {
   CLAIM_STATUS,
   CRAWL_POLICY,
   ELIGIBILITY,
+  FLORAL_ROLES,
   IMPORTED_RATING_SOURCES,
   LISTING_POLICY,
   LISTING_STATUS,
@@ -93,6 +94,11 @@ export const CatalogPlantInput = z.strictObject({
   /** Sowing methods + the source slug they came from. Both or neither; absent = not classified. */
   sowingMethods: z.array(z.enum(SOWING_METHODS)).optional(),
   sowingMethodSource: slug.nullable().optional(),
+  /** Floral-design roles + the source slug they came from. Primary and source travel together;
+   *  the secondary is optional and never equals the primary. Absent = not classified. */
+  rolePrimary: z.enum(FLORAL_ROLES).nullable().optional(),
+  roleSecondary: z.enum(FLORAL_ROLES).nullable().optional(),
+  roleSource: slug.nullable().optional(),
   /** Life cycle + hardiness (header fact) and the grower guide, with the one source slug they
    *  came from (internal provenance, never displayed). Absent = no content. */
   lifeCycle: guideText.optional(),

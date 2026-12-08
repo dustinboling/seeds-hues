@@ -282,6 +282,22 @@ describe("service ↔ API parity (FINAL X2)", () => {
     expect((await call(recentRoute.GET, "/recent?since=yesterday")).status).toBe(400);
   });
 
+  it("crops carry floral-design roles: rolePrimary non-null, roleSecondary value or null (lane run 1)", async () => {
+    const ROLES = new Set(["focal", "spike", "supporting", "filler", "foliage", "airy-trailing"]);
+    const crops = await json(await call(cropsRoute.GET, "/crops?limit=100"));
+    for (const c of crops.data as V.CropListItem[]) {
+      expect(typeof c.rolePrimary).toBe("string");
+      expect(ROLES.has(c.rolePrimary as string), c.slug).toBe(true);
+      expect(c.roleSecondary === null || ROLES.has(c.roleSecondary as string), c.slug).toBe(true);
+      expect(c.roleSecondary, c.slug).not.toBe(c.rolePrimary);
+    }
+    // One crop with a secondary, one without.
+    const amaranth = (await json(await call(cropRoute.GET, "/crops/amaranth", { slug: "amaranth" }))).data as V.CropDetail;
+    expect(amaranth).toMatchObject({ rolePrimary: "supporting", roleSecondary: "airy-trailing" });
+    const ageratum = (await json(await call(cropRoute.GET, "/crops/ageratum", { slug: "ageratum" }))).data as V.CropDetail;
+    expect(ageratum).toMatchObject({ rolePrimary: "filler", roleSecondary: null });
+  });
+
   it("search: mixed results, type + limit params, logged to search_events", async () => {
     const before = (await t.env.DB.prepare("SELECT count(*) n FROM search_events").first<{ n: number }>())!.n;
     const api = await json(await call(searchRoute.GET, "/search?q=zinnia&limit=10", {}, { headers: { "X-Client": "ios/1.2.0" } }));

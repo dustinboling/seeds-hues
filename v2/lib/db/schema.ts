@@ -26,6 +26,12 @@ export const POLLINATION = ["open_pollinated", "f1_hybrid", "unknown"] as const;
 export const SEASON_CLASSES = ["cool_season_hardy_annual", "warm_season_tender_annual"] as const;
 /** Crop sowing methods (Floret sowing notes). A crop has 0..2 rows in plant_sowing_methods. */
 export const SOWING_METHODS = ["direct_sow", "transplant"] as const;
+/**
+ * Floral-design roles (Willa's floral-role research, 2026-12-03): a crop's job in the
+ * arrangement. One primary per crop plus an optional "also serves" secondary. NULL = not
+ * classified. Order is the /crop filter order (Mina §2.1).
+ */
+export const FLORAL_ROLES = ["focal", "spike", "supporting", "filler", "foliage", "airy-trailing"] as const;
 export const CONTENT_LEVELS = ["thin", "factual"] as const;
 export const PROTECTION = ["pvp_us", "utility_patent_us", "pbr", "none_stated", "unknown"] as const;
 export const SELLER_TYPES = ["wholesale", "retail", "specialty"] as const;
@@ -169,6 +175,12 @@ export const plants = sqliteTable(
     // Source of the crop's sowing methods (migration 0006; the methods themselves live in
     // plant_sowing_methods). NULL exactly when the crop has no method rows.
     sowingMethodSourceId: integer("sowing_method_source_id").references(() => sources.id),
+    // Floral-design roles (migration 0021): the crop's primary role plus its optional
+    // "also serves" secondary, with the source both came from. NULL = not classified
+    // (explicit unknown — never defaulted into a role).
+    rolePrimary: text("role_primary", { enum: FLORAL_ROLES }),
+    roleSecondary: text("role_secondary", { enum: FLORAL_ROLES }),
+    roleSourceId: integer("role_source_id").references(() => sources.id),
     // Grower guide (migration 0009): life cycle + hardiness (header fact) and the guide content
     // (growing, harvest-for-cutting, seed saving) as one JSON text value, validated on read by
     // GrowerGuideSchema. NULL = no content (never defaulted). grower_guide_source_id records the
@@ -184,6 +196,8 @@ export const plants = sqliteTable(
     index("plants_category_idx").on(t.categoryId),
     // Nullable enum: explicit IS NULL arm, as for sellers.platform.
     check("plants_season_class_chk", sql`season_class IS NULL OR ${inList("season_class", SEASON_CLASSES)}`),
+    check("plants_role_primary_chk", sql`role_primary IS NULL OR ${inList("role_primary", FLORAL_ROLES)}`),
+    check("plants_role_secondary_chk", sql`role_secondary IS NULL OR ${inList("role_secondary", FLORAL_ROLES)}`),
   ],
 );
 
