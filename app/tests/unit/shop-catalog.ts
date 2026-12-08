@@ -423,6 +423,9 @@ const SUNFLOWER_CROP: ApiCrop = {
   lifeCycle: "Annual",
   season_class: "warm_season_tender_annual",
   sowing_methods: ["direct_sow"],
+  // Real mapping values (sunflower is focal, also serving as supporting).
+  rolePrimary: "focal",
+  roleSecondary: "supporting",
   varietyCount: 30,
   varietiesWithSellers: 25,
   lastUpdated: "2026-11-21",

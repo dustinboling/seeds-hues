@@ -20,6 +20,8 @@ export const crop = (
   lifeCycle: "Annual",
   season_class: "cool_season_hardy_annual",
   sowing_methods: ["direct_sow"],
+  rolePrimary: "filler",
+  roleSecondary: null,
   varietyCount,
   varietiesWithSellers: 1,
   lastUpdated: "2026-11-20",

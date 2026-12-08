@@ -87,6 +87,8 @@ const CROP: CropDetail = {
   season_source_label: null,
   sowing_methods: [],
   sowing_method_source_label: null,
+  rolePrimary: null,
+  roleSecondary: null,
   category: { slug: "test-category", name: "Test category" },
   varietyCount: 0,
   varietiesWithSellers: 0,

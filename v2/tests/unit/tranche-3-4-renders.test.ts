@@ -125,6 +125,8 @@ const plant = {
   season_source_label: null,
   sowing_methods: [],
   sowing_method_source_label: null,
+  rolePrimary: null,
+  roleSecondary: null,
 } as const;
 
 function cropItem(i: number, withSellers: number): CropListItem {

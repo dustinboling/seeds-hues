@@ -599,6 +599,54 @@ describe("season classes (seeds-v2-season)", () => {
   });
 });
 
+describe("floral-design roles (crop-filter lane, run 1)", () => {
+  it("import writes role_primary + role_secondary + their source for all 124 crops", async () => {
+    const rows = await raw(
+      `SELECT p.slug, p.role_primary, p.role_secondary, s.slug AS source FROM plants p LEFT JOIN sources s ON s.id = p.role_source_id
+       WHERE p.slug IN ('ageratum', 'amaranth', 'zinnia', 'sweet-pea') ORDER BY p.slug`,
+    ).all<{ slug: string; role_primary: string | null; role_secondary: string | null; source: string | null }>();
+    expect(rows.results).toEqual([
+      { slug: "ageratum", role_primary: "filler", role_secondary: null, source: "src-willa-floral-role-research" },
+      { slug: "amaranth", role_primary: "supporting", role_secondary: "airy-trailing", source: "src-willa-floral-role-research" },
+      { slug: "sweet-pea", role_primary: "airy-trailing", role_secondary: "focal", source: "src-willa-floral-role-research" },
+      { slug: "zinnia", role_primary: "supporting", role_secondary: "focal", source: "src-willa-floral-role-research" },
+    ]);
+    const counts = await raw("SELECT role_primary, count(*) n FROM plants GROUP BY role_primary ORDER BY role_primary").all();
+    expect(counts.results).toEqual([
+      { role_primary: "airy-trailing", n: 23 },
+      { role_primary: "filler", n: 31 },
+      { role_primary: "focal", n: 6 },
+      { role_primary: "foliage", n: 13 },
+      { role_primary: "spike", n: 17 },
+      { role_primary: "supporting", n: 34 },
+    ]);
+    const unsourced = await raw("SELECT count(*) n FROM plants WHERE role_primary IS NULL OR role_source_id IS NULL").first<{ n: number }>();
+    expect(unsourced!.n).toBe(0);
+    const secondaries = await raw("SELECT count(*) n FROM plants WHERE role_secondary IS NOT NULL").first<{ n: number }>();
+    expect(secondaries!.n).toBe(78);
+    await expect(raw("UPDATE plants SET role_primary = 'hero' WHERE slug = 'zinnia'").run()).rejects.toThrow(/CHECK/);
+    await expect(raw("UPDATE plants SET role_secondary = 'hero' WHERE slug = 'zinnia'").run()).rejects.toThrow(/CHECK/);
+  });
+
+  it("re-import converges: roles are identical after a second import", async () => {
+    const before = await raw("SELECT slug, role_primary, role_secondary, role_source_id FROM plants ORDER BY slug").all();
+    await importCatalog(t.db, loadCatalogJson());
+    const after = await raw("SELECT slug, role_primary, role_secondary, role_source_id FROM plants ORDER BY slug").all();
+    expect(after.results).toEqual(before.results);
+  });
+
+  it("crop list items and crop detail carry both role fields from the new columns", async () => {
+    const page = { offset: 0, limit: 200 };
+    const all = await svc().listCrops(page);
+    expect(all.total).toBe(124);
+    expect(all.items.every((c) => c.rolePrimary !== null)).toBe(true);
+    expect(all.items.find((c) => c.slug === "amaranth")).toMatchObject({ rolePrimary: "supporting", roleSecondary: "airy-trailing" });
+    expect(all.items.find((c) => c.slug === "ageratum")).toMatchObject({ rolePrimary: "filler", roleSecondary: null });
+    const detail = (await svc().getCrop("zinnia", { page: { offset: 0, limit: 1 } }))!.crop;
+    expect(detail).toMatchObject({ rolePrimary: "supporting", roleSecondary: "focal" });
+  });
+});
+
 describe("sowing methods + hue (seeds-v2 brief #2)", () => {
   const all = { offset: 0, limit: 1000 };
 
