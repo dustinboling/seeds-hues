@@ -1,6 +1,18 @@
 # Tab bar build — D1 "The Center Plate" with hide-on-scroll (Item TAB)
 
-**STATUS: BRIEF WRITTEN, HELD FOR ITS QUEUE TURN.** Dispatch only after the Item SI build ships (programme order: … → SHOP → CSN → SI → TAB). Do not dispatch early.
+**STATUS: UNFROZEN — DISPATCHED 2026-12-08 at Dustin's direction** ("a fancier tab bar like the main website has"). The queue-turn hold and the SI-first programme order are superseded by that direction.
+
+## Reconciliation addendum (2026-12-08) — BINDING, read first
+
+`tab-bar-redesign/RECONCILIATION-2026-12-08.md` reconciles this design with the main website's (hues.flowers) tab bar as it stands today. Where it conflicts with the frozen design documents, the addendum governs; its named deltas include:
+
+- **Layered construction adopted:** solid panel + painted plate layer on top (Mina §A). The panel is **flat solid `paper-deep` #F0E5CB at opacity 1.00, no backdrop-filter, no translucent wash** — the old 92% figure is superseded everywhere (Ada A6-V1) and must not appear in code, tests, or expectations.
+- **Ada's assertions A5-V1 and A6-V1 REPLACE A5 and A6** in the gate list (verbatim text in the addendum §C, and in `tab-bar-redesign/ADA-RULING-V1.md` if present). A1 and A4b are read with the solid figures (leaf on paper-deep 8.4686:1; ink-soft on paper-deep 7.7123:1; a sample that varies with content beneath is a defect).
+- **Hide travel amended (addendum conflict C1):** the hide transform token is `calc(100% + 40px)` — the adopted centrepiece glow reaches ~18 px above the disc and must clear fully at hide. AH5 otherwise stands.
+- **Arch shifts adopted, symmetrised for the centred crown:** Home +7.1, Varieties +3.6, Crops 0, Sellers +3.6, Search +7.1 px, applied to content wrappers only — hit boxes never move.
+- **Assertions R1–R8 (addendum §A.3) are ADDED** to the §6 gate list; every other assertion stands unamended.
+- **Plate art — build from the existing shipped art, do not wait for new art:** compose the plate from the bold favicon cut `v2/public/brand/sown-seeds-favicon.png` exactly as specified in addendum §B (centred 52×52 px tile inside the 56 px disc, tile paper #F8F1E1, subject ≈79% of disc diameter, inside the Ø48 safe disc, no extraction/recomposition; rendered-rect measurement check per R1). A purpose-painted plate is a separate parallel commission and is NOT a build input.
+- **Build surface is the live SPA in `app/`** (app/src/components/TabBar.tsx, app/src/components/HeaderNav.tsx, app/src/shell.css and the app token/test files they need). `v2/` is the rollback copy at og.seeds.hues.flowers — **do not change v2's bar**. `npm run verify` must be green in `app/`; the workflow's v2 gate stays green because v2 is untouched. Write the discriminating tests for the amended §6 list FIRST and record them failing against the current bar before implementing.
 
 ## What ships
 
