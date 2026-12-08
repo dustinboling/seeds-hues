@@ -1,0 +1,113 @@
+# Wonder PR review — Muse Wonder reviews Muse bench PRs.
+#
+# Standing flow (Dustin, 2026-11-24; reaffirmed 2026-12-02 for EVERY
+# bench project): Spark (Muse, META_API_KEY) writes the code and
+# opens the PR; this workflow has Muse Wonder (Meta Model API,
+# muse-wonder-1.0, MODEL_API_KEY) review the diff and post its review
+# as a PR comment. Quinn remains the final gate; Hue reviews and
+# merges. This workflow is advisory: it is never a required check,
+# never approves, and never blocks a merge.
+#
+# WHY A SEPARATE WORKFLOW (not a job in muse-code.yml): the bench's
+# key separation stays clean (the job that opens PRs still never sees
+# a model key), every push to a bench PR — including kickback rounds —
+# is re-reviewed via `synchronize`, and a missing key or a Model API
+# outage can never fail a build. Full design: bench-wonder-review
+# DESIGN.md (Hue's workspace) — the script is scripts/wonder-review.mjs.
+#
+# SECURITY (Greta's checklist): workflow permissions are empty; the
+# single job checks out the PR's BASE SHA only (trusted script) and
+# never checks out or executes PR-head code while holding the key.
+# The diff is fetched through the GitHub API and sent to the model as
+# untrusted data; the model gets no tools; its only output sink is a
+# sanitized PR comment. MODEL_API_KEY is passed to the review step
+# alone — never printed, never a CLI argument. All third-party
+# actions are pinned to commit SHAs, as in muse-code.yml.
+#
+# MISSING KEY = CLEAN SKIP: repos that do not yet carry the
+# MODEL_API_KEY secret skip with a step-summary note and exit 0.
+#
+# PHASE 2 — AUTOMATIC KICKBACK (2026-12-02): when Wonder's verdict is
+# changes_requested and the round cap (2) has not been reached, the
+# review script itself — deterministic code, never the model —
+# dispatches a Spark fix round on the PR's own branch through
+# muse-code.yml's task_prompt / target_branch inputs, so no human
+# relays Wonder's notes. Gated per repo by the
+# WONDER_KICKBACK_ENABLED variable (unset/false = v1 behaviour:
+# comment + labels only). That is why the job also holds
+# actions: write — solely to dispatch that one workflow; it still
+# has no contents: write and cannot push code itself.
+
+name: Wonder PR review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: "PR number to review"
+        type: number
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: wonder-review-${{ github.event.pull_request.number || inputs.pr_number }}
+  cancel-in-progress: true
+
+jobs:
+  wonder-review:
+    name: Muse Wonder review
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.head_ref, 'muse/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read # check out the base branch's review script
+      pull-requests: write # read the PR diff through the API
+      issues: write # post the review comment and apply labels
+      actions: write # phase 2 only: dispatch muse-code.yml for an automatic kickback round
+    steps:
+      - name: Check whether MODEL_API_KEY is configured
+        id: key
+        env:
+          MODEL_API_KEY: ${{ secrets.MODEL_API_KEY }}
+        run: |
+          if [ -n "$MODEL_API_KEY" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "## Wonder review" >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "Skipped: \`MODEL_API_KEY\` is not configured in this repo. The build and PR are unaffected." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Check out the base branch (trusted review script — never the PR head)
+        if: steps.key.outputs.present == 'true'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+
+      - name: Set up Node.js
+        if: steps.key.outputs.present == 'true'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
+      - name: Run the Wonder review
+        if: steps.key.outputs.present == 'true'
+        env:
+          MODEL_API_KEY: ${{ secrets.MODEL_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
+          WONDER_KICKBACK_ENABLED: ${{ vars.WONDER_KICKBACK_ENABLED }}
+        run: node scripts/wonder-review.mjs
+
+      - name: Upload the review usage record
+        if: always() && steps.key.outputs.present == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: wonder-review-usage
+          path: wonder-review-usage.json
+          if-no-files-found: ignore
+          retention-days: 14
