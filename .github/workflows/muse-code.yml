@@ -16,6 +16,18 @@
 # and gets the current brief even when the `start_from` branch holds a
 # different or missing copy of the task file.
 #
+# WONDER KICKBACK (phase 2, ported 2026-12-07): two further optional
+# inputs let an automated Wonder review send a PR back to Spark with
+# NO human relay. When `task_prompt` is set it takes precedence over
+# both brief sources above: the reviewer's sanitized fix instructions
+# are written straight to the brief file, and `task_file` serves only
+# as a label. When `target_branch` names the PR's head branch, the
+# run checks that branch out, the gate loop's checkpoints push to it
+# instead of the scratch WIP branch (the checkpoint pushes ARE the
+# delivery), and the PR step is skipped — the push fires the PR's
+# synchronize event and Wonder re-reviews on its own. Human
+# dispatches leave both inputs empty and behave exactly as before.
+#
 # The Meta API key comes from this repository's Secrets (secrets.META_API_KEY)
 # and is passed to the run only as the META_API_KEY environment variable.
 # It is never printed, committed, or passed as a command-line flag.
@@ -105,13 +117,23 @@ on:
         type: string
         required: false
         default: ""
+      task_prompt:
+        description: "Free-text task prompt (Wonder kickback). When set, it becomes the brief and task_file is only a label"
+        type: string
+        required: false
+        default: ""
+      target_branch:
+        description: "Existing branch to continue (Wonder kickback: the PR's head branch). When set, no new PR is opened"
+        type: string
+        required: false
+        default: ""
 
 permissions:
   contents: write
   pull-requests: write
 
 concurrency:
-  group: muse-code-${{ inputs.task_file }}
+  group: muse-code-${{ inputs.task_file }}-${{ inputs.target_branch }}
   queue: max
   cancel-in-progress: false
 
@@ -122,14 +144,20 @@ jobs:
     timeout-minutes: 120
     steps:
       - name: Check out the repository
-        if: inputs.start_from == ''
+        if: inputs.start_from == '' && inputs.target_branch == ''
         uses: actions/checkout@v4
 
       - name: "Check out the repository (repair: continue from a WIP branch)"
-        if: inputs.start_from != ''
+        if: inputs.start_from != '' && inputs.target_branch == ''
         uses: actions/checkout@v4
         with:
           ref: ${{ inputs.start_from }}
+
+      - name: "Check out the repository (Wonder kickback: continue the PR's branch)"
+        if: inputs.target_branch != ''
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.target_branch }}
 
       - name: Record the checkout base commit
         run: |
@@ -156,16 +184,23 @@ jobs:
         run: npm ci
 
       - name: Materialize the task brief
+        env:
+          TASK_PROMPT: ${{ inputs.task_prompt }}
         run: |
           # The brief the agent executes is materialized OUTSIDE the
           # working tree, so the executed copy can never be committed or
-          # appear in a PR diff. With `task_ref` set, it is read from
-          # that ref (a repair dispatch names `task_ref: main` and gets
-          # the current brief even when the `start_from` branch holds a
-          # different or missing copy); otherwise it is copied from the
-          # checked-out tree.
+          # appear in a PR diff. A Wonder kickback's `task_prompt` takes
+          # precedence over both file sources: it IS the brief. With
+          # `task_ref` set, the brief is read from that ref (a repair
+          # dispatch names `task_ref: main` and gets the current brief
+          # even when the `start_from` branch holds a different or
+          # missing copy); otherwise it is copied from the checked-out
+          # tree.
           mkdir -p "${{ runner.temp }}/bench"
-          if [ -n "${{ inputs.task_ref }}" ]; then
+          if [ -n "$TASK_PROMPT" ]; then
+            printf '%s\n' "$TASK_PROMPT" > "${{ runner.temp }}/bench/task-brief.md"
+            echo "Brief source: free-text prompt input (Wonder kickback), materialized outside the repo tree."
+          elif [ -n "${{ inputs.task_ref }}" ]; then
             git fetch origin "${{ inputs.task_ref }}"
             git show "FETCH_HEAD:${{ inputs.task_file }}" > "${{ runner.temp }}/bench/task-brief.md"
           else
@@ -227,6 +262,15 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
+          # Checkpoint destination: normally the scratch WIP branch.
+          # On a Wonder kickback run the checkpoints ARE the delivery,
+          # so they push straight to the PR's own branch instead.
+          if [ -n "${{ inputs.target_branch }}" ]; then
+            PUSH_REF="refs/heads/${{ inputs.target_branch }}"
+          else
+            PUSH_REF="refs/heads/muse/wip-${{ github.run_id }}"
+          fi
+
           # checkpoint() is the old pre-gate WIP push as a reusable
           # operation: sweep the run artifacts out of the tree (BOTH
           # names, so even a builder-created copy can never be
@@ -251,7 +295,7 @@ jobs:
             fi
             # Plain push only — never force-push: a collision (e.g. a
             # re-run reusing a run id) must fail visibly, not overwrite.
-            git push origin "HEAD:refs/heads/muse/wip-${{ github.run_id }}"
+            git push origin "HEAD:$PUSH_REF"
           }
 
           # First checkpoint: the agent turn's work, whatever state the
@@ -308,10 +352,16 @@ jobs:
           fi
 
           # Restore the tree state the PR step expects: HEAD back at the
-          # checkout base with the full accumulated set staged.
-          git reset --soft "$BASE_SHA"
+          # checkout base with the full accumulated set staged. Skipped
+          # on a Wonder kickback run: there is no PR step, and the
+          # checkpoints above have already pushed the finished work to
+          # the target branch.
+          if [ -z "${{ inputs.target_branch }}" ]; then
+            git reset --soft "$BASE_SHA"
+          fi
 
       - name: Open a pull request with the changes
+        if: inputs.target_branch == ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
