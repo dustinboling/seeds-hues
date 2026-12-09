@@ -76,6 +76,19 @@ describe("H1/H4 run thresholds", () => {
     expect(navTranslate(nav).replace(/\s+/g, "")).toBe(HIDE_TRANSLATE.replace(/\s+/g, ""));
   });
 
+  it("H1b hides on a continuous scroll from the top once past the zone (no teleport)", async () => {
+    // §1.2 gates HIDE on current position (y > topZone) with §1.1's
+    // unqualified accumulation — a run that opens in the top zone still
+    // fires once it carries past it. Origin-gating (refusing every run
+    // that opened in-zone) leaves the bar un-hideable in the most common
+    // real gesture and contradicts the HIDE table.
+    renderBar("/");
+    for (let y = 10; y <= 200; y += 10) {
+      await scrollTo(y);
+    }
+    expect(isHidden(primaryNav()), "continuous from-top scroll hides past the zone").toBe(true);
+  });
+
   it("H4 shows eagerly on 12px up from hidden — 10px does not", async () => {
     renderBar("/");
     await hideFromTop();
