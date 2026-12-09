@@ -80,13 +80,16 @@ const PUBLIC_CSP = [
   "worker-src 'self'",
 ].join("; ");
 
-/** The admin CSP: the document policy minus every third-party source. */
+/** The admin CSP: the document policy minus every third-party source. No
+ * media-host widening here (F-4, Quinn gate on PR #140): no admin surface
+ * renders the painted tab bar or any other media.hues.flowers image, so the
+ * allowlist addition ships only in the public policy that needs it. */
 const ADMIN_CSP = [
   "default-src 'self'",
   "base-uri 'self'",
   "object-src 'none'",
   "frame-ancestors 'none'",
-  `img-src 'self' data: ${IMAGE_CDN} ${MEDIA}`,
+  `img-src 'self' data: ${IMAGE_CDN}`,
   "font-src 'self' data:",
   "style-src 'self' 'unsafe-inline'",
   "script-src 'self' 'unsafe-inline'",

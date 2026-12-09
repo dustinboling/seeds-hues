@@ -161,7 +161,9 @@ describe("Content-Security-Policy per class", () => {
     expect(csp).not.toContain("static.cloudflareinsights.com");
     expect(csp).toContain("frame-src 'none'");
     expect(csp).toContain("https://images.seeds.hues.flowers");
-    expect(csp).toContain("https://media.hues.flowers");
+    // F-4 (Quinn gate, PR #140): the media host is public-only — no admin
+    // surface renders the painted tab bar, so admin img-src stays un-widened.
+    expect(csp).not.toContain("https://media.hues.flowers");
   });
 
   it("api/handler/internal responses carry the tight non-document policy", () => {
