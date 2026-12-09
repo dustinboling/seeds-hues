@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
 /**
- * Tab-bar contract (preview visual fix): the shell mounts the ported live
- * tab bar — a nav labelled "Primary" with exactly the five live tabs (href
- * + visible label + an SVG icon each), the active link carrying
- * aria-current on a matching route, and no placeholder remnant anywhere.
+ * Tab-bar contract (section-6 build): the shell mounts the tab bar — a nav
+ * labelled "Primary" with exactly the five live tabs in Home / Varieties /
+ * Crops (plate) / Sellers / Search order (href + visible label each; flanks
+ * carry an SVG glyph, the plate carries artwork), the active link carrying
+ * aria-current on a matching route, the stem-rule (not the retired petal
+ * dot) marking the active flank, and no placeholder remnant anywhere.
  * Active matching mirrors v2's TabBar exactly.
  */
 import type { ReactNode } from "react";
@@ -15,8 +17,8 @@ import Layout from "../../pages/+Layout.js";
 
 const TABS: Array<{ href: string; label: string }> = [
   { href: "/", label: "Home" },
-  { href: "/crop", label: "Crops" },
   { href: "/variety", label: "Varieties" },
+  { href: "/crop", label: "Crops" },
   { href: "/seller", label: "Sellers" },
   { href: "/search", label: "Search" },
 ];
@@ -34,7 +36,7 @@ function getPrimaryNav(): HTMLElement {
 }
 
 describe("tab bar", () => {
-  it("renders exactly the five live tabs with href, visible label, and an SVG icon each", () => {
+  it("renders exactly the five live tabs with href, visible label, and glyph or plate artwork each", () => {
     renderShell("/");
     const nav = getPrimaryNav();
     const links = within(nav).getAllByRole("link");
@@ -42,7 +44,25 @@ describe("tab bar", () => {
       TABS.map((t) => `${t.href} ${t.label}`),
     );
     for (const link of links) {
-      expect(link.querySelector("svg"), `${link.textContent} has an icon`).not.toBeNull();
+      if (link.textContent === "Crops") {
+        expect(link.querySelector("img"), "plate carries artwork").not.toBeNull();
+      } else {
+        expect(link.querySelector("svg"), `${link.textContent} has a glyph`).not.toBeNull();
+      }
+    }
+  });
+
+  it("marks the active flank with the stem rule; the petal dot is retired from the bar", () => {
+    renderShell("/variety");
+    const nav = getPrimaryNav();
+    expect(nav.querySelector(".tabbar-dot"), "no petal dot anywhere in the bar").toBeNull();
+    const links = within(nav).getAllByRole("link");
+    for (const link of links) {
+      if (link.textContent === "Crops") {
+        expect(link.querySelector(".tabbar-stem"), "no stem rule on the plate").toBeNull();
+      } else {
+        expect(link.querySelector(".tabbar-stem"), `${link.textContent} reserves the stem slot`).not.toBeNull();
+      }
     }
   });
 
@@ -78,6 +98,7 @@ describe("tab bar", () => {
   it("leaves no placeholder remnant in the shell", () => {
     renderShell("/");
     expect(document.querySelector("[data-placeholder]")).toBeNull();
-    expect(document.querySelector(".tabbar-placeholder, .tabbar-slot, .tabbar-slots")).toBeNull();
+    // .tabbar-slot is the live 32px glyph slot (R8), not a placeholder remnant.
+    expect(document.querySelector(".tabbar-placeholder")).toBeNull();
   });
 });

@@ -50,9 +50,12 @@
   "comp.listing.hairline": { "sys": "sys.color.listing", "live": "Quiet Ledger card hairline (promoted token)" },
   "comp.visit.fill": { "sys": "sys.color.visit", "live": "Visit shop pill fill (promoted token)" },
   "comp.stem.rule": { "sys": "sys.color.stem-rule", "live": "listing stem rule (frozen token)" },
-  "comp.tabbar.background": { "sys": "sys.color.bg-deep", "live": "TabBar nav bg-paper-deep/92 (the wash opacity lives in the rule, not the token)" },
+  "comp.tabbar.background": { "literal": "#F0E5CB", "live": "TabBar nav solid paper-deep panel (A5-V1: flat solid, full strength, no translucency; sys.color.bg-deep tracks park paper-2 instead)" },
   "comp.tabbar.border": { "sys": "sys.color.border-strong", "live": "TabBar nav border-t border-line-strong" },
-  "comp.tabbar.text": { "sys": "sys.color.text-soft", "live": "TabBar link text-ink-soft (inactive)" },
-  "comp.tabbar.active-text": { "sys": "sys.color.accent-strong", "live": "TabBar link text-leaf (active)" },
-  "comp.tabbar.dot": { "sys": "sys.color.petal", "live": "TabBar active marker bg-petal" }
+  "comp.tabbar.text": { "literal": "#4a4438", "live": "TabBar link text-ink-soft (inactive; the live seeds value per A1-after-V1)" },
+  "comp.tabbar.active-text": { "literal": "#1e4634", "live": "TabBar link text-leaf (active; the live seeds value per A1-after-V1)" },
+  "comp.tabbar.dot": { "sys": "sys.color.petal", "live": "Retired from the tab bar (stem rule replaces it); kept for the admin tab dot" },
+  "comp.tabbar.hide.translate": { "literal": "translateY(calc(100% + 40px))", "live": "TabBar hidden-state transform (C1: 20 rise + 18 glow + 2 edge)" },
+  "comp.tabbar.motion.hide": { "literal": "180ms cubic-bezier(0.4, 0, 1, 1)", "live": "TabBar hide transit (frozen)" },
+  "comp.tabbar.motion.show": { "literal": "220ms cubic-bezier(0, 0, 0.2, 1)", "live": "TabBar show transit (frozen; the longer transit sets the dwell)" }
 }
