@@ -80,13 +80,33 @@ describe("R3 tab order, row, arch carriers, targets", () => {
     expect(plateRule, "no feedback read of the measured var").not.toContain("--tabbar-h");
   });
 
-  it("R3 worst case: the 320px outer stem rule paints at band-local <=63.1px", () => {
-    // Slot top 52 + 1px centring in the 5px slot + 7.1 outer shift + 3px rule.
-    expect(shellCss()).toMatch(/\.tabbar-stem[^{]*\{[^}]*top:\s*52px/s);
+  it("R3 worst case: the flow-laid stem paints at band-local <=63.1px on outer tabs", () => {
+    // Flow construction (Mina §2.4/§2.8): the stem slot sits in-flow below
+    // the label — 3 pad + 32 slot + 3 gap + 12 label + 2 gap = 52 — so Bar B
+    // growth pushes it down instead of painting through wrapped labels. An
+    // absolutely-positioned stem hard-codes the Bar A outcome and overlaps
+    // line 2 at 200% text.
+    const stemRule = shellCss().match(/^\.tabbar-stem\s*\{([^}]*)\}/ms)?.[1] ?? "";
+    expect(stemRule, "stem slot rule exists").not.toBe("");
+    expect(stemRule, "stem slot is in-flow, never absolute").not.toMatch(/position\s*:\s*absolute/);
+    expect(stemRule).toMatch(/margin(-top)?:\s*2px/);
+    expect(stemRule).toMatch(/height:\s*5px/);
     expect(shellCss()).toMatch(/\.tabbar-stem[^{]*\{[^}]*height:\s*3px/s);
-    const worstBottom = 52 + 1 + ARCH_SHIFTS[0]! + 3;
+    const worstBottom = 3 + 32 + 3 + 12 + 2 + 1 + ARCH_SHIFTS[0]! + 3;
     expect(worstBottom).toBeCloseTo(63.1, 4);
     expect(worstBottom).toBeLessThan(64);
+  });
+
+  it("Bar B flow: the wrapper spans the full column and labels wrap inside it", () => {
+    // Without a width constraint the content wrapper shrink-wraps (flex
+    // item under align-items:center) and single-word labels spill sideways
+    // instead of wrapping — the band never grows. align-self:stretch spans
+    // the column (no % trip on the R7 unit ban) and overflow-wrap breaks
+    // the unspaced words, so 200% text wraps and H grows by the extra line.
+    const contentRule = shellCss().match(/^\.tabbar-content\s*\{([^}]*)\}/ms)?.[1] ?? "";
+    expect(contentRule, "content wrapper spans the column").toMatch(/align-self:\s*stretch/);
+    const labelRule = shellCss().match(/^\.tabbar-label\s*\{([^}]*)\}/ms)?.[1] ?? "";
+    expect(labelRule, "labels wrap inside their slot").toMatch(/overflow-wrap:\s*(anywhere|break-word)/);
   });
 });
 

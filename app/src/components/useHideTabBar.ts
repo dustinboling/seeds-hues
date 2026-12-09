@@ -19,9 +19,14 @@ import { flushSync } from "react-dom";
  *   eager — H4's -10/-2 return, D-H1's -12 return, and AH8's post-release +24
  *   all fire, while H5's lone -12 blip starting at 150ms waits out the dwell
  *   and a 2x yank (48 down / 24 up) always wins immediately.
- * - A hide run is zone-gated at its ORIGIN: a run that opens inside the top
- *   zone can never hide, wherever it ends (H13's 110→140 run stays shown).
- *   Zone-forced shows stay positional (H6's fling settles visible).
+ * - Zones gate FIRING on position, never accumulation or origin (§1.2's HIDE
+ *   table: y > topZone with downRun ≥ 24; §1.1's accumulators carry no zone
+ *   clause). A run that opens in the top zone fires once it carries past
+ *   with a qualifying run (H1b from-top scrolls hide; H13's 110→140 hides
+ *   at 140), while a run wholly inside the zone can never fire (H6, H13's
+ *   90→120). Zone samples reset runs only on a flip (§1.2: every flip
+ *   resets) or a jump landing (arrival, §1.6/§1.7); continuous visible
+ *   samples carry their runs through the zone.
  * - Sub-2px samples cannot OPEN a run (rounding noise), but once a run is
  *   open every pixel counts toward it (H1's +23/+1 hides).
  * - Focus suppression arms only while the bar is SHOWN: a focusin on a hidden
@@ -73,7 +78,6 @@ export function useHideTabBar(pathname: string): HideTabBar {
   const snapRef = useRef(false);
   const lastY = useRef(0);
   const runDir = useRef(0);
-  const runOrigin = useRef(0);
   const runStartAt = useRef(0);
   const downRun = useRef(0);
   const upRun = useRef(0);
@@ -156,12 +160,18 @@ export function useHideTabBar(pathname: string): HideTabBar {
 
       const h = measuredH.current;
       const topZone = h + PLATE_RISE_PX + TOP_ZONE_PAD_PX;
-      // Zones force visible ahead of every other rule (jumps included). An
-      // actual zone flip arms the gesture clock like any other flip.
+      // Zones force visible ahead of every other rule (jumps included) and
+      // block firing by position — but they do not erase carried runs: §1.1
+      // accumulates with no zone clause, so only a flip (§1.2) or a jump
+      // landing (arrival, §1.6/§1.7) resets here. An actual zone flip arms
+      // the gesture clock like any other flip.
       if (y <= topZone || y >= maxScroll() - BOTTOM_ZONE_PX) {
-        resetRuns();
-        if (hiddenRef.current) lastFlipAt.current = now();
-        setHiddenBoth(false);
+        if (Math.abs(d) > JUMP_PX) resetRuns();
+        if (hiddenRef.current) {
+          resetRuns();
+          lastFlipAt.current = now();
+          setHiddenBoth(false);
+        }
         return;
       }
       if (Math.abs(d) > JUMP_PX) {
@@ -195,15 +205,15 @@ export function useHideTabBar(pathname: string): HideTabBar {
       if (d > 0) {
         if (runDir.current <= 0) {
           runDir.current = 1;
-          runOrigin.current = prevY;
           runStartAt.current = now();
         }
         downRun.current += d;
         upRun.current = 0;
+        // Positional gate (§1.2): in-zone samples return above, so y is past
+        // the zone on every sample that reaches this firing check.
         if (
           !hiddenRef.current &&
           downRun.current >= HIDE_RUN &&
-          runOrigin.current > topZone &&
           gateOpen(downRun.current, HIDE_YANK)
         ) {
           resetRuns();
@@ -214,7 +224,6 @@ export function useHideTabBar(pathname: string): HideTabBar {
       }
       if (runDir.current >= 0) {
         runDir.current = -1;
-        runOrigin.current = prevY;
         runStartAt.current = now();
       }
       upRun.current += -d;

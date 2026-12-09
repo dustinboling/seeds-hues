@@ -10,7 +10,6 @@ import { act } from "react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   CLEARANCE_FORMULA,
-  advance,
   barHeightVar,
   hardCodedHideLiterals,
   hideHookSources,
@@ -120,19 +119,29 @@ describe("AH2/H13/H19 grown geometry (Bar B 200%)", () => {
     expect(hideTravelResolves().ok, hideTravelResolves().detail).toBe(true);
   });
 
-  it("H13 top zone reads the grown obstruction (O+16 = 124 at H=88, not 100)", async () => {
+  it("H13 grown zone (124): a run wholly inside it never hides (90->120)", async () => {
     renderBar("/");
     stubBarHeight(88);
     await dispatchResize();
     expect(barHeightVar(), "precondition: grown H measured").toBe("88px");
-    await scrollTo(200);
+    await scrollTo(90);
     await scrollBy(30);
-    expect(isHidden(primaryNav()), "positive control: below the grown zone the run hides").toBe(true);
-    await advance(250);
-    await scrollBy(-30);
+    expect(isShown(primaryNav()), "90->120 stays inside the grown zone (124) and never hides").toBe(true);
+    await scrollBy(30);
+    expect(isHidden(primaryNav()), "positive control: carrying past 124 with >=24 hides").toBe(true);
+  });
+
+  it("H13 §1.2 positional: a run crossing the grown zone fires past it (110->140 hides)", async () => {
+    // The HIDE table gates on current position (y > topZone), not on the
+    // run's origin: at y=140 with a 30px run both conditions hold, so the
+    // bar hides. Origin-gating this run contradicts §1.2.
+    renderBar("/");
+    stubBarHeight(88);
+    await dispatchResize();
+    expect(barHeightVar(), "precondition: grown H measured").toBe("88px");
     await scrollTo(110);
     await scrollBy(30);
-    expect(isShown(primaryNav()), "y=110 sits inside the grown zone (124) and never hides").toBe(true);
+    expect(isHidden(primaryNav()), "110->140 crosses the grown zone (124) with 30px and hides").toBe(true);
   });
 
   it("H19 footer clearance covers grown obstruction+8 via the 28px term", () => {

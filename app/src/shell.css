@@ -676,6 +676,10 @@ button.header-icon-button {
 .tabbar-content {
   position: relative;
   display: block;
+  /* Stretch spans the full column: without it the wrapper shrink-wraps
+     (flex item under align-items:center) and single-word labels spill
+     sideways instead of wrapping, so Bar B never grows. */
+  align-self: stretch;
   padding-top: 3px;
   text-align: center;
 }
@@ -721,16 +725,19 @@ button.header-icon-button {
   font-size: 12px;
   line-height: 1;
   letter-spacing: 0.01em;
+  /* Unspaced words wrap only with a break opportunity: at 200% text the
+     label breaks inside the slot and the band grows by the extra line. */
+  overflow-wrap: anywhere;
 }
 
-/* Stem-rule slot: 5px reserved on every flank at top 52px; the rule itself
-   is 28x3, radius 4, centred, painted only on the active flank. */
+/* Stem-rule slot: 5px reserved in-flow below the label on every flank —
+   3 pad + 32 slot + 3 gap + 12 label + 2 gap = top 52px at Bar A — so Bar B
+   growth pushes it below wrapped labels instead of painting through them.
+   The rule itself is 28x3, radius 4, centred, painted only on the active
+   flank. */
 .tabbar-stem {
-  position: absolute;
-  top: 52px;
-  left: 0;
-  right: 0;
-  margin-inline: auto;
+  display: block;
+  margin: 2px auto 0;
   width: 28px;
   height: 5px;
   border-radius: 4px;
