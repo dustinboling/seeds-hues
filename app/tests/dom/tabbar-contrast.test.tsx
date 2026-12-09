@@ -1,19 +1,24 @@
 // @vitest-environment jsdom
 /**
- * Section-6 color + token gates: A1 (solid active/inactive figures +
- * content-invariance), A4b (ring pairs + retired composite), A5-V1(a-d)
- * (solid panel, 3.0217 rule/ring, #97865F ban, forced-colors panel), A6-V1
- * (solid-measured rulings + the superseded wash figure), AH6 (line-strong
- * exact), AH7 (forced-colors all states), R4 (static glow), R5/F1 + A3
- * (pressed wells), R6 (zero-pixel travel), R7 (Bar B fixed art), and the
- * hide/motion token aliases. Uses the repo's shared contrast math and token
+ * Painted-construction color + state + token gates: P3 (no CSS-drawn bar),
+ * P5 (glow discipline), P7's CSS half (press scale + flourish keyframes),
+ * P10 (forced colors, both states), P11's color half (label lock + Ada's
+ * floor), the re-derived hide travel (112 + 40 = 152), Bar B fixed art, and
+ * the lock-mirroring token aliases. Retired with PR #139's construction:
+ * R4 (static halo — replaced by P5), R5 (tint-well press — replaced by P7),
+ * A4b (CSS ring), A5-V1/A6-V1 (CSS panel pair — replaced by P3/P10), AH6's
+ * bar-side line-strong rule (the panel line is now the locked panel-line
+ * token, asserted under P9). Uses the repo's shared contrast math and token
  * resolvers (cf. tests/unit/contrast.test.ts).
  */
+import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { contrastRatio } from "../../src/design-system/contrast.js";
-import { compAliases, compValue, refValue, sysValue } from "../../src/design-system/tokens.js";
+import { compAliases, compValue, sysValue } from "../../src/design-system/tokens.js";
 import {
+  APP_ROOT,
   HIDE_TRANSLATE,
+  PAINT,
   forcedColorsBlocks,
   hideTravelResolves,
   loadGateStyles,
@@ -30,253 +35,365 @@ beforeAll(() => {
   loadGateStyles();
 });
 
-// The superseded/retired figures, built dynamically so this gate file itself
-// never carries the spellings A6-V1/A4b ban from test expectations.
-const WASH_FIGURE = ["9", "2", "%"].join("");
-const RETIRED_COMPOSITE = ["7", ".", "1028"].join("");
-
+const PAPER_1 = "#f7f1de";
 const PAPER_DEEP = "#F0E5CB";
-const LEAF = "#1e4634";
-const INK_SOFT = "#4a4438";
-const LINE_STRONG = "#91825C";
+const SAGE_INK = "#4e5d47";
+const DEEP = "#23362b";
 
-describe("A1 solid figures", () => {
-  it("pins leaf 8.4686 + ink-soft 7.7123 on paper-deep, rendered exactly", () => {
-    expect(compValue("comp.tabbar.background")).toBe(PAPER_DEEP);
-    expect(compValue("comp.tabbar.active-text")).toBe(LEAF);
-    expect(compValue("comp.tabbar.text")).toBe(INK_SOFT);
-    expect(contrastRatio(LEAF, PAPER_DEEP).toFixed(4)).toBe("8.4686");
-    expect(contrastRatio(INK_SOFT, PAPER_DEEP).toFixed(4)).toBe("7.7123");
-    expect(contrastRatio(LEAF, PAPER_DEEP)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(INK_SOFT, PAPER_DEEP)).toBeGreaterThanOrEqual(4.5);
-    // Rendered active label + glyph ride the pinned leaf, inactive the pinned
-    // ink-soft (glyphs are currentColor, so the link color is the pair).
+/** jsdom/cssstyle serializes an unset box-shadow as "currentcolor none". */
+const UNSET_SHADOW = ["", "none", "currentcolor none"];
+
+/** The `@{name}` block in a stylesheet (brace-balanced, for @keyframes). */
+function atBlock(css: string, name: string): string {
+  const pattern = new RegExp(`@keyframes\\s+${name}\\s*\\{`, "g");
+  const match = pattern.exec(css);
+  if (!match) return "";
+  const open = match.index + match[0].length - 1;
+  let depth = 0;
+  for (let i = open; i < css.length; i++) {
+    if (css[i] === "{") depth += 1;
+    else if (css[i] === "}") {
+      depth -= 1;
+      if (depth === 0) return css.slice(open, i + 1);
+    }
+  }
+  return "";
+}
+
+interface LockEntry {
+  $value: string;
+}
+
+interface TabbarLock {
+  comp: { tabbar: Record<string, LockEntry> };
+  tabbar: { lock: Record<string, LockEntry> };
+}
+
+function readLock(): TabbarLock {
+  return JSON.parse(readFileSync(`${APP_ROOT}/src/design-system/tabbar.lock.json`, "utf8")) as TabbarLock;
+}
+
+/** Lock `{sys.color.x}` refs become the CSS `var(--sys-color-x)` form. */
+function lockCss(value: string): string {
+  return value.replace(/\{([\w.-]+)\}/g, (_, ref: string) => `var(--${ref.replace(/\./g, "-")})`);
+}
+
+describe("P3 no CSS-drawn bar", () => {
+  it("the nav paints nothing: transparent background, no top border", () => {
+    renderBar("/");
+    const cs = getComputedStyle(primaryNav());
+    expect(cs.getPropertyValue("background-color")).toBe("rgba(0, 0, 0, 0)");
+    expect(["", "0px"], "no top border (saw border-top-width)").toContain(cs.getPropertyValue("border-top-width"));
+    const navRule = shellCss().match(/\.tabbar\s*\{([^}]*)\}/s)?.[1] ?? "";
+    expect(navRule).not.toMatch(/background\s*:/);
+    expect(navRule).not.toMatch(/border(-top)?\s*:/);
+  });
+
+  it("disc, medallions, and every wrapper carry no border, shadow, background, or radius", () => {
+    renderBar("/");
+    const nav = primaryNav();
+    for (const img of [nav.querySelector("img.tabbar-disc")!, ...nav.querySelectorAll("img.tabbar-medallion")]) {
+      const cs = getComputedStyle(img as HTMLElement);
+      expect(cs.getPropertyValue("background-color")).toBe("rgba(0, 0, 0, 0)");
+      expect(UNSET_SHADOW, "no shadow on art").toContain(cs.getPropertyValue("box-shadow"));
+      expect(["", "0px"], "no border on art").toContain(cs.getPropertyValue("border-top-width"));
+    }
+    // Stylesheet half: the ONLY background/border in bar rules is the §8.4
+    // continuation panel (::after), and no bar rule rounds anything.
+    for (const rule of tabbarRules(shellCss())) {
+      const selector = rule.slice(0, rule.indexOf("{"));
+      if (selector.includes("::after")) continue;
+      const body = rule.slice(rule.indexOf("{"));
+      expect(body, `no painted panel substitute in ${selector.trim()}`).not.toMatch(/background\s*:/);
+      expect(body, `no ring substitute in ${selector.trim()}`).not.toMatch(/border(-top|-radius)?\s*:/);
+      expect(body, `no shadow substitute in ${selector.trim()}`).not.toMatch(/box-shadow\s*:/);
+      expect(body, `no radius construction in ${selector.trim()}`).not.toMatch(/border-radius\s*:/);
+    }
+    const barSources = [tabbarRules(shellCss()).join("\n"), readAppFile("src/components/TabBar.tsx")];
+    for (const source of barSources) {
+      expect(source).not.toMatch(/border-radius:\s*(999px|50%)/);
+      expect(source).not.toContain("#F8F1E1");
+    }
+  });
+
+  it("no inline SVG icons and no stem-rule element or class in the component or DOM", () => {
+    const component = readAppFile("src/components/TabBar.tsx");
+    expect(component).not.toContain("<svg");
+    expect(component).not.toMatch(/from ["']\.\/icons["']/);
+    expect(component.toLowerCase()).not.toContain("stem");
+    expect(shellCss()).not.toMatch(/\.tabbar-stem/);
+    renderBar("/variety");
+    expect(primaryNav().querySelector("svg")).toBeNull();
+    expect(primaryNav().querySelector("[class*='stem' i]")).toBeNull();
+  });
+});
+
+describe("P5 glow discipline", () => {
+  it.each(["/crop", "/crop/wheat", "/series", "/series/floret-mix"])("the disc glows on %s (data-glow + the lock's drop-shadow)", (route) => {
+    renderBar(route);
+    const disc = primaryNav().querySelector("img.tabbar-disc") as HTMLElement;
+    expect(disc.getAttribute("data-glow")).toBe("true");
+    const filter = getComputedStyle(disc).getPropertyValue("filter");
+    expect(filter, "glow is a filter, not a shadow").not.toBe("none");
+    expect(filter).toContain("9px");
+    expect(filter).toMatch(/7d621c|125|0\.49/i);
+    expect(shellCss()).toMatch(/\.tabbar-disc\[data-glow\][^{]*\{[^}]*filter:\s*var\(--comp-tabbar-disc-glow\)/s);
+  });
+
+  it.each(["/", "/variety/cool-crimson", "/seller/floret", "/state/oregon", "/search"])("the disc rests glowless on %s (no filter, shadow, or outline)", (route) => {
+    renderBar(route);
+    const disc = primaryNav().querySelector("img.tabbar-disc") as HTMLElement;
+    expect(disc.hasAttribute("data-glow"), "no glow flag at rest").toBe(false);
+    const cs = getComputedStyle(disc);
+    expect(cs.getPropertyValue("filter")).toBe("none");
+    expect(UNSET_SHADOW, "no shadow at rest").toContain(cs.getPropertyValue("box-shadow"));
+  });
+
+  it("medallions never glow on any route; no element in the bar ever has a box-shadow", () => {
+    for (const route of ["/", "/variety", "/crop", "/seller", "/search"]) {
+      const view = renderBar(route);
+      try {
+        for (const medallion of primaryNav().querySelectorAll("img.tabbar-medallion")) {
+          expect((medallion as HTMLElement).hasAttribute("data-glow")).toBe(false);
+          expect(getComputedStyle(medallion as HTMLElement).getPropertyValue("filter")).toBe("none");
+        }
+      } finally {
+        view.unmount();
+      }
+    }
+    for (const rule of tabbarRules(shellCss())) {
+      expect(rule, "no box-shadow anywhere in the bar").not.toMatch(/box-shadow\s*:/);
+    }
+    expect(atBlock(shellCss(), "seeds-flourish"), "the flourish carries no shadow either").not.toMatch(/box-shadow|filter/);
+  });
+});
+
+describe("P7 press (CSS half)", () => {
+  it("every link presses to scale 0.92 on the house curve; the box never moves", () => {
+    const pressedRule = shellCss().match(/\.tabbar-link:active\s*\{([^}]*)\}/s)?.[1] ?? "";
+    expect(pressedRule, "link :active rule exists").not.toBe("");
+    expect(pressedRule).toMatch(/scale:\s*var\(--comp-tabbar-press-scale\)/);
+    expect(tokensCss()).toContain("--comp-tabbar-press-scale: 0.92;");
+    expect(tokensCss()).toContain("--comp-tabbar-press-duration: 150ms;");
+    expect(tokensCss()).toContain("--comp-tabbar-press-ease: cubic-bezier(0.22, 0.9, 0.3, 1);");
+    const linkRule = shellCss().match(/\.tabbar-link\s*\{([^}]*)\}/s)?.[1] ?? "";
+    expect(linkRule).toMatch(/transition:\s*scale\s+var\(--comp-tabbar-press-duration\)\s+var\(--comp-tabbar-press-ease\)/);
+    for (const rule of tabbarRules(shellCss())) {
+      if (/:(active|hover|focus)|data-active/.test(rule)) {
+        expect(rule, "state rules never resize, move, or tint a well").not.toMatch(/transform\s*:|width\s*:|height\s*:|background\s*:/);
+      }
+    }
+  });
+
+  it("seeds-flourish spins standalone rotate/scale (198° + 1.08 at 55%, 360° at 100%), never transform", () => {
+    const frames = atBlock(shellCss(), "seeds-flourish");
+    expect(frames, "@keyframes seeds-flourish exists").not.toBe("");
+    expect(frames).toMatch(/0%\s*\{[^}]*rotate:\s*0deg[^}]*scale:\s*1[^}]*\}/);
+    expect(frames).toMatch(/55%\s*\{[^}]*rotate:\s*198deg[^}]*scale:\s*var\(--comp-tabbar-flourish-swell\)[^}]*\}/);
+    expect(frames).toMatch(/100%\s*\{[^}]*rotate:\s*360deg[^}]*scale:\s*1[^}]*\}/);
+    expect(frames, "the hidden-state transform never fights the flourish").not.toContain("transform");
+    expect(tokensCss()).toContain("--comp-tabbar-flourish-duration: 780ms;");
+    expect(tokensCss()).toContain("--comp-tabbar-flourish-ease: cubic-bezier(0.25, 0.7, 0.3, 1);");
+    expect(tokensCss()).toContain("--comp-tabbar-flourish-swell: 1.08;");
+    expect(shellCss()).toMatch(
+      /\.tabbar-disc\[data-flourish="true"\][^{]*\{[^}]*animation:\s*seeds-flourish\s+var\(--comp-tabbar-flourish-duration\)\s+var\(--comp-tabbar-flourish-ease\)/s,
+    );
+  });
+
+  it("reduced motion collapses the press/flourish animation (CSS branch)", () => {
+    expect(shellCss()).toMatch(/prefers-reduced-motion[\s\S]{0,400}?transition-duration:\s*0\.01ms/);
+    expect(shellCss()).toMatch(/prefers-reduced-motion[\s\S]{0,400}?animation-duration:\s*0\.01ms/);
+  });
+});
+
+describe("P10 forced colors, both states", () => {
+  it("shown: real-text labels, Highlight 3px ring, glow gone, no adjustment exemptions", () => {
+    const forcedBlock = forcedColorsBlocks(shellCss()).join("\n");
+    expect(forcedBlock, "forced-colors block carries bar rules").toContain(".tabbar");
+    expect(forcedBlock, "the glow is removed").toMatch(/tabbar-disc\[data-glow\][\s\S]{0,200}?filter:\s*none/);
+    expect(forcedBlock, "focus keeps its 3px geometry on Highlight").toMatch(/tabbar-link:focus-visible[\s\S]{0,200}?Highlight/);
+    expect(forcedBlock).toMatch(/3px[^;]*Highlight|Highlight[^;]*3px/);
+    for (const rule of tabbarRules(shellCss())) {
+      expect(rule, "no forced-color-adjust:none anywhere bar-side").not.toContain("forced-color-adjust");
+    }
+    expect(tabbarRules(forcedBlock).join("\n")).not.toContain("forced-color-adjust");
+    // Labels are real text, so the system palette renders them at full legibility.
+    renderBar("/crop");
+    const labels = [...primaryNav().querySelectorAll(".tabbar-label")];
+    expect(labels.map((el) => el.textContent)).toEqual(["Home", "Varieties", "Crops", "Sellers", "Search"]);
+  });
+
+  it("hidden: the same geometric travel paints no remnant (no paint path in the block)", () => {
+    expect(hideTravelResolves().ok, hideTravelResolves().detail).toBe(true);
+    // Scope to the bar's own forced-colors rules (the paper-grain body rule
+    // is out of scope and legitimately hides itself).
+    const forcedBar = tabbarRules(forcedColorsBlocks(shellCss()).join("\n")).join("\n");
+    expect(forcedBar, "forced-colors block carries bar rules").toContain(".tabbar");
+    expect(forcedBar, "no display/visibility/opacity path in forced colors").not.toMatch(/display\s*:|visibility\s*:|opacity\s*:/);
+  });
+});
+
+describe("P11 label lock (color half)", () => {
+  it("rest labels ride sage-ink, active deep — weight steps with color, never color alone", () => {
+    expect(compValue("comp.tabbar.label.inactive")).toBe(SAGE_INK);
+    expect(compValue("comp.tabbar.label.active")).toBe(DEEP);
+    expect(sysValue("sys.color.text-muted")).toBe(SAGE_INK);
+    expect(sysValue("sys.color.text-strong")).toBe(DEEP);
     renderBar("/variety");
     const links = tabLinks();
     const active = links.filter((a) => a.getAttribute("aria-current") === "page");
     expect(active).toHaveLength(1);
-    expect(getComputedStyle(active[0]!).getPropertyValue("color")).toBe("rgb(30, 70, 52)");
+    expect(getComputedStyle(active[0]!.querySelector(".tabbar-label")!).getPropertyValue("color")).toBe("rgb(35, 54, 43)");
     for (const link of links.filter((a) => a.getAttribute("aria-current") !== "page")) {
-      expect(getComputedStyle(link).getPropertyValue("color")).toBe("rgb(74, 68, 56)");
+      const label = link.querySelector(".tabbar-label") as HTMLElement;
+      expect(getComputedStyle(label).getPropertyValue("color")).toBe("rgb(78, 93, 71)");
+      // Grayscale survival: the inactive/active step is weight AND color.
+      expect(getComputedStyle(label).getPropertyValue("font-weight")).toBe("500");
     }
+    expect(getComputedStyle(active[0]!.querySelector(".tabbar-label")!).getPropertyValue("font-weight")).toBe("600");
   });
 
-  it("never varies with content beneath: the panel is opaque by construction", () => {
-    renderBar("/");
-    expect(getComputedStyle(primaryNav()).getPropertyValue("background-color")).toBe("rgb(240, 229, 203)");
-    const navRule = shellCss().match(/\.tabbar\s*\{([^}]*)\}/s)?.[1] ?? "";
-    expect(navRule).not.toMatch(/color-mix|rgba?\(|hsla?\(|transparent/);
-    const panelDecl = tokensCss().match(/--comp-tabbar-background:\s*([^;]+);/)?.[1] ?? "";
-    expect(panelDecl).not.toMatch(/color-mix|rgba?\(|hsla?\(|transparent/);
+  it("Ada's floor: both pairs pass 4.5:1 on paper-1 and on paper-deep, unrounded values recorded", () => {
+    expect(contrastRatio(SAGE_INK, PAPER_1).toFixed(4)).toBe("6.2374");
+    expect(contrastRatio(SAGE_INK, PAPER_DEEP).toFixed(4)).toBe("5.6280");
+    expect(contrastRatio(DEEP, PAPER_1).toFixed(4)).toBe("11.3779");
+    expect(contrastRatio(DEEP, PAPER_DEEP).toFixed(4)).toBe("10.2662");
+    for (const [fg, bg] of [[SAGE_INK, PAPER_1], [SAGE_INK, PAPER_DEEP], [DEEP, PAPER_1], [DEEP, PAPER_DEEP]] as const) {
+      expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(4.5);
+    }
+    // Rendered ground: the continuation panel is paper-1, the painting's tone.
+    expect(compValue("comp.tabbar.panel")).toBe(PAPER_1);
   });
 });
 
-describe("A4b ring pairs", () => {
-  it("reads 8.4686 outside / 9.4205 inside on the ruled construction", () => {
-    expect(contrastRatio(LEAF, PAPER_DEEP).toFixed(4)).toBe("8.4686");
-    expect(contrastRatio(LEAF, refValue("seeds.paper")).toFixed(4)).toBe("9.4205");
-    // Construction: paper disc ground, real borders (shadow would die in
-    // forced-colors): 2px line-strong rest, 3px leaf active.
-    expect(shellCss()).toMatch(/\.tabbar-disc\s*\{[^}]*#F8F1E1/s);
-    expect(shellCss()).toMatch(/\.tabbar-disc\s*\{[^}]*border:\s*2px solid/s);
-    expect(shellCss()).toMatch(/tabbar-disc[^{]*\{[^}]*border[^;]*3px[^;]*leaf/s);
-  });
-
-  it("retired composite figure appears nowhere in app source", () => {
-    for (const rel of ["src/shell.css", "src/components/TabBar.tsx", "src/design-system/tokens.css"]) {
-      expect(readAppFile(rel), `${rel} carries no retired composite`).not.toContain(RETIRED_COMPOSITE);
-    }
-  });
-});
-
-describe("A5-V1 solid panel", () => {
-  it("(a) flat solid panel at opacity 1.00, no backdrop-filter, no opacity animation", () => {
-    renderBar("/");
-    const nav = primaryNav();
-    expect(getComputedStyle(nav).getPropertyValue("background-color")).toBe("rgb(240, 229, 203)");
-    expect(getComputedStyle(nav).getPropertyValue("opacity")).toBe("1");
-    const rules = tabbarRules(shellCss()).join("\n");
-    expect(rules).not.toContain("backdrop-filter");
-    expect(rules).not.toMatch(/opacity\s*:\s*(0(\.|$)|0?\.[0-9]+)/);
-    const navRule = shellCss().match(/\.tabbar\s*\{([^}]*)\}/s)?.[1] ?? "";
-    if (/transition\s*:/.test(navRule)) {
-      expect(navRule).toMatch(/transition\s*:[^;]*transform/);
-      expect(navRule).not.toMatch(/transition\s*:[^;]*opacity/);
-    }
-    // Hide/show durations keep the frozen curves (literal or token-spelled).
-    const motionSources = `${shellCss()}\n${tokensCss()}`;
-    expect(motionSources).toMatch(/180ms\s*cubic-bezier\(0\.4,\s*0,\s*1,\s*1\)/);
-    expect(motionSources).toMatch(/220ms\s*cubic-bezier\(0,\s*0,\s*0\.2,\s*1\)/);
-  });
-
-  it("(b) 1px top rule + 2px rest ring sample 3.0217 unrounded (>= 3.0), (c) #97865F nowhere in bar", () => {
-    expect(contrastRatio(LINE_STRONG, PAPER_DEEP).toFixed(4)).toBe("3.0217");
-    expect(contrastRatio(LINE_STRONG, PAPER_DEEP)).toBeGreaterThanOrEqual(3.0);
-    renderBar("/");
-    expect(getComputedStyle(primaryNav()).getPropertyValue("border-top-width")).toBe("1px");
-    expect(shellCss()).toMatch(/\.tabbar-disc\s*\{[^}]*border:\s*2px solid[^;}]*?(#91825C|tabbar-border)/s);
-    expect(compValue("comp.tabbar.border")).toBe(LINE_STRONG);
-    // (c): the retired line value appears nowhere bar-side (OG art is out of scope).
-    const barSources = [tabbarRules(shellCss()).join("\n"), readAppFile("src/components/TabBar.tsx"), tokensCss()];
-    for (const source of barSources) {
-      expect(source.toLowerCase()).not.toContain("97865f");
-    }
-  });
-
-  it("(d) forced-colors shown render: system border carries the top boundary", () => {
-    const css = shellCss();
-    const forcedBlock = forcedColorsBlocks(css).join("\n");
-    expect(forcedBlock, "forced-colors block carries bar rules").toContain(".tabbar");
-    expect(forcedBlock).toMatch(/border[^;]*?(CanvasText|ButtonText|ButtonBorder)/);
-    for (const rule of tabbarRules(css)) {
-      expect(rule, "no forced-color-adjust:none on any interface part").not.toContain("forced-color-adjust");
-    }
-    // The decorative glow vanishes in forced-colors by design.
-    expect(forcedBlock).toMatch(/tabbar-disc[\s\S]{0,300}?box-shadow:\s*none/);
-  });
-});
-
-describe("A6-V1 solid-measured rulings", () => {
-  it("measures on solid paper-deep at opacity 1.00 with no backdrop filter", () => {
-    expect(compValue("comp.tabbar.background")).toBe(PAPER_DEEP);
-    renderBar("/");
-    expect(getComputedStyle(primaryNav()).getPropertyValue("background-color")).toBe("rgb(240, 229, 203)");
-    expect(tabbarRules(shellCss()).join("\n")).not.toContain("backdrop-filter");
-  });
-
-  it("the superseded wash figure appears in no bar rule, annotation, or gate expectation", () => {
-    const rules = tabbarRules(shellCss()).join("\n");
-    expect(rules, "no wash figure in bar rules").not.toContain(WASH_FIGURE);
-    const comment = shellCss().slice(shellCss().indexOf("Bottom tab bar"), shellCss().indexOf(".tabbar {"));
-    expect(comment, "no wash figure in the bar comment").not.toContain(WASH_FIGURE);
-    expect(comment.toLowerCase(), "no blur in the bar comment").not.toContain("blur");
-    const compJson = readAppFile("src/design-system/tokens/tokens.comp.json");
-    for (const line of compJson.split("\n")) {
-      if (line.includes("tabbar")) expect(line, "no wash figure in tabbar annotations").not.toContain(WASH_FIGURE);
-    }
-    expect(tokensCss(), "no wash figure in generated tokens").not.toContain(WASH_FIGURE);
-    // Gate expectations police themselves (this file builds the figure dynamically).
-    for (const rel of [
-      "tests/dom/tabbar-gate-helpers.tsx",
-      "tests/dom/tabbar-plate.test.tsx",
-      "tests/dom/tabbar-hide.test.tsx",
-      "tests/dom/tabbar-clearance.test.tsx",
-      "tests/dom/tabbar-contrast.test.tsx",
-      "tests/dom/tabbar-desktop.test.tsx",
-    ]) {
-      expect(readAppFile(rel), `${rel} carries no wash figure`).not.toContain(WASH_FIGURE);
-    }
-  });
-});
-
-describe("AH6 + AH7", () => {
-  it("AH6 keeps line-strong exact with no lightening, opacity cut, or sub-2px ring", () => {
-    expect(compValue("comp.tabbar.border")).toBe(LINE_STRONG);
-    expect(getComputedStyle(document.documentElement).getPropertyValue("--comp-tabbar-border").trim()).toBe(LINE_STRONG);
-    const rules = tabbarRules(shellCss()).join("\n");
-    expect(rules).not.toMatch(/border[^;]*color-mix/);
-    expect(shellCss()).toMatch(/\.tabbar-disc\s*\{[^}]*border:\s*2px solid/s);
-  });
-
-  it("AH7 forced-colors shown + hidden + focus-snap: real borders, full ring, glow gone", () => {
-    const css = shellCss();
-    const forcedBlock = forcedColorsBlocks(css).join("\n");
-    expect(forcedBlock, "forced-colors block carries bar rules").toContain(".tabbar");
-    expect(forcedBlock, "top boundary rides a system border").toMatch(/\.tabbar[\s\S]{0,300}?border[^;]*?(CanvasText|ButtonText|ButtonBorder)/);
-    expect(forcedBlock, "plate ring rides a system border").toMatch(/tabbar-disc[\s\S]{0,300}?border[^;]*?(CanvasText|ButtonText|ButtonBorder)/);
-    expect(forcedBlock, "focus ring stays 3px on a system color").toMatch(/3px[^;]*?(CanvasText|ButtonText|Highlight|LinkText)/);
-    expect(forcedBlock, "glow vanishes").toMatch(/box-shadow:\s*none/);
-    for (const rule of tabbarRules(css)) {
-      expect(rule, "no forced-color-adjust:none anywhere bar-side").not.toContain("forced-color-adjust");
-    }
-    // Hidden state in forced-colors is the same geometric travel (no paint path).
-    expect(hideTravelResolves().ok, hideTravelResolves().detail).toBe(true);
-  });
-});
-
-describe("R4 static glow", () => {
-  it("layers the gold halo with shadow-listing-flat identically in every state; disc + art never animate", () => {
-    const css = shellCss();
-    const discShadows = tabbarRules(css)
-      .filter((rule) => rule.includes("tabbar-disc"))
-      .map((rule) => rule.match(/box-shadow:\s*([^;}]+)/)?.[1]?.trim())
-      .filter((value): value is string => !!value);
-    expect(discShadows.length, "disc glow declared").toBeGreaterThan(0);
-    for (const shadow of discShadows.slice(1)) {
-      expect(shadow, "glow identical in every state").toBe(discShadows[0]);
-    }
-    expect(discShadows[0]).toContain("18px");
-    expect(discShadows[0]?.toLowerCase()).toMatch(/7d621c|accent-ink|gold/);
-    for (const rule of tabbarRules(css)) {
-      if (/tabbar-disc/.test(rule)) {
-        expect(rule, "disc/artwork carry no animation or transform").not.toMatch(/animation|transform/);
-      }
-    }
-  });
-});
-
-describe("R5/F1 + A3 pressed wells", () => {
-  it("F1/R5 paints the flank pressed well + plate halo in leaf-50 (or the pinned derived tint), never scaled", () => {
-    expect(sysValue("sys.color.accent-tint")).toBe("#e3ead8");
-    const css = shellCss();
-    const pressedRule = css.match(/\.tabbar-link:active\s*\{([^}]*)\}/s)?.[1] ?? "";
-    expect(pressedRule, "flank :active rule exists (F1)").not.toBe("");
-    const pressedBg = resolveWellColor(pressedRule);
-    expect(["#e3ead8", "#d3ddcb", "#d2dcca"], `pressed well resolves pinned (saw ${pressedBg})`).toContain(pressedBg);
-    if (/color-mix/.test(pressedRule)) {
-      // A3(a): a derived tint names its mix space; the default never passes.
-      expect(pressedRule).toMatch(/color-mix\(\s*in\s+(srgb|oklab)/);
-      expect(pressedRule).not.toMatch(/color-mix\(\s*(?!in\s)/);
-    }
-    // A3(b): the active label inside the well keeps >= 4.5 (leaf-50: 8.5957).
-    expect(contrastRatio(LEAF, "#e3ead8").toFixed(4)).toBe("8.5957");
-    expect(pressedBg, "pressed well resolves before sampling").not.toBeNull();
-    expect(contrastRatio(LEAF, pressedBg!)).toBeGreaterThanOrEqual(4.5);
-    // Plate pressed: the leaf-50 halo, colour only.
-    expect(css).toMatch(/tabbar-(plate|disc)[^{]*:active[^{]*\{[^}]*(#e3ead8|leaf-50|accent-tint)/s);
-    // No scale/size change on any link in any state.
-    for (const rule of tabbarRules(css)) {
-      if (/:(active|hover|focus)|-current/.test(rule)) {
-        expect(rule, "state rules never rescale").not.toMatch(/scale\(|width\s*:|height\s*:|transform\s*:/);
-      }
-    }
-  });
-});
-
-describe("R6 full hide", () => {
-  it("travels border-box + 40px on one shared nav transform (105px+S at Bar A)", () => {
-    // 65 (64 band + 1 rule) + S + 40 (20 rise + 18 glow + 2 edge) = 105 + S.
-    expect(65 + 40).toBe(105);
+describe("hide travel (re-derived: 112 + 40 = 152)", () => {
+  it("travels border-box + 40px on one shared nav transform (152px+S at Bar A)", () => {
+    // 112 plate + S + 40 = 152 + S: the hump lives inside the box, so the
+    // percentage absorbs the whole assembly with no painted remnant.
+    expect(PAINT.plateHeight + 40).toBe(152);
     expect(hideTravelResolves().ok, hideTravelResolves().detail).toBe(true);
     expect(HIDE_TRANSLATE).toBe("translateY(calc(100% + 40px))");
-    // Mid-transit shares the single nav transform: no descendant counter-move.
+    // One shared transform: no descendant counter-moves, mid-transit included.
     for (const rule of tabbarRules(shellCss())) {
-      if (/tabbar-(content|disc|slot|stem|plate|item)/.test(rule)) {
-        expect(rule.replace(/translateY\((7\.1px|3\.6px)\)/g, ""), "no transit transform on descendants").not.toMatch(
-          /calc\(100% \+ 40px\)/,
-        );
+      const selector = rule.slice(0, rule.indexOf("{"));
+      if (/\.tabbar\[data-tabbar-hidden/.test(selector)) continue;
+      expect(rule, `no transit travel on ${selector.trim()}`).not.toContain("calc(100% + 40px)");
+    }
+  });
+});
+
+describe("Bar B fixed art", () => {
+  it("holds disc/medallion/plate boxes px-locked under text growth (nothing scales with text)", () => {
+    for (const [token, px] of [
+      ["--comp-tabbar-disc-size", PAINT.discSize],
+      ["--comp-tabbar-disc-top", PAINT.discTop],
+      ["--comp-tabbar-medallion-size", PAINT.medallionSize],
+      ["--comp-tabbar-medallion-top", PAINT.medallionTop],
+      ["--comp-tabbar-plate-width", PAINT.plateWidth],
+      ["--comp-tabbar-plate-height", PAINT.plateHeight],
+    ] as const) {
+      expect(tokensCss()).toContain(`${token}: ${px}px;`);
+    }
+    for (const rule of tabbarRules(shellCss())) {
+      const selector = rule.slice(0, rule.indexOf("{"));
+      if (!/tabbar-(disc|medallion|plate-art)/.test(selector)) continue;
+      const body = rule.slice(rule.indexOf("{"));
+      // Width/height read px tokens; the only % is the 50% centering left
+      // (max-width is the none exemption, not a size — lookbehind skips it).
+      for (const decl of [...body.matchAll(/(?<![\w-])(width|height)\s*:\s*([^;]+);/g)]) {
+        expect(decl[2], `${selector.trim()} ${decl[1]} is token-locked`).toMatch(/var\(--comp-tabbar-[\w-]+\)/);
+        expect(decl[2]).not.toMatch(/[0-9.]+(em|rem|%|ch|ex|lh)/);
+      }
+      expect(body).not.toMatch(/[0-9.]+(em|rem|ch|ex|lh|cqw)/);
+    }
+  });
+});
+
+describe("painted tokens mirror the lock", () => {
+  // Spec §9: lock entry → comp alias. Every value LOCKED; the build consumes
+  // tokens, never loose values.
+  const MAP: Array<[group: "lock" | "comp", key: string, alias: string]> = [
+    ["lock", "plate-width", "comp.tabbar.plate.width"],
+    ["lock", "plate-height", "comp.tabbar.plate.height"],
+    ["lock", "panel-top", "comp.tabbar.panel.top"],
+    ["lock", "disc-size", "comp.tabbar.disc.size"],
+    ["lock", "disc-top", "comp.tabbar.disc.top"],
+    ["lock", "medallion-size", "comp.tabbar.medallion.size"],
+    ["lock", "medallion-top", "comp.tabbar.medallion.top"],
+    ["lock", "label-top", "comp.tabbar.label.top"],
+    ["lock", "column-width", "comp.tabbar.column.width"],
+    ["lock", "shift-home", "comp.tabbar.shift.home"],
+    ["lock", "shift-varieties", "comp.tabbar.shift.varieties"],
+    ["lock", "shift-disc", "comp.tabbar.shift.disc"],
+    ["lock", "shift-sellers", "comp.tabbar.shift.sellers"],
+    ["lock", "shift-search", "comp.tabbar.shift.search"],
+    ["lock", "press-scale", "comp.tabbar.press.scale"],
+    ["lock", "press-duration", "comp.tabbar.press.duration"],
+    ["lock", "press-ease", "comp.tabbar.press.ease"],
+    ["lock", "flourish-duration", "comp.tabbar.flourish.duration"],
+    ["lock", "flourish-ease", "comp.tabbar.flourish.ease"],
+    ["lock", "flourish-swell", "comp.tabbar.flourish.swell"],
+    ["comp", "label-inactive", "comp.tabbar.label.inactive"],
+    ["comp", "label-active", "comp.tabbar.label.active"],
+    ["comp", "label-face", "comp.tabbar.label.face"],
+    ["comp", "label-size", "comp.tabbar.label.size"],
+    ["comp", "label-leading", "comp.tabbar.label.leading"],
+    ["comp", "label-tracking", "comp.tabbar.label.tracking"],
+    ["comp", "label-weight", "comp.tabbar.label.weight"],
+    ["comp", "label-weight-active", "comp.tabbar.label.weight.active"],
+    ["comp", "disc-glow", "comp.tabbar.disc.glow"],
+    ["comp", "panel", "comp.tabbar.panel"],
+    ["comp", "panel-line", "comp.tabbar.panel.line"],
+    ["comp", "disc-max-width", "comp.tabbar.disc.max.width"],
+    ["comp", "medallion-max-width", "comp.tabbar.medallion.max.width"],
+  ];
+
+  it("the app carries the lock byte-identical as the component's governing record", () => {
+    const appLock = readFileSync(`${APP_ROOT}/src/design-system/tabbar.lock.json`, "utf8");
+    const specLock = readFileSync(`${APP_ROOT}/../tab-bar-redesign-painted/tabbar.lock.json`, "utf8");
+    expect(appLock).toBe(specLock);
+  });
+
+  it("every §9 alias resolves to its lock value, symbolic over sys where the lock binds sys", () => {
+    const lock = readLock();
+    const css = tokensCss();
+    for (const [group, key, alias] of MAP) {
+      const entry = group === "lock" ? lock.tabbar.lock[key] : lock.comp.tabbar[key];
+      expect(entry, `lock entry ${group}.${key} exists`).toBeDefined();
+      const cssVar = `--${alias.replace(/\./g, "-")}`;
+      const bareRef = /^\{([\w.-]+)\}$/.exec(entry!.$value)?.[1];
+      if (bareRef) {
+        // The lock binds a sys token: comp stays symbolic, resolving to it.
+        expect(compValue(alias), `${alias} resolves to ${bareRef}`).toBe(sysValue(bareRef));
+        expect(css, `${cssVar} stays symbolic`).toContain(`${cssVar}: var(--${bareRef.replace(/\./g, "-")})`);
+      } else {
+        const expected = lockCss(entry!.$value);
+        expect(compValue(alias), `${alias} carries the lock value`).toBe(expected);
+        expect(css, `${cssVar} generated`).toContain(`${cssVar}: ${expected};`);
       }
     }
   });
 });
 
-describe("R7 Bar B fixed art", () => {
-  it("holds disc/img/glow/arch px-fixed under text growth (nothing scales with text)", () => {
-    const css = shellCss();
-    expect(css).toMatch(/\.tabbar-disc\s*\{[^}]*width:\s*56px/s);
-    expect(css).toMatch(/\.tabbar-disc\s*\{[^}]*height:\s*56px/s);
-    expect(css).toMatch(/tabbar-disc-img[^{]*\{[^}]*width:\s*52px/s);
-    expect(css).toMatch(/tabbar-disc-img[^{]*\{[^}]*height:\s*52px/s);
-    for (const rule of tabbarRules(css)) {
-      if (/tabbar-(disc|content)/.test(rule)) {
-        expect(rule, "no text-relative units in disc/arch geometry").not.toMatch(/:\s*[0-9.]+(em|rem|%|ch|ex|lh)/);
-      }
+describe("retired bar tokens + retained aliases", () => {
+  it("retires the PR #139 bar tokens from the bar's use (background/border/text/active-text)", () => {
+    for (const alias of ["comp.tabbar.background", "comp.tabbar.border", "comp.tabbar.text", "comp.tabbar.active-text"]) {
+      expect(compAliases(), `${alias} retired`).not.toContain(alias);
+      expect(tokensCss(), `--${alias.replace(/\./g, "-")} retired`).not.toContain(`--${alias.replace(/\./g, "-")}:`);
     }
+    for (const rule of tabbarRules(shellCss())) {
+      expect(rule, "no retired token in bar rules").not.toMatch(/--comp-tabbar-(background|border|text|active-text)\b/);
+    }
+    expect(() => compValue("comp.tabbar.background")).toThrow();
   });
-});
 
-describe("hide + motion tokens", () => {
-  it("declares tabbar.hide.translate + tabbar.motion.hide/show in comp with generated CSS", () => {
+  it("keeps the admin tab dot on its petal token (out of the bar's scope)", () => {
+    expect(compAliases()).toContain("comp.tabbar.dot");
+    expect(compValue("comp.tabbar.dot")).toBe(sysValue("sys.color.petal"));
+    expect(tokensCss()).toContain("--comp-tabbar-dot:");
+  });
+
+  it("retains tabbar.hide.translate + tabbar.motion.hide/show in comp with generated CSS", () => {
     expect(compAliases()).toContain("comp.tabbar.hide.translate");
     expect(compValue("comp.tabbar.hide.translate")).toBe("translateY(calc(100% + 40px))");
     expect(compAliases()).toContain("comp.tabbar.motion.hide");
@@ -288,20 +405,3 @@ describe("hide + motion tokens", () => {
     expect(tokensCss()).toContain("--comp-tabbar-motion-show:");
   });
 });
-
-/** Resolve a pressed-well background declaration to a comparable hex. */
-function resolveWellColor(ruleBody: string): string | null {
-  const bg = ruleBody.match(/background(?:-color)?\s*:\s*([^;]+);?/)?.[1]?.trim().toLowerCase() ?? "";
-  if (bg.includes("#e3ead8") || bg.includes("leaf-50") || bg.includes("accent-tint")) return "#e3ead8";
-  if (bg.includes("211,221,203") || bg.includes("211, 221, 203") || bg.includes("#d3ddcb")) return "#d3ddcb";
-  if (bg.includes("210,220,202") || bg.includes("210, 220, 202") || bg.includes("#d2dcca")) return "#d2dcca";
-  const pressedVar = bg.match(/var\((--[\w-]+)\)/)?.[1];
-  if (pressedVar && /pressed/.test(pressedVar)) {
-    const decl =
-      new RegExp(`${pressedVar.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*:\\s*([^;]+);`).exec(`${shellCss()}\n${tokensCss()}`)?.[1] ??
-      "";
-    return resolveWellColor(`background:${decl};`);
-  }
-  const hex = bg.match(/#[0-9a-f]{6}/)?.[0] ?? null;
-  return hex;
-}

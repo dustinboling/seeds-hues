@@ -22,9 +22,9 @@ import { flushSync } from "react-dom";
  * - Zones gate FIRING on position, never accumulation or origin (§1.2's HIDE
  *   table: y > topZone with downRun ≥ 24; §1.1's accumulators carry no zone
  *   clause). A run that opens in the top zone fires once it carries past
- *   with a qualifying run (H1b from-top scrolls hide; H13's 110→140 hides
- *   at 140), while a run wholly inside the zone can never fire (H6, H13's
- *   90→120). Zone samples reset runs only on a flip (§1.2: every flip
+ *   with a qualifying run (H1b from-top scrolls hide; H13's 130→160 hides
+ *   at 160), while a run wholly inside the zone can never fire (H6, H13's
+ *   110→140). Zone samples reset runs only on a flip (§1.2: every flip
  *   resets) or a jump landing (arrival, §1.6/§1.7); continuous visible
  *   samples carry their runs through the zone.
  * - Sub-2px samples cannot OPEN a run (rounding noise), but once a run is
@@ -46,11 +46,11 @@ const JUMP_PX = 300;
 const DWELL_MS = 220;
 const GESTURE_MS = 100;
 const FOCUS_GRACE_MS = 500;
-const PLATE_RISE_PX = 20;
+const PLATE_RISE_PX = 0;
 const TOP_ZONE_PAD_PX = 16;
 const BOTTOM_ZONE_PX = 2;
 const KEYBOARD_DROP_PX = 100;
-const BAR_A_H = 64;
+const BAR_A_H = 112;
 
 export interface HideTabBar {
   navRef: RefObject<HTMLElement | null>;

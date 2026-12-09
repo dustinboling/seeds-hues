@@ -1,0 +1,340 @@
+{
+  "comp": {
+    "tabbar": {
+      "disc-glow": {
+        "$description": "Active Crops disc gold glow, active state only, never at rest. Seeds gold-ink #7d621c at 65% — the Seeds palette's text-weight gold, standing in for the main site's gold-2 #b08d37, which is not a Seeds token (Iris ruling, Mina spec section 7). The glow is an enhancement, never the sole active signal: aria-current, the label weight/color step, and (for flanks) the lit medallion swap carry the state without it.",
+        "$extensions": {
+          "hues": {
+            "source": "Main site comp.tabbar.json disc-glow (form identical); gold bound to Seeds --sys-color-accent-ink #7d621c per Iris"
+          }
+        },
+        "$type": "other",
+        "$value": "drop-shadow(0 0 9px color-mix(in srgb, {sys.color.accent-ink} 65%, transparent))"
+      },
+      "disc-max-width": {
+        "$description": "Disc art never clamps (the 2026-11-02 squeeze lesson).",
+        "$extensions": {
+          "hues": {
+            "source": "Main site comp.tabbar.json disc-max-width"
+          }
+        },
+        "$type": "other",
+        "$value": "none"
+      },
+      "label-active": {
+        "$description": "Active tab label: semibold deep text. Seeds value #23362b. Measured 11.3779:1 on the plate's paper-1 panel, 10.2662:1 on paper-deep (Ada floor check, Mina spec section 7).",
+        "$extensions": {
+          "hues": {
+            "source": "Main site comp.tabbar.json label-active, bound to the Seeds sys token of the same role"
+          }
+        },
+        "$type": "color",
+        "$value": "{sys.color.text-strong}"
+      },
+      "label-face": {
+        "$description": "Tab label face from the caption role (the Seeds UI stack, matching the Seeds shell.css font stack).",
+        "$extensions": {
+          "hues": {
+            "source": "Main site comp.tabbar.json label-face (ref.type.family.ui); Seeds shell.css Source Sans 3 stack"
+          }
+        },
+        "$type": "fontFamily",
+        "$value": "\"Source Sans 3\", \"Source Sans Fallback\", system-ui, sans-serif"
+      },
+      "label-inactive": {
+        "$description": "Inactive tab labels: sage-ink. Seeds value #4e5d47 (the same hex the main site carries as its sage-ink text-faint). Measured 6.2374:1 on the plate's paper-1 panel, 5.6280:1 on paper-deep (Ada floor check, Mina spec section 7).",
+        "$extensions": {
+          "hues": {
+            "source": "Main site comp.tabbar.json label-inactive; Seeds tokens.css --sys-color-text-muted; Ada ruling: passes 4.5:1 on both plate tones"
+          }
+        },
+        "$type": "color",
+        "$value": "{sys.color.text-muted}"
+      },
+      "label-leading": {
+        "$description": "Tab label line height from the caption role.",
+        "$extensions": {
+          "hues": {
+            "source": "Fixed decision (parent brief 2026-12-08); main site comp.tabbar.json label-leading"
+          }
+        },
+        "$type": "number",
+        "$value": "1.45"
+      },
+      "label-size": {
+        "$description": "Tab labels take the 12px caption floor.",
+        "$extensions": {
+          "hues": {
+            "source": "Fixed decision (parent brief 2026-12-08); main site comp.tabbar.json label-size; Thea caption role"
+          }
+        },
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "label-tracking": {
+        "$description": "Tab label tracking.",
+        "$extensions": {
+          "hues": {
+            "source": "Fixed decision (parent brief 2026-12-08); main site comp.tabbar.json label-tracking"
+          }
+        },
+        "$type": "dimension",
+        "$value": "0.02em"
+      },
+      "label-weight": {
+        "$description": "Tab label rest weight (medium). Corrects PR #139's 600 rest weight.",
+        "$extensions": {
+          "hues": {
+            "source": "Fixed decision (parent brief 2026-12-08); main site comp.tabbar.json label-weight"
+          }
+        },
+        "$type": "fontWeight",
+        "$value": "500"
+      },
+      "label-weight-active": {
+        "$description": "Active tab label goes semibold. Corrects PR #139's 700 active weight.",
+        "$extensions": {
+          "hues": {
+            "source": "Fixed decision (parent brief 2026-12-08); main site comp.tabbar.json label-weight-active"
+          }
+        },
+        "$type": "fontWeight",
+        "$value": "600"
+      },
+      "medallion-max-width": {
+        "$description": "Medallion art never clamps. Extension of the main site's disc rule to all bar artwork, under the same 2026-11-02 squeeze lesson: every art img in the bar computes max-width: none.",
+        "$extensions": {
+          "hues": {
+            "source": "Mina spec section 5.4 (2026-12-08), extending main site comp.tabbar.json disc-max-width"
+          }
+        },
+        "$type": "other",
+        "$value": "none"
+      },
+      "panel": {
+        "$description": "Wide-viewport continuation panel background, and the plate painting's flat panel tone. Seeds paper-1 #f7f1de.",
+        "$extensions": {
+          "hues": {
+            "source": "Main site tabbar.css .hues-tabbar__plate::after background var(--color-bg); Seeds tokens.css --sys-color-bg"
+          }
+        },
+        "$type": "color",
+        "$value": "{sys.color.bg}"
+      },
+      "panel-line": {
+        "$description": "Wide-panel top border color. Seeds line #e0d5b8 at 60% — the same hex the main site mixes from its line-1. Decorative continuation seam only; it is not an interactive boundary.",
+        "$extensions": {
+          "hues": {
+            "source": "Main site comp.tabbar.json panel-line, bound to the Seeds sys border token (same hex #e0d5b8)"
+          }
+        },
+        "$type": "color",
+        "$value": "color-mix(in srgb, {sys.color.border} 60%, transparent)"
+      }
+    }
+  },
+  "tabbar": {
+    "lock": {
+      "column-width": {
+        "$description": "LOCKED. Five equal columns over the 390px plate (390 / 5). Column centres at x = 39, 117, 195, 273, 351 CSS px. Differs from the main site (55.714px, seven columns) because Seeds has five tabs.",
+        "$extensions": {
+          "hues": {
+            "source": "Fixed decision (parent brief 2026-12-08): five 78px columns; Mina spec section 3"
+          }
+        },
+        "$type": "dimension",
+        "$value": "78px"
+      },
+      "disc-size": {
+        "$description": "LOCKED. Crops disc box (74 x 74).",
+        "$extensions": {
+          "hues": {
+            "source": "Fixed decision (parent brief 2026-12-08); main site tabbar.lock.json disc-size"
+          }
+        },
+        "$type": "dimension",
+        "$value": "74px"
+      },
+      "disc-top": {
+        "$description": "LOCKED. Crops disc top offset, centered (x = 195). Disc centre is therefore (195, 47) CSS px in the plate box.",
+        "$extensions": {
+          "hues": {
+            "source": "Fixed decision (parent brief 2026-12-08); main site tabbar.lock.json disc-top"
+          }
+        },
+        "$type": "dimension",
+        "$value": "10px"
+      },
+      "flourish-duration": {
+        "$description": "LOCKED. Crops press flourish: one full disc turn.",
+        "$extensions": {
+          "hues": {
+            "source": "Fixed decision (parent brief 2026-12-08); main site tabbar.lock.json flourish-duration"
+          }
+        },
+        "$type": "duration",
+        "$value": "780ms"
+      },
+      "flourish-ease": {
+        "$description": "LOCKED. Disc spin curve (keeps its own curve, not the house ease).",
+        "$extensions": {
+          "hues": {
+            "source": "Fixed decision (parent brief 2026-12-08); main site tabbar.lock.json flourish-ease"
+          }
+        },
+        "$type": "cubicBezier",
+        "$value": "cubic-bezier(0.25, 0.7, 0.3, 1)"
+      },
+      "flourish-swell": {
+        "$description": "LOCKED. Disc swell at 55 percent of the flourish (rotate 198deg at the same keyframe), animating standalone rotate/scale properties, never transform.",
+        "$extensions": {
+          "hues": {
+            "source": "Fixed decision (parent brief 2026-12-08); main site tabbar.lock.json flourish-swell; keyframes in main site motion.css"
+          }
+        },
+        "$type": "number",
+        "$value": "1.08"
+      },
+      "label-top": {
+        "$description": "LOCKED. Label top offset; the 12px caption at line-height 1.45 (17.4px) fits the 20px label band (92 + 17.4 = 109.4 <= 112). WCAG 1.4.12 line-height override (1.5 x 12px = 18px) also fits: 92 + 18 = 110 <= 112.",
+        "$extensions": {
+          "hues": {
+            "source": "Fixed decision (parent brief 2026-12-08); main site tabbar.lock.json label-top"
+          }
+        },
+        "$type": "dimension",
+        "$value": "92px"
+      },
+      "medallion-size": {
+        "$description": "LOCKED. Flank medallion box (32 x 32).",
+        "$extensions": {
+          "hues": {
+            "source": "Fixed decision (parent brief 2026-12-08); main site tabbar.lock.json medallion-size"
+          }
+        },
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "medallion-top": {
+        "$description": "LOCKED. Flank medallion top offset. Medallion centre y is therefore 71 CSS px in the plate box.",
+        "$extensions": {
+          "hues": {
+            "source": "Fixed decision (parent brief 2026-12-08); main site tabbar.lock.json medallion-top"
+          }
+        },
+        "$type": "dimension",
+        "$value": "55px"
+      },
+      "panel-top": {
+        "$description": "LOCKED. The plate painting's flat panel top edge sits at this y inside the plate box. Beyond 390px wide, a plain paper panel continues the bar's lower half full-width from this y. Verified against the main site's plate art: first opaque pixel at y=140px @3x = 46.7 CSS px outside the socket hump.",
+        "$extensions": {
+          "hues": {
+            "source": "Main site tabbar.lock.json panel-top; measured on main-art-reference/tab-plate.webp 2026-12-08"
+          }
+        },
+        "$type": "dimension",
+        "$value": "47px"
+      },
+      "plate-height": {
+        "$description": "LOCKED. Plate box height. Identical to the main site's lock.",
+        "$extensions": {
+          "hues": {
+            "source": "Fixed decision (parent brief 2026-12-08); main site tabbar.lock.json plate-height"
+          }
+        },
+        "$type": "dimension",
+        "$value": "112px"
+      },
+      "plate-width": {
+        "$description": "LOCKED. Plate box width, centered. Identical to the main site's lock.",
+        "$extensions": {
+          "hues": {
+            "source": "Fixed decision (parent brief 2026-12-08); main site tabbar.lock.json plate-width"
+          }
+        },
+        "$type": "dimension",
+        "$value": "390px"
+      },
+      "press-duration": {
+        "$description": "LOCKED. Press feedback duration (the main site's motion.press).",
+        "$extensions": {
+          "hues": {
+            "source": "Main site ref.motion.json press; tabbar.css transition on .hues-tab__link"
+          }
+        },
+        "$type": "duration",
+        "$value": "150ms"
+      },
+      "press-ease": {
+        "$description": "LOCKED. House ease-out for the press scale transition (the main site's motion.ease.out).",
+        "$extensions": {
+          "hues": {
+            "source": "Main site ref.motion.json ease.out"
+          }
+        },
+        "$type": "cubicBezier",
+        "$value": "cubic-bezier(0.22, 0.9, 0.3, 1)"
+      },
+      "press-scale": {
+        "$description": "LOCKED. Pressed tab link scale, applied to every tab link (flanks and disc link) over the press duration/ease tokens.",
+        "$extensions": {
+          "hues": {
+            "source": "Main site tabbar.lock.json press-scale"
+          }
+        },
+        "$type": "number",
+        "$value": "0.92"
+      },
+      "shift-disc": {
+        "$description": "LOCKED. Horizontal seat shift for the Crops disc. The disc is centred on the plate (x = 195) in every state.",
+        "$extensions": {
+          "hues": {
+            "source": "Mina spec section 3.2 (2026-12-08); main site tabbar.lock.json shift-disc"
+          }
+        },
+        "$type": "dimension",
+        "$value": "0"
+      },
+      "shift-home": {
+        "$description": "LOCKED. Horizontal seat shift for Home (medallion and label together, applied to the tab item). Zero: see shift reasoning in Mina spec section 3.2.",
+        "$extensions": {
+          "hues": {
+            "source": "Mina spec section 3.2 (2026-12-08): 78px columns clear the disc at zero shift"
+          }
+        },
+        "$type": "dimension",
+        "$value": "0"
+      },
+      "shift-search": {
+        "$description": "LOCKED. Horizontal seat shift for Search. Zero: see shift reasoning in Mina spec section 3.2.",
+        "$extensions": {
+          "hues": {
+            "source": "Mina spec section 3.2 (2026-12-08)"
+          }
+        },
+        "$type": "dimension",
+        "$value": "0"
+      },
+      "shift-sellers": {
+        "$description": "LOCKED. Horizontal seat shift for Sellers. Zero: mirror of Varieties — 25px medallion-to-disc clearance, 13px seat-to-socket clearance at zero shift.",
+        "$extensions": {
+          "hues": {
+            "source": "Mina spec section 3.2 (2026-12-08)"
+          }
+        },
+        "$type": "dimension",
+        "$value": "0"
+      },
+      "shift-varieties": {
+        "$description": "LOCKED. Horizontal seat shift for Varieties. Zero: its medallion edge clears the disc edge by 25px and its painted seat clears the socket ring by 13px at zero shift.",
+        "$extensions": {
+          "hues": {
+            "source": "Mina spec section 3.2 (2026-12-08)"
+          }
+        },
+        "$type": "dimension",
+        "$value": "0"
+      }
+    }
+  }
+}

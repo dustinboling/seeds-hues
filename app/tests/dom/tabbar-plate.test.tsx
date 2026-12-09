@@ -1,24 +1,35 @@
 // @vitest-environment jsdom
 /**
- * Section-6 plate + row gates: R1 (disc/artwork), R2 (solid panel), R3 (row +
- * arch carriers + targets), R8 (label line + no-shift activation), the plate
- * link + aria-current contract, A3's accessible tree in BOTH states, the
- * M4-lapsed medallion check, and the plate-art copy (favicon cut, not touch).
+ * Painted-construction geometry gates: P1 (art integrity), P2 (rendered
+ * rects + the squeeze defence), P4 (lit swap), P6 (seat alignment at zero
+ * shift), P11's type half (label lock), P12 (targets), and A3's accessible
+ * tree in BOTH states. Retired with PR #139's construction: R1 (favicon disc
+ * rect — replaced by P2), R3 (vertical arch shifts — replaced by P6), R8
+ * (arch label line + stem slot — replaced by P11).
  *
- * DOM contracts (see tabbar-gate-helpers): every link carries a
- * `.tabbar-content` wrapper (arch shift) around a 32px `.tabbar-slot` (glyph),
- * the label, and a `.tabbar-stem` slot (flanks); the Crops plate link
- * (`.tabbar-plate`) carries a 56px `.tabbar-disc` with a centred 52px
- * `img.tabbar-disc-img` plus the label under the disc.
+ * DOM contracts (see tabbar-gate-helpers): the nav holds a .tabbar-plate
+ * layer (one img.tabbar-plate-art) plus a ul.tabbar-tabs layer of five
+ * li.tabbar-tab.tabbar-tab--<key>; each link carries its artwork img
+ * directly (img.tabbar-medallion on flanks, img.tabbar-disc on Crops) plus
+ * a real-text .tabbar-label.
+ *
+ * jsdom halves: jsdom does layout-free computed style only, so rendered-rect
+ * assertions pin computed boxes + the token-locked declarations behind them
+ * (values the browser gate re-measures as real rects at 390 and 320).
  */
-import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import {
   APP_ROOT,
-  ARCH_SHIFTS,
-  LABEL_TOPS,
+  ART_BASE,
+  ART_FILES,
+  ART_NATURAL,
+  COLUMN_CENTRES,
+  LABEL_TOP,
+  PAINT,
+  TAB_KEYS,
   TAB_ORDER,
+  TAB_SHIFT_X,
   isHidden,
   loadGateStyles,
   primaryNav,
@@ -27,231 +38,375 @@ import {
   shellCss,
   stubScrollGeometry,
   tabLinks,
+  tabbarRules,
+  tokensCss,
 } from "./tabbar-gate-helpers";
 
 beforeAll(() => {
   loadGateStyles();
 });
 
-/** The shipped favicon cut the plate copies (v2 read-only source; the touch cut differs). */
-const PLATE_SHA256 = "9c9bcc861b2e5d03eac7e8d0b23cdd2db903fa6a18927b734f6a936fd7ceed6a";
+const ARTWORK_DIR = `${APP_ROOT}/../tab-bar-redesign-painted/artwork`;
 
-describe("R3 tab order, row, arch carriers, targets", () => {
-  it("orders tabs Home/Varieties/Crops/Sellers/Search (Varieties 2nd, Crops plate 3rd)", () => {
-    renderBar("/");
-    expect(tabLinks().map((a) => a.textContent)).toEqual([...TAB_ORDER]);
-  });
+const MEDALLION_FILE: Record<string, string> = {
+  Home: "tab-home",
+  Varieties: "tab-varieties",
+  Sellers: "tab-sellers",
+  Search: "tab-search",
+};
 
-  it("gives every link a content wrapper carrying the static arch shift (+7.1/+3.6/0/+3.6/+7.1)", () => {
-    renderBar("/");
-    const links = tabLinks();
-    expect(links).toHaveLength(5);
-    links.forEach((link, i) => {
-      const wrap = link.querySelector(".tabbar-content");
-      expect(wrap, `${TAB_ORDER[i]} has a content wrapper`).not.toBeNull();
-      expect(getComputedStyle(wrap!).getPropertyValue("transform")).toBe(`translateY(${ARCH_SHIFTS[i]}px)`);
-    });
-    // The shifts live in the stylesheet as static values, not script writes.
-    for (const px of [7.1, 3.6]) {
-      expect(shellCss()).toContain(`translateY(${px}px)`);
+/** Minimal WebP dimension + alpha reader (RIFF/WEBP, VP8 / VP8L / VP8X). */
+function webpDims(path: string): { w: number; h: number; alpha: boolean } {
+  const buf = readFileSync(path);
+  if (buf.toString("ascii", 0, 4) !== "RIFF" || buf.toString("ascii", 8, 12) !== "WEBP") {
+    throw new Error(`${path}: not a WebP file`);
+  }
+  let off = 12;
+  while (off + 8 <= buf.length) {
+    const fourcc = buf.toString("ascii", off, off + 4);
+    const size = buf.readUInt32LE(off + 4);
+    const data = off + 8;
+    if (fourcc === "VP8 ") {
+      return {
+        w: buf.readUInt16LE(data + 6) & 0x3fff,
+        h: buf.readUInt16LE(data + 8) & 0x3fff,
+        alpha: false,
+      };
     }
-  });
-
-  it("sizes the row min(390px,100%) centred", () => {
-    expect(shellCss()).toMatch(/\.tabbar-list\s*\{[^}]*width:\s*min\(390px,\s*100%\)/s);
-    expect(shellCss()).toMatch(/\.tabbar-list\s*\{[^}]*margin:\s*0 auto/s);
-  });
-
-  it("keeps link hit boxes unshifted, abutting, and >=44x44 (centre extends H+20)", () => {
-    renderBar("/");
-    for (const link of tabLinks()) {
-      expect(link.style.transform, `${link.textContent} unshifted`).toBe("");
-      const cs = getComputedStyle(link);
-      expect(cs.getPropertyValue("min-height")).toBe("44px");
-      expect(cs.getPropertyValue("min-width")).toBe("44px");
+    if (fourcc === "VP8L") {
+      if (buf[data] !== 0x2f) throw new Error(`${path}: bad VP8L signature`);
+      const b0 = buf[data + 1]!;
+      const b1 = buf[data + 2]!;
+      const b2 = buf[data + 3]!;
+      const b3 = buf[data + 4]!;
+      return {
+        w: 1 + (((b1 & 0x3f) << 8) | b0),
+        h: 1 + (((b3 & 0x0f) << 10) | (b2 << 2) | ((b1 & 0xc0) >> 6)),
+        alpha: true,
+      };
     }
-    // The centre link extends 20px above the band to contain the disc via
-    // flex stretch plus a -20px rise — it must NEVER read the measured bar-H
-    // var, which is measured from this nav: a var read feeds layout back into
-    // the measurement and ratchets under growth (AH9/H14).
-    const plateRule = shellCss().match(/\.tabbar-link\.tabbar-plate\s*\{[^}]*\}/s)?.[0] ?? "";
-    expect(plateRule, "plate rule exists").not.toBe("");
-    expect(plateRule).toContain("margin-top: -20px");
-    expect(plateRule, "no feedback read of the measured var").not.toContain("--tabbar-h");
-  });
-
-  it("R3 worst case: the flow-laid stem paints at band-local <=63.1px on outer tabs", () => {
-    // Flow construction (Mina §2.4/§2.8): the stem slot sits in-flow below
-    // the label — 3 pad + 32 slot + 3 gap + 12 label + 2 gap = 52 — so Bar B
-    // growth pushes it down instead of painting through wrapped labels. An
-    // absolutely-positioned stem hard-codes the Bar A outcome and overlaps
-    // line 2 at 200% text.
-    const stemRule = shellCss().match(/^\.tabbar-stem\s*\{([^}]*)\}/ms)?.[1] ?? "";
-    expect(stemRule, "stem slot rule exists").not.toBe("");
-    expect(stemRule, "stem slot is in-flow, never absolute").not.toMatch(/position\s*:\s*absolute/);
-    expect(stemRule).toMatch(/margin(-top)?:\s*2px/);
-    expect(stemRule).toMatch(/height:\s*5px/);
-    expect(shellCss()).toMatch(/\.tabbar-stem[^{]*\{[^}]*height:\s*3px/s);
-    const worstBottom = 3 + 32 + 3 + 12 + 2 + 1 + ARCH_SHIFTS[0]! + 3;
-    expect(worstBottom).toBeCloseTo(63.1, 4);
-    expect(worstBottom).toBeLessThan(64);
-  });
-
-  it("Bar B flow: the wrapper spans the full column and labels wrap inside it", () => {
-    // Without a width constraint the content wrapper shrink-wraps (flex
-    // item under align-items:center) and single-word labels spill sideways
-    // instead of wrapping — the band never grows. align-self:stretch spans
-    // the column (no % trip on the R7 unit ban) and overflow-wrap breaks
-    // the unspaced words, so 200% text wraps and H grows by the extra line.
-    const contentRule = shellCss().match(/^\.tabbar-content\s*\{([^}]*)\}/ms)?.[1] ?? "";
-    expect(contentRule, "content wrapper spans the column").toMatch(/align-self:\s*stretch/);
-    const labelRule = shellCss().match(/^\.tabbar-label\s*\{([^}]*)\}/ms)?.[1] ?? "";
-    expect(labelRule, "labels wrap inside their slot").toMatch(/overflow-wrap:\s*(anywhere|break-word)/);
-  });
-});
-
-describe("plate link + aria-current", () => {
-  it("seats Crops 3rd as the plate link: disc + 52px artwork + label, href /crop", () => {
-    renderBar("/");
-    const links = tabLinks();
-    const plate = links[2]!;
-    expect(plate.textContent).toBe("Crops");
-    expect(plate.getAttribute("href")).toBe("/crop");
-    expect(plate.classList.contains("tabbar-plate")).toBe(true);
-    const disc = plate.querySelector(".tabbar-disc");
-    expect(disc, "plate carries the disc").not.toBeNull();
-    const img = disc!.querySelector("img.tabbar-disc-img");
-    expect(img, "disc carries the artwork").not.toBeNull();
-    expect(img!.getAttribute("src")).toBe("/brand/sown-seeds-plate.png");
-    // Decorative: the visible label names the link, so the art stays silent.
-    expect(img!.getAttribute("alt")).toBe("");
-    expect(img!.getAttribute("aria-hidden")).toBe("true");
-    // Flanks keep SVG glyphs; only the plate carries artwork.
-    for (const i of [0, 1, 3, 4]) {
-      expect(links[i]!.querySelector("svg"), `${TAB_ORDER[i]} keeps its glyph`).not.toBeNull();
-      expect(links[i]!.querySelector("img"), `${TAB_ORDER[i]} carries no artwork`).toBeNull();
+    if (fourcc === "VP8X") {
+      return {
+        w: 1 + buf.readUIntLE(data + 4, 3),
+        h: 1 + buf.readUIntLE(data + 7, 3),
+        // VP8X feature flags byte: Rsv Rsv ICC Alpha EXIF XMP Anim Rsv — 0x10 is alpha.
+        alpha: (buf[data]! & 0x10) !== 0,
+      };
     }
-  });
+    off = data + size + (size % 2);
+  }
+  throw new Error(`${path}: no image chunk`);
+}
 
-  it.each(["/crop", "/crop/wheat", "/series/floret-mix"])("marks the plate link current on %s", (route) => {
-    renderBar(route);
-    const plate = document.querySelector(".tabbar-plate");
-    expect(plate, "plate link exists").not.toBeNull();
-    expect(plate!.getAttribute("aria-current")).toBe("page");
-  });
-});
+function tokenNumber(css: string, name: string): number {
+  const decl = new RegExp(`${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*:\\s*([^;]+);`).exec(css)?.[1]?.trim() ?? "";
+  return Number.parseFloat(decl);
+}
 
-describe("R1 disc + artwork geometry", () => {
-  it("renders a true 56x56 disc seated 20px above the band", () => {
-    renderBar("/");
-    const disc = document.querySelector(".tabbar-disc") as HTMLElement | null;
-    expect(disc, "disc exists").not.toBeNull();
-    const cs = getComputedStyle(disc!);
-    expect(cs.getPropertyValue("width")).toBe("56px");
-    expect(cs.getPropertyValue("height")).toBe("56px");
-    expect(shellCss()).toMatch(/\.tabbar-disc\s*\{[^}]*top:\s*-20px/s);
-  });
-
-  it("centres a true 52x52 tile in the disc with the fitted-artwork max-width exemption", () => {
-    renderBar("/");
-    const img = document.querySelector(".tabbar-disc img") as HTMLElement | null;
-    expect(img, "artwork exists").not.toBeNull();
-    const cs = getComputedStyle(img!);
-    expect(cs.getPropertyValue("width")).toBe("52px");
-    expect(cs.getPropertyValue("height")).toBe("52px");
-    expect(shellCss()).toMatch(/\.tabbar-disc[^{]*\{[^}]*display:\s*(grid|flex)/s);
-    expect(shellCss()).toMatch(/\.tabbar-disc[^{]*\{[^}]*(place-items:\s*center|align-items:\s*center)/s);
-    // The global img max-width rule must not shrink the fitted tile.
-    expect(shellCss()).toMatch(/tabbar-disc[\s\S]{0,160}?max-width:\s*none/);
-  });
-
-  it("copies the shipped favicon cut (not the touch cut) into app/", () => {
-    const platePath = `${APP_ROOT}/public/brand/sown-seeds-plate.png`;
-    expect(existsSync(platePath), "app/public/brand/sown-seeds-plate.png exists").toBe(true);
-    const sha = createHash("sha256").update(readFileSync(platePath)).digest("hex");
-    expect(sha).toBe(PLATE_SHA256);
-  });
-});
-
-describe("R2 solid panel", () => {
-  it("paints flat solid paper-deep at opacity 1, no backdrop-filter, 1px line-strong rule", () => {
-    renderBar("/");
-    const nav = primaryNav();
-    const cs = getComputedStyle(nav);
-    expect(cs.getPropertyValue("background-color")).toBe("rgb(240, 229, 203)");
-    expect(cs.getPropertyValue("opacity")).toBe("1");
-    const backdrop = cs.getPropertyValue("backdrop-filter");
-    expect(backdrop === "" || backdrop === "none", `no backdrop-filter (saw ${JSON.stringify(backdrop)})`).toBe(true);
-    expect(cs.getPropertyValue("border-top-width")).toBe("1px");
-    expect(cs.getPropertyValue("border-top-color")).toBe("rgb(145, 130, 92)");
-    // Stylesheet half: the panel declaration is solid (no color-mix/alpha),
-    // and no tabbar rule carries any backdrop-filter (the header's is out of scope).
-    const tabbarRules = [...shellCss().matchAll(/([^{}]*tabbar[^{}]*)\{([^{}]*)\}/g)].map((m) => m[0]).join("\n");
-    expect(tabbarRules).not.toContain("backdrop-filter");
-    const navRule = shellCss().match(/\.tabbar\s*\{([^}]*)\}/s)?.[1] ?? "";
-    expect(navRule).not.toMatch(/color-mix|rgba?\(|hsla?\(|transparent|opacity\s*:/);
-  });
-});
-
-describe("R8 label line + no-shift activation", () => {
-  it("lands labels on 45.1/41.6/38/41.6/45.1 (38px flow line + arch shift)", () => {
-    // Flow construction: 3px wrapper pad + 32px slot + 3px gap = 38px line.
-    expect(shellCss()).toMatch(/\.tabbar-content[^{]*\{[^}]*padding-top:\s*3px/s);
-    expect(shellCss()).toMatch(/\.tabbar-slot[^{]*\{[^}]*width:\s*32px/s);
-    expect(shellCss()).toMatch(/\.tabbar-slot[^{]*\{[^}]*height:\s*32px/s);
-    renderBar("/");
-    for (const link of tabLinks()) {
-      const slot = link.querySelector(".tabbar-slot") as HTMLElement | null;
-      expect(slot, `${link.textContent} has a 32px slot`).not.toBeNull();
-      expect(getComputedStyle(slot!).getPropertyValue("width")).toBe("32px");
-    }
-    TAB_ORDER.forEach((_label, i) => {
-      expect(3 + 32 + 3 + ARCH_SHIFTS[i]!).toBeCloseTo(LABEL_TOPS[i]!, 4);
-    });
-  });
-
-  it("reserves the 5px stem slot on every flank and paints the rule active-only", () => {
-    renderBar("/variety");
-    const links = tabLinks();
-    [0, 1, 3, 4].forEach((i) => {
-      const stem = links[i]!.querySelector(".tabbar-stem") as HTMLElement | null;
-      expect(stem, `${TAB_ORDER[i]} reserves the stem slot`).not.toBeNull();
-      expect(getComputedStyle(stem!).getPropertyValue("height")).toBe("5px");
-    });
-    // The active flank paints 28x3 r4; inactive flanks paint nothing.
-    const activeStem = getComputedStyle(links[1]!.querySelector(".tabbar-stem")!);
-    expect(activeStem.getPropertyValue("background-color")).toBe("rgb(30, 70, 52)");
-    const idleStem = getComputedStyle(links[0]!.querySelector(".tabbar-stem")!);
-    expect(["rgba(0, 0, 0, 0)", "transparent"]).toContain(idleStem.getPropertyValue("background-color"));
-    expect(shellCss()).toMatch(/\.tabbar-stem[^{]*\{[^}]*width:\s*28px/s);
-    expect(links[2]!.querySelector(".tabbar-stem"), "no stem rule on the plate (the ring is its marker)").toBeNull();
-  });
-
-  it("moves no label, glyph, or rule when any flank activates", () => {
-    for (const route of ["/", "/variety", "/seller", "/search"]) {
+describe("P1 art integrity", () => {
+  it("references exactly the ten media-hosted paintings across routes — never repo-local, never the favicon", () => {
+    const seen = new Set<string>();
+    for (const route of ["/", "/variety/cool-crimson", "/crop", "/seller/floret", "/search"]) {
       const view = renderBar(route);
-      const links = tabLinks();
-      const current = links.filter((a) => a.getAttribute("aria-current") === "page");
-      expect(current).toHaveLength(1);
-      for (const link of links) {
-        const cs = getComputedStyle(link);
-        expect(cs.getPropertyValue("min-height")).toBe("44px");
-        // The plate carries artwork (not a glyph) and no stem (its ring is the
-        // marker); flanks carry the glyph plus the reserved stem slot.
-        if (link.textContent === "Crops") {
-          expect(link.querySelector(".tabbar-disc img"), "plate artwork survives activation").not.toBeNull();
-          expect(link.querySelector(".tabbar-stem"), "still no stem on the plate").toBeNull();
-        } else {
-          const glyph = link.querySelector("svg");
-          expect(glyph, `${link.textContent} glyph survives activation`).not.toBeNull();
-          expect(link.querySelector(".tabbar-stem"), `${link.textContent} stem slot survives`).not.toBeNull();
-        }
+      for (const img of primaryNav().querySelectorAll("img")) {
+        seen.add(img.getAttribute("src") ?? "");
       }
       view.unmount();
     }
-    // The current-link rule changes paint only: no box or position properties.
-    const currentRule = shellCss().match(/\.tabbar-link-current\s*\{([^}]*)\}/s)?.[1] ?? "";
-    expect(currentRule).not.toMatch(/width|height|margin|padding|transform|position/);
+    expect([...seen].sort()).toEqual([...ART_FILES].map((f) => `${ART_BASE}/${f}`).sort());
+    for (const src of seen) {
+      expect(src.startsWith(`${ART_BASE}/`), `${src} is media-hosted`).toBe(true);
+    }
+    // Comments may name what the bar refuses; code may not reference it.
+    const component = readFileSync(`${APP_ROOT}/src/components/TabBar.tsx`, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(component).not.toMatch(/\/brand\//);
+    expect(component.toLowerCase()).not.toContain("favicon");
+    expect(component).not.toContain("/public/");
+    expect(component).not.toMatch(/\.png["']/);
+  });
+
+  it("every art img carries its lock-geometry dimensions (the slice-8 dimension gate)", () => {
+    renderBar("/");
+    const nav = primaryNav();
+    const plate = nav.querySelector("img.tabbar-plate-art")!;
+    expect([plate.getAttribute("width"), plate.getAttribute("height")]).toEqual(["390", "112"]);
+    const disc = nav.querySelector("img.tabbar-disc")!;
+    expect([disc.getAttribute("width"), disc.getAttribute("height")]).toEqual(["74", "74"]);
+    for (const medallion of nav.querySelectorAll("img.tabbar-medallion")) {
+      expect([medallion.getAttribute("width"), medallion.getAttribute("height")]).toEqual(["32", "32"]);
+    }
+  });
+
+  it("every archive export parses at its locked canvas (natural sizes)", () => {
+    for (const file of ART_FILES) {
+      const path = `${ARTWORK_DIR}/${file}`;
+      expect(existsSync(path), `${file} archived`).toBe(true);
+      const dims = webpDims(path);
+      expect([dims.w, dims.h], `${file} natural size`).toEqual([...ART_NATURAL[file]]);
+    }
+  });
+
+  it("every file carries alpha and the set meets Elena's weight budget", () => {
+    let total = 0;
+    for (const file of ART_FILES) {
+      const path = `${ARTWORK_DIR}/${file}`;
+      expect(webpDims(path).alpha, `${file} carries alpha`).toBe(true);
+      const bytes = statSync(path).size;
+      total += bytes;
+      const budget = file === "tab-plate.webp" ? 180 * 1024 : file === "crops-disc.webp" ? 80 * 1024 : 20 * 1024;
+      expect(bytes, `${file} weight budget`).toBeLessThanOrEqual(budget);
+    }
+    expect(total, "set total ≤ 420 KB").toBeLessThanOrEqual(420 * 1024);
+  });
+});
+
+describe("P2 rendered rects + squeeze defence", () => {
+  it("renders locked boxes: plate 390×112, disc 74×74, medallions 32×32", () => {
+    renderBar("/");
+    const nav = primaryNav();
+    const plate = nav.querySelector("img.tabbar-plate-art") as HTMLElement;
+    expect(getComputedStyle(plate).getPropertyValue("width")).toBe(`${PAINT.plateWidth}px`);
+    expect(getComputedStyle(plate).getPropertyValue("height")).toBe(`${PAINT.plateHeight}px`);
+    const disc = nav.querySelector("img.tabbar-disc") as HTMLElement;
+    expect(getComputedStyle(disc).getPropertyValue("width")).toBe(`${PAINT.discSize}px`);
+    expect(getComputedStyle(disc).getPropertyValue("height")).toBe(`${PAINT.discSize}px`);
+    const medallions = nav.querySelectorAll("img.tabbar-medallion");
+    expect(medallions).toHaveLength(4);
+    for (const medallion of medallions) {
+      expect(getComputedStyle(medallion as HTMLElement).getPropertyValue("width")).toBe(`${PAINT.medallionSize}px`);
+      expect(getComputedStyle(medallion as HTMLElement).getPropertyValue("height")).toBe(`${PAINT.medallionSize}px`);
+    }
+    // Token half: the boxes read the lock, never literals.
+    for (const [token, px] of [
+      ["--comp-tabbar-plate-width", PAINT.plateWidth],
+      ["--comp-tabbar-plate-height", PAINT.plateHeight],
+      ["--comp-tabbar-disc-size", PAINT.discSize],
+      ["--comp-tabbar-medallion-size", PAINT.medallionSize],
+    ] as const) {
+      expect(tokensCss()).toContain(`${token}: ${px}px;`);
+    }
+    expect(shellCss()).toMatch(/\.tabbar-disc\s*\{[^}]*width:\s*var\(--comp-tabbar-disc-size\)/s);
+    expect(shellCss()).toMatch(/\.tabbar-medallion\s*\{[^}]*width:\s*var\(--comp-tabbar-medallion-size\)/s);
+  });
+
+  it("the squeeze defence: disc and medallions compute max-width none over the global 100% rule", () => {
+    renderBar("/");
+    const nav = primaryNav();
+    // The global img clamp exists (preflight parity) and would squeeze art in
+    // narrow link boxes without the per-art exemption.
+    expect(shellCss()).toMatch(/img,[\s\S]{0,60}?max-width:\s*100%/);
+    for (const img of [nav.querySelector("img.tabbar-disc")!, ...nav.querySelectorAll("img.tabbar-medallion")]) {
+      expect(img.tagName.toLowerCase(), "exemption rides an <img> the global rule targets").toBe("img");
+      expect(getComputedStyle(img as HTMLElement).getPropertyValue("max-width")).toBe("none");
+    }
+    expect(tokensCss()).toContain("--comp-tabbar-disc-max-width: none;");
+    expect(tokensCss()).toContain("--comp-tabbar-medallion-max-width: none;");
+    expect(shellCss()).toMatch(/\.tabbar-disc\s*\{[^}]*max-width:\s*var\(--comp-tabbar-disc-max-width\)/s);
+    expect(shellCss()).toMatch(/\.tabbar-medallion\s*\{[^}]*max-width:\s*var\(--comp-tabbar-medallion-max-width\)/s);
+  });
+
+  it("below 390 the plate box and art scale together (320 declarations; browser re-measures real rects)", () => {
+    // The box is min(390px, 100%) and the art fills it undistorted, so seat
+    // centres and medallion centres stay registered at any width; the disc
+    // and medallion boxes stay locked px (previous test).
+    const tabsRule = shellCss().match(/\.tabbar-tabs\s*\{([^}]*)\}/s)?.[1] ?? "";
+    expect(tabsRule).toMatch(/width:\s*var\(--comp-tabbar-plate-width\)/);
+    expect(tabsRule).toMatch(/max-width:\s*100%/);
+    const artRule = shellCss().match(/\.tabbar-plate-art\s*\{([^}]*)\}/s)?.[1] ?? "";
+    expect(artRule).toMatch(/width:\s*var\(--comp-tabbar-plate-width\)/);
+    expect(artRule).toMatch(/max-width:\s*100%/);
+    expect(artRule).toMatch(/height:\s*var\(--comp-tabbar-plate-height\)/);
+    expect(artRule).toMatch(/object-fit:\s*fill/);
+    // 320 arithmetic: 64px columns keep the locked boxes clear (disc 123–197,
+    // Varieties medallion 80–112, Sellers 208–240 — 11px each side).
+    expect(320 / 5).toBe(64);
+    expect(160 - 37).toBe(123);
+    expect(96 + 16).toBe(112);
+    expect(224 - 16).toBe(208);
+  });
+});
+
+describe("P4 lit swap", () => {
+  const LIT: Record<string, string | null> = {
+    "/": "tab-home-lit.webp",
+    "/variety/cool-crimson": "tab-varieties-lit.webp",
+    "/seller/floret": "tab-sellers-lit.webp",
+    "/state/oregon": "tab-sellers-lit.webp",
+    "/search": "tab-search-lit.webp",
+    "/crop": null,
+    "/crop/wheat": null,
+    "/series/floret-mix": null,
+  };
+
+  it.each(Object.entries(LIT))("on %s exactly the matching medallion is lit (Crops routes light none)", (route, lit) => {
+    const view = renderBar(route);
+    try {
+      const nav = primaryNav();
+      const medallions = [...nav.querySelectorAll("img.tabbar-medallion")];
+      expect(medallions).toHaveLength(4);
+      for (const medallion of medallions) {
+        const src = medallion.getAttribute("src") ?? "";
+        expect(src.startsWith(`${ART_BASE}/`), `${route}: medallion art is media-hosted`).toBe(true);
+        expect([...ART_FILES]).toContain(src.slice(src.lastIndexOf("/") + 1));
+      }
+      const litImgs = medallions.filter((m) => (m.getAttribute("src") ?? "").endsWith("-lit.webp"));
+      expect(litImgs.map((m) => m.getAttribute("src"))).toEqual(lit === null ? [] : [`${ART_BASE}/${lit}`]);
+    } finally {
+      view.unmount();
+    }
+  });
+
+  it("swapping changes no img rect and no label position (rest/lit geometry identical)", () => {
+    const snapshot = (route: string): string[] => {
+      const view = renderBar(route);
+      try {
+        const out: string[] = [];
+        for (const link of tabLinks()) {
+          const img = link.querySelector("img") as HTMLElement;
+          const cs = getComputedStyle(img);
+          out.push(`${cs.getPropertyValue("width")}x${cs.getPropertyValue("height")}`);
+          out.push(getComputedStyle(link).getPropertyValue("padding-top"));
+          out.push(link.querySelector(".tabbar-label")!.textContent ?? "");
+        }
+        return out;
+      } finally {
+        view.unmount();
+      }
+    };
+    // Same element, same box, same label seat — only the src changes.
+    expect(snapshot("/variety/cool-crimson")).toEqual(snapshot("/"));
+    expect(MEDALLION_FILE["Varieties"]).toBe("tab-varieties");
+  });
+});
+
+describe("P6 seat alignment (shifts = 0)", () => {
+  it("each tab item's translate reads its zero shift token; nothing computes nonzero", () => {
+    renderBar("/");
+    const items = primaryNav().querySelectorAll("li.tabbar-tab");
+    expect(items).toHaveLength(5);
+    items.forEach((item, i) => {
+      const key = TAB_KEYS[i]!;
+      expect(item.classList.contains(`tabbar-tab--${key === "disc" ? "crops" : key}`), `${TAB_ORDER[i]} carries its shift class`).toBe(true);
+      const rule = shellCss().match(new RegExp(`\\.tabbar-tab--${key === "disc" ? "crops" : key}\\s*\\{([^}]*)\\}`, "s"))?.[1] ?? "";
+      expect(rule, `${TAB_ORDER[i]} shift rule exists`).toMatch(/translate:\s*var\(--comp-tabbar-shift-[a-z]+\)/);
+      expect(tokensCss()).toContain(`--comp-tabbar-shift-${key}: 0;`);
+      expect(TAB_SHIFT_X[i]).toBe(0);
+      // jsdom leaves the var() unresolved (none); a nonzero shift would compute.
+      const t = getComputedStyle(item as HTMLElement).getPropertyValue("translate");
+      expect(t === "none" || t === "" || Number.parseFloat(t) === 0, `${TAB_ORDER[i]} computed x-shift is 0 (saw ${JSON.stringify(t)})`).toBe(true);
+    });
+  });
+
+  it("medallion/disc centres derive from the lock onto column centres (39/117/273/351, disc 195/47, y 71)", () => {
+    const css = tokensCss();
+    const column = tokenNumber(css, "--comp-tabbar-column-width");
+    const plateWidth = tokenNumber(css, "--comp-tabbar-plate-width");
+    const discSize = tokenNumber(css, "--comp-tabbar-disc-size");
+    const discTop = tokenNumber(css, "--comp-tabbar-disc-top");
+    const medallionTop = tokenNumber(css, "--comp-tabbar-medallion-top");
+    expect(column).toBe(PAINT.columnWidth);
+    expect(PAINT.plateWidth / PAINT.columnWidth).toBe(5);
+    // Flank centres: column i centre = 78i + 39 for columns 0, 1, 3, 4.
+    expect([0, 1, 3, 4].map((i) => column * i + column / 2)).toEqual([COLUMN_CENTRES[0], COLUMN_CENTRES[1], COLUMN_CENTRES[3], COLUMN_CENTRES[4]]);
+    // Disc centre (195, 47); medallion centre y 71 — from the tokens, not literals.
+    expect(plateWidth / 2).toBe(195);
+    expect(discTop + discSize / 2).toBe(47);
+    expect(medallionTop + PAINT.medallionSize / 2).toBe(71);
+    // Centering declarations: left 50% with the -50% x-translate on both arts.
+    for (const selector of ["\\.tabbar-medallion", "\\.tabbar-disc"]) {
+      const rule = shellCss().match(new RegExp(`${selector}\\s*\\{([^}]*)\\}`, "s"))?.[1] ?? "";
+      expect(rule, `${selector} centres on its column`).toMatch(/left:\s*50%/);
+      expect(rule, `${selector} recentres by half its box`).toMatch(/translate:\s*-50%\s+0/);
+    }
+    // Zero-shift clearances at 78px columns: 25px medallion-to-disc, 13px seat-to-socket.
+    expect(158 - 133).toBe(25);
+    expect(152 - 139).toBe(13);
+  });
+});
+
+describe("P11 label lock (type half)", () => {
+  it("computed label type: Source Sans 3, 12px/17.4px, 0.02em, 500 rest → 600 active", () => {
+    renderBar("/variety/cool-crimson");
+    for (const link of tabLinks()) {
+      const label = link.querySelector(".tabbar-label") as HTMLElement;
+      const cs = getComputedStyle(label);
+      expect(cs.getPropertyValue("font-family"), `${link.textContent} face`).toContain("Source Sans 3");
+      expect(cs.getPropertyValue("font-size")).toBe("12px");
+      expect(cs.getPropertyValue("line-height")).toBe("17.4px");
+      expect(cs.getPropertyValue("letter-spacing"), `${link.textContent} tracking`).toMatch(/^(0\.02em|0\.24px)$/);
+      const active = link.getAttribute("aria-current") === "page";
+      expect(cs.getPropertyValue("font-weight")).toBe(active ? "600" : "500");
+    }
+    // Token half: the role reads the lock, never literals.
+    for (const [token, value] of [
+      ["--comp-tabbar-label-size", "12px"],
+      ["--comp-tabbar-label-leading", "1.45"],
+      ["--comp-tabbar-label-tracking", "0.02em"],
+      ["--comp-tabbar-label-weight", "500"],
+      ["--comp-tabbar-label-weight-active", "600"],
+    ]) {
+      expect(tokensCss()).toContain(`${token}: ${value};`);
+    }
+    expect(tokensCss()).toContain("--comp-tabbar-label-face:");
+    expect(tokensCss()).toMatch(/--comp-tabbar-label-face:[^;]*Source Sans 3[^;]*;/);
+  });
+
+  it("all five label tops at 92px via the link padding-top; labels are in-flow blocks", () => {
+    renderBar("/");
+    for (const link of tabLinks()) {
+      expect(getComputedStyle(link).getPropertyValue("padding-top"), `${link.textContent} label seat`).toBe(`${LABEL_TOP}px`);
+      const label = link.querySelector(".tabbar-label") as HTMLElement;
+      expect(getComputedStyle(label).getPropertyValue("display")).toBe("block");
+      expect(getComputedStyle(label).getPropertyValue("position"), "in-flow growth driver, never absolute").toBe("static");
+    }
+    expect(tokensCss()).toContain(`--comp-tabbar-label-top: ${LABEL_TOP}px;`);
+    expect(shellCss()).toMatch(/\.tabbar-link\s*\{[^}]*padding-top:\s*var\(--comp-tabbar-label-top\)/s);
+    const labelRule = shellCss().match(/\.tabbar-label\s*\{([^}]*)\}/s)?.[1] ?? "";
+    expect(labelRule, "label rule exists").not.toBe("");
+    expect(labelRule).not.toMatch(/position\s*:\s*absolute/);
+  });
+
+  it("activating any tab changes no other tab's label position (active rule is paint-only)", () => {
+    for (const route of ["/", "/variety", "/seller", "/search", "/crop"]) {
+      const view = renderBar(route);
+      try {
+        for (const link of tabLinks()) {
+          expect(getComputedStyle(link).getPropertyValue("padding-top")).toBe(`${LABEL_TOP}px`);
+        }
+      } finally {
+        view.unmount();
+      }
+    }
+    const activeRules = tabbarRules(shellCss()).filter((rule) => /data-active|\.tabbar-link-current/.test(rule));
+    expect(activeRules.length, "active label rule exists").toBeGreaterThan(0);
+    for (const rule of activeRules) {
+      expect(rule, "active changes paint only").not.toMatch(/width|height|margin|padding|transform|position|translate|scale/);
+    }
+  });
+});
+
+describe("P12 targets", () => {
+  it("every link is 78×112 at 390 (64×112 at 320), abutting, in order with the specified hrefs", () => {
+    renderBar("/");
+    const links = tabLinks();
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/", "/variety", "/crop", "/seller", "/search"]);
+    for (const link of links) {
+      const cs = getComputedStyle(link);
+      expect(cs.getPropertyValue("display"), `${link.textContent} fills its column`).toBe("block");
+      expect(cs.getPropertyValue("min-height"), `${link.textContent} tall target`).toBe(`${PAINT.plateHeight}px`);
+    }
+    // Flex row, no gaps or overlaps: full plate height tappable, abutting cells.
+    const tabsRule = shellCss().match(/\.tabbar-tabs\s*\{([^}]*)\}/s)?.[1] ?? "";
+    expect(tabsRule).toMatch(/display:\s*flex/);
+    expect(tabsRule).not.toMatch(/gap/);
+    const tabRule = shellCss().match(/\.tabbar-tab\s*\{([^}]*)\}/s)?.[1] ?? "";
+    expect(tabRule).toMatch(/flex:\s*1\s+1\s+0/);
+    // Target arithmetic from the lock: 390/5 = 78, 320/5 = 64, height 112 — all ≥ 44.
+    expect(PAINT.plateWidth / 5).toBe(78);
+    expect(320 / 5).toBe(64);
+    for (const side of [78, 64, PAINT.plateHeight]) {
+      expect(side).toBeGreaterThanOrEqual(44);
+    }
   });
 });
 
@@ -287,14 +442,5 @@ describe("A3 accessible tree in both states", () => {
     } finally {
       vi.useRealTimers();
     }
-  });
-});
-
-describe("M4 lapsed: medallion out, three-seeds art in", () => {
-  it("carries no medallion anywhere in the bar", () => {
-    renderBar("/");
-    expect(document.querySelector("[class*='medallion' i]")).toBeNull();
-    expect(shellCss()).not.toMatch(/medallion/i);
-    expect(readFileSync(`${APP_ROOT}/src/components/TabBar.tsx`, "utf8")).not.toMatch(/medallion/i);
   });
 });

@@ -545,7 +545,7 @@ describe("performance budgets", () => {
       expect(img.alt, `alt on ${img.src}`).not.toBeNull();
       expect(img.width, `width on ${img.src}`).not.toBeNull();
       expect(img.height, `height on ${img.src}`).not.toBeNull();
-      expect(img.src, `self-hosted ${img.src}`).toMatch(/^(\/|data:|https:\/\/images\.seeds\.hues\.flowers\/)/);
+      expect(img.src, `self-hosted ${img.src}`).toMatch(/^(\/|data:|https:\/\/(images\.seeds\.hues\.flowers|media\.hues\.flowers)\/)/);
     }
   });
 

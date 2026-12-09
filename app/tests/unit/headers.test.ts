@@ -142,12 +142,13 @@ describe("Content-Security-Policy per class", () => {
     }
   });
 
-  it("public classes allowlist Turnstile, the analytics beacon, and the image CDN", () => {
+  it("public classes allowlist Turnstile, the analytics beacon, the image CDN, and the media host", () => {
     for (const routeClass of ["public-ssr", "prerendered", "spa-shell"] as const) {
       const csp = contentSecurityPolicy(routeClass);
       expect(csp).toContain("https://challenges.cloudflare.com");
       expect(csp).toContain("https://static.cloudflareinsights.com");
       expect(csp).toContain("https://images.seeds.hues.flowers");
+      expect(csp).toContain("https://media.hues.flowers");
       // The app's own scripts (Vike inline payloads) and styles keep working.
       expect(csp).toMatch(/script-src[^;]*'self'[^;]*'unsafe-inline'/);
       expect(csp).toMatch(/style-src[^;]*'self'[^;]*'unsafe-inline'/);
@@ -160,6 +161,7 @@ describe("Content-Security-Policy per class", () => {
     expect(csp).not.toContain("static.cloudflareinsights.com");
     expect(csp).toContain("frame-src 'none'");
     expect(csp).toContain("https://images.seeds.hues.flowers");
+    expect(csp).toContain("https://media.hues.flowers");
   });
 
   it("api/handler/internal responses carry the tight non-document policy", () => {
