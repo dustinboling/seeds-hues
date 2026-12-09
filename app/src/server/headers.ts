@@ -9,7 +9,8 @@
  * - HSTS on every class (v2 ships none; the site is https-only);
  * - per-class CSP: the document classes keep v2's three directives and
  *   gain allowlists for the origins the app needs (Turnstile, the
- *   Cloudflare Web Analytics beacon, the image CDN) without breaking
+ *   Cloudflare Web Analytics beacon, the image CDN, the first-party
+ *   media host behind the painted tab bar) without breaking
  *   Vike's inline payloads; admin drops the third-party sources; API
  *   and handler responses carry the tight non-document policy;
  * - Cache-Control per class (Bea §9 for cacheable documents, no-store
@@ -53,6 +54,8 @@ export const HSTS_VALUE = "max-age=31536000; includeSubDomains";
 const TURNSTILE = "https://challenges.cloudflare.com";
 const ANALYTICS = "https://static.cloudflareinsights.com";
 const IMAGE_CDN = "https://images.seeds.hues.flowers";
+/** First-party media host: the painted tab bar artwork (media-hosted, never repo-local). */
+const MEDIA = "https://media.hues.flowers";
 
 /**
  * The document CSP for the public classes: v2's three directives verbatim,
@@ -67,7 +70,7 @@ const PUBLIC_CSP = [
   "base-uri 'self'",
   "object-src 'none'",
   "frame-ancestors 'none'",
-  `img-src 'self' data: ${IMAGE_CDN}`,
+  `img-src 'self' data: ${IMAGE_CDN} ${MEDIA}`,
   "font-src 'self' data:",
   "style-src 'self' 'unsafe-inline'",
   `script-src 'self' 'unsafe-inline' ${TURNSTILE} ${ANALYTICS}`,
@@ -83,7 +86,7 @@ const ADMIN_CSP = [
   "base-uri 'self'",
   "object-src 'none'",
   "frame-ancestors 'none'",
-  `img-src 'self' data: ${IMAGE_CDN}`,
+  `img-src 'self' data: ${IMAGE_CDN} ${MEDIA}`,
   "font-src 'self' data:",
   "style-src 'self' 'unsafe-inline'",
   "script-src 'self' 'unsafe-inline'",

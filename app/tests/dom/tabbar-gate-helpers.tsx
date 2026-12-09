@@ -3,8 +3,8 @@
  * Shared harness for the section-6 gate tests
  * (tabbar-{plate,hide,clearance,contrast,desktop}.test.tsx).
  *
- * Gate DOM contracts the build must satisfy (RECONCILIATION-2026-12-08.md §C
- * governs; §A Mina mechanics + §B Elena visual follow):
+ * Gate DOM contracts the build must satisfy (MINA-SPEC-painted-tabbar.md
+ * governs; the lock is app/src/design-system/tabbar.lock.json):
  *
  * - Hidden state is the nav's inline (or cascade-resolved) `transform` equal
  *   to HIDE_TRANSLATE, and nothing else (AH3: no inert/aria-hidden/
@@ -16,8 +16,10 @@
  *   natural listener wiring (window or document, direct or rAF-throttled)
  *   observes the drive after one flush.
  * - Clearance follows CLEARANCE_FORMULA with the measured bar height carried
- *   in --tabbar-h (64px fallback keeps no-JS at Bar A). The hide travel,
- *   arch shifts, and resting geometry are literal stylesheet values.
+ *   in --tabbar-h (112px fallback keeps no-JS at Bar A). The hide travel is
+ *   a literal stylesheet value; every other bar dimension reads a
+ *   --comp-tabbar-* token locked in tabbar.lock.json (shifts are all zero,
+ *   applied as one `translate` per tab item).
  */
 import { readFileSync } from "node:fs";
 import { URL as NodeURL, fileURLToPath } from "node:url";
@@ -32,23 +34,72 @@ import Layout from "../../pages/+Layout.js";
 // NodeURL: the jsdom global URL builds objects fileURLToPath rejects.
 export const APP_ROOT = fileURLToPath(new NodeURL("../..", import.meta.url));
 
-/** C1 travel: 20px rise + 18px glow reach + 2px edge clearance. */
+/** Hide travel: the full measured box plus 40px, hump included (nothing rises above the nav box). */
 export const HIDE_TRANSLATE = "translateY(calc(100% + 40px))";
 
-/** Display order after the build: Varieties 2nd, Crops plate 3rd. */
+/** Display order: Varieties 2nd, Crops disc 3rd. */
 export const TAB_ORDER = ["Home", "Varieties", "Crops", "Sellers", "Search"] as const;
 
-/** Static arch shifts on the content wrapper only, in TAB_ORDER (+ = down). */
-export const ARCH_SHIFTS = [7.1, 3.6, 0, 3.6, 7.1] as const;
+/** Lock tab keys in TAB_ORDER (the shift-token suffix per tab). */
+export const TAB_KEYS = ["home", "varieties", "disc", "sellers", "search"] as const;
 
-/** Band-local label tops: 38px line + arch shift, in TAB_ORDER. */
-export const LABEL_TOPS = [45.1, 41.6, 38, 41.6, 45.1] as const;
+/** Horizontal seat shifts, in TAB_ORDER: all zero at 78px columns (spec §3.2). */
+export const TAB_SHIFT_X = [0, 0, 0, 0, 0] as const;
 
-/** Bar A band height; the --tabbar-h fallback so no-JS keeps Bar A. */
-export const BAR_A_H = 64;
+/** Locked label top: every label's top edge lands here at Bar A. */
+export const LABEL_TOP = 92;
 
-/** AH1 clearance: measured H + 28px (20 rise + 8) + safe-area, both states. */
-export const CLEARANCE_FORMULA = "calc(var(--tabbar-h, 64px) + 28px + env(safe-area-inset-bottom))";
+/** Locked plate geometry (CSS px): the bar's coordinate system. */
+export const PAINT = {
+  plateWidth: 390,
+  plateHeight: 112,
+  panelTop: 47,
+  discSize: 74,
+  discTop: 10,
+  medallionSize: 32,
+  medallionTop: 55,
+  columnWidth: 78,
+} as const;
+
+/** Column centres at Bar A (78px columns over the 390px plate). */
+export const COLUMN_CENTRES = [39, 117, 195, 273, 351] as const;
+
+/** Bar A plate height; the --tabbar-h fallback so no-JS keeps Bar A. */
+export const BAR_A_H = 112;
+
+/** AH1 clearance: measured H + 28px breathing + safe-area, both states. */
+export const CLEARANCE_FORMULA = "calc(var(--tabbar-h, 112px) + 28px + env(safe-area-inset-bottom))";
+
+/** Media host for the painted set (main-site pattern: media-hosted, never repo-local). */
+export const ART_BASE = "https://media.hues.flowers/seeds/tabbar";
+
+/** The ten painted exports, file names only. */
+export const ART_FILES = [
+  "tab-plate.webp",
+  "crops-disc.webp",
+  "tab-home.webp",
+  "tab-home-lit.webp",
+  "tab-varieties.webp",
+  "tab-varieties-lit.webp",
+  "tab-sellers.webp",
+  "tab-sellers-lit.webp",
+  "tab-search.webp",
+  "tab-search-lit.webp",
+] as const;
+
+/** Locked export canvases (natural sizes, px). */
+export const ART_NATURAL: Record<(typeof ART_FILES)[number], readonly [number, number]> = {
+  "tab-plate.webp": [1170, 336],
+  "crops-disc.webp": [222, 222],
+  "tab-home.webp": [96, 96],
+  "tab-home-lit.webp": [96, 96],
+  "tab-varieties.webp": [96, 96],
+  "tab-varieties-lit.webp": [96, 96],
+  "tab-sellers.webp": [96, 96],
+  "tab-sellers-lit.webp": [96, 96],
+  "tab-search.webp": [96, 96],
+  "tab-search-lit.webp": [96, 96],
+};
 
 export function readAppFile(rel: string): string {
   return readFileSync(`${APP_ROOT}/${rel}`, "utf8");
@@ -224,9 +275,13 @@ const COMMENT_PATTERN = /\/\*[\s\S]*?\*\/|\/\/[^\n]*/g;
 
 /**
  * Hard-coded obstruction/clearance/zone figures have no place in the hide or
- * clearance path (HIDE-BEHAVIOR §3; AH1): 84/86/88/92 (+5.75rem, the old 92),
- * 100/101px zones (100% travel excluded), 108/116 grown figures. Comments may
- * cite worked values; code may not build on them.
+ * clearance path (AH1): the retired PR #139 figures (84/86/88/92 with the
+ * 5.75rem old-92, 100/101px zones with 100% travel excluded, 108/116 grown
+ * figures) plus the new geometry's worked values (128px Bar A top zone,
+ * 140px Bar A clearance with its 8.75rem spelling, 152px Bar A travel).
+ * Comments may cite worked values; code may not build on them. The 112px
+ * --tabbar-h fallback and the 112 BAR_A_H seed are the sanctioned Bar A
+ * figures, so 112 is never banned.
  */
 export function hardCodedHideLiterals(sources: string[]): string[] {
   const banned: RegExp[] = [
@@ -239,9 +294,16 @@ export function hardCodedHideLiterals(sources: string[]): string[] {
     /\b101\s*px\b/,
     /\b108\s*px\b/,
     /\b116\s*px\b/,
+    /\b128\s*px\b/,
+    /\b140\s*px\b/,
+    /\b152\s*px\b/,
+    /\b8\.75\s*rem\b/,
     /=\s*84\b/,
     /=\s*92\b/,
     /=\s*108\b/,
+    /=\s*128\b/,
+    /=\s*140\b/,
+    /=\s*152\b/,
   ];
   const hits: string[] = [];
   for (const source of sources) {
