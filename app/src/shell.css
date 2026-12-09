@@ -26,9 +26,10 @@ html {
   background: var(--sys-color-bg);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  /* WCAG 2.2 SC 2.4.11: focused items are never hidden behind the fixed bar. */
+  /* WCAG 2.2 SC 2.4.11: focused items are never hidden behind the fixed bar.
+     Clearance reads the measured band height identically in both bar states. */
   scroll-padding-top: 1rem;
-  scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  scroll-padding-bottom: calc(var(--tabbar-h, 64px) + 28px + env(safe-area-inset-bottom));
 }
 
 body {
@@ -347,6 +348,7 @@ label {
 }
 
 .header-nav-link {
+  position: relative;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -376,9 +378,24 @@ label {
 .header-nav-current {
   font-weight: 600;
   color: var(--sys-color-accent-ink);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
+}
+
+/* Stem-rule active treatment (D-H1): a 28x3 marker under the link text,
+   reserved on every link and painted on the current one — the header's only
+   active change, and the header never hides. */
+.header-nav-stem {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  transform: translateX(-50%);
+  width: 28px;
+  height: 3px;
+  border-radius: 4px;
+  background: transparent;
+}
+
+.header-nav-current .header-nav-stem {
+  background: var(--sys-color-accent-ink);
 }
 
 .header-icon-button {
@@ -476,7 +493,7 @@ button.header-icon-button {
   background: var(--sys-color-bg-deep);
   border-top: 1px solid var(--sys-color-border);
   color: var(--sys-color-text-soft);
-  padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(var(--tabbar-h, 64px) + 28px + env(safe-area-inset-bottom));
 }
 
 @media (min-width: 768px) {
@@ -558,21 +575,31 @@ button.header-icon-button {
   align-items: center;
 }
 
-/* Bottom tab bar: port of v2's TabBar (fixed bottom, full width,
-   line-strong top rule, paper-deep wash at 92% + blur, 64px bar, inner
-   grid max-width 32rem, 5 equal columns). Mobile only: hidden at ≥768px
-   (v2 is md:hidden) — desktop has no bottom bar. The footer keeps the
-   matching bottom clearance below 768px and drops it above. */
+/* Bottom tab bar: Home / Varieties / Crops (raised centre plate) / Sellers /
+   Search. The panel is flat solid paper-deep at full strength with a 1px
+   line-strong top rule; the row is a centred min(390px, 100%) cluster of five
+   columns. Flanks carry a 32px glyph slot, a label on the 38px line, and a
+   stem-rule slot painted active-only; the plate carries the 56px disc with
+   its 52px artwork tile and the Crops label under it. Static arch shifts ride
+   the content wrappers (+7.1/+3.6/0/+3.6/+7.1) while link hit boxes never
+   move. Hide-on-scroll translates the whole nav as one rigid unit; the hidden
+   state is transform-only. Mobile only: hidden at ≥768px — desktop has no
+   bottom bar. Scroll and footer clearance read the measured band height in
+   both states. */
 .tabbar {
   position: fixed;
   inset-inline: 0;
   bottom: 0;
   z-index: 40;
   border-top: 1px solid var(--comp-tabbar-border);
-  background: color-mix(in oklab, var(--comp-tabbar-background) 92%, transparent);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background: var(--comp-tabbar-background);
   padding-bottom: env(safe-area-inset-bottom);
+  transition: transform var(--comp-tabbar-motion-show);
+}
+
+.tabbar[data-tabbar-hidden="true"] {
+  transform: translateY(calc(100% + 40px));
+  transition: transform var(--comp-tabbar-motion-hide);
 }
 
 @media (min-width: 768px) {
@@ -587,12 +614,13 @@ button.header-icon-button {
   padding: 0;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  height: 4rem;
-  max-width: 32rem;
+  width: min(390px, 100%);
+  min-height: 64px;
 }
 
 .tabbar-item {
   display: flex;
+  position: relative;
 }
 
 .tabbar-link {
@@ -600,8 +628,6 @@ button.header-icon-button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 0.125rem;
   min-height: 44px;
   min-width: 44px;
   font-family:
@@ -611,25 +637,180 @@ button.header-icon-button {
   font-weight: 600;
   text-decoration: none;
   color: var(--comp-tabbar-text);
-  transition: color 150ms ease-out;
+  transition:
+    color 150ms ease-out,
+    background-color 150ms ease-out;
 }
 
 .tabbar-link-current {
   color: var(--comp-tabbar-active-text);
+  font-weight: 700;
 }
 
-/* Active marker: a 3px petal dot above the label; the transparent dot on
-   every other tab reserves the space so nothing shifts. */
-.tabbar-dot {
+/* Pressed flank: the leaf-50 well fades in, colour only — pressed never
+   resizes or moves the control. */
+.tabbar-link:active {
+  background-color: var(--sys-color-accent-tint);
+  border-radius: 12px;
+}
+
+/* The centre link extends 20px above the band to contain the disc, so the
+   raised artwork stays inside the tap target. Flex stretch sizes the link to
+   the row plus the 20px rise — deliberately NOT read from --tabbar-h, which
+   is measured from this nav: a var read here feeds the measurement back into
+   layout and ratchets under growth (AH9/H14). */
+.tabbar-link.tabbar-plate {
+  margin-top: -20px;
+}
+
+.tabbar-link.tabbar-plate:active {
+  background-color: transparent;
+}
+
+/* Pressed plate: the leaf-50 halo ring outside the ring, colour only. */
+.tabbar-plate:active .tabbar-disc {
+  outline: 2px solid var(--sys-color-accent-tint);
+  outline-offset: 2px;
+}
+
+.tabbar-content {
+  position: relative;
   display: block;
-  width: 3px;
-  height: 3px;
-  border-radius: 999px;
-  background: transparent;
+  /* Stretch spans the full column: without it the wrapper shrink-wraps
+     (flex item under align-items:center) and single-word labels spill
+     sideways instead of wrapping, so Bar B never grows. */
+  align-self: stretch;
+  padding-top: 3px;
+  text-align: center;
 }
 
-.tabbar-link-current .tabbar-dot {
-  background: var(--comp-tabbar-dot);
+/* Arch shifts: static, on the content wrapper only, in tab order. */
+.tabbar-item:nth-child(1) .tabbar-content {
+  transform: translateY(7.1px);
+}
+
+.tabbar-item:nth-child(2) .tabbar-content {
+  transform: translateY(3.6px);
+}
+
+.tabbar-item:nth-child(3) .tabbar-content {
+  transform: translateY(0);
+}
+
+.tabbar-item:nth-child(4) .tabbar-content {
+  transform: translateY(3.6px);
+}
+
+.tabbar-item:nth-child(5) .tabbar-content {
+  transform: translateY(7.1px);
+}
+
+/* The plate content compensates the 20px link extension, so the Crops label
+   lands on the same band-local 38px line as every flank. */
+.tabbar-plate .tabbar-content {
+  padding-top: calc(20px + 3px);
+}
+
+.tabbar-slot {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-inline: auto;
+}
+
+.tabbar-label {
+  display: block;
+  margin: 3px 0 0;
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  /* Unspaced words wrap only with a break opportunity: at 200% text the
+     label breaks inside the slot and the band grows by the extra line. */
+  overflow-wrap: anywhere;
+}
+
+/* Stem-rule slot: 5px reserved in-flow below the label on every flank —
+   3 pad + 32 slot + 3 gap + 12 label + 2 gap = top 52px at Bar A — so Bar B
+   growth pushes it below wrapped labels instead of painting through them.
+   The rule itself is 28x3, radius 4, centred, painted only on the active
+   flank. */
+.tabbar-stem {
+  display: block;
+  margin: 2px auto 0;
+  width: 28px;
+  height: 5px;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabbar-stem::after {
+  content: "";
+  display: block;
+  height: 3px;
+  border-radius: 4px;
+  background: inherit;
+}
+
+.tabbar-link-current .tabbar-stem {
+  background-color: var(--comp-tabbar-active-text);
+  background-clip: content-box;
+  padding-block: 1px;
+}
+
+/* Centre plate: the 56px disc seated 20px above the band on the paper tile
+   ground, 2px rest ring, gold halo layered with the flat listing shadow —
+   static and identical in every state. */
+.tabbar-disc {
+  position: absolute;
+  top: -20px;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  background: #F8F1E1;
+  border: 2px solid var(--comp-tabbar-border);
+  box-shadow:
+    0 0 18px color-mix(in srgb, var(--sys-color-accent-ink) 35%, transparent),
+    0 2px 8px rgb(151 134 95 / 0.08);
+  transition: outline-color 150ms ease-out;
+}
+
+.tabbar-link-current .tabbar-disc {
+  border: 3px solid var(--comp-tabbar-active-text) /* leaf */;
+}
+
+.tabbar-disc-img {
+  display: block;
+  width: 52px;
+  height: 52px;
+  max-width: none;
+  border-radius: 999px;
+}
+
+@media (forced-colors: active) {
+  /* The top boundary rides a system border; the plate ring re-maps to one;
+     the decorative glow vanishes; the focus ring stays 3px on Highlight. */
+  .tabbar {
+    border-top: 1px solid CanvasText;
+  }
+
+  .tabbar-disc {
+    border-color: ButtonBorder;
+  }
+
+  /* The glow vanishes: clear every plate shadow (the halo is the only one). */
+  .tabbar-plate * {
+    box-shadow: none;
+  }
+
+  .tabbar-link:focus-visible {
+    outline: 3px solid Highlight;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

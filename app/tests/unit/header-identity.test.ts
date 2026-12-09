@@ -118,14 +118,19 @@ describe("nav state language", () => {
     expect(hover).not.toContain("accent-tint");
   });
 
-  it("marks current in accent-ink 600 with a 2px underline at 6px offset (no layout shift)", () => {
+  it("marks current in accent-ink 600 with the stem rule (no layout shift, D-H1)", () => {
     const [current] = blocks(shell, ".header-nav-current");
     expect(current).toContain("color: var(--sys-color-accent-ink);");
     expect(current).toContain("font-weight: 600;");
-    // text-decoration draws in no layout space: toggling the class moves nothing.
-    expect(current).toContain("text-decoration: underline;");
-    expect(current).toContain("text-decoration-thickness: 2px;");
-    expect(current).toContain("text-underline-offset: 6px;");
+    // The underline retired: the stem marker below the text is the only active
+    // change, and absolute positioning moves nothing when it paints.
+    expect(current).not.toContain("text-decoration:");
+    const [stem] = blocks(shell, ".header-nav-stem");
+    expect(stem).toContain("position: absolute;");
+    expect(stem).toContain("width: 28px;");
+    expect(stem).toContain("height: 3px;");
+    const [painted] = blocks(shell, ".header-nav-current .header-nav-stem");
+    expect(painted).toContain("background: var(--sys-color-accent-ink);");
   });
 });
 

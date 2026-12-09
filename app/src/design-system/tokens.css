@@ -77,9 +77,12 @@
   --comp-listing-hairline: var(--sys-color-listing) /* #E9DFC2 */;
   --comp-visit-fill: var(--sys-color-visit) /* #DFE9D6 */;
   --comp-stem-rule: var(--sys-color-stem-rule) /* rgb(151 134 95 / 0.45) */;
-  --comp-tabbar-background: var(--sys-color-bg-deep) /* #f1e8cf */;
+  --comp-tabbar-background: #F0E5CB;
   --comp-tabbar-border: var(--sys-color-border-strong) /* #91825C */;
-  --comp-tabbar-text: var(--sys-color-text-soft) /* #43534a */;
-  --comp-tabbar-active-text: var(--sys-color-accent-strong) /* #1B4332 */;
+  --comp-tabbar-text: #4a4438;
+  --comp-tabbar-active-text: #1e4634;
   --comp-tabbar-dot: var(--sys-color-petal) /* #8e2a52 */;
+  --comp-tabbar-hide-translate: translateY(calc(100% + 40px));
+  --comp-tabbar-motion-hide: 180ms cubic-bezier(0.4, 0, 1, 1);
+  --comp-tabbar-motion-show: 220ms cubic-bezier(0, 0, 0.2, 1);
 }

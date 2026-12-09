@@ -30,6 +30,7 @@ export function HeaderNav() {
             <li key={n.href} className={takeoverOnly ? "header-nav-takeover" : undefined}>
               <a href={n.href} aria-current={current ? "page" : undefined} className={`header-nav-link${current ? " header-nav-current" : ""}`}>
                 {n.label}
+                <span aria-hidden="true" className="header-nav-stem" />
               </a>
             </li>
           );
