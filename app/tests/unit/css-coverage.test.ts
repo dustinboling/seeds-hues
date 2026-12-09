@@ -92,6 +92,18 @@ const DYNAMIC_FAMILIES: Array<{
     marker: "row(",
     note: "ImportedRatingPanel star-row helper arguments.",
   },
+  {
+    classes: [
+      "tabbar-tab--home",
+      "tabbar-tab--varieties",
+      "tabbar-tab--crops",
+      "tabbar-tab--sellers",
+      "tabbar-tab--search",
+    ],
+    source: "src/components/TabBar.tsx",
+    marker: "tabbar-tab--${",
+    note: "TabBar per-tab shift hooks: `tabbar-tab tabbar-tab--${key}` over the five tab keys.",
+  },
 ];
 
 function walk(dir: string, exts: string[], out: string[] = []): string[] {

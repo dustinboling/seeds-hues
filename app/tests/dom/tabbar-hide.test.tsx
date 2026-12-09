@@ -99,30 +99,54 @@ describe("H1/H4 run thresholds", () => {
   });
 });
 
-describe("H2 rigid unit", () => {
+describe("H2/P8 rigid unit", () => {
   it("moves the nav as one unit: one shared transform, no child delta, opacity untouched", async () => {
-    // Stylesheet half: every transform in tabbar rules is an arch shift or
-    // the hide travel — no child gains a transit transform of its own.
+    // Stylesheet half: the ONLY transform in tabbar rules is the hide travel
+    // on the nav — no descendant gains a transit transform of its own. (The
+    // zero seat shifts ride the standalone `translate` property, the press
+    // rides standalone `scale`, the flourish rides standalone rotate/scale.)
     const transforms = tabbarRules(shellCss())
       .flatMap((rule) => [...rule.matchAll(/transform\s*:\s*([^;}]+)/g)].map((m) => (m[1] ?? "").trim()));
-    expect(transforms.length, "tabbar transform declarations exist").toBeGreaterThan(0);
+    expect(transforms.length, "the hide travel is declared").toBeGreaterThan(0);
     for (const t of transforms) {
       expect(
-        /translateY\((7\.1px|3\.6px|0(px|%)?)\)/.test(t) ||
-          t.replace(/\s+/g, "") === HIDE_TRANSLATE.replace(/\s+/g, "") ||
-          /translateY\(var\(--[\w-]+\)\)/.test(t),
+        t.replace(/\s+/g, "") === HIDE_TRANSLATE.replace(/\s+/g, "") || /translateY\(var\(--[\w-]+\)\)/.test(t),
         `transit-safe transform: ${t}`,
       ).toBe(true);
     }
     expect(hideTravelResolves().ok, hideTravelResolves().detail).toBe(true);
-
-    // Runtime half: only the nav carries a transform when hidden.
-    renderBar("/");
-    const nav = await hideFromTop();
-    for (const el of [...nav.querySelectorAll("*")] as HTMLElement[]) {
-      expect(el.style.transform, `<${el.tagName.toLowerCase()}> carries no transit transform`).toBe("");
+    // Standalone-property discipline: shifts are zero tokens, art centering
+    // is the -50% x-translate, scale appears only on :active press.
+    for (const rule of tabbarRules(shellCss())) {
+      const selector = rule.slice(0, rule.indexOf("{"));
+      for (const decl of [...rule.matchAll(/(?:^|;|\{)\s*translate\s*:\s*([^;}]+)/g)]) {
+        const value = (decl[1] ?? "").trim();
+        expect(
+          value === "-50% 0" || /var\(--comp-tabbar-shift-[a-z]+\)/.test(value),
+          `${selector.trim()} translate is a zero shift or the art centering (saw ${value})`,
+        ).toBe(true);
+      }
+      if (!/:active/.test(selector)) {
+        expect(rule, `${selector.trim()} carries no scale outside press`).not.toMatch(/(?:^|;|\{)\s*scale\s*:/);
+      }
+      expect(rule, `${selector.trim()} carries no rotate outside keyframes`).not.toMatch(/(?:^|;|\{)\s*rotate\s*:/);
     }
-    expect(nav.style.opacity).toBe("");
+
+    // Runtime half: only the nav carries a transform when hidden; plate,
+    // disc, medallion, and label transforms are none in BOTH states (P8).
+    renderBar("/");
+    const assertNoonElseTransforms = (nav: HTMLElement, state: string): void => {
+      for (const el of [...nav.querySelectorAll("*")] as HTMLElement[]) {
+        expect(el.style.transform, `${state}: <${el.tagName.toLowerCase()}> carries no transit transform`).toBe("");
+        expect(
+          getComputedStyle(el).getPropertyValue("transform"),
+          `${state}: <${el.tagName.toLowerCase()}> computes no transform`,
+        ).toBe("none");
+      }
+      expect(nav.style.opacity, `${state}: opacity untouched`).toBe("");
+    };
+    assertNoonElseTransforms(primaryNav(), "shown");
+    assertNoonElseTransforms(await hideFromTop(), "hidden");
   });
 });
 
@@ -175,11 +199,16 @@ describe("H5/D-H2 dwell boundary", () => {
 });
 
 describe("H6 zones", () => {
-  it("forces visible at y=0 and anywhere in the top zone (y <= O+16 = 100)", async () => {
+  it("forces visible at y=0 and anywhere in the top zone (y <= H+16 = 128)", async () => {
     renderBar("/");
     await scrollTo(50);
     await scrollBy(30);
     expect(isShown(primaryNav()), "30px run inside the top zone never hides").toBe(true);
+    // Discriminating drive for the re-derived zone: 126 sits past PR #139's
+    // 100px zone but inside the painted 128px zone (112 + 0 + 16).
+    await scrollTo(96);
+    await scrollBy(30);
+    expect(isShown(primaryNav()), "96->126 stays inside the re-derived zone (128) and never hides").toBe(true);
     await scrollTo(600);
     await scrollBy(30);
     expect(isHidden(primaryNav()), "positive control: the same run hides below the zone").toBe(true);
@@ -478,11 +507,11 @@ describe("H18 inner scrollers", () => {
 });
 
 describe("AH5 full hide", () => {
-  it("clears the viewport completely at Bar A: glow 2px past the edge, zero remnant, 0px obstruction", async () => {
-    // C1 geometry, documented not hard-coded: 65 (64 band + 1 rule) + S + 40
-    // (20 rise + 18 glow + 2 edge) = 105 + S of travel, putting the disc top
-    // 20px and the glow reach exactly 2px past the viewport bottom edge.
-    expect(65 + 40).toBe(105);
+  it("clears the viewport completely at Bar A: hump inside the box, zero remnant, 0px obstruction", async () => {
+    // Re-derived geometry, documented not hard-coded: 112 (plate, hump and
+    // disc inside) + S + 40 = 152 + S of travel, so the full assembly clears
+    // the viewport with no painted remnant.
+    expect(112 + 40).toBe(152);
     expect(hideTravelResolves().ok, hideTravelResolves().detail).toBe(true);
     renderBar("/");
     const nav = await hideFromTop();
@@ -525,7 +554,7 @@ describe("AH3 transform-only hidden", () => {
 });
 
 describe("AH8 press suppression", () => {
-  it("holds a qualifying scroll motionless while the pointer is down on a flank tab — and on the plate", async () => {
+  it("holds a qualifying scroll motionless while the pointer is down on a flank tab — and on the disc", async () => {
     for (const index of [0, 2]) {
       const { cleanup } = await import("@testing-library/react");
       cleanup();

@@ -62,13 +62,13 @@ async function dispatchResize(): Promise<void> {
 }
 
 describe("AH1 constant clearance", () => {
-  it("reads H+28+S from the measured var on BOTH properties, with the inset term (Bar A: 92px+S)", () => {
+  it("reads H+28+S from the measured var on BOTH properties, with the inset term (Bar A: 140px+2S)", () => {
     expect(scrollPaddingDecl(), "scroll-padding-bottom is the settled formula").toBe(CLEARANCE_FORMULA);
     expect(footerPaddingDecl(), "footer padding-bottom is the settled formula").toBe(CLEARANCE_FORMULA);
     // A flat rem-only footer (pb-24 with no inset term) fails this gate.
     expect(footerPaddingDecl()).toContain("env(safe-area-inset-bottom)");
-    // Bar A arithmetic, documented not hard-coded: 64 + 28 = 92.
-    expect(64 + 28).toBe(92);
+    // Bar A arithmetic, documented not hard-coded: 112 + 28 = 140.
+    expect(112 + 28).toBe(140);
   });
 
   it("holds identically shown, hidden, and mid-transition: no state-keyed selector", async () => {
@@ -90,9 +90,10 @@ describe("AH1 constant clearance", () => {
     }
   });
 
-  it("retention guard: no hard-coded 84/86/88/92/100/101/108/116 in the hide/clearance path", () => {
-    // Passes on the current bar (5rem/6rem carry no banned literal); fails the
-    // build if any obstruction, clearance, zone, or grown figure is baked in.
+  it("retention guard: no hard-coded 84/86/88/92/100/101/108/116/128/140/152 in the hide/clearance path", () => {
+    // Passes on the current bar; fails the build if any obstruction,
+    // clearance, zone, or grown figure is baked in — PR #139's figures or
+    // the painted geometry's (128 zone, 140 clearance, 152 travel).
     const sources = [
       tabbarRules(shellCss()).join("\n"),
       `html{scroll-padding-bottom:${scrollPaddingDecl()}}`,
@@ -106,47 +107,47 @@ describe("AH1 constant clearance", () => {
 describe("AH2/H13/H19 grown geometry (Bar B 200%)", () => {
   it("clearances read grown H+28+S in both states; travel absorbs the grown box", async () => {
     renderBar("/");
-    stubBarHeight(88);
+    stubBarHeight(136);
     await dispatchResize();
-    expect(barHeightVar(), "measured H flows to --tabbar-h").toBe("88px");
+    expect(barHeightVar(), "measured H flows to --tabbar-h").toBe("136px");
     await scrollTo(600);
     const shownPadding = getComputedStyle(document.documentElement).getPropertyValue("scroll-padding-bottom");
     await scrollBy(30);
     expect(isHidden(primaryNav()), "precondition: hidden on the grown band").toBe(true);
     expect(getComputedStyle(document.documentElement).getPropertyValue("scroll-padding-bottom")).toBe(shownPadding);
-    // The percentage absorbs the grown box; +40 (rise + glow + edge) is
-    // text-independent and unchanged.
+    // The percentage absorbs the grown box; +40 is text-independent and unchanged.
     expect(hideTravelResolves().ok, hideTravelResolves().detail).toBe(true);
   });
 
-  it("H13 grown zone (124): a run wholly inside it never hides (90->120)", async () => {
+  it("H13 grown zone (152): a run wholly inside it never hides (110->140)", async () => {
     renderBar("/");
-    stubBarHeight(88);
+    stubBarHeight(136);
     await dispatchResize();
-    expect(barHeightVar(), "precondition: grown H measured").toBe("88px");
-    await scrollTo(90);
-    await scrollBy(30);
-    expect(isShown(primaryNav()), "90->120 stays inside the grown zone (124) and never hides").toBe(true);
-    await scrollBy(30);
-    expect(isHidden(primaryNav()), "positive control: carrying past 124 with >=24 hides").toBe(true);
-  });
-
-  it("H13 §1.2 positional: a run crossing the grown zone fires past it (110->140 hides)", async () => {
-    // The HIDE table gates on current position (y > topZone), not on the
-    // run's origin: at y=140 with a 30px run both conditions hold, so the
-    // bar hides. Origin-gating this run contradicts §1.2.
-    renderBar("/");
-    stubBarHeight(88);
-    await dispatchResize();
-    expect(barHeightVar(), "precondition: grown H measured").toBe("88px");
+    expect(barHeightVar(), "precondition: grown H measured").toBe("136px");
     await scrollTo(110);
     await scrollBy(30);
-    expect(isHidden(primaryNav()), "110->140 crosses the grown zone (124) with 30px and hides").toBe(true);
+    expect(isShown(primaryNav()), "110->140 stays inside the grown zone (152) and never hides").toBe(true);
+    await scrollBy(30);
+    expect(isHidden(primaryNav()), "positive control: carrying past 152 with >=24 hides").toBe(true);
+  });
+
+  it("H13 §1.2 positional: a run crossing the grown zone fires past it (130->160 hides)", async () => {
+    // The HIDE table gates on current position (y > topZone), not on the
+    // run's origin: at y=160 with a 30px run both conditions hold, so the
+    // bar hides. Origin-gating this run contradicts §1.2.
+    renderBar("/");
+    stubBarHeight(136);
+    await dispatchResize();
+    expect(barHeightVar(), "precondition: grown H measured").toBe("136px");
+    await scrollTo(130);
+    await scrollBy(30);
+    expect(isHidden(primaryNav()), "130->160 crosses the grown zone (152) with 30px and hides").toBe(true);
   });
 
   it("H19 footer clearance covers grown obstruction+8 via the 28px term", () => {
-    // 28 = 20 rise + 8 edge: H+28+S >= (H+20)+8 at every measured H.
-    expect(28).toBe(20 + 8);
+    // Rise is 0 (disc and hump live inside the 112px box); the 28px breathing
+    // term is retained, so H+28+S >= H+8 at every measured H.
+    expect(28).toBeGreaterThanOrEqual(0 + 8);
     expect(footerPaddingDecl(), "footer carries the 28px term").toBe(CLEARANCE_FORMULA);
   });
 });
@@ -158,11 +159,11 @@ describe("H14 runtime growth while hidden", () => {
     await scrollBy(30);
     expect(isHidden(primaryNav()), "precondition: hidden").toBe(true);
     await scrollBy(-10);
-    stubBarHeight(96);
+    stubBarHeight(130);
     await act(async () => {
       window.dispatchEvent(new Event("resize"));
     });
-    expect(barHeightVar(), "same-frame measure, no timer flush").toBe("96px");
+    expect(barHeightVar(), "same-frame measure, no timer flush").toBe("130px");
     expect(isHidden(primaryNav()), "still fully hidden on the grown box").toBe(true);
     await scrollBy(-10);
     expect(isHidden(primaryNav()), "runs reset: 10+10 across growth must NOT show").toBe(true);
@@ -174,17 +175,16 @@ describe("H14 runtime growth while hidden", () => {
 describe("AH9 spacing overrides + 320 reflow", () => {
   it("flows overridden H through, keeps labels unclipped, and translates vertically only", async () => {
     renderBar("/");
-    stubBarHeight(96);
+    stubBarHeight(130);
     await dispatchResize();
-    expect(barHeightVar(), "overridden H flows to --tabbar-h").toBe("96px");
+    expect(barHeightVar(), "overridden H flows to --tabbar-h").toBe("130px");
     // Labels unclipped in both states: nothing in the bar clips (retention).
     for (const rule of tabbarRules(shellCss())) {
       expect(rule, "no overflow clip in the bar").not.toMatch(/overflow\s*:\s*hidden/);
     }
-    // 320px reflow: five slots, no 2-D scroll, no horizontal component.
-    expect(getComputedStyle(document.querySelector(".tabbar-list")!).getPropertyValue("grid-template-columns")).toBe(
-      "repeat(5, 1fr)",
-    );
+    // 320px reflow: five flex cells, no 2-D scroll, no horizontal component.
+    expect(getComputedStyle(document.querySelector(".tabbar-tabs")!).getPropertyValue("display")).toBe("flex");
+    expect(document.querySelectorAll(".tabbar-tabs > .tabbar-tab")).toHaveLength(5);
     expect(hideTravelResolves().ok, hideTravelResolves().detail).toBe(true);
     for (const rule of tabbarRules(shellCss())) {
       expect(rule, "no horizontal motion in the bar").not.toMatch(/translateX|translate\(/);
@@ -222,11 +222,11 @@ describe("AH9/H14 content-driven growth without resize", () => {
     await scrollBy(30);
     expect(isHidden(primaryNav()), "precondition: hidden").toBe(true);
     await scrollBy(-10);
-    stubBarHeight(96);
+    stubBarHeight(130);
     await act(async () => {
       ro!.fire();
     });
-    expect(barHeightVar(), "observer-driven measure, no timer flush").toBe("96px");
+    expect(barHeightVar(), "observer-driven measure, no timer flush").toBe("130px");
     expect(isHidden(primaryNav()), "still fully hidden on the grown box").toBe(true);
     await scrollBy(-10);
     expect(isHidden(primaryNav()), "runs reset: 10+10 across growth must NOT show").toBe(true);

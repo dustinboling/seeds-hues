@@ -1,12 +1,15 @@
 // @vitest-environment jsdom
 /**
- * Tab-bar contract (section-6 build): the shell mounts the tab bar — a nav
- * labelled "Primary" with exactly the five live tabs in Home / Varieties /
- * Crops (plate) / Sellers / Search order (href + visible label each; flanks
- * carry an SVG glyph, the plate carries artwork), the active link carrying
- * aria-current on a matching route, the stem-rule (not the retired petal
- * dot) marking the active flank, and no placeholder remnant anywhere.
- * Active matching mirrors v2's TabBar exactly.
+ * Tab-bar contract (painted construction): the shell mounts the tab bar — a
+ * nav labelled "Primary" with exactly the five live tabs in Home / Varieties /
+ * Crops (disc) / Sellers / Search order (href + real-text label each), built
+ * as a plate layer (the tab-plate painting) plus a tabs layer. Every tab's
+ * artwork is a silent <img> (the label names the link): flanks swap between
+ * rest and -lit medallion paintings, Crops carries the one disc painting
+ * with data-glow when active. The active link carries aria-current on its
+ * matching routes; active matching mirrors v2's TabBar exactly. No
+ * placeholder remnant, no SVG glyph, no stem rule, and none of PR #139's
+ * deleted wrappers anywhere.
  */
 import type { ReactNode } from "react";
 import { render, screen, within } from "@testing-library/react";
@@ -14,6 +17,7 @@ import type { PageContext } from "vike/types";
 import { VikeReactProviderPageContext } from "vike-react/usePageContext";
 import { describe, expect, it } from "vitest";
 import Layout from "../../pages/+Layout.js";
+import { ART_BASE } from "./tabbar-gate-helpers";
 
 const TABS: Array<{ href: string; label: string }> = [
   { href: "/", label: "Home" },
@@ -36,33 +40,62 @@ function getPrimaryNav(): HTMLElement {
 }
 
 describe("tab bar", () => {
-  it("renders exactly the five live tabs with href, visible label, and glyph or plate artwork each", () => {
+  it("renders exactly the five live tabs with href and visible label, plate layer plus tabs layer", () => {
     renderShell("/");
     const nav = getPrimaryNav();
     const links = within(nav).getAllByRole("link");
     expect(links.map((a) => `${a.getAttribute("href")} ${a.textContent}`)).toEqual(
       TABS.map((t) => `${t.href} ${t.label}`),
     );
+    // Spec §4 assembly: one plate layer behind, one tabs layer of five items.
+    const plate = nav.querySelector(":scope > .tabbar-plate");
+    expect(plate, "plate layer exists").not.toBeNull();
+    expect(plate!.querySelector("img.tabbar-plate-art")?.getAttribute("src")).toBe(`${ART_BASE}/tab-plate.webp`);
+    const tabs = nav.querySelector(":scope > ul.tabbar-tabs");
+    expect(tabs, "tabs layer exists").not.toBeNull();
+    expect(tabs!.querySelectorAll(":scope > li.tabbar-tab")).toHaveLength(5);
+  });
+
+  it("carries artwork as silent <img> on every tab: medallions on flanks, the disc on Crops", () => {
+    renderShell("/");
+    const nav = getPrimaryNav();
+    const links = within(nav).getAllByRole("link");
     for (const link of links) {
+      const imgs = link.querySelectorAll("img");
+      expect(imgs, `${link.textContent} carries exactly one artwork img`).toHaveLength(1);
+      const img = imgs[0]!;
+      expect(img.getAttribute("src"), `${link.textContent} art is media-hosted`).toMatch(/^https:\/\/media\.hues\.flowers\/seeds\/tabbar\//);
+      // Decorative: the visible label names the link, so the art stays silent.
+      expect(img.getAttribute("alt")).toBe("");
+      expect(img.getAttribute("aria-hidden")).toBe("true");
       if (link.textContent === "Crops") {
-        expect(link.querySelector("img"), "plate carries artwork").not.toBeNull();
+        expect(img.classList.contains("tabbar-disc")).toBe(true);
+        expect(img.getAttribute("src")).toBe(`${ART_BASE}/crops-disc.webp`);
       } else {
-        expect(link.querySelector("svg"), `${link.textContent} has a glyph`).not.toBeNull();
+        expect(img.classList.contains("tabbar-medallion")).toBe(true);
       }
+    }
+    // Labels are real text in the link (never baked into art).
+    for (const link of links) {
+      const label = link.querySelector(".tabbar-label");
+      expect(label, `${link.textContent} has a real-text label`).not.toBeNull();
+      expect(label!.textContent).toBe(link.textContent);
     }
   });
 
-  it("marks the active flank with the stem rule; the petal dot is retired from the bar", () => {
+  it("has no SVG glyph, no stem rule, and none of PR #139's deleted wrappers", () => {
     renderShell("/variety");
     const nav = getPrimaryNav();
-    expect(nav.querySelector(".tabbar-dot"), "no petal dot anywhere in the bar").toBeNull();
-    const links = within(nav).getAllByRole("link");
-    for (const link of links) {
-      if (link.textContent === "Crops") {
-        expect(link.querySelector(".tabbar-stem"), "no stem rule on the plate").toBeNull();
-      } else {
-        expect(link.querySelector(".tabbar-stem"), `${link.textContent} reserves the stem slot`).not.toBeNull();
-      }
+    expect(nav.querySelector("svg"), "no inline SVG icons in the bar").toBeNull();
+    for (const gone of [".tabbar-dot", ".tabbar-stem", ".tabbar-content", ".tabbar-slot", ".tabbar-disc-img"]) {
+      expect(nav.querySelector(gone), `no ${gone} anywhere in the bar`).toBeNull();
+    }
+    // The disc img sits directly in its link: no span seat wrapper.
+    const crops = within(nav).getAllByRole("link").find((a) => a.textContent === "Crops")!;
+    expect(crops.querySelector(":scope > img.tabbar-disc"), "disc img is a direct child of the link").not.toBeNull();
+    for (const link of within(nav).getAllByRole("link")) {
+      if (link.textContent === "Crops") continue;
+      expect(link.querySelector(":scope > img.tabbar-medallion"), `${link.textContent} medallion is a direct child`).not.toBeNull();
     }
   });
 
@@ -70,14 +103,16 @@ describe("tab bar", () => {
     ["/", "Home"],
     ["/crop", "Crops"],
     ["/crop/wheat", "Crops"],
+    ["/series", "Crops"],
     ["/series/floret-mix", "Crops"],
     ["/variety", "Varieties"],
     ["/variety/cool-crimson", "Varieties"],
     ["/seller", "Sellers"],
     ["/seller/floret", "Sellers"],
+    ["/state", "Sellers"],
     ["/state/oregon", "Sellers"],
     ["/search", "Search"],
-    ["/search", "Search"],
+    ["/search/rose", "Search"],
   ])("marks %s active on %s", (pathname, label) => {
     renderShell(pathname);
     const nav = getPrimaryNav();
@@ -98,7 +133,6 @@ describe("tab bar", () => {
   it("leaves no placeholder remnant in the shell", () => {
     renderShell("/");
     expect(document.querySelector("[data-placeholder]")).toBeNull();
-    // .tabbar-slot is the live 32px glyph slot (R8), not a placeholder remnant.
     expect(document.querySelector(".tabbar-placeholder")).toBeNull();
   });
 });
