@@ -64,7 +64,7 @@ describe("tab bar", () => {
       const imgs = link.querySelectorAll("img");
       expect(imgs, `${link.textContent} carries exactly one artwork img`).toHaveLength(1);
       const img = imgs[0]!;
-      expect(img.getAttribute("src"), `${link.textContent} art is media-hosted`).toMatch(/^https:\/\/media\.hues\.flowers\/seeds\/tabbar\//);
+      expect(img.getAttribute("src"), `${link.textContent} art is media-hosted`).toMatch(/^https:\/\/media\.hues\.flowers\/seeds\/tabbar\/v3\//);
       // Decorative: the visible label names the link, so the art stays silent.
       expect(img.getAttribute("alt")).toBe("");
       expect(img.getAttribute("aria-hidden")).toBe("true");

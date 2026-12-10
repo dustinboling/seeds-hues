@@ -46,7 +46,7 @@ beforeAll(() => {
   loadGateStyles();
 });
 
-const ARTWORK_DIR = `${APP_ROOT}/../tab-bar-redesign-painted/artwork`;
+const ARTWORK_DIR = `${APP_ROOT}/../tab-bar-redesign-painted/artwork-round3`;
 
 const MEDALLION_FILE: Record<string, string> = {
   Home: "tab-home",
