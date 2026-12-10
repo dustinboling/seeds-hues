@@ -6,9 +6,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import type { RuntimeEnv } from "@/lib/api/runtime-env";
 
-const store = vi.hoisted(() => ({ services: null as unknown, env: null as unknown }));
+const store = vi.hoisted(() => ({ services: null as unknown, env: null as unknown, revalidated: [] as string[] }));
 vi.mock("@/lib/services/context", () => ({ getServices: async () => store.services }));
 vi.mock("@/lib/api/runtime-env", () => ({ getRuntimeEnv: async () => store.env }));
+vi.mock("next/cache", () => ({ revalidatePath: (p: string) => store.revalidated.push(p) }));
 
 import { intParam, parseBody, writeRouter, type RouteSpec } from "@/lib/api/write-route";
 import { Problem } from "@/lib/api/problem";
@@ -139,5 +140,55 @@ describe("writeRouter dispatch", () => {
     const res = await router.HEAD(new Request("https://x/api/v1/test/ping", { method: "HEAD" }), ctx);
     expect(res.status).toBe(200);
     expect(await res.text()).toBe("");
+  });
+});
+
+describe("writeRouter seller edge purge (O3)", () => {
+  const ctx = { params: Promise.resolve({}) };
+  const sellerRouter = writeRouter("/api/v1/test", [
+    {
+      method: "POST",
+      pattern: "seller-change",
+      scope: null,
+      bucket: null,
+      handler: async () => ({ data: { ok: true }, revalidate: ["/seller/floret", "/seller"] }),
+    },
+  ]);
+
+  it("a write revalidating a seller purges its edge URLs (ISR revalidate still runs)", async () => {
+    store.revalidated.length = 0;
+    store.env = { ...(store.env as Record<string, unknown>), cachePurgeToken: "purge-token-not-a-secret" };
+    const calls: { url: unknown; init: { body: string } }[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: unknown, init: { body: string }) => {
+        calls.push({ url, init });
+        return new Response("{}", { status: 200 });
+      }),
+    );
+    try {
+      const res = await sellerRouter.POST(new Request("https://x/api/v1/test/seller-change", { method: "POST" }), ctx);
+      expect(res.status).toBe(200);
+      expect(store.revalidated).toEqual(expect.arrayContaining(["/seller/floret"]));
+      expect(calls).toHaveLength(1);
+      expect(JSON.parse(calls[0]!.init.body)).toEqual({
+        files: ["https://og.seeds.hues.flowers/seller/floret", "https://og.seeds.hues.flowers/api/v1/sellers/floret"],
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("no purge without the secret (tokenless local runs stay silent)", async () => {
+    store.env = { ...(store.env as Record<string, unknown>), cachePurgeToken: null };
+    const fetchMock = vi.fn(async () => new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      const res = await sellerRouter.POST(new Request("https://x/api/v1/test/seller-change", { method: "POST" }), ctx);
+      expect(res.status).toBe(200);
+      expect(fetchMock).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

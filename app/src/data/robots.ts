@@ -13,8 +13,14 @@
  * Each pattern names its key specifically (Bea §8.3): no sitemap URL and no
  * canonical in §3–§5 contains one, so no canonical's crawling is blocked —
  * and crucially the patterns never match ?page=, the paginated canonicals'
- * only parameter. A build test diffs this output against the live file and
- * fails on anything but these three lines.
+ * only parameter.
+ *
+ * Seller-page AI-crawler block (Dustin's 2026-12-10 ruling, O1+O2): GPTBot,
+ * OAI-SearchBot and ChatGPT-User are blocked from /seller/ ONLY, on BOTH
+ * hosts (apex here + og v2/app/robots.ts); the rest of the site stays open
+ * to them — the whole-site block (Option B) was rejected. A group naming a
+ * specific bot REPLACES the "*" group for that bot, so each named group
+ * repeats every carried + parameter disallow plus /seller/.
  */
 
 export const CARRIED_DISALLOWS = [
@@ -32,6 +38,15 @@ export const CARRIED_DISALLOWS = [
 /** The plan Data #1.5 additions — the ONLY permitted diff vs the live file. */
 export const PARAMETER_DISALLOWS = ["/*?*sort=*", "/*?*limit=*", "/*?*session=*"] as const;
 
+/**
+ * The three OpenAI crawlers blocked from seller pages (2026-12-10 ruling):
+ * a GPTBot-only rule would not cover OAI-SearchBot or ChatGPT-User.
+ */
+export const SELLER_BLOCKED_BOTS = ["GPTBot", "OAI-SearchBot", "ChatGPT-User"] as const;
+
+/** The seller-pages path the named groups block (Option A: seller pages ONLY). */
+export const SELLER_DISALLOW = "/seller/";
+
 export function renderRobotsTxt(siteUrl: string): string {
   const lines = [
     "User-Agent: *",
@@ -39,6 +54,15 @@ export function renderRobotsTxt(siteUrl: string): string {
     ...CARRIED_DISALLOWS.map((d) => `Disallow: ${d}`),
     ...PARAMETER_DISALLOWS.map((d) => `Disallow: ${d}`),
     "",
+    // One group per named bot (after "*", before Host/Sitemap): /seller/ plus
+    // every carried + parameter disallow the "*" group carries.
+    ...SELLER_BLOCKED_BOTS.flatMap((bot) => [
+      `User-agent: ${bot}`,
+      `Disallow: ${SELLER_DISALLOW}`,
+      ...CARRIED_DISALLOWS.map((d) => `Disallow: ${d}`),
+      ...PARAMETER_DISALLOWS.map((d) => `Disallow: ${d}`),
+      "",
+    ]),
     `Host: ${siteUrl}`,
     `Sitemap: ${siteUrl}/sitemap.xml`,
     "",

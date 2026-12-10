@@ -65,6 +65,89 @@ describe("POST /api/revalidate", () => {
   });
 });
 
+describe("POST /api/revalidate — seller edge purge (O3)", () => {
+  const PURGE_TOKEN = "purge-token-not-a-secret";
+
+  it("purges the seller page + API URLs when a seller is revalidated", async () => {
+    const calls: { url: unknown; init: unknown }[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: unknown, init: unknown) => {
+        calls.push({ url, init });
+        return new Response('{"success":true}', { status: 200 });
+      }),
+    );
+    const savedEnv = ctx.env;
+    ctx.env = { ...(ctx.env as Record<string, unknown>), cachePurgeToken: PURGE_TOKEN };
+    try {
+      const res = await post(
+        revalidate.POST,
+        "/api/revalidate",
+        { tags: ["seller:floret"], paths: ["/api/v1/sellers/songbird-seed-co"] },
+        { Authorization: `Bearer ${TOKEN}` },
+      );
+      expect(res.status).toBe(200);
+      expect(calls).toHaveLength(1);
+      expect(calls[0]!.url).toBe("https://api.cloudflare.com/client/v4/zones/0e2fd06883e26d0de9308ed684443ebc/purge_cache");
+      const init = calls[0]!.init as { method: string; headers: Record<string, string>; body: string };
+      expect(init.method).toBe("POST");
+      expect(init.headers.Authorization).toBe(`Bearer ${PURGE_TOKEN}`);
+      expect(JSON.parse(init.body)).toEqual({
+        files: [
+          "https://og.seeds.hues.flowers/seller/floret",
+          "https://og.seeds.hues.flowers/api/v1/sellers/floret",
+          "https://og.seeds.hues.flowers/seller/songbird-seed-co",
+          "https://og.seeds.hues.flowers/api/v1/sellers/songbird-seed-co",
+        ],
+      });
+    } finally {
+      vi.unstubAllGlobals();
+      ctx.env = savedEnv;
+    }
+  });
+
+  it("skips the purge for non-seller revalidations and when the secret is absent", async () => {
+    const fetchMock = vi.fn(async () => new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const savedEnv = ctx.env;
+    ctx.env = { ...(ctx.env as Record<string, unknown>), cachePurgeToken: PURGE_TOKEN };
+    try {
+      const auth = { Authorization: `Bearer ${TOKEN}` };
+      expect((await post(revalidate.POST, "/api/revalidate", { tags: ["variety:stock-katz-mix"] }, auth)).status).toBe(200);
+      expect(fetchMock).not.toHaveBeenCalled();
+      // Tokenless (local/preview): even a seller revalidation purges nothing.
+      ctx.env = { ...(ctx.env as Record<string, unknown>), cachePurgeToken: null };
+      expect((await post(revalidate.POST, "/api/revalidate", { tags: ["seller:floret"] }, auth)).status).toBe(200);
+      expect(fetchMock).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+      ctx.env = savedEnv;
+    }
+  });
+
+  it("a purge failure never fails the revalidation request", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new Error("cloudflare down");
+      }),
+    );
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    const savedEnv = ctx.env;
+    ctx.env = { ...(ctx.env as Record<string, unknown>), cachePurgeToken: PURGE_TOKEN };
+    try {
+      const res = await post(revalidate.POST, "/api/revalidate", { tags: ["seller:floret"] }, { Authorization: `Bearer ${TOKEN}` });
+      expect(res.status).toBe(200);
+      await new Promise((r) => setTimeout(r, 0));
+      expect(err).toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+      err.mockRestore();
+      ctx.env = savedEnv;
+    }
+  });
+});
+
 describe("POST /api/track", () => {
   const count = async () =>
     (await t.env.DB.prepare("SELECT count(*) n FROM outbound_clicks").first<{ n: number }>())?.n ?? 0;

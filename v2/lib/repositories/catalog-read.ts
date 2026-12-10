@@ -888,31 +888,6 @@ const sellerSelect = (svc: ReturnType<typeof sellerVarietyCountsSq>) => ({
   varietyCount: svc.varietyCount,
 });
 
-/**
- * One seller's visible-variety count as a correlated scalar subquery (the sellerRow
- * projection): it counts distinct varieties over THIS seller's visible listings only, so a
- * single-seller lookup never scans every seller's listings (D1 read-overage fix,
- * 2026-12-10). The browse list keeps the grouped sellerVarietyCountsSq above.
- *
- * COUNT returns 0 — never NULL — for a seller with no visible listings, where the LEFT
- * JOINed grouped form yields NULL; the service coalesces (`?? 0`), so every public
- * output is identical. `"sellers"."id"` names the outer query's sellers row (drizzle
- * never aliases it in sellerRowQuery); a bare ${sellers.id} would render unqualified.
- */
-const sellerVarietyCount = sql<number>`(
-  select count(distinct "l"."variety_id")
-  from "listings" as "l"
-  inner join "varieties" as "v" on "v"."id" = "l"."variety_id"
-  where "l"."seller_id" = "sellers"."id"
-    and "l"."status" in (${sql.join(
-      VISIBLE_LISTING_STATUS.map((s) => sql`${s}`),
-      sql`, `,
-    )})
-    and "l"."deleted_at" is null
-    and "v"."status" = 'active'
-    and "v"."deleted_at" is null
-)`.as("variety_count");
-
 export interface SellerFilters {
   region?: string[];
   q?: string;
@@ -955,11 +930,15 @@ export async function sellerRegionCountRows(db: Db) {
 
 /**
  * Test seam: the sellerRow SELECT as a builder (toSQL() for shape/rows-read assertions).
- * Never constructs sellerVarietyCountsSq — the count above is correlated to the outer row.
+ * Reads the denormalised sellers.visible_variety_count column (migration 0022, O4) —
+ * no subquery at all (~2 rows per lookup). Never constructs sellerVarietyCountsSq (the
+ * browse list keeps the grouped form above). The column is 0 — never NULL — for a
+ * seller with no visible listings, where the LEFT JOINed grouped form yields NULL; the
+ * service coalesces (`?? 0`), so every public output is identical.
  */
 export function sellerRowQuery(db: Db, slug: string) {
   return db
-    .select({ ...sellerBaseSelect, varietyCount: sellerVarietyCount })
+    .select({ ...sellerBaseSelect, varietyCount: sellers.visibleVarietyCount })
     .from(sellers)
     .where(and(eq(sellers.slug, slug), visibleSeller))
     .limit(1);

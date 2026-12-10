@@ -370,6 +370,13 @@ export const sellers = sqliteTable(
     // Set only through the admin path (repositories/admin.ts setSellerSmallFarm); never set by the
     // crawler/ingester. One fact in one place: listings and varieties derive it through the join.
     isSmallFarm: integer("is_small_farm", { mode: "boolean" }).notNull().default(false),
+    /**
+     * Denormalised visible-variety count (migration 0022, O4): distinct varieties over the
+     * seller's visible listings. Written ONLY by the migration backfill and the four
+     * sellers_vvc_* triggers — never by application code. sellerRow reads this (~2 rows per
+     * lookup); 0 — never NULL — for sellers with no visible listings.
+     */
+    visibleVarietyCount: integer("visible_variety_count").notNull().default(0),
     /** Private — never in any public payload. */
     contactEmail: text("contact_email"),
     // Seller-as-shop (migration 0018): the seller's PUBLISHED customer-service channels,

@@ -24,7 +24,7 @@ import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startStubApi, type StubApi } from "../stub/api-server";
 import { shopCatalogState } from "../unit/shop-catalog";
-import { renderRobotsTxt } from "../../src/data/robots";
+import { CARRIED_DISALLOWS, PARAMETER_DISALLOWS, renderRobotsTxt, SELLER_BLOCKED_BOTS, SELLER_DISALLOW } from "../../src/data/robots";
 import { routeClassFor } from "../../src/server/headers";
 import budget from "../../performance-budget.json";
 
@@ -487,11 +487,24 @@ describe("robots diff", () => {
     expect(r.body.equals(Buffer.from(renderRobotsTxt(SITE), "utf8"))).toBe(true);
   });
 
-  it("differs from the live recording by exactly the three sanctioned parameter disallows", async () => {
+  it("differs from the live recording by exactly the sanctioned additions (2026-12-10 ruling)", async () => {
     const live = readFileSync(`${APP_ROOT}/tests/fixtures/robots-live.txt`, "utf8");
     const served = (await get("/robots.txt")).text;
-    const sanctioned = ["Disallow: /*?*sort=*", "Disallow: /*?*limit=*", "Disallow: /*?*session=*"];
     let stripped = served;
+    // The AI seller-block groups: one full block per named bot (/seller/ + every
+    // carried + parameter disallow), each present exactly once.
+    for (const bot of SELLER_BLOCKED_BOTS) {
+      const block = [
+        `User-agent: ${bot}`,
+        `Disallow: ${SELLER_DISALLOW}`,
+        ...CARRIED_DISALLOWS.map((d) => `Disallow: ${d}`),
+        ...PARAMETER_DISALLOWS.map((d) => `Disallow: ${d}`),
+        "",
+      ].join("\n");
+      expect(stripped, `named group present once: ${bot}`).toContain(`${block}\n`);
+      stripped = stripped.replace(`${block}\n`, "");
+    }
+    const sanctioned = ["Disallow: /*?*sort=*", "Disallow: /*?*limit=*", "Disallow: /*?*session=*"];
     for (const line of sanctioned) {
       expect(stripped, `sanctioned line present once: ${line}`).toContain(`${line}\n`);
       stripped = stripped.replace(`${line}\n`, "");
