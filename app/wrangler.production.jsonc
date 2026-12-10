@@ -43,7 +43,7 @@
     // The backend (v2) origin on the og host: catalog reads, the
     // /api/v1 relay, the admin service, and the OG-card relay all
     // target this origin.
-    "SEEDS_API_BASE": "https://og.seeds.hues.flowers/api/v1",
+    "SEEDS_API_BASE": "https://seeds-hues.dustin-boling.workers.dev/api/v1",
     // The public Turnstile site key (the value of v2/wrangler.jsonc's
     // TURNSTILE_SITE_KEY, under the name the app reads).
     "SEEDS_TURNSTILE_SITE_KEY": "0x4AAAAAAGE35WdI5cJcSOVu"
