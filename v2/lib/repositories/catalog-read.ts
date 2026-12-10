@@ -854,7 +854,8 @@ function sellerVarietyCountsSq(db: Db) {
     .as("svc");
 }
 
-const sellerSelect = (svc: ReturnType<typeof sellerVarietyCountsSq>) => ({
+/** Every sellerSelect column except the count (shared by the browse list and sellerRow). */
+const sellerBaseSelect = {
   id: sellers.id,
   slug: sellers.slug,
   name: sellers.name,
@@ -880,6 +881,10 @@ const sellerSelect = (svc: ReturnType<typeof sellerVarietyCountsSq>) => ({
   importedRatingValue: sellers.importedRatingValue,
   importedRatingCount: sellers.importedRatingCount,
   importedRatingFetchedAt: sellers.importedRatingFetchedAt,
+};
+
+const sellerSelect = (svc: ReturnType<typeof sellerVarietyCountsSq>) => ({
+  ...sellerBaseSelect,
   varietyCount: svc.varietyCount,
 });
 
@@ -923,15 +928,35 @@ export async function sellerRegionCountRows(db: Db) {
     .orderBy(asc(sellers.region));
 }
 
-export async function sellerRow(db: Db, slug: string) {
-  const svc = sellerVarietyCountsSq(db);
-  const [row] = await db
-    .select(sellerSelect(svc))
+/**
+ * Test seam: the sellerRow SELECT as a builder (toSQL() for shape/rows-read assertions).
+ * Reads the denormalised sellers.visible_variety_count column (migration 0022, O4) —
+ * no subquery at all (~2 rows per lookup). Never constructs sellerVarietyCountsSq (the
+ * browse list keeps the grouped form above). The column is 0 — never NULL — for a
+ * seller with no visible listings, where the LEFT JOINed grouped form yields NULL; the
+ * service coalesces (`?? 0`), so every public output is identical.
+ */
+export function sellerRowQuery(db: Db, slug: string) {
+  return db
+    .select({ ...sellerBaseSelect, varietyCount: sellers.visibleVarietyCount })
     .from(sellers)
-    .leftJoin(svc, eq(svc.sellerId, sellers.id))
     .where(and(eq(sellers.slug, slug), visibleSeller))
     .limit(1);
+}
+
+export async function sellerRow(db: Db, slug: string) {
+  const [row] = await sellerRowQuery(db, slug);
   return row ?? null;
+}
+
+/** The id of a visible seller by slug (the sellerListings lookup — id only, no count). */
+export async function visibleSellerId(db: Db, slug: string): Promise<number | null> {
+  const [row] = await db
+    .select({ id: sellers.id })
+    .from(sellers)
+    .where(and(eq(sellers.slug, slug), visibleSeller))
+    .limit(1);
+  return row?.id ?? null;
 }
 
 /**
@@ -961,10 +986,18 @@ export async function sellerLocationRows(db: Db, sellerId: number) {
     );
 }
 
-/** Eligibility of any seller by slug (visible or not) — drives the 410 for removed sellers. */
+/**
+ * Visibility columns of any seller by slug (visible or not) — drives sellerStatus (the
+ * 410 for removed sellers) and the visible/invisible decision without the heavy sellerRow.
+ */
 export async function sellerEligibility(db: Db, slug: string) {
   const [row] = await db
-    .select({ eligibility: sellers.eligibility, listingPolicy: sellers.listingPolicy })
+    .select({
+      eligibility: sellers.eligibility,
+      listingPolicy: sellers.listingPolicy,
+      status: sellers.status,
+      deletedAt: sellers.deletedAt,
+    })
     .from(sellers)
     .where(eq(sellers.slug, slug))
     .limit(1);

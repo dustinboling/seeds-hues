@@ -4,6 +4,7 @@
  *   { "tags": ["variety:stock-katz-mix"], "paths": ["/variety/stock-katz-mix"] }
  */
 import { revalidatePath, revalidateTag } from "next/cache";
+import { purgeSellerCache, sellerSlugsFromPaths, sellerSlugsFromTags } from "@/lib/api/cache-purge";
 import { jsonError } from "@/lib/api/http";
 import { getRuntimeEnv } from "@/lib/api/runtime-env";
 import { pathsForTag, RevalidateBodySchema, timingSafeEqual, withVariantPaths } from "@/lib/api/revalidate";
@@ -36,6 +37,12 @@ export async function POST(req: Request): Promise<Response> {
   const all = withVariantPaths(paths);
   for (const t of tags) revalidateTag(t, { expire: 0 });
   for (const p of all) revalidatePath(p);
+  // O3: a revalidated seller's 24h edge entries die here too — fire-and-forget, and a
+  // purge failure never fails this request (purgeSellerCache logs and resolves []).
+  void purgeSellerCache({
+    token: env.cachePurgeToken,
+    slugs: [...sellerSlugsFromTags(tags), ...sellerSlugsFromPaths(all)],
+  });
   return Response.json(
     { data: { revalidated: true, tags, paths: [...all].sort() }, meta: null, error: null },
     { status: 200, headers },

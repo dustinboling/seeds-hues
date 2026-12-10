@@ -298,7 +298,7 @@ describe("Slice 2 built surface", () => {
       expect(text).not.toContain('"price"');
     });
 
-    it("/robots.txt is served byte-identical to live + the three additions", () => {
+    it("/robots.txt is served byte-identical to the fixture (live + parameter lines + AI seller-block groups)", () => {
       const expected = readFileSync(fileURLToPath(new URL("../fixtures/robots-expected.txt", import.meta.url)));
       const actual = readFileSync(`${DIST}/robots.txt`);
       expect(actual.equals(expected)).toBe(true);

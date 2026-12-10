@@ -13,6 +13,7 @@ import { baseHeaders, CACHE_NO_STORE } from "./http";
 import { Problem, problemResponse } from "./problem";
 import { allowKeyed, clientKey, RETRY_AFTER_SECONDS, type LimitBucket } from "./rate-limit";
 import { getRuntimeEnv, type RuntimeEnv } from "./runtime-env";
+import { purgeSellerCache, sellerSlugsFromPaths } from "./cache-purge";
 import { withVariantPaths } from "./revalidate";
 
 export const MAX_BODY_BYTES = 2_500_000;
@@ -81,8 +82,10 @@ export function intParam(v: string | undefined, name: string): number {
   return Number(v);
 }
 
-async function revalidateAll(paths: string[]): Promise<void> {
+async function revalidateAll(paths: string[], cachePurgeToken?: string | null): Promise<void> {
   if (paths.length === 0) return;
+  // O3: fire-and-forget edge purge for revalidated sellers (never throws, never blocks).
+  void purgeSellerCache({ token: cachePurgeToken, slugs: sellerSlugsFromPaths(paths) });
   try {
     const { revalidatePath } = await import("next/cache");
     for (const p of withVariantPaths(paths)) revalidatePath(p);
@@ -199,7 +202,7 @@ export function writeRouter(prefix: string, routes: RouteSpec[]) {
 
       const out = await spec.handler({ req, url, params, services, env, principal, body });
       if (out.redirect) {
-        await revalidateAll(out.revalidate ?? []);
+        await revalidateAll(out.revalidate ?? [], env.cachePurgeToken);
         const headers = new Headers({ Location: out.redirect, "Cache-Control": CACHE_NO_STORE, ...baseHeaders() });
         for (const [k, v] of Object.entries(out.headers ?? {})) {
           headers.delete(k);
@@ -217,7 +220,7 @@ export function writeRouter(prefix: string, routes: RouteSpec[]) {
           createdAt: new Date().toISOString(),
         });
       }
-      await revalidateAll(out.revalidate ?? []);
+      await revalidateAll(out.revalidate ?? [], env.cachePurgeToken);
       if (req.method === "HEAD") {
         const headers = new Headers();
         for (const [k, v] of Object.entries(out.headers ?? {})) {
