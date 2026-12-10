@@ -1030,8 +1030,11 @@ export function createCatalogService(db: Db) {
     async sellerStatus(slug: string): Promise<"ok" | "gone" | "missing"> {
       const e = await repo.sellerEligibility(db, slug);
       if (!e) return "missing";
+      // The visibleSeller predicate, decided in code from the 1-row lookup above (D1
+      // read-overage fix, 2026-12-10) — identical outcomes to the old sellerRow check.
+      const visible = e.eligibility === "approved" && e.status === "active" && e.listingPolicy !== "removed" && e.deletedAt === null;
       if (e.eligibility === "removed_by_request" || e.listingPolicy === "removed") return "gone";
-      return (await repo.sellerRow(db, slug)) ? "ok" : "missing";
+      return visible ? "ok" : "missing";
     },
 
     /**
@@ -1056,9 +1059,11 @@ export function createCatalogService(db: Db) {
     },
 
     async sellerListings(slug: string, q: Pick<ListingQuery, "availability" | "plant"> = {}): Promise<PublicListing[] | null> {
-      const r = await repo.sellerRow(db, slug);
-      if (!r) return null;
-      return listings({ sellerId: r.id, ...q });
+      // Id-only lookup (D1 read-overage fix, 2026-12-10): the listings query needs the
+      // seller id, never the full sellerRow with its variety count.
+      const sellerId = await repo.visibleSellerId(db, slug);
+      if (sellerId === null) return null;
+      return listings({ sellerId, ...q });
     },
 
     async listCategories(): Promise<Category[]> {
