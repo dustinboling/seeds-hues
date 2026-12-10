@@ -232,8 +232,11 @@ export function WaitlistBlock({ varietySlug, varietyName, floor = RESTING_FLOOR 
 
   // The recognized-contact transition moves focus to the code state's heading — the block's
   // deliberate-focus discipline, after this session's join submit (never on page load). The
-  // heading lives in the sheet for in-sheet joins, inline for inline joins.
-  useEffect(() => {
+  // heading lives in the sheet for in-sheet joins, inline for inline joins. A layout
+  // effect, like the pending-focus rescue above: the submit settles outside act, and a
+  // passive effect can lose the race with MutationObserver-driven findBy* queries (and
+  // their follow-up focus assertions), leaving focus on the sheet heading.
+  useIsomorphicLayoutEffect(() => {
     if (recognized) (sheetCodeHeadingRef.current ?? recognizedHeadingRef.current)?.focus();
   }, [recognized]);
 
