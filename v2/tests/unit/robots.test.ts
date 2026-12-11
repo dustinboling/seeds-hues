@@ -1,12 +1,14 @@
 /**
- * og robots (Dustin's 2026-12-10 ruling, O1+O2): GPTBot, OAI-SearchBot and
- * ChatGPT-User are blocked from /seller/ ONLY on og.seeds.hues.flowers (no
- * whole-site block, no ?* parameter lines on og). A rule entry naming a
- * specific bot REPLACES the * entry for that bot, so the named-bots entry
- * repeats every carried disallow plus /seller/.
+ * og robots (Dustin's 2026-12-11 ruling, GPTBot only): GPTBot alone is
+ * blocked from /seller/ ONLY on og.seeds.hues.flowers (no whole-site block,
+ * no ?* parameter lines on og); OAI-SearchBot and ChatGPT-User are
+ * deliberately allowed on seller pages again (live search indexing and
+ * user-triggered fetching). A rule entry naming a specific bot REPLACES the
+ * * entry for that bot, so the GPTBot entry repeats every carried disallow
+ * plus /seller/.
  *
  * Non-vacuity: fails on pre-amendment code — the rules object has no
- * named-bots entry there, so the per-bot assertions find nothing.
+ * named-bot entry there, so the per-bot assertions find nothing.
  */
 import { describe, expect, it } from "vitest";
 import robots from "@/app/robots";
@@ -22,10 +24,10 @@ const CARRIED = [
   "/account",
   "/unsubscribe",
 ];
-const BOTS = ["GPTBot", "OAI-SearchBot", "ChatGPT-User"];
+const BOTS = ["GPTBot"];
 
 describe("og robots", () => {
-  it("names all three bots with /seller/ plus the nine carried disallows", () => {
+  it("names GPTBot only with /seller/ plus the nine carried disallows", () => {
     const rules = robots().rules;
     expect(Array.isArray(rules)).toBe(true);
     for (const bot of BOTS) {
@@ -35,6 +37,16 @@ describe("og robots", () => {
       expect(entry, `${bot} entry present`).toBeDefined();
       const disallows = Array.isArray(entry!.disallow) ? entry!.disallow : [entry!.disallow];
       expect(disallows, `${bot} disallows`).toEqual(["/seller/", ...CARRIED]);
+    }
+  });
+
+  it("names no OAI-SearchBot or ChatGPT-User entry (2026-12-11 ruling: both allowed again)", () => {
+    const rules = robots().rules as { userAgent: string | string[]; disallow?: string | string[] }[];
+    expect(Array.isArray(rules)).toBe(true);
+    for (const r of rules) {
+      const agents = Array.isArray(r.userAgent) ? r.userAgent : [r.userAgent];
+      expect(agents, JSON.stringify(r.userAgent)).not.toContain("OAI-SearchBot");
+      expect(agents, JSON.stringify(r.userAgent)).not.toContain("ChatGPT-User");
     }
   });
 

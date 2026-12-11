@@ -8,7 +8,7 @@
  * - error surfaces: the app's own 404/410/500 pages with correct statuses,
  *   the /api/track + /api/client-errors mounts, sink delivery redacted;
  * - robots.txt served bytes vs the live recording (modulo the 3 sanctioned
- *   parameter disallows + the 3 sanctioned seller-block groups);
+ *   parameter disallows + the sanctioned GPTBot seller-block group);
  * - per-template budgets (HTML weight, JS per route, image discipline);
  * - the structured-data inventory's as-built column vs emitted HTML;
  * - the automatable Day-0 rehearsal subset (sitemap shape, redirect rows,
@@ -487,18 +487,20 @@ describe("robots diff", () => {
     expect(r.body.equals(Buffer.from(renderRobotsTxt(SITE), "utf8"))).toBe(true);
   });
 
-  it("differs from the live recording by exactly the sanctioned additions (3 parameter lines + 3 seller-block groups)", async () => {
+  it("differs from the live recording by exactly the sanctioned additions (3 parameter lines + the GPTBot seller-block group)", async () => {
     const live = readFileSync(`${APP_ROOT}/tests/fixtures/robots-live.txt`, "utf8");
     const served = (await get("/robots.txt")).text;
     const sanctioned = ["Disallow: /*?*sort=*", "Disallow: /*?*limit=*", "Disallow: /*?*session=*"];
     let stripped = served;
     for (const line of sanctioned) {
-      // Once in the * group plus once per seller-block group.
-      expect(stripped.split(`${line}\n`).length - 1, `sanctioned line count: ${line}`).toBe(4);
+      // Once in the * group plus once in the GPTBot seller-block group.
+      expect(stripped.split(`${line}\n`).length - 1, `sanctioned line count: ${line}`).toBe(2);
       stripped = stripped.split(`${line}\n`).join("");
     }
-    // Dustin's 2026-12-10 ruling (O1+O2): each named bot's group repeats the
-    // carried disallows plus /seller/ — hardcoded here so a drift fails loudly.
+    // Dustin's 2026-12-11 ruling (GPTBot only — OAI-SearchBot and
+    // ChatGPT-User deliberately allowed again): the GPTBot group repeats
+    // the carried disallows plus /seller/ — hardcoded here so a drift
+    // fails loudly.
     const carried = [
       "Disallow: /go/",
       "Disallow: /admin",
@@ -510,8 +512,8 @@ describe("robots diff", () => {
       "Disallow: /account",
       "Disallow: /unsubscribe",
     ];
-    for (const bot of ["GPTBot", "OAI-SearchBot", "ChatGPT-User"]) {
-      // Leading blank line included, so removing the three groups rejoins the
+    for (const bot of ["GPTBot"]) {
+      // Leading blank line included, so removing the group rejoins the
       // * group and the Host/Sitemap footer exactly as the live file has them.
       const block = "\n" + [`User-Agent: ${bot}`, "Disallow: /seller/", ...carried].join("\n") + "\n";
       expect(stripped, `sanctioned group present once: ${bot}`).toContain(block);
