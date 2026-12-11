@@ -1,10 +1,12 @@
 /**
- * Seller-lookup D1 fix (2026-12-10): sellerRow must count ONE seller's visible listings via
- * a correlated subquery — never the grouped all-sellers scan (production: ~4,976 rows/call).
- * Own D1 with 400 bulk listings: the legacy scan reads them all, the rewrite must not.
+ * Seller-lookup D1 fix (2026-12-10): sellerRow must read ONE seller's visible-variety
+ * count from the denormalised sellers.visible_variety_count column (migration 0022, O4;
+ * previously a correlated subquery) — never the grouped all-sellers scan (production:
+ * ~4,976 rows/call). Own D1 with 400 bulk listings: the legacy scan reads them all, the
+ * column read must not.
  *
- * Non-vacuity: fails on pre-build code — sellerRowQuery/visibleSellerId do not exist there,
- * and the legacy rows-read assertion pins the fixture's discriminating power.
+ * Non-vacuity: fails on pre-build code — sellerRowQuery/visibleSellerId do not exist
+ * there, and the legacy rows-read assertion pins the fixture's discriminating power.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { and, countDistinct, eq, inArray, isNull } from "drizzle-orm";
@@ -133,9 +135,9 @@ describe("sellerRow rewrite", () => {
     expect(slugs.length).toBe(25);
     for (const slug of slugs) {
       const [next, legacy] = await Promise.all([sellerRow(t.db, slug), legacySellerRow(t.db, slug)]);
-      expect(next, `${slug}: rewritten`).not.toBeNull();
+      expect(next, `${slug}: column`).not.toBeNull();
       expect(legacy, `${slug}: legacy`).not.toBeNull();
-      // The rewrite counts 0 where the LEFT JOIN yields NULL; the service coalesces
+      // The column holds 0 where the LEFT JOIN yields NULL; the service coalesces
       // (`?? 0`), so every public output is identical — compare post-coalescing.
       expect({ ...next!, varietyCount: next!.varietyCount ?? 0 }, slug).toEqual({
         ...legacy!,
@@ -144,7 +146,7 @@ describe("sellerRow rewrite", () => {
     }
   });
 
-  it("a seller with no visible listings: legacy NULL, rewritten 0", async () => {
+  it("a seller with no visible listings: legacy NULL, column 0", async () => {
     const id = (await t.env.DB.prepare("SELECT id FROM sellers WHERE slug = 'american-meadows'").first<{ id: number }>())!.id;
     expect((await t.env.DB.prepare("SELECT count(*) n FROM listings WHERE seller_id = ?").bind(id).first<{ n: number }>())!.n).toBe(0);
     const [next, legacy] = await Promise.all([sellerRow(t.db, "american-meadows"), legacySellerRow(t.db, "american-meadows")]);
@@ -165,16 +167,17 @@ describe("sellerRow rewrite", () => {
     expect(await legacySellerRow(t.db, "does-not-exist")).toBeNull();
   });
 
-  it("generates no grouped all-sellers subquery (correlated count over the outer seller row)", () => {
+  it("reads the denormalised column: sellers-only SELECT, no count, no join, no group", () => {
     const { sql } = sellerRowQuery(t.db, "songbird-seed-co").toSQL();
     const lowered = sql.toLowerCase();
-    expect(lowered).toContain("count(");
-    expect(lowered).toContain("distinct");
-    expect(lowered).toContain("listings");
+    expect(sql).toContain("visible_variety_count");
+    expect(lowered).not.toContain("count(");
+    expect(lowered).not.toContain("distinct");
+    expect(lowered).not.toContain("listings");
+    expect(lowered).not.toContain("varieties");
     expect(lowered).not.toContain("group by");
     expect(lowered).not.toContain("svc");
-    // Correlated: the subquery names the outer sellers row.
-    expect(sql).toContain('"sellers"."id"');
+    expect(lowered).not.toContain("join");
   });
 
   it("reads a small constant (< 200 rows) while the legacy scan reads the whole fixture", async () => {
@@ -186,7 +189,7 @@ describe("sellerRow rewrite", () => {
       console.warn("D1 meta.rows_read unsupported by this harness; skipping rows-read assertions");
       return;
     }
-    console.log(`sellerRow rows_read for songbird-seed-co: legacy=${legacy} rewritten=${next}`);
+    console.log(`sellerRow rows_read for songbird-seed-co: legacy=${legacy} column=${next}`);
     // The legacy assertion pins the fixture's discriminating power: if it ever drops
     // under 200 the < 200 assertion below would pass vacuously, so fail loudly instead.
     expect(legacy).toBeGreaterThan(200);

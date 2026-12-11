@@ -13,5 +13,50 @@ Disallow: /*?*sort=*
 Disallow: /*?*limit=*
 Disallow: /*?*session=*
 
+User-Agent: GPTBot
+Disallow: /seller/
+Disallow: /go/
+Disallow: /admin
+Disallow: /api/v1/ingest/
+Disallow: /api/v1/admin/
+Disallow: /api/internal/
+Disallow: /api/v1/internal/
+Disallow: /api/v1/account
+Disallow: /account
+Disallow: /unsubscribe
+Disallow: /*?*sort=*
+Disallow: /*?*limit=*
+Disallow: /*?*session=*
+
+User-Agent: OAI-SearchBot
+Disallow: /seller/
+Disallow: /go/
+Disallow: /admin
+Disallow: /api/v1/ingest/
+Disallow: /api/v1/admin/
+Disallow: /api/internal/
+Disallow: /api/v1/internal/
+Disallow: /api/v1/account
+Disallow: /account
+Disallow: /unsubscribe
+Disallow: /*?*sort=*
+Disallow: /*?*limit=*
+Disallow: /*?*session=*
+
+User-Agent: ChatGPT-User
+Disallow: /seller/
+Disallow: /go/
+Disallow: /admin
+Disallow: /api/v1/ingest/
+Disallow: /api/v1/admin/
+Disallow: /api/internal/
+Disallow: /api/v1/internal/
+Disallow: /api/v1/account
+Disallow: /account
+Disallow: /unsubscribe
+Disallow: /*?*sort=*
+Disallow: /*?*limit=*
+Disallow: /*?*session=*
+
 Host: https://seeds.hues.flowers
 Sitemap: https://seeds.hues.flowers/sitemap.xml
