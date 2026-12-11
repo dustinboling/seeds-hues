@@ -390,6 +390,10 @@ export const sellers = sqliteTable(
     importedRatingCount: integer("imported_rating_count"),
     /** YYYY-MM-DD the aggregate was fetched. */
     importedRatingFetchedAt: text("imported_rating_fetched_at"),
+    // Denormalised visible-variety count (migration 0022, O4): distinct active
+    // varieties over the seller's visible listings. Backfilled by the migration
+    // and kept current by its triggers — never written by application code.
+    visibleVarietyCount: integer("visible_variety_count").notNull().default(0),
   },
   (t) => [
     index("sellers_status_name_idx").on(t.status, t.name),
