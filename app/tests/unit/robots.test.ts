@@ -1,11 +1,13 @@
 /**
  * robots.txt byte parity (F4 pin): the renderer must reproduce the live
  * file's bytes exactly, plus precisely Bea's three parameter disallows plus
- * Dustin's 2026-12-10 seller-block groups (GPTBot, OAI-SearchBot,
- * ChatGPT-User — /seller/ only). The expected fixture is the live file
- * fetched 2026-11-24 with the three lines inserted after the carried set and
- * the three bot groups appended — generated programmatically, never
- * transcribed. The build test proves the same bytes are what gets served.
+ * Dustin's 2026-12-11 GPTBot-only seller-block group (/seller/ only;
+ * OAI-SearchBot and ChatGPT-User are deliberately allowed on seller pages
+ * again — live search indexing and user-triggered fetching). The expected
+ * fixture is the live file fetched 2026-11-24 with the three lines inserted
+ * after the carried set and the GPTBot group appended — generated
+ * programmatically, never transcribed. The build test proves the same bytes
+ * are what gets served.
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -23,12 +25,12 @@ function groupsOf(text: string): string[][] {
 }
 
 describe("renderRobotsTxt", () => {
-  it("byte-equals the live file plus the parameter disallows and seller-block groups", () => {
+  it("byte-equals the live file plus the parameter disallows and the GPTBot seller-block group", () => {
     expect(Buffer.from(renderRobotsTxt(SITE), "utf8").equals(EXPECTED)).toBe(true);
   });
 
   it("every named bot's group repeats /seller/ plus all carried and parameter disallows", () => {
-    expect([...SELLER_BLOCKED_BOTS]).toEqual(["GPTBot", "OAI-SearchBot", "ChatGPT-User"]);
+    expect([...SELLER_BLOCKED_BOTS]).toEqual(["GPTBot"]);
     const expected = ["Disallow: /seller/", ...CARRIED_DISALLOWS.map((d) => `Disallow: ${d}`), ...PARAMETER_DISALLOWS.map((d) => `Disallow: ${d}`)];
     const groups = groupsOf(renderRobotsTxt(SITE));
     for (const bot of SELLER_BLOCKED_BOTS) {
@@ -36,6 +38,12 @@ describe("renderRobotsTxt", () => {
       expect(group, `${bot} group present`).toBeDefined();
       expect(group!.slice(1), `${bot} disallows`).toEqual(expected);
     }
+  });
+
+  it("names no OAI-SearchBot or ChatGPT-User group anywhere (2026-12-11 ruling: both allowed again)", () => {
+    const lines = renderRobotsTxt(SITE).split("\n");
+    expect(lines).not.toContain("User-Agent: OAI-SearchBot");
+    expect(lines).not.toContain("User-Agent: ChatGPT-User");
   });
 
   it("blocks seller pages only: no bare Disallow: / anywhere, and * stays /seller/-free", () => {
