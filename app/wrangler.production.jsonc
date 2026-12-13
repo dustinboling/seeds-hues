@@ -4,9 +4,9 @@
   // storefront serving the apex domain. Deployed by the coordinator
   // from the merged tree (`npm run build:worker`, then
   // `npm run deploy:production`). The backend (D1, /api/v1, ingest,
-  // admin auth) stays on the `seeds-hues` service at
-  // og.seeds.hues.flowers; this is a NEW service and must never take
-  // that name.
+  // admin auth) stays on the `seeds-hues` service at its workers.dev
+  // address (SEEDS_API_BASE below); this is a NEW service and must
+  // never take that name.
   "name": "seeds-hues-app",
   // The built Worker bundle (`npm run build:worker` emits it; the build
   // itself bundles from server/worker.ts via the worker Vite config's
@@ -40,7 +40,7 @@
     }
   ],
   "vars": {
-    // The backend (v2) origin on the og host: catalog reads, the
+    // The backend (v2) origin on workers.dev: catalog reads, the
     // /api/v1 relay, the admin service, and the OG-card relay all
     // target this origin.
     "SEEDS_API_BASE": "https://seeds-hues.dustin-boling.workers.dev/api/v1",

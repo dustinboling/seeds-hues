@@ -42,6 +42,7 @@ import type {
   ApiSeriesDetail,
   ApiVarietyDetail,
   ApiVarietyListItem,
+  BrowseSnapshotData,
   CatalogCounts,
   OpenApiDoc,
   SyncSnapshotData,
@@ -126,14 +127,135 @@ async function loadSnapshot(api: CatalogApi, cache: DataCache): Promise<SyncSnap
   );
 }
 
+/* ── Slice 1 browse snapshot: one fetch per isolate per catalog version ── */
+
+/**
+ * Consumer pages behind the snapshot entry: every data tag fans out to
+ * "/" (revalidate pathsForTag), so this entry purges on every variety,
+ * seller, crop, series, and list write. /search is deliberately absent —
+ * search entries refresh on max age (the documented no-fan-out).
+ */
+const BROWSE_SNAPSHOT_PATHS = ["/", "/llms.txt", "/variety", "/seller"];
+
+/**
+ * Per-cache snapshot memo: the conditional-request revalidation slot (the
+ * last ETag + payload, answering a 304 after the entry purged/expired)
+ * and the in-flight acquisition concurrent walks collapse onto. Keyed by
+ * cache instance, so test isolates never share it.
+ */
+interface BrowseSnapshotMemo {
+  etag: string | null;
+  data: BrowseSnapshotData | null;
+  inflight: Promise<BrowseSnapshotData> | null;
+}
+
+const snapshotMemos = new WeakMap<DataCache, BrowseSnapshotMemo>();
+
+function snapshotMemo(cache: DataCache): BrowseSnapshotMemo {
+  let memo = snapshotMemos.get(cache);
+  if (!memo) {
+    memo = { etag: null, data: null, inflight: null };
+    snapshotMemos.set(cache, memo);
+  }
+  return memo;
+}
+
+/**
+ * The versioned browse snapshot through the shared cache: every
+ * snapshot-backed walk below shares this one entry, so a cold isolate
+ * fetches it once per catalog version. A purged/expired entry
+ * revalidates conditionally (If-None-Match) and a 304 refreshes from the
+ * memo without a full fetch. Throws on fetch/validation failure and on
+ * 304-with-nothing-cached — every caller falls back to its walked path.
+ */
+async function loadBrowseSnapshot(api: CatalogApi, cache: DataCache): Promise<BrowseSnapshotData> {
+  const memo = snapshotMemo(cache);
+  if (!memo.inflight) {
+    memo.inflight = cache
+      .get<BrowseSnapshotData>("browse:snapshot", async () => {
+        const res = await api.browseSnapshot(memo.etag ?? undefined);
+        if ("notModified" in res) {
+          if (!memo.data) throw new Error("browse snapshot: unexpected 304 on a cold cache");
+          return { value: memo.data, catalogSeq: memo.data.catalog_seq, paths: BROWSE_SNAPSHOT_PATHS };
+        }
+        memo.etag = res.etag;
+        memo.data = res.data;
+        return { value: res.data, catalogSeq: res.data.catalog_seq, paths: BROWSE_SNAPSHOT_PATHS };
+      })
+      .finally(() => {
+        memo.inflight = null;
+      });
+  }
+  return memo.inflight;
+}
+
+/** The snapshot, or null when it cannot serve — the walked fallback trigger. */
+async function tryBrowseSnapshot(api: CatalogApi, cache: DataCache): Promise<BrowseSnapshotData | null> {
+  try {
+    return await loadBrowseSnapshot(api, cache);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * One walked-equivalent variety set from the snapshot: the small-farm flag
+ * filters by the snapshot's side table (list items carry no badged-seller
+ * flag), and the server sorts reproduce the walk orders — name is the
+ * stored order; -recently_checked stable-sorts by lastCheckedAt (nulls
+ * last, descending), keeping the stored name order for ties exactly as
+ * the SQL ORDER BY's name/slug tiebreak would. Always a fresh clone,
+ * never an alias into the cached snapshot.
+ */
+function snapshotVarietyWalk(
+  snap: BrowseSnapshotData,
+  smallFarmOnly: boolean,
+  serverSort: "name" | "-recently_checked",
+): ApiVarietyListItem[] {
+  const flagged = smallFarmOnly ? new Set(snap.small_farm_variety_slugs) : null;
+  const items = structuredClone(snap.varieties.filter((v) => !flagged || flagged.has(v.slug)));
+  if (serverSort === "-recently_checked") {
+    items.sort((a, b) => {
+      const an = a.lastCheckedAt === null ? 1 : 0;
+      const bn = b.lastCheckedAt === null ? 1 : 0;
+      if (an !== bn) return an - bn;
+      if (a.lastCheckedAt === b.lastCheckedAt) return 0;
+      return a.lastCheckedAt! < b.lastCheckedAt! ? 1 : -1;
+    });
+  }
+  return items;
+}
+
+/**
+ * The variety counts matrix's out-of-walk cell read-side: the total under
+ * the current filters with the small-farm flag flipped (the server query
+ * this replaces applies the same season/method/life-cycle/hue predicates
+ * the read-side matcher implements — verified equivalent in the Slice 1
+ * audit — plus the flipped small_farm filter).
+ */
+function snapshotVarietyOpposite(snap: BrowseSnapshotData, filters: BrowseFilterState): number {
+  const flagged = new Set(snap.small_farm_variety_slugs);
+  return snap.varieties.filter((v) => varietyMatchesGroups(varietyFieldsOf(v), filters) && (filters.smallFarm || flagged.has(v.slug))).length;
+}
+
 export async function loadHomeData(
   api: CatalogApi = getCatalogApi(),
   cache: DataCache = getDataCache(),
 ): Promise<Pick<HomeData, "counts" | "coverage" | "recent">> {
   const [coverage, recent, counts] = await Promise.all([
-    cache.get<ApiCoverageItem[]>("coverage", async () => ({ value: await api.coverage(), paths: ["/", "/llms.txt"] })),
+    cache.get<ApiCoverageItem[]>("coverage", async () => {
+      const snap = await tryBrowseSnapshot(api, cache);
+      return snap
+        ? { value: structuredClone(snap.coverage), paths: ["/", "/llms.txt"] }
+        : { value: await api.coverage(), paths: ["/", "/llms.txt"] };
+    }),
     cache.get<ApiRecentItem[]>("recent", async () => ({ value: await api.recent(6), paths: ["/"] })),
-    cache.get<CatalogCounts>("counts", async () => ({ value: await api.counts(() => loadSnapshot(api, cache)), paths: ["/", "/llms.txt"] })),
+    cache.get<CatalogCounts>("counts", async () => {
+      const snap = await tryBrowseSnapshot(api, cache);
+      return snap
+        ? { value: { ...snap.counts }, paths: ["/", "/llms.txt"] }
+        : { value: await api.counts(() => loadSnapshot(api, cache)), paths: ["/", "/llms.txt"] };
+    }),
   ]);
   return { counts, coverage, recent };
 }
@@ -372,6 +494,8 @@ async function loadVarietyWalk(
   cache: DataCache,
 ): Promise<ApiVarietyListItem[]> {
   return cache.get<ApiVarietyListItem[]>(`browse:variety:walk:${smallFarmOnly ? 1 : 0}:${serverSort}`, async () => {
+    const snap = await tryBrowseSnapshot(api, cache);
+    if (snap) return { value: snapshotVarietyWalk(snap, smallFarmOnly, serverSort), paths: ["/variety"] };
     const { items } = await api.walkVarieties(smallFarmOnly ? { smallFarmOnly: true } : {}, serverSort);
     return { value: items, paths: ["/variety"] };
   });
@@ -392,14 +516,19 @@ export async function loadVarietyBrowse(
     const ordered = orderVarieties(matching, filters);
     const { offset, limit } = pageWindow(page, PAGE_SIZE);
     // The one cell no walk answers: the smallFarm total under the OPPOSITE
-    // flag (same flag reads off the walked set).
-    const opposite = await api.countVarieties({
-      season: filters.season ?? undefined,
-      methods: filters.method ? [filters.method] : undefined,
-      lifeCycle: filters.lifeCycle ? [filters.lifeCycle] : undefined,
-      colorFamily: filters.hue.length ? [...filters.hue] : undefined,
-      smallFarmOnly: filters.smallFarm ? undefined : true,
-    });
+    // flag (same flag reads off the walked set) — read-side off the
+    // snapshot when it serves, else the one limit=1 server query.
+    const opposite = await (async () => {
+      const snap = await tryBrowseSnapshot(api, cache);
+      if (snap) return snapshotVarietyOpposite(snap, filters);
+      return api.countVarieties({
+        season: filters.season ?? undefined,
+        methods: filters.method ? [filters.method] : undefined,
+        lifeCycle: filters.lifeCycle ? [filters.lifeCycle] : undefined,
+        colorFamily: filters.hue.length ? [...filters.hue] : undefined,
+        smallFarmOnly: filters.smallFarm ? undefined : true,
+      });
+    })();
     const total = matching.length;
     return {
       value: {
@@ -426,7 +555,8 @@ export async function loadSellerStates(
   cache: DataCache = getDataCache(),
 ): Promise<SellerStateOption[]> {
   return cache.get<SellerStateOption[]>("browse:seller:states", async () => {
-    const { items } = await api.walkSellers();
+    const snap = await tryBrowseSnapshot(api, cache);
+    const items = snap ? structuredClone(snap.sellers) : (await api.walkSellers()).items;
     const counts = new Map<string, number>();
     for (const s of items) {
       if (s.country !== "US") continue;
@@ -464,8 +594,10 @@ export async function loadSellerBrowse(
   return cache.get<SellerBrowseData>(cacheKey, async () => {
     const [walked, states] = await Promise.all([
       cache.get<ApiSellerItem[]>("browse:seller:walk", async () => {
-        const { items } = await api.walkSellers();
-        return { value: items, paths: ["/seller"] };
+        const snap = await tryBrowseSnapshot(api, cache);
+        return snap
+          ? { value: structuredClone(snap.sellers), paths: ["/seller"] }
+          : { value: (await api.walkSellers()).items, paths: ["/seller"] };
       }),
       loadSellerStates(api, cache),
     ]);
@@ -526,7 +658,10 @@ export async function loadSearchResults(
     }));
     const [corpus, { crops }] = await Promise.all([
       loadVarietyWalk(false, "name", api, cache),
-      loadCropIndexData(api, cache),
+      (async () => {
+        const snap = await tryBrowseSnapshot(api, cache);
+        return snap ? { crops: structuredClone(snap.crops) } : loadCropIndexData(api, cache);
+      })(),
     ]);
     // Series joins for every matched series (≤5, cached per slug): the
     // read-side filter needs each series' crop, and a series missing from

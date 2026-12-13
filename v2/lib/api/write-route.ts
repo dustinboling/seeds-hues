@@ -13,7 +13,6 @@ import { baseHeaders, CACHE_NO_STORE } from "./http";
 import { Problem, problemResponse } from "./problem";
 import { allowKeyed, clientKey, RETRY_AFTER_SECONDS, type LimitBucket } from "./rate-limit";
 import { getRuntimeEnv, type RuntimeEnv } from "./runtime-env";
-import { purgeSellerCaches, sellerSlugsForPurge } from "./cache-purge";
 import { withVariantPaths } from "./revalidate";
 
 export const MAX_BODY_BYTES = 2_500_000;
@@ -82,12 +81,9 @@ export function intParam(v: string | undefined, name: string): number {
   return Number(v);
 }
 
-async function revalidateAll(paths: string[], cachePurgeToken?: string | null): Promise<void> {
+async function revalidateAll(paths: string[]): Promise<void> {
   if (paths.length === 0) return;
   const all = withVariantPaths(paths);
-  // O3: purge revalidated sellers' edge-cache entries (fire-and-forget; absent
-  // secret or purge failure never affects the write — quiet no-op by contract).
-  purgeSellerCaches(sellerSlugsForPurge([], all), cachePurgeToken);
   try {
     const { revalidatePath } = await import("next/cache");
     for (const p of all) revalidatePath(p);
@@ -204,7 +200,7 @@ export function writeRouter(prefix: string, routes: RouteSpec[]) {
 
       const out = await spec.handler({ req, url, params, services, env, principal, body });
       if (out.redirect) {
-        await revalidateAll(out.revalidate ?? [], env.cachePurgeToken);
+        await revalidateAll(out.revalidate ?? []);
         const headers = new Headers({ Location: out.redirect, "Cache-Control": CACHE_NO_STORE, ...baseHeaders() });
         for (const [k, v] of Object.entries(out.headers ?? {})) {
           headers.delete(k);
@@ -222,7 +218,7 @@ export function writeRouter(prefix: string, routes: RouteSpec[]) {
           createdAt: new Date().toISOString(),
         });
       }
-      await revalidateAll(out.revalidate ?? [], env.cachePurgeToken);
+      await revalidateAll(out.revalidate ?? []);
       if (req.method === "HEAD") {
         const headers = new Headers();
         for (const [k, v] of Object.entries(out.headers ?? {})) {

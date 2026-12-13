@@ -44,6 +44,7 @@ import type {
   ApiVarietyListItem,
   ApiVarietyRef,
   ApiVarietyStatus,
+  BrowseSnapshotData,
   CatalogCounts,
   OpenApiDoc,
   SyncSnapshotData,
@@ -522,6 +523,15 @@ function parseSearchResponse(row: unknown): ApiSearchResponse {
   };
 }
 
+function parseCatalogCounts(row: Record<string, unknown>): CatalogCounts {
+  return {
+    varieties: reqNumber(row, "varieties", "browse snapshot counts"),
+    plants: reqNumber(row, "plants", "browse snapshot counts"),
+    sellers: reqNumber(row, "sellers", "browse snapshot counts"),
+    listings: reqNumber(row, "listings", "browse snapshot counts"),
+  };
+}
+
 function parseSeriesCrop(row: unknown): ApiSeriesCrop {
   if (!isRecord(row)) throw new ApiShapeError("series: row must be an object");
   return {
@@ -742,6 +752,8 @@ export interface CatalogApiOptions {
 
 const DEFAULT_PACE_MS = 350;
 const DEFAULT_MAX_RETRIES = 5;
+/** The browse-snapshot schema version this client reads (v2's builder emits 1). */
+const BROWSE_SNAPSHOT_SCHEMA_VERSION = 1;
 
 /**
  * The catalog API client. One instance per base URL; prerender `+data` hooks
@@ -896,6 +908,51 @@ export function createCatalogApi(options: CatalogApiOptions) {
         },
         etag: res.etag,
       };
+    },
+    /**
+     * The versioned browse snapshot (the home/browse/seller/search loaders'
+     * read model). Conditional: pass the cached ETag and a 304 resolves
+     * { notModified: true } without transferring the body. The payload's
+     * catalog_seq must agree with the ETag's seq, every small-farm slug
+     * must name a snapshotted variety, and the schema version must be the
+     * one this client reads — anything else is an ApiShapeError.
+     */
+    async browseSnapshot(ifNoneMatch?: string): Promise<{ notModified: true } | { data: BrowseSnapshotData; etag: string | null }> {
+      const res = await getRaw("/browse-snapshot", ifNoneMatch ? { ifNoneMatch } : undefined);
+      if (res.status === 304) return { notModified: true };
+      const json = await res.json();
+      if (!isRecord(json)) throw new ApiShapeError("/browse-snapshot: body must be an object");
+      const data: BrowseSnapshotData = {
+        catalog_seq: reqNumber(json, "catalog_seq", "/browse-snapshot"),
+        schema_version: reqNumber(json, "schema_version", "/browse-snapshot"),
+        generated_at: reqString(json, "generated_at", "/browse-snapshot"),
+        counts: parseCatalogCounts(reqRecord(json, "counts", "/browse-snapshot")),
+        varieties: reqArray(json, "varieties", "/browse-snapshot").map(parseVarietyListItem),
+        small_farm_variety_slugs: reqArray(json, "small_farm_variety_slugs", "/browse-snapshot").map((s) => {
+          if (typeof s !== "string") throw new ApiShapeError("/browse-snapshot: small_farm_variety_slugs must be strings");
+          return s;
+        }),
+        crops: reqArray(json, "crops", "/browse-snapshot").map(parseCrop),
+        sellers: reqArray(json, "sellers", "/browse-snapshot").map(parseSellerItem),
+        coverage: reqArray(json, "coverage", "/browse-snapshot").map(parseCoverageItem),
+      };
+      if (!Number.isInteger(data.catalog_seq) || data.catalog_seq < 0) {
+        throw new ApiShapeError("/browse-snapshot: catalog_seq must be a non-negative integer");
+      }
+      if (data.schema_version !== BROWSE_SNAPSHOT_SCHEMA_VERSION) {
+        throw new ApiShapeError(`/browse-snapshot: unsupported schema_version ${data.schema_version}`);
+      }
+      if (res.etag !== null) {
+        const seq = /^"?seq-(\d+)"?$/.exec(res.etag);
+        if (!seq || Number(seq[1]) !== data.catalog_seq) {
+          throw new ApiShapeError("/browse-snapshot: ETag seq disagrees with the body's catalog_seq");
+        }
+      }
+      const slugs = new Set(data.varieties.map((v) => v.slug));
+      for (const slug of data.small_farm_variety_slugs) {
+        if (!slugs.has(slug)) throw new ApiShapeError(`/browse-snapshot: small-farm slug ${JSON.stringify(slug)} names no snapshotted variety`);
+      }
+      return { data, etag: res.etag };
     },
     /** Catalog totals (coverage line, llms.txt, hubs). Listings come from the snapshot. */
     async counts(getSnapshot: () => Promise<SyncSnapshotData>): Promise<CatalogCounts> {
