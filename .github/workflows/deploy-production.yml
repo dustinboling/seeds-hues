@@ -10,6 +10,12 @@
 # verification gate passes, and with `both` the app deploys only after the
 # backend deploy succeeded.
 #
+# Ref: production runs only from refs/heads/main. verify fails immediately
+# otherwise, and both deploy jobs also require github.ref == 'refs/heads/main'.
+#
+# Environments: deploy-backend and deploy-app use the `production` environment
+# so required reviewers (Settings -> Environments -> production) can gate deploys.
+#
 # Required repository secrets (Settings -> Secrets and variables -> Actions):
 #   CLOUDFLARE_API_TOKEN    Cloudflare API token with Workers deploy permission
 #   CLOUDFLARE_ACCOUNT_ID   Cloudflare account that owns the Workers
@@ -49,6 +55,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      - name: Require the main branch
+        if: ${{ github.ref != 'refs/heads/main' }}
+        run: |
+          echo "::error::Production deploys are restricted to refs/heads/main (this run is ${{ github.ref }}). Start this workflow from the main branch."
+          exit 1
+
       - name: Check out the repository
         uses: actions/checkout@v4
 
@@ -74,7 +86,8 @@ jobs:
   deploy-backend:
     name: Deploy backend (v2, seeds-hues)
     needs: verify
-    if: ${{ inputs.target == 'both' || inputs.target == 'backend' }}
+    if: ${{ github.ref == 'refs/heads/main' && (inputs.target == 'both' || inputs.target == 'backend') }}
+    environment: production
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -108,7 +121,9 @@ jobs:
     needs: [verify, deploy-backend]
     # deploy-backend is skipped when target == 'app'; treat that as OK, but
     # require it to have succeeded when it ran (target == 'both').
-    if: ${{ always() && needs.verify.result == 'success' && (needs.deploy-backend.result == 'success' || needs.deploy-backend.result == 'skipped') && (inputs.target == 'both' || inputs.target == 'app') }}
+    # github.ref is checked again so a non-main run cannot reach this job.
+    if: ${{ always() && github.ref == 'refs/heads/main' && needs.verify.result == 'success' && (needs.deploy-backend.result == 'success' || needs.deploy-backend.result == 'skipped') && (inputs.target == 'both' || inputs.target == 'app') }}
+    environment: production
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
