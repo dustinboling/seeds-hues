@@ -1,10 +1,12 @@
-# Deploy production — manual-only production deploy for seeds.hues.flowers.
+# Deploy production — production deploy for seeds.hues.flowers.
 #
-# Trigger: workflow_dispatch ONLY. Nothing here runs on push or pull request.
-# Run it from the Actions tab and pick the `target`:
-#   both    (default) — backend (v2/, Worker `seeds-hues`) first, then app (app/, Worker `seeds-hues-app`)
-#   backend           — backend only
-#   app               — app only
+# Triggers:
+#   push to main — auto-deploys both Workers, backend then app. No approval gate.
+#   workflow_dispatch — manual run from the Actions tab. Pick the `target`:
+#     both    (default) — backend (v2/, Worker `seeds-hues`) first, then app (app/, Worker `seeds-hues-app`)
+#     backend           — backend only
+#     app               — app only
+# On push, inputs.target is empty and is treated as `both`.
 #
 # Order: verify -> deploy-backend -> deploy-app. Nothing deploys unless the
 # verification gate passes, and with `both` the app deploys only after the
@@ -13,8 +15,7 @@
 # Ref: production runs only from refs/heads/main. verify fails immediately
 # otherwise, and both deploy jobs also require github.ref == 'refs/heads/main'.
 #
-# Environments: deploy-backend and deploy-app use the `production` environment
-# so required reviewers (Settings -> Environments -> production) can gate deploys.
+# No GitHub environment approval gate. Neither deploy job sets `environment:`.
 #
 # Required repository secrets (Settings -> Secrets and variables -> Actions):
 #   CLOUDFLARE_API_TOKEN    Cloudflare API token with Workers deploy permission
@@ -29,6 +30,8 @@
 name: Deploy production
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       target:
@@ -86,8 +89,7 @@ jobs:
   deploy-backend:
     name: Deploy backend (v2, seeds-hues)
     needs: verify
-    if: ${{ github.ref == 'refs/heads/main' && (inputs.target == 'both' || inputs.target == 'backend') }}
-    environment: production
+    if: ${{ github.ref == 'refs/heads/main' && ((inputs.target || 'both') == 'both' || (inputs.target || 'both') == 'backend') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -122,8 +124,7 @@ jobs:
     # deploy-backend is skipped when target == 'app'; treat that as OK, but
     # require it to have succeeded when it ran (target == 'both').
     # github.ref is checked again so a non-main run cannot reach this job.
-    if: ${{ always() && github.ref == 'refs/heads/main' && needs.verify.result == 'success' && (needs.deploy-backend.result == 'success' || needs.deploy-backend.result == 'skipped') && (inputs.target == 'both' || inputs.target == 'app') }}
-    environment: production
+    if: ${{ always() && github.ref == 'refs/heads/main' && needs.verify.result == 'success' && (needs.deploy-backend.result == 'success' || needs.deploy-backend.result == 'skipped') && ((inputs.target || 'both') == 'both' || (inputs.target || 'both') == 'app') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
