@@ -121,6 +121,27 @@ npm run sync:fonts       # v2 bytes + @fontsource → public/fonts/ + OFL-1.1.tx
 npm run gen:sitemap-lastmod  # live API → src/data/sitemap-lastmod.json (run when the catalog moves)
 ```
 
+## Analytics (production only)
+
+`src/lib/analytics.ts` loads Google Analytics 4 (`gtag.js`, async) and,
+optionally, the Cloudflare Web Analytics beacon (`defer`) on
+`requestIdleCallback` (load-event fallback) — only when the build is
+production, the host is `seeds.hues.flowers`, the path is not `/admin*`,
+and the matching build-time var is set:
+
+| Var | Purpose |
+| --- | --- |
+| `VITE_GA_MEASUREMENT_ID` | GA4 Measurement ID (Hues Seed Directory property) |
+| `VITE_CF_ANALYTICS_TOKEN` | Cloudflare Web Analytics site token (optional) |
+
+Leave both unset in dev, preview, and CI (no tag can fire there). Never
+commit a value — they are inlined at build time from the production build
+environment. GA is configured with `send_page_view: false` (Vike's
+`onHydrationEnd` / `onPageTransitionEnd` send page views),
+`allow_google_signals: false`, `allow_ad_personalization_signals: false`,
+`cookie_flags: "SameSite=Lax;Secure"`. Events never carry prices or PII.
+`/privacy` switches its disclosure copy on the same vars.
+
 ## Conventions
 
 - Strict TypeScript (`strict` + `noUncheckedIndexedAccess`), zero `any`.
@@ -130,3 +151,5 @@ npm run gen:sitemap-lastmod  # live API → src/data/sitemap-lastmod.json (run w
   actual token values (`CONTRAST.md`) and cross-checked against the recorded
   ratios before the gate trusts them.
 - No external URLs for fonts, images, or scripts — everything is self-hosted.
+  The one exception is production analytics (below), loaded from its vendors'
+  hosts only on the live host and allowlisted in `PUBLIC_CSP` only.

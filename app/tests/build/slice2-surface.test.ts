@@ -204,7 +204,10 @@ describe("Slice 2 built surface", () => {
       expect(text).toContain("Cloudflare Turnstile");
       expect(text).toContain("reply STOP to end them");
       expect(text).toContain("no tracking pixels");
-      expect(text).toContain("Last updated Nov 17, 2026.");
+      expect(text).toContain("Last updated Dec 13, 2026.");
+      // The test build sets no analytics vars: the page says nothing loads.
+      expect(text).toContain("No analytics script is currently loaded.");
+      expect(text).not.toContain("Google Analytics");
       expect(html).toContain('<link rel="canonical" href="https://seeds.hues.flowers/privacy"');
       expect(html).toContain("<title>Privacy | seeds.hues.flowers</title>");
     });

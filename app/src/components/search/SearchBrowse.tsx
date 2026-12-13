@@ -31,6 +31,8 @@ import {
 import { AppliedRow } from "../browse/AppliedRow";
 import { BrowseFilters } from "../browse/BrowseFilters";
 import { useInPlaceNav, type NavigateFn } from "../browse/InPlaceNav";
+import { useEffect } from "react";
+import { trackDirectorySearch } from "../../lib/analytics";
 
 const BASE_PATH = "/search";
 const GROUPS = ["season", "method", "lifeCycle", "hue"] as const satisfies readonly BrowseFilterGroup[];
@@ -65,6 +67,12 @@ export function SearchBrowse({ initial, q, navigateFn }: { initial: SearchBrowse
     navigateFn,
   });
   const { committed, hydrated, pending, pendingCue, select } = browse;
+  // One directory_search per submitted query (the /search page load), never per keystroke.
+  const initialTotal = initial.total;
+  useEffect(() => {
+    trackDirectorySearch(q, initialTotal);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per query; in-place filter changes are filter_apply
+  }, [q]);
   // The snapshot groups, flattened for the commit model and re-grouped here
   // for rendering (the query never changes in place, so the groups are the
   // committed ones).

@@ -14,6 +14,7 @@ import { ListingRow } from "../variety/ListingRow";
 import { SignedOutFrame } from "../account/SignedOutFrame";
 import { callApi } from "../account/api";
 import { shortCommonName } from "../../lib/format";
+import { trackWaitlistJoin } from "../../lib/analytics";
 import {
   C10_ALERTS_DOOR,
   C11_REMOVE,
@@ -426,6 +427,7 @@ export function ListPage({
       return;
     }
     if (r.ok) {
+      if (item.variety) trackWaitlistJoin({ varietySlug: slug, cropSlug: item.variety.plant.slug, channel: "account" });
       setJoinState((prev) => ({ ...prev, [item.id]: "joined" }));
       return;
     }

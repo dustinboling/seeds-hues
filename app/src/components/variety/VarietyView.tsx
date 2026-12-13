@@ -110,7 +110,7 @@ export function VarietyView({
     <>
       <JsonLd data={breadcrumbJsonLd(crumbs)} />
       <JsonLd data={varietySellersJsonLd(v)} />
-      <ViewBeacon varietySlug={v.slug} />
+      <ViewBeacon varietySlug={v.slug} cropSlug={v.plant.slug} sellerCount={v.sellerCount} />
       <Breadcrumbs items={crumbs} />
       <article aria-labelledby="variety-title" className="variety-page">
         <header className="variety-header">
@@ -149,7 +149,7 @@ export function VarietyView({
               </h2>
               <p className="zero-seller-statement">{zeroSellerSentence(v.varietyName)}</p>
               <p className="zero-seller-invitation">Join the waiting list and we&apos;ll let you know when a seller lists it.</p>
-              <WaitlistBlock varietySlug={v.slug} varietyName={v.varietyName} floor={floor} />
+              <WaitlistBlock varietySlug={v.slug} cropSlug={v.plant.slug} varietyName={v.varietyName} floor={floor} />
               <p className="variety-zero-actions">
                 <a href="/seller">Browse all sellers</a>
                 <a href={`/crop/${v.plant.slug}`}>More {common.toLowerCase()} varieties</a>

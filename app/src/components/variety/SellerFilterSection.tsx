@@ -25,6 +25,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { SmallFarmBadge, SmallFarmMark } from "../seller/SmallFarmBadge";
 import { ListingRow } from "./ListingRow";
+import { trackFilterApply } from "../../lib/analytics";
 import {
   SMALL_FARM_CHIP_LABEL,
   SMALL_FARM_LEGEND,
@@ -175,6 +176,7 @@ export function SellerFilterSection({
   // Tapping the already-active option is a no-op: no entry, no change.
   const select = (next: boolean): void => {
     if (next === smallFarmOnly) return;
+    trackFilterApply("smallFarm", next ? "small_farm" : "all");
     setSmallFarmOnly(next);
     setFilterTouched(true);
     window.history.pushState({ smallFarmOnly: next }, "", varietyFilterHref(slug, next));

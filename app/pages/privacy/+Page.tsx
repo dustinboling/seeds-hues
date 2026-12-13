@@ -1,13 +1,17 @@
 import { ContactLine } from "../../src/components/ContactLine";
 import { formatFriendlyDate } from "../../src/lib/format";
 
-// v2's NEXT_PUBLIC_CF_ANALYTICS_TOKEN, same branch: the token is unset in every
-// build (live included), so the page renders the no-analytics sentence.
-const analyticsOn = Boolean(import.meta.env.VITE_CF_ANALYTICS_TOKEN?.trim());
+// Build-time switches, the same vars src/lib/analytics.ts loads from: the
+// page describes exactly what the build can load. Unset (dev, preview, CI)
+// → the no-analytics sentence; set on the production build → the GA4 and
+// Cloudflare Web Analytics disclosures.
+const cfAnalyticsOn = Boolean(import.meta.env.VITE_CF_ANALYTICS_TOKEN?.trim());
+const gaOn = Boolean(import.meta.env.VITE_GA_MEASUREMENT_ID?.trim());
 
 /**
- * /privacy — ported verbatim from v2/app/privacy/page.tsx (no normalization
- * needed: the source is already US-spelled).
+ * /privacy — ported from v2/app/privacy/page.tsx, then extended (Dec 2026)
+ * with the GA4 + Cloudflare Web Analytics disclosures (pending Dustin's
+ * review and any legal sign-off).
  */
 export default function Page() {
   return (
@@ -39,7 +43,10 @@ export default function Page() {
       <h2>Cookies</h2>
       <p>
         The site sets one cookie of its own, and only when you sign in: <code>sf_session</code>, which keeps you signed
-        in for 30 days (it holds a random token, nothing else). Sign out to remove it. Nothing is stored for tracking.
+        in for 30 days (it holds a random token, nothing else). Sign out to remove it.{" "}
+        {gaOn
+          ? "Google Analytics also sets first-party _ga cookies on seeds.hues.flowers, described under Analytics below. Nothing else is stored for tracking."
+          : "Nothing is stored for tracking."}
       </p>
       <h2>Human check</h2>
       <p>
@@ -50,14 +57,41 @@ export default function Page() {
       <p>
         When you follow a link to a seller, your browser sends a small background message recording which seller and
         variety link was used, the link address and the time. It contains no cookie, no account, and no identifier for
-        you, and it never delays the link.
+        you, and it never delays the link. Shop buttons go through our own <code>/go/</code> links, which count the click
+        the same cookie-free way before sending you on to the farm.
       </p>
       <h2>Analytics</h2>
+      {gaOn ? (
+        <>
+          <p>
+            We use Google Analytics 4, set up to be as privacy-friendly as it allows, to see in plain totals how the
+            directory gets used — which varieties people look at, what they search for, and which shop links are
+            helpful — so we can make it better for growers. It runs only on seeds.hues.flowers (never on admin pages),
+            loads after the page has finished loading, and sets first-party <code>_ga</code> cookies for our Hues Seed
+            Directory property. Google Signals and ads personalization (remarketing) are turned off, and Analytics
+            data is kept for 14 months.
+          </p>
+          <p>
+            We send six kinds of events: page views, variety views, directory searches, filter selections, outbound
+            shop clicks, and confirmed waitlist signups. They carry page addresses, variety, crop and seller names in
+            their web-address form, counts and stock status — never a price, and never anything that identifies you:
+            no name, email, phone number, ZIP code or account details. Query strings on account pages and sign-in
+            codes are removed, and a search that looks like an email or phone number is never sent. You can block or
+            clear these cookies in your browser at any time, or use{" "}
+            <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener noreferrer">
+              Google’s opt-out browser add-on
+            </a>
+            .
+          </p>
+        </>
+      ) : null}
       <p>
-        {analyticsOn
-          ? "We use Cloudflare Web Analytics, which counts page views without cookies or cross-site tracking."
-          : "No analytics script is currently loaded. If we enable Cloudflare Web Analytics (cookie-free page-view counts) this page will say so."}{" "}
-        No other third-party trackers are used.
+        {cfAnalyticsOn
+          ? "We also use Cloudflare Web Analytics on seeds.hues.flowers, which measures page loads and site speed without cookies or cross-site tracking."
+          : gaOn
+            ? null
+            : "No analytics script is currently loaded. If we enable Cloudflare Web Analytics (cookie-free page-view counts) this page will say so."}{" "}
+        {gaOn ? "No other third-party trackers are used, and nothing is ever sold or used for advertising." : "No other third-party trackers are used."}
       </p>
       <h2>Server logs and abuse protection</h2>
       <p>
@@ -74,7 +108,7 @@ export default function Page() {
       <p>
         Questions: <ContactLine subject="Privacy question" />.
       </p>
-      <p className="prose-meta">Last updated {formatFriendlyDate("2026-11-17")}.</p>
+      <p className="prose-meta">Last updated {formatFriendlyDate("2026-12-13")}.</p>
     </article>
   );
 }

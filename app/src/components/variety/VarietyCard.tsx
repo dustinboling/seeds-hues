@@ -5,6 +5,7 @@ import type { ApiPublicListing, ApiVarietyListItem } from "../../data/types";
 import { STATUS_TONE } from "./ListingRow";
 import { PacketList } from "./PacketList";
 import { VarietyCardImage } from "./VarietyCardImage";
+import { trackOutboundShopClick } from "../../lib/analytics";
 
 /**
  * The ONE variety card, two contexts (seller-as-shop).
@@ -67,6 +68,8 @@ function ShopVarietyCard({ listing: l }: { listing: ApiPublicListing }) {
   const tone = STATUS_TONE[l.availability];
   const crop = shortCommonName(l.variety.plant.commonName);
   const reportHref = `/report?type=correct&seller=${l.seller.slug}&variety=${l.variety.slug}`;
+  const trackShop = () =>
+    trackOutboundShopClick({ listingId: l.id, varietySlug: l.variety.slug, cropSlug: l.variety.plant.slug, sellerSlug: l.seller.slug, stockStatus: l.availability });
   return (
     <div className={`card shop-card${soldOut ? " shop-card-sold-out" : ""}`}>
       <span className="variety-card-art">
@@ -107,6 +110,8 @@ function ShopVarietyCard({ listing: l }: { listing: ApiPublicListing }) {
           rel="nofollow noopener noreferrer"
           target="_blank"
           className={`shop-card-visit${soldOut ? " shop-card-visit-sold-out" : ""}`}
+          onClick={trackShop}
+          onAuxClick={trackShop}
         >
           <span aria-hidden="true">Visit shop →</span>
           <span className="sr-only">Shop at {l.seller.name} (opens in a new tab)</span>

@@ -53,6 +53,14 @@ export const HSTS_VALUE = "max-age=31536000; includeSubDomains";
 
 const TURNSTILE = "https://challenges.cloudflare.com";
 const ANALYTICS = "https://static.cloudflareinsights.com";
+/** Cloudflare Web Analytics' RUM endpoint (the beacon POSTs to cloudflareinsights.com/cdn-cgi/rum). */
+const ANALYTICS_RUM = "https://cloudflareinsights.com";
+/** GA4: gtag.js is served from Google Tag Manager's host. */
+const GTAG = "https://www.googletagmanager.com";
+/** GA4 collection endpoints (regional *.google-analytics.com / *.analytics.google.com). */
+const GA_CONNECT = "https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com";
+/** GA4's image-pixel fallback when sendBeacon/fetch are unavailable (Google's documented CSP). */
+const GA_IMG = "https://*.google-analytics.com https://*.googletagmanager.com";
 const IMAGE_CDN = "https://images.seeds.hues.flowers";
 /** First-party media host: the painted tab bar artwork (media-hosted, never repo-local). */
 const MEDIA = "https://media.hues.flowers";
@@ -60,8 +68,9 @@ const MEDIA = "https://media.hues.flowers";
 /**
  * The document CSP for the public classes: v2's three directives verbatim,
  * plus the origins the app needs. script-src keeps 'unsafe-inline' (Vike's
- * inline page payloads) while restricting external scripts to the two
- * third parties; style-src keeps 'unsafe-inline' (React inline styles).
+ * inline page payloads) while restricting external scripts to Turnstile,
+ * the Cloudflare Web Analytics beacon, and GA4's gtag.js (loaded only on the
+ * live host in production — src/lib/analytics.ts); style-src keeps 'unsafe-inline' (React inline styles).
  * No upgrade-insecure-requests: it would break the http://localhost lab
  * (Lighthouse CI) and local development.
  */
@@ -70,11 +79,11 @@ const PUBLIC_CSP = [
   "base-uri 'self'",
   "object-src 'none'",
   "frame-ancestors 'none'",
-  `img-src 'self' data: ${IMAGE_CDN} ${MEDIA}`,
+  `img-src 'self' data: ${IMAGE_CDN} ${MEDIA} ${GA_IMG}`,
   "font-src 'self' data:",
   "style-src 'self' 'unsafe-inline'",
-  `script-src 'self' 'unsafe-inline' ${TURNSTILE} ${ANALYTICS}`,
-  `connect-src 'self' ${TURNSTILE} ${ANALYTICS}`,
+  `script-src 'self' 'unsafe-inline' ${TURNSTILE} ${ANALYTICS} ${GTAG}`,
+  `connect-src 'self' ${TURNSTILE} ${ANALYTICS} ${ANALYTICS_RUM} ${GA_CONNECT}`,
   `frame-src ${TURNSTILE}`,
   "form-action 'self'",
   "worker-src 'self'",
