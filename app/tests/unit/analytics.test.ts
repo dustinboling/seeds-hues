@@ -178,6 +178,7 @@ describe("events", () => {
 
   it("sends the planned payloads", () => {
     const win = enabled();
+    const page = { page_location: "https://seeds.hues.flowers/variety/kings-ransom", page_referrer: "", page_title: "" };
     trackVarietyView({ varietySlug: "kings-ransom", cropSlug: "sweet-pea", sellerCount: 0 });
     trackDirectorySearch("  Sweet  Pea ", 12);
     trackFilterApply("color", "pink");
@@ -185,23 +186,49 @@ describe("events", () => {
     trackOutboundShopClick({ listingId: 42, varietySlug: "kings-ransom", cropSlug: "sweet-pea", sellerSlug: "floret", stockStatus: "in_stock" });
     trackWaitlistJoin({ varietySlug: "kings-ransom", cropSlug: "sweet-pea", channel: "sms" });
     expect(events(win)).toEqual([
-      ["event", "variety_view", { variety_slug: "kings-ransom", crop_slug: "sweet-pea", seller_count: 0, has_sellers: false }],
-      ["event", "directory_search", { search_term: "sweet pea", result_count: 12 }],
-      ["event", "filter_apply", { filter_type: "color", filter_value: "pink" }],
-      ["event", "filter_apply", { filter_type: "smallFarm", filter_value: "all" }],
+      ["event", "variety_view", { variety_slug: "kings-ransom", crop_slug: "sweet-pea", seller_count: 0, has_sellers: false, ...page }],
+      ["event", "directory_search", { search_term: "sweet pea", result_count: 12, ...page }],
+      ["event", "filter_apply", { filter_type: "color", filter_value: "pink", ...page }],
+      ["event", "filter_apply", { filter_type: "smallFarm", filter_value: "all", ...page }],
       [
         "event",
         "outbound_shop_click",
-        { listing_id: "42", variety_slug: "kings-ransom", crop_slug: "sweet-pea", seller_slug: "floret", stock_status: "in_stock", transport_type: "beacon" },
+        { listing_id: "42", variety_slug: "kings-ransom", crop_slug: "sweet-pea", seller_slug: "floret", stock_status: "in_stock", transport_type: "beacon", ...page },
       ],
-      ["event", "waitlist_join", { variety_slug: "kings-ransom", crop_slug: "sweet-pea", channel: "sms" }],
+      ["event", "waitlist_join", { variety_slug: "kings-ransom", crop_slug: "sweet-pea", channel: "sms", ...page }],
     ]);
   });
 
   it("drops price- and PII-shaped params defensively", () => {
     const win = enabled();
     trackEvent("x", { price: 4.95, email: "a@b.co", phone_number: "555", user_id: "7", token: "t", seller_slug: "ok" });
-    expect(events(win)).toEqual([["event", "x", { seller_slug: "ok" }]]);
+    expect(events(win)).toEqual([
+      [
+        "event",
+        "x",
+        { seller_slug: "ok", page_location: "https://seeds.hues.flowers/variety/kings-ransom", page_referrer: "", page_title: "" },
+      ],
+    ]);
+  });
+
+  it("filter_apply scrubs an email search query from the automatic page fields", () => {
+    document.title = "Search: willa@example.com | seeds.hues.flowers";
+    setReferrer("https://seeds.hues.flowers/search?q=willa%40example.com&page=2");
+    const win = enabled("https://seeds.hues.flowers/search?q=willa%40example.com");
+    trackFilterApply("color", "pink");
+    expect(events(win)).toEqual([
+      [
+        "event",
+        "filter_apply",
+        {
+          filter_type: "color",
+          filter_value: "pink",
+          page_location: "https://seeds.hues.flowers/search",
+          page_referrer: "https://seeds.hues.flowers/search?page=2",
+          page_title: "Search flower seeds",
+        },
+      ],
+    ]);
   });
 
   it("never sends from /admin even after enabling on a public page", () => {

@@ -134,7 +134,11 @@ export function initAnalytics(env: AnalyticsEnv = viteAnalyticsEnv(), win: Windo
 /** Param names that could ever carry money or a person — dropped defensively. */
 const FORBIDDEN_PARAM = /price|cost|amount|currency|email|phone|name|zip|token|user|account|session|password/i;
 
-/** Send one GA event; a no-op on the server, when disabled, or on /admin. */
+/**
+ * Send one GA event; a no-op on the server, when disabled, or on /admin.
+ * GA4 copies location, referrer, and title onto every hit, so each event
+ * carries the scrubbed values unless the caller already set them.
+ */
 export function trackEvent(name: string, params: Params = {}, win: Window | undefined = typeof window === "undefined" ? undefined : window): void {
   if (!win || !gaEnabled || isAdminPath(win.location.pathname)) return;
   const w = win as AnalyticsWindow;
@@ -143,6 +147,9 @@ export function trackEvent(name: string, params: Params = {}, win: Window | unde
   for (const [k, v] of Object.entries(params)) {
     if (!FORBIDDEN_PARAM.test(k)) safe[k] = v;
   }
+  if (params.page_location === undefined) safe.page_location = safePageLocation(win.location.href);
+  if (params.page_referrer === undefined) safe.page_referrer = safePageReferrer(win.document.referrer);
+  if (params.page_title === undefined) safe.page_title = safePageTitle(win.location.pathname, win.document.title, win.location.href);
   try {
     w.gtag("event", name, safe);
   } catch {
@@ -215,7 +222,7 @@ function safePageTitle(pathname: string, title: string, href: string): string {
 }
 
 /**
- * Referrer GA sees. Explicit on every page_view so gtag never reads raw
+ * Referrer GA sees. Explicit on every event so gtag never reads raw
  * `document.referrer`. Empty and /admin* referrers are blanked; everything
  * else goes through `safePageLocation`.
  */
