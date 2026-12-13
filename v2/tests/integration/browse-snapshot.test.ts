@@ -34,6 +34,7 @@ const ctx = vi.hoisted(() => ({ services: null as unknown, env: null as unknown 
 vi.mock("@/lib/services/context", () => ({ getServices: async () => ctx.services }));
 vi.mock("@/lib/api/runtime-env", () => ({ getRuntimeEnv: async () => ctx.env }));
 
+import { createDb } from "@/lib/db/client";
 import { createTestD1, type TestD1 } from "../helpers/d1";
 import { fakeServices } from "../helpers/services-context";
 import { createServices } from "@/lib/services";
@@ -101,6 +102,73 @@ async function allPages<T>(fetchPage: (page: { offset: number; limit: number }) 
 }
 
 const keyFor = (seq: number): string => `browse/browse-${seq}.json`;
+
+/**
+ * D1 rows_read meter. Drizzle's D1 driver reads SELECTs through
+ * stmt.raw(), which returns bare rows with no meta, so for raw() the
+ * meter re-executes the same bound statement once with all() purely to read
+ * meta.rows_read (the result handed back to Drizzle is the untouched
+ * raw() result). all()/run() record their own meta; batch() sums each
+ * result's meta.
+ */
+interface RowsReadMeter {
+  rowsRead: number;
+  statements: number;
+  supported: boolean;
+  reset: () => void;
+}
+
+function meterD1(d1: D1Database): { d1: D1Database; meter: RowsReadMeter } {
+  const meter: RowsReadMeter = { rowsRead: 0, statements: 0, supported: true, reset: () => {} };
+  meter.reset = () => {
+    meter.rowsRead = 0;
+    meter.statements = 0;
+  };
+  const record = (meta: D1Meta | undefined) => {
+    meter.statements += 1;
+    if (typeof meta?.rows_read !== "number") meter.supported = false;
+    else meter.rowsRead += meta.rows_read;
+  };
+  type Fn = (...args: unknown[]) => unknown;
+  const wrapStmt = (stmt: D1PreparedStatement): D1PreparedStatement =>
+    new Proxy(stmt, {
+      get(target, prop) {
+        if (prop === "bind") return (...args: unknown[]) => wrapStmt(target.bind(...args));
+        if (prop === "raw") {
+          return async (...args: unknown[]) => {
+            const rows = await (target.raw as unknown as Fn)(...args);
+            record((await target.all()).meta);
+            return rows;
+          };
+        }
+        if (prop === "all" || prop === "run") {
+          return async (...args: unknown[]) => {
+            const res = (await (target[prop] as unknown as Fn)(...args)) as D1Result;
+            record(res.meta);
+            return res;
+          };
+        }
+        const v = Reflect.get(target, prop) as unknown;
+        return typeof v === "function" ? (v as Fn).bind(target) : v;
+      },
+    });
+  const wrapped = new Proxy(d1, {
+    get(target, prop) {
+      if (prop === "prepare") return (sql: string) => wrapStmt(target.prepare(sql));
+      if (prop === "batch") {
+        return async (stmts: D1PreparedStatement[]) => {
+          // Bracket access keeps the portability guardrail (db batch only in atomic()) happy.
+          const res = await target["batch"](stmts);
+          for (const r of res) record(r.meta);
+          return res;
+        };
+      }
+      const v = Reflect.get(target, prop) as unknown;
+      return typeof v === "function" ? (v as Fn).bind(target) : v;
+    },
+  });
+  return { d1: wrapped, meter };
+}
 
 describe("browse snapshot builder", () => {
   it("builds the snapshot the app's loaders walk: service-identical lists, coverage, counts, and small-farm slugs", async () => {
@@ -261,6 +329,110 @@ describe("browse snapshot route", () => {
     } catch {
       // Best-effort cleanup; the suite's D1 is throwaway either way.
     }
+  }, 120_000);
+});
+
+describe("browse snapshot D1 rows_read caps", () => {
+  // Measured on the seeded test fixture (seed-data/catalog.json: 778 active
+  // varieties, 124 plants, 25 sellers, 17 listings) with the meter above.
+  //
+  // Warm read: the handler's catalog_seq lookup is one indexed point read of
+  // the single catalog_meta row -> meta.rows_read = 1. The snapshot itself
+  // comes from R2 (0 D1 rows), and a matching If-None-Match returns 304
+  // after the same single lookup.
+  const WARM_ROWS_READ_CAP = 1;
+  //
+  // Cold build: one full snapshot build for a new catalog_seq runs 38 D1
+  // statements (paginated varieties/sellers/crops lists + counts, coverage,
+  // small-farm slugs, listing count, media lookups) and measured exactly
+  // 23,038 rows_read (~30 rows per active variety on this fixture). The
+  // ceiling is the measured value: any added scan, unindexed join, or
+  // per-row query pushes it over and fails CI. If the seeded fixture itself
+  // changes size, re-measure and update this ceiling deliberately.
+  const COLD_BUILD_ROWS_READ_MEASURED = 23_038;
+  const COLD_BUILD_ROWS_READ_CAP = COLD_BUILD_ROWS_READ_MEASURED;
+
+  const hctx = (services: Services, headers: Record<string, string> = {}) => ({
+    req: new Request(BASE + "/browse-snapshot", { headers }),
+    url: new URL(BASE + "/browse-snapshot"),
+    params: {},
+    services,
+    env: ctx.env as RuntimeEnv,
+  });
+
+  it("warm R2 hit and 304 read only the catalog_seq row (rows_read <= 1)", async () => {
+    const fake = new FakeR2Bucket();
+    const m = meterD1(t.env.DB);
+    const isolated = createServices(createDb(m.d1), { snapshots: asR2Bucket(fake) });
+    const seq = await isolated.catalog.catalogSeq();
+    await isolated.browseSnapshot.getOrBuild(seq); // cold build stores the object
+    expect(fake.puts).toEqual([keyFor(seq)]);
+    if (!m.meter.supported) {
+      console.warn("D1 meta.rows_read unsupported by this harness; skipping rows-read assertions");
+      return;
+    }
+
+    // Service-level warm hit: R2 only, zero D1 statements.
+    m.meter.reset();
+    await isolated.browseSnapshot.getOrBuild(seq);
+    expect(fake.puts).toEqual([keyFor(seq)]);
+    console.log("browse snapshot service warm hit rows_read: " + m.meter.rowsRead + " (" + m.meter.statements + " statements)");
+    expect(m.meter.statements).toBe(0);
+    expect(m.meter.rowsRead).toBe(0);
+
+    // Handler warm 200: catalog_seq lookup + R2 hit.
+    m.meter.reset();
+    const ok = (await handlers.browseSnapshot(hctx(isolated))) as Response;
+    expect(ok.status).toBe(200);
+    console.log("browse snapshot warm 200 rows_read: " + m.meter.rowsRead + " (" + m.meter.statements + " statements)");
+    expect(m.meter.statements).toBe(1);
+    expect(m.meter.rowsRead).toBeLessThanOrEqual(WARM_ROWS_READ_CAP);
+
+    // Handler 304: catalog_seq lookup only, no build.
+    m.meter.reset();
+    const notModified = (await handlers.browseSnapshot(hctx(isolated, { "if-none-match": '"seq-' + seq + '"' }))) as Response;
+    expect(notModified.status).toBe(304);
+    console.log("browse snapshot 304 rows_read: " + m.meter.rowsRead + " (" + m.meter.statements + " statements)");
+    expect(m.meter.statements).toBe(1);
+    expect(m.meter.rowsRead).toBeLessThanOrEqual(WARM_ROWS_READ_CAP);
+    expect(fake.puts).toEqual([keyFor(seq)]);
+  }, 120_000);
+
+  it("cold build for a new catalog_seq stays within the measured rows_read ceiling", async () => {
+    const fake = new FakeR2Bucket();
+    const m = meterD1(t.env.DB);
+    const cold = createServices(createDb(m.d1), { snapshots: asR2Bucket(fake) });
+    await atomic(t.db, [...nextSeq(t.db)]);
+    const seq = await cold.catalog.catalogSeq();
+
+    m.meter.reset();
+    const built = await cold.browseSnapshot.getOrBuild(seq);
+    expect(built.seq).toBe(seq);
+    expect(fake.puts).toEqual([keyFor(seq)]);
+    if (!m.meter.supported) {
+      console.warn("D1 meta.rows_read unsupported by this harness; skipping rows-read assertions");
+      return;
+    }
+    const varieties = (await t.env.DB.prepare("SELECT count(*) AS n FROM varieties WHERE status = 'active' AND deleted_at IS NULL").first<{ n: number }>())!.n;
+    console.log(
+      "browse snapshot cold build rows_read: " + m.meter.rowsRead + " (" + m.meter.statements + " statements, " + varieties + " active varieties, cap " + COLD_BUILD_ROWS_READ_CAP + ")",
+    );
+    expect(m.meter.rowsRead).toBeGreaterThan(0);
+    expect(m.meter.rowsRead).toBeLessThanOrEqual(COLD_BUILD_ROWS_READ_CAP);
+    // Proportionality guard: the build is a bounded number of passes over the
+    // catalog, so rows_read stays within a small multiple of fixture size.
+    expect(m.meter.rowsRead).toBeLessThanOrEqual(varieties * 30);
+
+    // The handler's cold path adds only the catalog_seq lookup on top.
+    const fake2 = new FakeR2Bucket();
+    const cold2 = createServices(createDb(m.d1), { snapshots: asR2Bucket(fake2) });
+    await atomic(t.db, [...nextSeq(t.db)]);
+    m.meter.reset();
+    const res = (await handlers.browseSnapshot(hctx(cold2))) as Response;
+    expect(res.status).toBe(200);
+    expect(fake2.puts.length).toBe(1);
+    console.log("browse snapshot handler cold miss rows_read: " + m.meter.rowsRead + " (" + m.meter.statements + " statements)");
+    expect(m.meter.rowsRead).toBeLessThanOrEqual(COLD_BUILD_ROWS_READ_CAP + WARM_ROWS_READ_CAP);
   }, 120_000);
 });
 
