@@ -191,6 +191,29 @@ export interface SyncSnapshotData {
   listings: { id: number; variety_id: number; seller_id: number }[];
 }
 
+/**
+ * The versioned browse snapshot (GET /api/v1/browse-snapshot, returned raw
+ * — no envelope, the /sync/snapshot pattern). The precomputed read model
+ * behind the home/browse/seller/search loaders: everything those loaders
+ * walk from /varieties, /crops, /sellers, and /coverage, plus the
+ * small-farm side table (list items carry no badged-seller flag) and the
+ * catalog counts. Envelope keys are the sync snapshot's snake_case; the
+ * lists are the v1 item shapes verbatim.
+ */
+export interface BrowseSnapshotData {
+  catalog_seq: number;
+  schema_version: number;
+  generated_at: string;
+  counts: CatalogCounts;
+  /** Every active variety in name order (the walk order for sort=name). */
+  varieties: ApiVarietyListItem[];
+  /** Slugs of varieties with ≥1 visible small-farm listing (the read-side small_farm filter). */
+  small_farm_variety_slugs: string[];
+  crops: ApiCrop[];
+  sellers: ApiSellerItem[];
+  coverage: ApiCoverageItem[];
+}
+
 /** One verified lastmod entry: the date plus the seq that verified it. */
 export interface LastmodEntry {
   updated_at: string;

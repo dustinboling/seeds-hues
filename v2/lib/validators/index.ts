@@ -766,6 +766,35 @@ export const SyncChangesSchema = z
   })
   .meta({ id: "SyncChanges" });
 
+/**
+ * The versioned browse snapshot (Performance Slice 1): the precomputed read
+ * model behind the app's home/browse/seller/search loaders — everything
+ * those loaders walk from /varieties, /crops, /sellers, and /coverage, plus
+ * the small-farm side table (list items carry no badged-seller flag) and
+ * the catalog counts. Envelope keys follow the sync snapshot's snake_case;
+ * the lists are the v1 item shapes verbatim.
+ */
+export const BrowseSnapshotSchema = z
+  .object({
+    catalog_seq: z.number().int().nonnegative(),
+    schema_version: z.literal(1),
+    generated_at: z.string(),
+    counts: z.object({
+      varieties: z.number().int().nonnegative(),
+      plants: z.number().int().nonnegative(),
+      sellers: z.number().int().nonnegative(),
+      listings: z.number().int().nonnegative(),
+    }),
+    /** Every active variety in name order (the walk order for sort=name). */
+    varieties: z.array(VarietyListItemSchema),
+    /** Slugs of varieties with ≥1 visible small-farm listing (the read-side small_farm filter). */
+    small_farm_variety_slugs: z.array(z.string().min(1)),
+    crops: z.array(CropListItemSchema),
+    sellers: z.array(SellerListItemSchema),
+    coverage: z.array(CoverageItemSchema),
+  })
+  .meta({ id: "BrowseSnapshot" });
+
 export const CatalogVersionSchema = z
   .object({
     /** 0 means nothing has been published yet. */
@@ -858,5 +887,6 @@ export type SearchResponse = z.infer<typeof SearchResponseSchema>;
 export type CatalogVersion = z.infer<typeof CatalogVersionSchema>;
 export type SyncSnapshot = z.infer<typeof SyncSnapshotSchema>;
 export type SyncChanges = z.infer<typeof SyncChangesSchema>;
+export type BrowseSnapshot = z.infer<typeof BrowseSnapshotSchema>;
 export type SyncDelete = z.infer<typeof SyncDeleteSchema>;
 export type ErrorCode = z.infer<typeof ErrorCodeSchema>;
