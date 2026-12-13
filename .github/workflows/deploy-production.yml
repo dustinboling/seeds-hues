@@ -1,0 +1,157 @@
+# Deploy production — manual-only production deploy for seeds.hues.flowers.
+#
+# Trigger: workflow_dispatch ONLY. Nothing here runs on push or pull request.
+# Run it from the Actions tab and pick the `target`:
+#   both    (default) — backend (v2/, Worker `seeds-hues`) first, then app (app/, Worker `seeds-hues-app`)
+#   backend           — backend only
+#   app               — app only
+#
+# Order: verify -> deploy-backend -> deploy-app. Nothing deploys unless the
+# verification gate passes, and with `both` the app deploys only after the
+# backend deploy succeeded.
+#
+# Ref: production runs only from refs/heads/main. verify fails immediately
+# otherwise, and both deploy jobs also require github.ref == 'refs/heads/main'.
+#
+# Environments: deploy-backend and deploy-app use the `production` environment
+# so required reviewers (Settings -> Environments -> production) can gate deploys.
+#
+# Required repository secrets (Settings -> Secrets and variables -> Actions):
+#   CLOUDFLARE_API_TOKEN    Cloudflare API token with Workers deploy permission
+#   CLOUDFLARE_ACCOUNT_ID   Cloudflare account that owns the Workers
+# Optional repository variables (build-time, baked into the app bundle):
+#   VITE_GA_MEASUREMENT_ID  GA4 measurement ID (leave unset to keep GA4 off)
+#   VITE_CF_ANALYTICS_TOKEN Cloudflare Web Analytics token (leave unset to keep it off)
+#
+# This workflow does not run D1 migrations. Remote migrations stay a separate,
+# explicitly approved Iris DevOps operation.
+
+name: Deploy production
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "What to deploy"
+        type: choice
+        required: true
+        default: both
+        options:
+          - both
+          - backend
+          - app
+
+permissions:
+  contents: read
+
+# One production deploy at a time; a queued run waits instead of cancelling.
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify (v2 + app)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Require the main branch
+        if: ${{ github.ref != 'refs/heads/main' }}
+        run: |
+          echo "::error::Production deploys are restricted to refs/heads/main (this run is ${{ github.ref }}). Start this workflow from the main branch."
+          exit 1
+
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            v2/package-lock.json
+            app/package-lock.json
+
+      - name: Install backend dependencies
+        working-directory: v2
+        run: npm ci
+
+      # `npm run verify` = lint + typecheck + vitest, then `verify:spa`,
+      # which runs `npm ci` and `npm run verify` in ../app.
+      - name: Verify backend and app
+        working-directory: v2
+        run: npm run verify
+
+  deploy-backend:
+    name: Deploy backend (v2, seeds-hues)
+    needs: verify
+    if: ${{ github.ref == 'refs/heads/main' && (inputs.target == 'both' || inputs.target == 'backend') }}
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: v2/package-lock.json
+
+      - name: Install dependencies
+        working-directory: v2
+        run: npm ci
+
+      - name: Build the backend Worker
+        working-directory: v2
+        run: npm run cf:build
+
+      - name: Deploy the backend Worker
+        working-directory: v2
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+  deploy-app:
+    name: Deploy app (app, seeds-hues-app)
+    needs: [verify, deploy-backend]
+    # deploy-backend is skipped when target == 'app'; treat that as OK, but
+    # require it to have succeeded when it ran (target == 'both').
+    # github.ref is checked again so a non-main run cannot reach this job.
+    if: ${{ always() && github.ref == 'refs/heads/main' && needs.verify.result == 'success' && (needs.deploy-backend.result == 'success' || needs.deploy-backend.result == 'skipped') && (inputs.target == 'both' || inputs.target == 'app') }}
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install dependencies
+        working-directory: app
+        run: npm ci
+
+      - name: Build the app Worker
+        working-directory: app
+        run: npm run build:worker
+        env:
+          # Optional; empty when the repository variables are unset.
+          VITE_GA_MEASUREMENT_ID: ${{ vars.VITE_GA_MEASUREMENT_ID }}
+          VITE_CF_ANALYTICS_TOKEN: ${{ vars.VITE_CF_ANALYTICS_TOKEN }}
+
+      - name: Deploy the app Worker
+        working-directory: app
+        run: npm run deploy:production
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
