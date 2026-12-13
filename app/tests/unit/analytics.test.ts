@@ -55,10 +55,16 @@ function scripts(src: string): HTMLScriptElement[] {
   return Array.from(document.scripts).filter((s) => s.src.startsWith(src));
 }
 
+function setReferrer(value: string): void {
+  Object.defineProperty(document, "referrer", { configurable: true, get: () => value });
+}
+
 beforeEach(() => {
   resetAnalyticsForTests();
   document.head.innerHTML = "";
   document.body.innerHTML = "";
+  document.title = "";
+  setReferrer("");
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -209,7 +215,75 @@ describe("events", () => {
     const { win } = fakeWindow("https://seeds.hues.flowers/account/lists/3?email=a%40b.co&code=123456#x");
     document.title = "Your lists";
     trackPageView(win, PROD);
-    expect(events(win)).toEqual([["event", "page_view", { page_location: "https://seeds.hues.flowers/account/lists/3", page_title: "Your lists" }]]);
+    expect(events(win)).toEqual([
+      ["event", "page_view", { page_location: "https://seeds.hues.flowers/account/lists/3", page_title: "Your lists", page_referrer: "" }],
+    ]);
+  });
+
+  it("page_view strips email and phone search queries and sends a generic title", () => {
+    document.title = "Search: willa@example.com | seeds.hues.flowers";
+    const email = fakeWindow("https://seeds.hues.flowers/search?q=willa%40example.com");
+    trackPageView(email.win, PROD);
+    expect(events(email.win)).toEqual([
+      ["event", "page_view", { page_location: "https://seeds.hues.flowers/search", page_title: "Search flower seeds", page_referrer: "" }],
+    ]);
+
+    resetAnalyticsForTests();
+    document.title = "Search: 541-555-0100 | seeds.hues.flowers";
+    const phone = fakeWindow("https://seeds.hues.flowers/search?q=541-555-0100");
+    trackPageView(phone.win, PROD);
+    expect(events(phone.win)).toEqual([
+      ["event", "page_view", { page_location: "https://seeds.hues.flowers/search", page_title: "Search flower seeds", page_referrer: "" }],
+    ]);
+  });
+
+  it("page_view scrubs an email search query out of the referrer", () => {
+    const { win } = fakeWindow("https://seeds.hues.flowers/variety/kings-ransom");
+    document.title = "King's Ransom";
+    setReferrer("https://seeds.hues.flowers/search?q=willa%40example.com&page=2");
+    trackPageView(win, PROD);
+    expect(events(win)).toEqual([
+      [
+        "event",
+        "page_view",
+        {
+          page_location: "https://seeds.hues.flowers/variety/kings-ransom",
+          page_title: "King's Ransom",
+          page_referrer: "https://seeds.hues.flowers/search?page=2",
+        },
+      ],
+    ]);
+  });
+
+  it("page_view blanks an /admin referrer", () => {
+    const { win } = fakeWindow("https://seeds.hues.flowers/variety/kings-ransom");
+    document.title = "King's Ransom";
+    setReferrer("https://seeds.hues.flowers/admin/review?q=willa%40example.com");
+    trackPageView(win, PROD);
+    expect(events(win)).toEqual([
+      [
+        "event",
+        "page_view",
+        { page_location: "https://seeds.hues.flowers/variety/kings-ransom", page_title: "King's Ransom", page_referrer: "" },
+      ],
+    ]);
+  });
+
+  it("page_view keeps a normal search query", () => {
+    document.title = "Search: zinnia | seeds.hues.flowers";
+    const { win } = fakeWindow("https://seeds.hues.flowers/search?q=zinnia&page=2");
+    trackPageView(win, PROD);
+    expect(events(win)).toEqual([
+      [
+        "event",
+        "page_view",
+        {
+          page_location: "https://seeds.hues.flowers/search?q=zinnia&page=2",
+          page_title: "Search flower seeds",
+          page_referrer: "",
+        },
+      ],
+    ]);
   });
 
   it("page_view never fires on /admin", () => {
@@ -224,6 +298,9 @@ describe("privacy helpers", () => {
     expect(safePageLocation("https://seeds.hues.flowers/variety?color=pink&token=abc&page=2")).toBe("https://seeds.hues.flowers/variety?color=pink&page=2");
     expect(safePageLocation("https://seeds.hues.flowers/unsubscribe?t=abc&v=x")).toBe("https://seeds.hues.flowers/unsubscribe");
     expect(safePageLocation("https://seeds.hues.flowers/account?waitlist=verify")).toBe("https://seeds.hues.flowers/account");
+    expect(safePageLocation("https://seeds.hues.flowers/search?q=willa%40example.com&page=2")).toBe("https://seeds.hues.flowers/search?page=2");
+    expect(safePageLocation("https://seeds.hues.flowers/search?q=541-555-0100")).toBe("https://seeds.hues.flowers/search");
+    expect(safePageLocation("https://seeds.hues.flowers/search?q=zinnia&page=2")).toBe("https://seeds.hues.flowers/search?q=zinnia&page=2");
   });
 
   it("safeSearchTerm never forwards emails or phone numbers", () => {

@@ -153,12 +153,34 @@ export function trackEvent(name: string, params: Params = {}, win: Window | unde
 /** Query params never forwarded on any page (sign-in codes, unsubscribe tokens, contact fields). */
 const SENSITIVE_QUERY = new Set(["token", "code", "email", "phone", "key", "sig", "signature", "session", "t", "id", "verify"]);
 
+/** The bare /search title. Sent for every /search view, and when `q` or the title looks like an email or phone. */
+const GENERIC_SEARCH_TITLE = "Search flower seeds";
+
+/**
+ * Same email/phone test as `safeSearchTerm`, on the full string (not the
+ * 100-character clip) so a long query cannot hide a contact past the cut.
+ */
+function looksLikeEmailOrPhone(value: string): boolean {
+  const t = value.trim().replace(/\s+/g, " ");
+  return t.length > 0 && (/@/.test(t) || /\d[\d\s().-]{6,}\d/.test(t));
+}
+
+function isSearchPath(pathname: string): boolean {
+  return pathname === "/search" || pathname === "/search/";
+}
+
 /** Paths whose query strings are dropped whole (per-user / per-token surfaces). */
 function dropsAllQuery(pathname: string): boolean {
   return pathname === "/account" || pathname.startsWith("/account/") || pathname === "/unsubscribe" || pathname.startsWith("/unsubscribe/");
 }
 
-/** The page_location GA sees: no hash, no sensitive params, no query at all on /account* and /unsubscribe. */
+function queryKeyIsSensitive(url: URL, key: string): boolean {
+  if (SENSITIVE_QUERY.has(key.toLowerCase())) return true;
+  if (key.toLowerCase() !== "q") return false;
+  return url.searchParams.getAll(key).some((value) => looksLikeEmailOrPhone(value));
+}
+
+/** The page_location GA sees: no hash, no sensitive params, no email/phone `q`, no query at all on /account* and /unsubscribe. */
 export function safePageLocation(href: string): string {
   const url = new URL(href);
   url.hash = "";
@@ -166,17 +188,63 @@ export function safePageLocation(href: string): string {
     url.search = "";
   } else {
     for (const key of Array.from(url.searchParams.keys())) {
-      if (SENSITIVE_QUERY.has(key.toLowerCase())) url.searchParams.delete(key);
+      if (queryKeyIsSensitive(url, key)) url.searchParams.delete(key);
     }
   }
   return url.toString();
+}
+
+/**
+ * Title GA sees. /search always sends the bare title (`Search: ${q}` is the
+ * document title, and that q may be an email or phone the regex misses).
+ * Any other page does the same when `q` fails the check or the title itself
+ * contains an email or phone.
+ */
+function safePageTitle(pathname: string, title: string, href: string): string {
+  let sensitiveQuery = false;
+  try {
+    const url = new URL(href);
+    sensitiveQuery = Array.from(url.searchParams.keys()).some(
+      (key) => key.toLowerCase() === "q" && url.searchParams.getAll(key).some((value) => looksLikeEmailOrPhone(value)),
+    );
+  } catch {
+    sensitiveQuery = false;
+  }
+  if (isSearchPath(pathname) || sensitiveQuery || looksLikeEmailOrPhone(title)) return GENERIC_SEARCH_TITLE;
+  return title;
+}
+
+/**
+ * Referrer GA sees. Explicit on every page_view so gtag never reads raw
+ * `document.referrer`. Empty and /admin* referrers are blanked; everything
+ * else goes through `safePageLocation`.
+ */
+function safePageReferrer(referrer: string): string {
+  const raw = referrer.trim();
+  if (!raw) return "";
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return "";
+  }
+  if (isAdminPath(url.pathname)) return "";
+  return safePageLocation(url.href);
 }
 
 /** page_view — from Vike's onHydrationEnd (first load) and onPageTransitionEnd (client navigations). */
 export function trackPageView(win: Window | undefined = typeof window === "undefined" ? undefined : window, env: AnalyticsEnv = viteAnalyticsEnv()): void {
   if (!win) return;
   initAnalytics(env, win);
-  trackEvent("page_view", { page_location: safePageLocation(win.location.href), page_title: win.document.title }, win);
+  trackEvent(
+    "page_view",
+    {
+      page_location: safePageLocation(win.location.href),
+      page_title: safePageTitle(win.location.pathname, win.document.title, win.location.href),
+      page_referrer: safePageReferrer(win.document.referrer),
+    },
+    win,
+  );
 }
 
 export function trackVarietyView(p: { varietySlug: string; cropSlug: string; sellerCount: number }): void {
@@ -189,8 +257,7 @@ export function trackVarietyView(p: { varietySlug: string; cropSlug: string; sel
  */
 export function safeSearchTerm(term: string): string | null {
   const t = term.trim().replace(/\s+/g, " ").slice(0, 100);
-  if (!t) return null;
-  if (/@/.test(t) || /\d[\d\s().-]{6,}\d/.test(t)) return null;
+  if (!t || looksLikeEmailOrPhone(t)) return null;
   return t.toLowerCase();
 }
 
