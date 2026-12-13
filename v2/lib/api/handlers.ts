@@ -322,6 +322,25 @@ export const syncSnapshot: ApiHandler = async ({ req, services }) => {
   return new Response(req.method === "HEAD" ? null : JSON.stringify(snap), { status: 200, headers });
 };
 
+/**
+ * GET /browse-snapshot — the versioned precomputed browse read model
+ * (Performance Slice 1). ETag derives from catalog_seq, checked before any
+ * build; the body identifies its catalog_seq for the app's validation.
+ */
+export const browseSnapshot: ApiHandler = async ({ req, services }) => {
+  const seq = await services.sync.catalogSeq();
+  const etag = `"seq-${seq}"`;
+  const headers = {
+    ...baseHeaders(),
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=86400",
+    ETag: etag,
+  };
+  if (etagMatches(req.headers.get("if-none-match"), etag)) return new Response(null, { status: 304, headers });
+  const { json } = await services.browseSnapshot.getOrBuild(seq);
+  return new Response(req.method === "HEAD" ? null : json, { status: 200, headers });
+};
+
 export const syncChanges: ApiHandler = async ({ url, services }) => {
   const raw = url.searchParams.get("since");
   if (raw === null || !/^-?\d{1,12}$/.test(raw)) throw new Problem(400, "validation_error", "since must be an integer catalog_seq");

@@ -42,6 +42,7 @@ const COMPONENT_SCHEMAS = {
   CatalogVersion: V.CatalogVersionSchema,
   SyncSnapshot: V.SyncSnapshotSchema,
   SyncChanges: V.SyncChangesSchema,
+  BrowseSnapshot: V.BrowseSnapshotSchema,
   Page: V.PageSchema,
   PageMeta: V.PageMetaSchema,
   ErrorResponse: V.ErrorBodySchema,
@@ -65,6 +66,7 @@ export const DOCUMENTED_PATHS = [
   "/recent",
   "/sync/snapshot",
   "/sync/changes",
+  "/browse-snapshot",
   "/reports",
   "/catalog/version",
   "/catalog/snapshot/{version}.sqlite",
@@ -345,6 +347,17 @@ export function buildOpenApiDocument(siteUrl: string): Json {
       ],
       { ...ok("Changes", envelope(ref("SyncChanges"))), ...problems([400, 410, 429, 500]) },
       ["sync"],
+    ),
+    "/browse-snapshot": get(
+      "getBrowseSnapshot",
+      "The precomputed browse read model (varieties, crops, sellers, coverage, counts) at the current catalog_seq. ETag derives from catalog_seq.",
+      [],
+      {
+        "200": { description: "Browse snapshot", headers: commonHeaders, content: { "application/json": { schema: ref("BrowseSnapshot") } } },
+        "304": { description: "Not modified" },
+        ...problems([429, 500]),
+      },
+      ["browse"],
     ),
     "/reports": {
       post: {
