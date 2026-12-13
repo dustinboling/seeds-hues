@@ -29,6 +29,7 @@ import { MIX_GRADIENT } from "../../lib/color-chip";
 import type { ApiBrowseCounts } from "../../data/types";
 import { FilterStrip } from "./FilterStrip";
 import type { InPlaceNav } from "./InPlaceNav";
+import { trackFilterApply } from "../../lib/analytics";
 
 export function SwatchDot({ family }: { family: ColorFamily }) {
   // Mixed draws the shared conic gradient (there is no single hex for it).
@@ -136,7 +137,10 @@ export function BrowseFilters({
                   className="chip-filter"
                   aria-pressed={isOptionActive(shown, g, o.value, hueMode)}
                   data-filter={g}
-                  onClick={() => select((s) => countStateFor(s, g, o.value, hueMode))}
+                  onClick={() => {
+                    trackFilterApply(g, o.value);
+                    select((s) => countStateFor(s, g, o.value, hueMode));
+                  }}
                 >
                   {o.hue ? <SwatchDot family={o.hue} /> : null}
                   {o.label} <ChipCount counts={counts} group={g} value={o.value} unit={unit} />

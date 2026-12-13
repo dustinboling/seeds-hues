@@ -155,6 +155,34 @@ describe("Content-Security-Policy per class", () => {
     }
   });
 
+  it("public classes allowlist GA4 (gtag.js + collection) and the CF Web Analytics beacon + RUM endpoint", () => {
+    for (const routeClass of ["public-ssr", "prerendered", "spa-shell"] as const) {
+      const csp = contentSecurityPolicy(routeClass);
+      const script = csp.split("; ").find((d) => d.startsWith("script-src "))!;
+      const connect = csp.split("; ").find((d) => d.startsWith("connect-src "))!;
+      expect(script).toContain("https://www.googletagmanager.com");
+      expect(script).toContain("https://static.cloudflareinsights.com");
+      for (const origin of [
+        "https://www.google-analytics.com",
+        "https://*.google-analytics.com",
+        "https://*.analytics.google.com",
+        "https://cloudflareinsights.com",
+      ]) {
+        expect(connect.split(" ")).toContain(origin);
+      }
+    }
+  });
+
+  it("admin CSP is byte-for-byte unchanged by the analytics allowlist (no GA, no CF beacon)", () => {
+    expect(contentSecurityPolicy("admin")).toBe(
+      "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; img-src 'self' data: https://images.seeds.hues.flowers; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'none'; form-action 'self'; worker-src 'self'",
+    );
+    const csp = contentSecurityPolicy("admin");
+    expect(csp).not.toContain("googletagmanager");
+    expect(csp).not.toContain("google-analytics");
+    expect(csp).not.toContain("cloudflareinsights");
+  });
+
   it("admin carries the stricter posture: no third-party script, connect, or frame source", () => {
     const csp = contentSecurityPolicy("admin");
     expect(csp).not.toContain("challenges.cloudflare.com");

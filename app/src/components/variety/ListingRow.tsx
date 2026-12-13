@@ -3,6 +3,7 @@ import { AVAILABILITY_LABEL } from "../AvailabilityBadge";
 import { SmallFarmBadge } from "../seller/SmallFarmBadge";
 import { formatCheckedDate } from "../../lib/format";
 import { PacketList } from "./PacketList";
+import { trackOutboundShopClick } from "../../lib/analytics";
 
 /**
  * One listing — the Quiet Ledger card (Dustin's pick 2026-11-20). Ported
@@ -38,6 +39,8 @@ export function ListingRow({ listing: l }: { listing: ApiPublicListing }) {
   const tone = STATUS_TONE[l.availability];
   // The badge names the seller, so it sits on the name row where the seller is the heading.
   const showBadge = l.seller.isSmallFarm;
+  const trackShop = () =>
+    trackOutboundShopClick({ listingId: l.id, varietySlug: l.variety.slug, cropSlug: l.variety.plant.slug, sellerSlug: l.seller.slug, stockStatus: l.availability });
   return (
     <article
       className={`listing-card${soldOut ? " listing-card-soldout" : ""}`}
@@ -80,6 +83,8 @@ export function ListingRow({ listing: l }: { listing: ApiPublicListing }) {
           rel="nofollow noopener noreferrer"
           target="_blank"
           className={`visit-pill${soldOut ? " visit-pill-outline" : ""}`}
+          onClick={trackShop}
+          onAuxClick={trackShop}
         >
           <span aria-hidden="true">Visit shop →</span>
           <span className="sr-only">Shop at {l.seller.name} (opens in a new tab)</span>

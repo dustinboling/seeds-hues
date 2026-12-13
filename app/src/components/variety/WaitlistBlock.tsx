@@ -14,6 +14,7 @@ import {
 import { CodeEntry } from "../account/CodeEntry";
 import { FinishProfileFields, profileBody } from "../account/FinishProfileFields";
 import { SMS_CONSENT } from "../account/SignupFields";
+import { trackWaitlistJoin } from "../../lib/analytics";
 import {
   RESTING_FLOOR,
   WAITLIST_BLOCK_ID,
@@ -137,7 +138,7 @@ type CreateJoinData = {
  * the floor on screen with a brief note. The listing-state gate stands
  * server-side: the block renders only on zero-seller variety pages.
  */
-export function WaitlistBlock({ varietySlug, varietyName, floor = RESTING_FLOOR }: { varietySlug: string; varietyName: string; floor?: FloorState }) {
+export function WaitlistBlock({ varietySlug, cropSlug = "", varietyName, floor = RESTING_FLOOR }: { varietySlug: string; cropSlug?: string; varietyName: string; floor?: FloorState }) {
   const [status, setStatus] = useState<Status | null>(null);
   const [fetchFailed, setFetchFailed] = useState(false);
   const [actionBusy, setActionBusy] = useState(false);
@@ -289,7 +290,10 @@ export function WaitlistBlock({ varietySlug, varietyName, floor = RESTING_FLOOR 
     const r = await callApi("/api/v1/account/waitlist/join", { variety: varietySlug });
     setActionBusy(false);
     if (!r.ok) setError(r.message);
-    else pendingFocusRef.current = "success";
+    else {
+      pendingFocusRef.current = "success";
+      trackWaitlistJoin({ varietySlug, cropSlug, channel: "account" });
+    }
     load();
   }
 
@@ -336,6 +340,7 @@ export function WaitlistBlock({ varietySlug, varietyName, floor = RESTING_FLOOR 
       return;
     }
     if (r.data.waitlist?.error) setError(r.data.waitlist.message ?? "We couldn’t add you to this list.");
+    else trackWaitlistJoin({ varietySlug, cropSlug, channel });
     setCreatedDelivery(r.data.verification?.email ?? null);
     // A successful join closes the sheet; the celebration renders inline (pendingFocus below).
     reopenedRef.current = false;
