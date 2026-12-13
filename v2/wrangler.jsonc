@@ -9,10 +9,9 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "account_id": "51080ac04974bef5a30d7ceb5b79e9e2",
   "workers_dev": true,
-  "routes": [
-    { "pattern": "seeds.hues.flowers", "custom_domain": true },
-    { "pattern": "og.seeds.hues.flowers", "custom_domain": true }
-  ],
+  // No custom domains/routes: the apex seeds.hues.flowers is served by the
+  // `seeds-hues-app` Worker (app/wrangler.production.jsonc). This backend is
+  // reached at its workers.dev address only, so a deploy never claims the apex.
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
