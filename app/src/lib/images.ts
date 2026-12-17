@@ -47,7 +47,8 @@ function assertStoredPath(path: string): void {
  */
 export function originalKey(path: string): string {
   assertStoredPath(path);
-  if (Object.hasOwn(KEY_OVERRIDES, path)) return KEY_OVERRIDES[path]!;
+  // hasOwnProperty.call, not Object.hasOwn: Object.hasOwn is missing in Safari 13.
+  if (Object.prototype.hasOwnProperty.call(KEY_OVERRIDES, path)) return KEY_OVERRIDES[path]!;
   if (path.endsWith(".webp") && PNG_TWIN_PATHS.has(path)) return `${path.slice(1, -".webp".length)}.png`;
   return path.slice(1);
 }

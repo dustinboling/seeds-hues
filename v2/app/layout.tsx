@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { TabBar } from "@/components/layout/TabBar";
 import { PwaRegister } from "@/components/layout/PwaRegister";
 import { APP_SHORT_NAME, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL, THEME_COLOR } from "@/lib/config";
+import { buildSafari13Script } from "@/lib/safari13";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -35,6 +36,11 @@ const analyticsToken = process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN?.trim();
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-US" className={`${fraunces.variable} ${newsreader.variable}`}>
+      <head>
+        {/* Safari 13.1 compat (polyfills + flex-gap detection): must run before
+            any bundle executes, so it stays the first tag in <head>. */}
+        <script dangerouslySetInnerHTML={{ __html: buildSafari13Script() }} />
+      </head>
       <body className="flex min-h-dvh flex-col">
         <a href="#main" className="sr-only-focusable fixed left-2 top-2 z-50 rounded-inner bg-leaf px-4 py-3 font-sans font-semibold text-white">
           Skip to main content

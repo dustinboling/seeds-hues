@@ -148,5 +148,6 @@ export const SEED_FORM_PLATES: Readonly<Record<string, SeedFormPlateArt>> = {
 
 /** The seed-form plate for a crop slug, or null when that crop has none (own keys only). */
 export function seedFormPlateFor(slug: string | null | undefined): SeedFormPlateArt | null {
-  return slug && Object.hasOwn(SEED_FORM_PLATES, slug) ? SEED_FORM_PLATES[slug]! : null;
+  // hasOwnProperty.call, not Object.hasOwn: Object.hasOwn is missing in Safari 13.
+  return slug && Object.prototype.hasOwnProperty.call(SEED_FORM_PLATES, slug) ? SEED_FORM_PLATES[slug]! : null;
 }

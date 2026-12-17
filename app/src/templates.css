@@ -356,6 +356,23 @@
   object-fit: contain;
 }
 
+/* Safari 13 has no aspect-ratio (15+): hold the 1:2 frame with padding
+   (percentages resolve against the containing block's width) and fill it
+   with the absolutely-positioned img. Modern browsers never apply this. */
+@supports not (aspect-ratio: 1 / 1) {
+  .crop-card-image {
+    position: relative;
+    height: 0;
+    padding-top: 200%;
+  }
+
+  .crop-card-image img {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+}
+
 /* The /crop index. */
 .crop-index-count {
   margin: 0.5rem 0 0;

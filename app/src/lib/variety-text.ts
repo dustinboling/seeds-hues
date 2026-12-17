@@ -41,13 +41,14 @@ export function answerSentence(
 ): string {
   if (listings.length === 0) return zeroSellerSentence(varietyName);
   const names = [...new Set(listings.map((l) => l.seller.name))];
-  const raw = listings
+  const dates = listings
     .map((l) => l.lastCheckedAt?.slice(0, 10))
     .filter((d): d is string => Boolean(d))
-    .sort()
-    .at(-1);
+    .sort();
+  // Index access, not `.at(-1)`: Array.prototype.at is missing in Safari 13.
+  const raw = dates.length > 0 ? dates[dates.length - 1] : undefined;
   const date = raw ? formatFriendlyDate(raw) : null;
-  const list = names.length === 1 ? names[0]! : `${names.slice(0, -1).join(", ")} and ${names.at(-1)!}`;
+  const list = names.length === 1 ? names[0]! : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]!}`;
   const n = names.length;
   const lead = date ? `As of ${date}, ` : "";
   const verb = n === 1 ? "seller lists" : "sellers list";

@@ -29,7 +29,8 @@ function decode(): Map<string, string> {
 export function lookupZone(zip: string): string | null {
   const z = zip.trim();
   if (!ZIP_PATTERN.test(z)) return null;
-  table ??= decode();
+  // Explicit assignment, not `??=`: logical assignment is missing in Safari 13.
+  if (!table) table = decode();
   return table.get(z) ?? null;
 }
 

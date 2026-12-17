@@ -43,7 +43,7 @@ function assertStoredPath(path: string): void {
  */
 export function originalKey(path: string): string {
   assertStoredPath(path);
-  return Object.hasOwn(IMAGE_KEYS, path) ? IMAGE_KEYS[path]! : path.slice(1);
+  return Object.prototype.hasOwnProperty.call(IMAGE_KEYS, path) ? IMAGE_KEYS[path]! : path.slice(1);
 }
 
 const isSvg = (key: string) => key.toLowerCase().endsWith(".svg");

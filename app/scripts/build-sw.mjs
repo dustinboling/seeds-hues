@@ -21,7 +21,12 @@ buildSync({
   minify: true,
   format: "iife",
   platform: "browser",
-  target: "es2022",
+  // Closest esbuild-expressible floor to Safari 13.1: esbuild cannot lower
+  // destructuring for target safari13.1 (refuses the build), but es2020
+  // still lowers everything Safari 13.1 cannot parse that esbuild knows
+  // (logical assignment, optional chaining is kept — 13.1 has it). The
+  // safari13 regression guard scans the emitted sw.js for the rest.
+  target: "es2020",
   outfile: swDest,
   logLevel: "warning",
 });

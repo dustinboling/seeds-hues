@@ -1,11 +1,14 @@
 import { preloadFaces } from "../src/design-system/fonts";
-import { SW_URL, buildRegistrationScript } from "../src/pwa";
+import { SW_URL, buildRegistrationScript, buildSafari13Script } from "../src/pwa";
 import { APP_SHORT_NAME, THEME_COLOR } from "../src/site";
 
 // https://vike.dev/Head — tags every page carries.
 export function Head() {
   return (
     <>
+      {/* Safari 13.1 compat (polyfills + flex-gap detection): must run before
+          any bundle executes, so it stays the first tag in <head>. */}
+      <script dangerouslySetInnerHTML={{ __html: buildSafari13Script() }} />
       <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
       <meta name="color-scheme" content="light" />
       <meta name="theme-color" content={THEME_COLOR} />
