@@ -133,7 +133,7 @@ describe("P1 art integrity", () => {
     const disc = nav.querySelector("img.tabbar-disc")!;
     expect([disc.getAttribute("width"), disc.getAttribute("height")]).toEqual(["74", "74"]);
     for (const medallion of nav.querySelectorAll("img.tabbar-medallion")) {
-      expect([medallion.getAttribute("width"), medallion.getAttribute("height")]).toEqual(["32", "32"]);
+      expect([medallion.getAttribute("width"), medallion.getAttribute("height")]).toEqual(["44", "44"]);
     }
   });
 
@@ -161,7 +161,7 @@ describe("P1 art integrity", () => {
 });
 
 describe("P2 rendered rects + squeeze defence", () => {
-  it("renders locked boxes: plate 390×112, disc 74×74, medallions 32×32", () => {
+  it("renders locked boxes: plate 390×112, disc 74×74, medallions 44×44", () => {
     renderBar("/");
     const nav = primaryNav();
     const plate = nav.querySelector("img.tabbar-plate-art") as HTMLElement;
@@ -218,11 +218,12 @@ describe("P2 rendered rects + squeeze defence", () => {
     expect(artRule).toMatch(/height:\s*var\(--comp-tabbar-plate-height\)/);
     expect(artRule).toMatch(/object-fit:\s*fill/);
     // 320 arithmetic: 64px columns keep the locked boxes clear (disc 123–197,
-    // Varieties medallion 80–112, Sellers 208–240 — 11px each side).
+    // Varieties medallion 74–118, Sellers 202–246 — 5px each side).
     expect(320 / 5).toBe(64);
     expect(160 - 37).toBe(123);
-    expect(96 + 16).toBe(112);
-    expect(224 - 16).toBe(208);
+    expect(96 + 22).toBe(118);
+    expect(224 - 22).toBe(202);
+    expect(123 - 118).toBe(5);
   });
 });
 
@@ -297,7 +298,7 @@ describe("P6 seat alignment (shifts = 0)", () => {
     });
   });
 
-  it("medallion/disc centres derive from the lock onto column centres (39/117/273/351, disc 195/47, y 71)", () => {
+  it("medallion/disc centres derive from the lock onto column centres (39/117/273/351, disc 195/47, y 69)", () => {
     const css = tokensCss();
     const column = tokenNumber(css, "--comp-tabbar-column-width");
     const plateWidth = tokenNumber(css, "--comp-tabbar-plate-width");
@@ -308,19 +309,22 @@ describe("P6 seat alignment (shifts = 0)", () => {
     expect(PAINT.plateWidth / PAINT.columnWidth).toBe(5);
     // Flank centres: column i centre = 78i + 39 for columns 0, 1, 3, 4.
     expect([0, 1, 3, 4].map((i) => column * i + column / 2)).toEqual([COLUMN_CENTRES[0], COLUMN_CENTRES[1], COLUMN_CENTRES[3], COLUMN_CENTRES[4]]);
-    // Disc centre (195, 47); medallion centre y 71 — from the tokens, not literals.
+    // Disc centre (195, 47); medallion centre y 69 — from the tokens, not literals.
     expect(plateWidth / 2).toBe(195);
     expect(discTop + discSize / 2).toBe(47);
-    expect(medallionTop + PAINT.medallionSize / 2).toBe(71);
+    expect(medallionTop + PAINT.medallionSize / 2).toBe(69);
+    // Medallion bottom (47 + 44 = 91) stops 1px above the locked label-top (92).
+    expect(medallionTop + PAINT.medallionSize).toBe(91);
+    expect(medallionTop + PAINT.medallionSize).toBeLessThan(LABEL_TOP);
     // Centering declarations: left 50% with the -50% x-translate on both arts.
     for (const selector of ["\\.tabbar-medallion", "\\.tabbar-disc"]) {
       const rule = shellCss().match(new RegExp(`${selector}\\s*\\{([^}]*)\\}`, "s"))?.[1] ?? "";
       expect(rule, `${selector} centres on its column`).toMatch(/left:\s*50%/);
       expect(rule, `${selector} recentres by half its box`).toMatch(/translate:\s*-50%\s+0/);
     }
-    // Zero-shift clearances at 78px columns: 25px medallion-to-disc, 13px seat-to-socket.
-    expect(158 - 133).toBe(25);
-    expect(152 - 139).toBe(13);
+    // Zero-shift clearances at 78px columns: 19px medallion-to-disc (158 - 139), 8px seat-to-socket (152 - 144; v4 seats are Ø54).
+    expect(158 - 139).toBe(19);
+    expect(152 - 144).toBe(8);
   });
 });
 
