@@ -21,7 +21,8 @@ buildSync({
   minify: true,
   format: "iife",
   platform: "browser",
-  target: "es2022",
+  // Safari 13.1 floor: the service worker also runs in Safari 13.1.
+  target: "safari13.1",
   outfile: swDest,
   logLevel: "warning",
 });

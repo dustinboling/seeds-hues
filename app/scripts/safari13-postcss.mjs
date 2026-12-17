@@ -1,0 +1,581 @@
+/**
+ * Safari 13.1 compatibility transforms for shipped CSS (built CSS only;
+ * sources stay modern). Safari 13.1 lacks: the `inset` shorthand (14.1+),
+ * `color-mix()` (16.2+), flexbox `gap` (14.5+; grid gap is fine), and the
+ * `dvh` viewport units (15.4+). Every transform is cascade-safe in modern
+ * browsers: longhands replace the shorthand 1:1, fallbacks are inserted
+ * BEFORE the modern declaration (same property, so the modern value still
+ * wins where supported), and flex-gap margins are gated on the
+ * `.no-flex-gap` class the inline Head script adds only where flex gap is
+ * actually missing. Aspect-ratio fallbacks live in the source stylesheets
+ * under `@supports not (aspect-ratio: 1/1)`.
+ *
+ * The regression guard (tests/build/safari13-compat.test.ts) scans the
+ * built CSS/JS for these patterns so they cannot silently come back.
+ */
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import postcss from "postcss";
+
+/** Split on whitespace at paren depth 0 (keeps var()/calc() intact). */
+function splitTopLevel(value) {
+  const parts = [];
+  let depth = 0;
+  let cur = "";
+  for (const ch of value.trim()) {
+    if (ch === "(") depth++;
+    if (ch === ")") depth--;
+    if (depth === 0 && /\s/.test(ch)) {
+      if (cur) parts.push(cur);
+      cur = "";
+    } else {
+      cur += ch;
+    }
+  }
+  if (cur) parts.push(cur);
+  return parts;
+}
+
+/** Split on commas at paren depth 0. */
+function splitCommas(value) {
+  const parts = [];
+  let depth = 0;
+  let cur = "";
+  for (const ch of value) {
+    if (ch === "(") depth++;
+    if (ch === ")") depth--;
+    if (ch === "," && depth === 0) {
+      parts.push(cur);
+      cur = "";
+    } else {
+      cur += ch;
+    }
+  }
+  parts.push(cur);
+  return parts.map((p) => p.trim());
+}
+
+// ---------------------------------------------------------------- tokens
+
+let tokenCache = null;
+
+function loadTokenMap(files) {
+  const key = files.join("\n");
+  if (tokenCache && tokenCache.key === key) return tokenCache.map;
+  const map = new Map();
+  for (const file of files) {
+    if (!existsSync(file)) continue;
+    const text = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const m of text.matchAll(/(--[\w-]+)\s*:\s*([^;]+?)\s*(?=;)/g)) {
+      map.set(m[1], m[2].trim());
+    }
+  }
+  tokenCache = { key, map };
+  return map;
+}
+
+/** Parse a concrete color token to { r, g, b, a }; null when not concrete. */
+function parseColor(token) {
+  const t = token.trim().toLowerCase();
+  if (t === "transparent") return { r: 0, g: 0, b: 0, a: 0 };
+  const hex = /^#([0-9a-f]{3,8})$/.exec(t);
+  if (hex) {
+    let h = hex[1];
+    if (h.length === 3 || h.length === 4) h = [...h].map((c) => c + c).join("");
+    if (h.length === 6 || h.length === 8) {
+      return {
+        r: parseInt(h.slice(0, 2), 16),
+        g: parseInt(h.slice(2, 4), 16),
+        b: parseInt(h.slice(4, 6), 16),
+        a: h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1,
+      };
+    }
+    return null;
+  }
+  const rgb = /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)$/.exec(t);
+  if (rgb) {
+    return { r: +rgb[1], g: +rgb[2], b: +rgb[3], a: rgb[4] === undefined ? 1 : +rgb[4] };
+  }
+  return null;
+}
+
+/** Resolve a color expression (hex, transparent, var(--token)…) to {r,g,b,a}. */
+function resolveColor(token, tokenMap, depth = 0) {
+  const direct = parseColor(token.trim());
+  if (direct) return direct;
+  const varMatch = /^var\(\s*(--[\w-]+)\s*(?:,[\s\S]*)?\)$/.exec(token.trim());
+  if (varMatch && depth < 8) {
+    const raw = tokenMap.get(varMatch[1]);
+    if (raw !== undefined) return resolveColor(raw, tokenMap, depth + 1);
+  }
+  return null;
+}
+
+function formatColor({ r, g, b, a }) {
+  const R = Math.round(r);
+  const G = Math.round(g);
+  const B = Math.round(b);
+  if (a >= 0.999) return `rgb(${R}, ${G}, ${B})`;
+  const A = Math.round(a * 100) / 100;
+  return `rgba(${R}, ${G}, ${B}, ${A})`;
+}
+
+// -------------------------------------------------------------- color-mix
+
+/** One side of a color-mix(): a color token plus optional percentage. */
+function parseMixSide(part) {
+  const tokens = splitTopLevel(part);
+  let pct = null;
+  let colorTokens = tokens;
+  const last = tokens[tokens.length - 1];
+  if (tokens.length > 1 && /^-?[\d.]+%$/.test(last)) {
+    pct = parseFloat(last);
+    colorTokens = tokens.slice(0, -1);
+  }
+  return { color: colorTokens.join(" "), pct };
+}
+
+/**
+ * Static fallback for one color-mix() body. Both colors static → the exact
+ * premultiplied mix as rgb()/rgba() (comma syntax: Safari 13 parses neither
+ * `color-mix` nor space-separated rgb()). A mix against transparency keeps
+ * the solid color at the mix alpha. An unresolvable color falls back to that
+ * solid token itself (nearest solid token).
+ */
+function colorMixFallback(inner, tokenMap) {
+  const parts = splitCommas(inner);
+  if (parts.length !== 3 || !/^in\s+[\w-]+$/.test(parts[0])) return null;
+  const A = parseMixSide(parts[1]);
+  const B = parseMixSide(parts[2]);
+  const colorA = resolveColor(A.color, tokenMap);
+  if (!colorA) return A.color;
+  const colorB = resolveColor(B.color, tokenMap);
+  if (!colorB) return formatColor(colorA);
+  let pA = A.pct;
+  let pB = B.pct;
+  if (pA === null && pB === null) {
+    pA = 50;
+    pB = 50;
+  } else if (pA === null) {
+    pA = 100 - pB;
+  } else if (pB === null) {
+    pB = 100 - pA;
+  }
+  const sum = pA + pB;
+  if (sum <= 0) return formatColor(colorA);
+  const wA = pA / sum;
+  const wB = pB / sum;
+  const a = colorA.a * wA + colorB.a * wB;
+  const channel = (caa, cbb) =>
+    a > 0 ? (caa * colorA.a * wA + cbb * colorB.a * wB) / a : 0;
+  return formatColor({
+    r: channel(colorA.r, colorB.r),
+    g: channel(colorA.g, colorB.g),
+    b: channel(colorA.b, colorB.b),
+    a,
+  });
+}
+
+/** Replace every color-mix() in a value with its static fallback. */
+function replaceColorMix(value, tokenMap) {
+  let out = "";
+  let rest = value;
+  let changed = false;
+  for (;;) {
+    const start = rest.indexOf("color-mix(");
+    if (start === -1) {
+      out += rest;
+      break;
+    }
+    let depth = 0;
+    let end = -1;
+    for (let i = start + "color-mix".length; i < rest.length; i++) {
+      if (rest[i] === "(") depth++;
+      if (rest[i] === ")") {
+        depth--;
+        if (depth === 0) {
+          end = i;
+          break;
+        }
+      }
+    }
+    if (end === -1) {
+      out += rest;
+      break;
+    }
+    const inner = rest.slice(start + "color-mix(".length, end);
+    const fallback = colorMixFallback(inner, tokenMap);
+    if (fallback === null) {
+      out += rest.slice(0, end + 1);
+    } else {
+      out += rest.slice(0, start) + fallback;
+      changed = true;
+    }
+    rest = rest.slice(end + 1);
+  }
+  return changed ? out : value;
+}
+
+// ------------------------------------------------------------------- inset
+
+const INSET_LONGHANDS = {
+  inset: ["top", "right", "bottom", "left"],
+  "inset-inline": ["left", "right"],
+  "inset-block": ["top", "bottom"],
+};
+
+/** Expand inset shorthands to physical longhands (Safari 13 parses those). */
+function expandInset(decl) {
+  const props = INSET_LONGHANDS[decl.prop];
+  const values = splitTopLevel(decl.value);
+  if (!props || values.length === 0 || values.length > props.length) return;
+  let sides;
+  if (props.length === 4) {
+    sides =
+      values.length === 1
+        ? [values[0], values[0], values[0], values[0]]
+        : values.length === 2
+          ? [values[0], values[1], values[0], values[1]]
+          : values.length === 3
+            ? [values[0], values[1], values[2], values[1]]
+            : values;
+  } else {
+    sides = values.length === 1 ? [values[0], values[0]] : values;
+  }
+  props.forEach((prop, i) => {
+    const clone = decl.clone({ prop, value: sides[i] });
+    decl.before(clone);
+  });
+  decl.remove();
+}
+
+// --------------------------------------------------------------- flex gap
+
+const CHAIN_SEP = "\u0001";
+
+function chainOf(node) {
+  const parts = [];
+  let p = node.parent;
+  while (p && p.type !== "root") {
+    if (p.type === "atrule") parts.unshift(`${p.name}:${p.params}`);
+    p = p.parent;
+  }
+  return parts.join(CHAIN_SEP);
+}
+
+function prefixChains(chain) {
+  if (!chain) return [""];
+  const segs = chain.split(CHAIN_SEP);
+  const out = [""];
+  for (let i = 1; i <= segs.length; i++) out.push(segs.slice(0, i).join(CHAIN_SEP));
+  return out;
+}
+
+function newFlexState() {
+  return {
+    displayFlex: undefined,
+    direction: undefined,
+    wrap: undefined,
+    gapRow: undefined,
+    gapCol: undefined,
+    marginTop: false,
+    marginRight: false,
+    marginBottom: false,
+    marginLeft: false,
+    lastNode: null,
+  };
+}
+
+/** Merge a (possibly inherited) state: later defined fields win. */
+function mergeFlexState(into, from) {
+  if (!from) return into;
+  for (const k of ["displayFlex", "direction", "wrap", "gapRow", "gapCol"]) {
+    if (from[k] !== undefined) into[k] = from[k];
+  }
+  for (const k of ["marginTop", "marginRight", "marginBottom", "marginLeft"]) {
+    if (from[k]) into[k] = true;
+  }
+  if (from.lastNode) into.lastNode = from.lastNode;
+  return into;
+}
+
+function sameFlexState(a, b) {
+  return (
+    a.displayFlex === b.displayFlex &&
+    a.direction === b.direction &&
+    a.wrap === b.wrap &&
+    a.gapRow === b.gapRow &&
+    a.gapCol === b.gapCol
+  );
+}
+
+/** A gap value that actually spaces (not unset / normal / zero). */
+function usableGap(v) {
+  if (v === undefined) return false;
+  const t = v.trim();
+  return t !== "" && t.toLowerCase() !== "normal" && !/^0(\.0+)?[a-z%]*$/i.test(t);
+}
+
+/** Negative of a gap value for the container compensation margin. */
+function negateGap(v) {
+  const t = v.trim();
+  if (t.startsWith("-")) return null;
+  if (/^[\d.]+[a-z%]*$/i.test(t)) return `-${t}`;
+  return `calc(${t} * -1)`;
+}
+
+function fallbackSelector(selector) {
+  const s = selector.trim();
+  if (/^(html|:root)(?=[\s>+~:.#\[]|$)/.test(s)) {
+    return s.replace(/^(html|:root)/, "html.no-flex-gap");
+  }
+  return `.no-flex-gap ${s}`;
+}
+
+/**
+ * Margin-technique rules for one effective flex container, or [] when the
+ * container needs no fallback. Nowrap containers space via `> * + *`
+ * (later author child margins still override — emitted right after the
+ * container rule). Wrapping containers space every item and pull the
+ * container back by the gap (skipped per-side where the author already
+ * sets that container margin).
+ */
+function flexFallbackRules(selector, eff) {
+  if (eff.displayFlex !== true) return [];
+  if (selector.includes("::") || selector.startsWith(".no-flex-gap")) return [];
+  const dir = (eff.direction || "row").trim().toLowerCase();
+  const reverse = dir.endsWith("-reverse");
+  const horizontal = dir.startsWith("row");
+  const wrap = eff.wrap === "wrap" || eff.wrap === "wrap-reverse";
+  const mainGap = horizontal ? eff.gapCol : eff.gapRow;
+  const crossGap = horizontal ? eff.gapRow : eff.gapCol;
+  const base = fallbackSelector(selector);
+  const rules = [];
+  const siblingProp = horizontal
+    ? reverse
+      ? "margin-right"
+      : "margin-left"
+    : reverse
+      ? "margin-bottom"
+      : "margin-top";
+  if (!wrap) {
+    if (usableGap(mainGap)) {
+      rules.push({ kind: "sibling", selector: `${base} > * + *`, decls: [[siblingProp, mainGap.trim()]] });
+    }
+    return rules;
+  }
+  const childDecls = [];
+  const containerDecls = [];
+  // Wrapping main axis: trailing margin per item (physical side opposite
+  // main-start), container pulled back by the same amount per axis.
+  const mainProp = horizontal
+    ? reverse
+      ? "margin-left"
+      : "margin-right"
+    : reverse
+      ? "margin-top"
+      : "margin-bottom";
+  const SIDE_KEY = {
+    "margin-left": "marginLeft",
+    "margin-right": "marginRight",
+    "margin-top": "marginTop",
+    "margin-bottom": "marginBottom",
+  };
+  if (usableGap(mainGap)) {
+    childDecls.push([mainProp, mainGap.trim()]);
+    if (!eff[SIDE_KEY[mainProp]]) {
+      const neg = negateGap(mainGap);
+      if (neg) containerDecls.push([mainProp, neg]);
+    }
+  }
+  // Cross axis: bottom (row wrap) or right (column wrap) margin per item.
+  const crossProp = horizontal ? "margin-bottom" : "margin-right";
+  if (usableGap(crossGap)) {
+    childDecls.push([crossProp, crossGap.trim()]);
+    const crossSide = horizontal ? "marginBottom" : "marginRight";
+    if (!eff[crossSide]) {
+      const neg = negateGap(crossGap);
+      if (neg) containerDecls.push([crossProp, neg]);
+    }
+  }
+  if (childDecls.length) rules.push({ kind: "children", selector: `${base} > *`, decls: childDecls });
+  if (containerDecls.length) rules.push({ kind: "container", selector: base, decls: containerDecls });
+  return rules;
+}
+
+function addFlexFallbacks(root) {
+  const contexts = new Map(); // chain -> Map<selector, state>
+  const ensure = (chain, selector) => {
+    if (!contexts.has(chain)) contexts.set(chain, new Map());
+    const bySel = contexts.get(chain);
+    if (!bySel.has(selector)) bySel.set(selector, newFlexState());
+    return bySel.get(selector);
+  };
+  root.walkRules((rule) => {
+    const chain = chainOf(rule);
+    let selectors;
+    try {
+      selectors = rule.selectors;
+    } catch {
+      selectors = [rule.selector];
+    }
+    rule.walkDecls((decl) => {
+      const prop = decl.prop.toLowerCase();
+      const value = decl.value.trim();
+      const isFlex =
+        prop === "display" ||
+        prop === "flex-direction" ||
+        prop === "flex-wrap" ||
+        prop === "gap" ||
+        prop === "row-gap" ||
+        prop === "column-gap";
+      const isMargin =
+        prop === "margin" ||
+        prop === "margin-top" ||
+        prop === "margin-right" ||
+        prop === "margin-bottom" ||
+        prop === "margin-left" ||
+        prop === "margin-inline" ||
+        prop === "margin-inline-start" ||
+        prop === "margin-inline-end";
+      if (!isFlex && !isMargin) return;
+      for (const selector of selectors) {
+        const st = ensure(chain, selector.trim());
+        if (isFlex) st.lastNode = rule;
+        if (prop === "display") st.displayFlex = value === "flex" || value === "inline-flex";
+        else if (prop === "flex-direction") st.direction = value.toLowerCase();
+        else if (prop === "flex-wrap") st.wrap = value.toLowerCase();
+        else if (prop === "gap") {
+          const parts = splitTopLevel(value);
+          if (parts.length === 1) {
+            st.gapRow = parts[0];
+            st.gapCol = parts[0];
+          } else if (parts.length >= 2) {
+            st.gapRow = parts[0];
+            st.gapCol = parts[1];
+          }
+        } else if (prop === "row-gap") st.gapRow = value;
+        else if (prop === "column-gap") st.gapCol = value;
+        else if (prop === "margin") {
+          st.marginTop = st.marginRight = st.marginBottom = st.marginLeft = true;
+        } else if (prop === "margin-top") st.marginTop = true;
+        else if (prop === "margin-right") st.marginRight = true;
+        else if (prop === "margin-bottom") st.marginBottom = true;
+        else if (prop === "margin-left") st.marginLeft = true;
+        else if (prop === "margin-inline" || prop === "margin-inline-start" || prop === "margin-inline-end") {
+          st.marginLeft = true;
+          st.marginRight = true;
+        }
+      }
+    });
+  });
+
+  const effectiveFor = (chain, selector) => {
+    const eff = newFlexState();
+    for (const prefix of prefixChains(chain)) {
+      mergeFlexState(eff, contexts.get(prefix)?.get(selector));
+    }
+    return eff;
+  };
+
+  // Group emissions by insertion node (the last contributing rule).
+  const byNode = new Map();
+  for (const [chain, bySel] of contexts) {
+    const parentChain = chain ? chain.split(CHAIN_SEP).slice(0, -1).join(CHAIN_SEP) : null;
+    for (const selector of bySel.keys()) {
+      const eff = effectiveFor(chain, selector);
+      if (!eff.lastNode) continue;
+      if (parentChain !== null) {
+        const parentEff = effectiveFor(parentChain, selector);
+        // Unchanged from the parent context: the parent fallback covers it.
+        if (parentEff.displayFlex !== undefined && sameFlexState(eff, parentEff)) continue;
+      }
+      // Insert into this context's own contributing rule when it changed
+      // something there; otherwise inherited rules were already emitted at
+      // the parent context.
+      const own = bySel.get(selector);
+      const node = own.lastNode || eff.lastNode;
+      const emissions = [];
+      // The parent context's fallback still applies at this width: reset
+      // exactly the margins it set before applying this context's own.
+      // (Covers direction flips and flex→grid/display-off switches.)
+      if (parentChain !== null) {
+        const parentEff = effectiveFor(parentChain, selector);
+        if (parentEff.displayFlex === true) {
+          for (const pr of flexFallbackRules(selector, parentEff)) {
+            emissions.push({
+              kind: pr.kind,
+              selector: pr.selector,
+              decls: pr.decls.map(([p]) => [p, "0"]),
+            });
+          }
+        }
+      }
+      emissions.push(...flexFallbackRules(selector, eff));
+      for (const r of emissions) {
+        if (!byNode.has(node)) byNode.set(node, []);
+        byNode.get(node).push(r);
+      }
+    }
+  }
+  for (const [node, rules] of byNode) {
+    for (let i = rules.length - 1; i >= 0; i--) {
+      const rule = postcss.rule({ selector: rules[i].selector });
+      for (const [prop, value] of rules[i].decls) {
+        rule.append(postcss.decl({ prop, value }));
+      }
+      node.after(rule);
+    }
+  }
+}
+
+// ------------------------------------------------------------------- main
+
+const VIEWPORT_UNIT = /\d(?:dvh|svh|lvh)\b/;
+
+function transform(root, options) {
+  const tokenFiles = options.tokens ?? [join(process.cwd(), "src/design-system/tokens.css")];
+  const tokenMap = loadTokenMap(tokenFiles);
+  const decls = [];
+  root.walkDecls((decl) => decls.push(decl));
+  for (const decl of decls) {
+    if (INSET_LONGHANDS[decl.prop.toLowerCase()]) {
+      expandInset(decl);
+      continue;
+    }
+    let working = decl.value;
+    if (working.includes("color-mix(")) {
+      const fb = replaceColorMix(working, tokenMap);
+      if (fb !== working) {
+        decl.before(decl.clone({ value: fb }));
+        working = fb;
+      }
+    }
+    if (VIEWPORT_UNIT.test(decl.value)) {
+      // Skip when the author already wrote a vh fallback before this decl.
+      let hasFallback = false;
+      let sib = decl.prev();
+      while (sib && sib.type === "decl" && sib.prop === decl.prop) {
+        if (!VIEWPORT_UNIT.test(sib.value)) {
+          hasFallback = true;
+          break;
+        }
+        sib = sib.prev();
+      }
+      if (!hasFallback) {
+        decl.before(decl.clone({ value: working.replace(/(dvh|svh|lvh)/g, "vh") }));
+      }
+    }
+  }
+  addFlexFallbacks(root);
+}
+
+export default function safari13Postcss(options = {}) {
+  return {
+    postcssPlugin: "safari13-compat",
+    OnceExit(root) {
+      transform(root, options);
+    },
+  };
+}
+safari13Postcss.postcss = true;

@@ -54,6 +54,15 @@ export function apiBaseUrl(env: NodeJS.ProcessEnv = process.env): string {
   return (env.SEEDS_API_BASE ?? DEFAULT_API_BASE_URL).replace(/\/+$/, "");
 }
 
+/**
+ * Deep clone for plain-JSON API snapshots (the only values cloned here).
+ * `structuredClone` is missing in Safari 13, and every snapshot is JSON by
+ * construction (it arrives over the wire), so a round-trip is equivalent.
+ */
+function cloneJson<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T;
+}
+
 /** The API origin behind an /api/v1 base (the backend-owned non-/api paths hang off it). */
 export function apiOrigin(baseUrl: string = apiBaseUrl()): string {
   return new URL(baseUrl).origin;
@@ -213,7 +222,7 @@ function snapshotVarietyWalk(
   serverSort: "name" | "-recently_checked",
 ): ApiVarietyListItem[] {
   const flagged = smallFarmOnly ? new Set(snap.small_farm_variety_slugs) : null;
-  const items = structuredClone(snap.varieties.filter((v) => !flagged || flagged.has(v.slug)));
+  const items = cloneJson(snap.varieties.filter((v) => !flagged || flagged.has(v.slug)));
   if (serverSort === "-recently_checked") {
     items.sort((a, b) => {
       const an = a.lastCheckedAt === null ? 1 : 0;
@@ -246,7 +255,7 @@ export async function loadHomeData(
     cache.get<ApiCoverageItem[]>("coverage", async () => {
       const snap = await tryBrowseSnapshot(api, cache);
       return snap
-        ? { value: structuredClone(snap.coverage), paths: ["/", "/llms.txt"] }
+        ? { value: cloneJson(snap.coverage), paths: ["/", "/llms.txt"] }
         : { value: await api.coverage(), paths: ["/", "/llms.txt"] };
     }),
     cache.get<ApiRecentItem[]>("recent", async () => ({ value: await api.recent(6), paths: ["/"] })),
@@ -556,7 +565,7 @@ export async function loadSellerStates(
 ): Promise<SellerStateOption[]> {
   return cache.get<SellerStateOption[]>("browse:seller:states", async () => {
     const snap = await tryBrowseSnapshot(api, cache);
-    const items = snap ? structuredClone(snap.sellers) : (await api.walkSellers()).items;
+    const items = snap ? cloneJson(snap.sellers) : (await api.walkSellers()).items;
     const counts = new Map<string, number>();
     for (const s of items) {
       if (s.country !== "US") continue;
@@ -596,7 +605,7 @@ export async function loadSellerBrowse(
       cache.get<ApiSellerItem[]>("browse:seller:walk", async () => {
         const snap = await tryBrowseSnapshot(api, cache);
         return snap
-          ? { value: structuredClone(snap.sellers), paths: ["/seller"] }
+          ? { value: cloneJson(snap.sellers), paths: ["/seller"] }
           : { value: (await api.walkSellers()).items, paths: ["/seller"] };
       }),
       loadSellerStates(api, cache),
@@ -660,7 +669,7 @@ export async function loadSearchResults(
       loadVarietyWalk(false, "name", api, cache),
       (async () => {
         const snap = await tryBrowseSnapshot(api, cache);
-        return snap ? { crops: structuredClone(snap.crops) } : loadCropIndexData(api, cache);
+        return snap ? { crops: cloneJson(snap.crops) } : loadCropIndexData(api, cache);
       })(),
     ]);
     // Series joins for every matched series (≤5, cached per slug): the
