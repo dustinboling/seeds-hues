@@ -6,7 +6,12 @@
  * missing flex-gap fallbacks (authored + Tailwind utility compositions),
  * missing @supports copies for translate/rotate/scale, zero-tolerance JS
  * patterns, and Head polyfill markers in prerendered HTML. Also asserts the
- * PostCSS plugin copy in scripts/ stays byte-identical to the app build's.
+ * PostCSS plugin copy in scripts/ stays byte-identical to the app build's,
+ * that the two flex-gap detection snippet copies (lib/safari13.ts and
+ * ../app/src/pwa.ts) stay byte-identical, and — the negative case the
+ * PR #156 gate F1 defect slipped past — that the shipped detection, run
+ * in a real Chromium, leaves `no-flex-gap` OFF where flex gap works and
+ * engages it only when the measurement fails.
  *
  * Two pipeline differences from the app build are handled here without
  * relaxing the intent: Tailwind/minification may emit a color-mix fallback
@@ -18,10 +23,13 @@
  */
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
+import { createServer } from "node:http";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import postcss from "postcss";
 import { beforeAll, describe, expect, it } from "vitest";
+import { buildSafari13Script as appSafari13Script } from "../../../app/src/pwa";
+import { buildSafari13Script as v2Safari13Script } from "../../lib/safari13";
 
 const V2_ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const STATIC_DIR = join(V2_ROOT, ".next/static");
@@ -179,4 +187,86 @@ describe("safari13.1 compat (v2 built output)", () => {
     }
     expect(violations).toEqual([]);
   });
+
+  it("snippet copies stay byte-identical (app/src/pwa.ts vs lib/safari13.ts)", () => {
+    expect(appSafari13Script()).toBe(v2Safari13Script());
+  });
+
+  it("flex-gap detection in a real browser: off where flex gap works, on when the measurement fails", async (ctx) => {
+    // The negative case PR #156's guards missed (gate F1): they asserted
+    // the class-adding marker exists in built HTML, never that the class
+    // stays OFF in a gap-capable browser — while the shipped detection
+    // measured in <head> (never laid out, scrollHeight always 0) and so
+    // engaged the margin fallbacks in EVERY browser. This case runs the
+    // shipped snippet, inlined in <head> exactly as the layouts ship it,
+    // in a real Chromium. Playwright is an optional peer in this tree:
+    // where no browser is installed the case skips rather than failing
+    // the whole guard, but wherever Chromium is present it is a hard
+    // assertion.
+    let chromium: typeof import("playwright").chromium | undefined;
+    try {
+      ({ chromium } = await import("playwright"));
+    } catch {
+      chromium = undefined;
+    }
+    if (!chromium) {
+      ctx.skip();
+      return;
+    }
+    let browser: import("playwright").Browser;
+    try {
+      browser = await chromium.launch({ args: ["--no-sandbox"] });
+    } catch {
+      ctx.skip();
+      return;
+    }
+    const htmlFor = (script: string) =>
+      `<!doctype html><html><head><script>${script}</` + `script></head><body><p>probe</p></body></html>`;
+    const pages: Record<string, string> = {
+      "/app": htmlFor(appSafari13Script()),
+      "/v2": htmlFor(v2Safari13Script()),
+    };
+    const server = createServer((req, res) => {
+      res.writeHead(200, { "content-type": "text/html" });
+      res.end(pages[req.url ?? ""] ?? pages["/v2"]);
+    });
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const addr = server.address();
+    const base = `http://127.0.0.1:${typeof addr === "object" && addr ? addr.port : 0}`;
+    try {
+      for (const path of Object.keys(pages)) {
+        // Gap-capable browser: the class must stay OFF, and the detection
+        // must remove its test element afterwards.
+        const page = await browser.newPage();
+        await page.goto(base + path, { waitUntil: "load" });
+        const modern = await page.evaluate(() => ({
+          className: document.documentElement.className,
+          strayDivs: document.body.querySelectorAll("div").length,
+        }));
+        expect(modern.className, `${path}: no-flex-gap must not engage in a gap-capable browser`).not.toContain(
+          "no-flex-gap",
+        );
+        expect(modern.strayDivs, `${path}: detection must remove its test element`).toBe(0);
+        await page.close();
+        // Measurement forced to fail (flex gap genuinely unavailable):
+        // the class MUST engage so the margin fallbacks apply.
+        const noGapPage = await browser.newPage();
+        await noGapPage.addInitScript(() => {
+          Object.defineProperty(HTMLElement.prototype, "scrollHeight", {
+            configurable: true,
+            get() {
+              return 0;
+            },
+          });
+        });
+        await noGapPage.goto(base + path, { waitUntil: "load" });
+        const noGapClass = await noGapPage.evaluate(() => document.documentElement.className);
+        expect(noGapClass, `${path}: no-flex-gap must engage when the measurement fails`).toContain("no-flex-gap");
+        await noGapPage.close();
+      }
+    } finally {
+      await browser.close();
+      server.close();
+    }
+  }, 120_000);
 });
