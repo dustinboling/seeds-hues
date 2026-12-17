@@ -28,7 +28,12 @@ export function buildRegistrationScript(): string {
  *    inline scripts bypass the bundler.
  * 2. Feature-detect flexbox `gap` (unsupported until Safari 14.5; no
  *    @supports query distinguishes it) and tag <html> with `.no-flex-gap`
- *    so the PostCSS-generated margin fallbacks engage only there.
+ *    so the PostCSS-generated margin fallbacks engage only there. The
+ *    test element is measured in a laid-out tree — appended to <body>,
+ *    deferred to DOMContentLoaded while this <head> script runs before
+ *    <body> exists. A <head> subtree is never laid out, so measuring
+ *    there always reads scrollHeight 0 and tags every browser (the
+ *    PR #156 gate F1 defect).
  *
  * The regression guard (tests/build/safari13-compat.test.ts) asserts these
  * markers in the built HTML.
@@ -45,11 +50,13 @@ export function buildSafari13Script(): string {
     `if(typeof Promise!=="undefined"&&!Promise.any){Promise.any=function(ps){return new Promise(function(resolve,reject){var list=Array.from(ps);if(list.length===0){var e0=new Error("All promises were rejected");e0.name="AggregateError";e0.errors=[];reject(e0);return;}var left=list.length;var errs=new Array(list.length);list.forEach(function(p,idx){Promise.resolve(p).then(resolve,function(err){errs[idx]=err;left--;if(left===0){var e1=new Error("All promises were rejected");e1.name="AggregateError";e1.errors=errs;reject(e1);}});});});};}` +
     `if(typeof AbortSignal!=="undefined"&&!AbortSignal.timeout&&typeof AbortController!=="undefined"){AbortSignal.timeout=function(ms){var c=new AbortController();setTimeout(function(){c.abort();},ms);return c.signal;};}` +
     `if(typeof structuredClone==="undefined"&&typeof window!=="undefined"){window.structuredClone=function(v){return JSON.parse(JSON.stringify(v));};}` +
+    `var detectFlexGap=function(){` +
     `try{var d=document.createElement("div");d.style.cssText="display:flex;flex-direction:column;gap:1px;padding:0;margin:0;border:0";` +
     `d.innerHTML="<div style=\\"height:0px\\"></div><div style=\\"height:0px\\"></div>";` +
-    `document.head.appendChild(d);var ok=d.scrollHeight===1;document.head.removeChild(d);` +
+    `document.body.appendChild(d);var ok=d.scrollHeight===1;document.body.removeChild(d);` +
     `if(!ok)document.documentElement.className+=" no-flex-gap";}` +
-    `catch(e){document.documentElement.className+=" no-flex-gap";}` +
+    `catch(e){document.documentElement.className+=" no-flex-gap";}};` +
+    `if(document.body){detectFlexGap();}else{document.addEventListener("DOMContentLoaded",detectFlexGap);}` +
     `})()`
   );
 }
