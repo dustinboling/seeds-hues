@@ -1,5 +1,23 @@
 # Deploy production — production deploy for seeds.hues.flowers.
 #
+# =====================================================================
+# AUTO-DEPLOY STATUS (2026-12-17): PREPARED BUT NOT ACTIVE.
+# This workflow is DISABLED (GitHub Actions -> workflows -> Deploy
+# production shows it disabled) because `main` carries the known
+# Safari flex-gap defect F1 from PR #156, whose repair is in flight.
+# Everything else is ready:
+#   - the workflow below is unchanged and was already triggering on
+#     push to main;
+#   - the shared "Auto-deploy (all projects)" Cloudflare token now
+#     includes Workers R2 Storage Write, fixing the R2 403 that
+#     failed the Deploy backend step on 2026-12-17 (OpenNext could
+#     not provision the `seeds-hues-cache` bucket).
+# SINGLE ACTIVATION STEP, once the F1 repair has merged to main:
+#   gh workflow enable deploy-production.yml -R dustinboling/seeds-hues
+# (or: Actions tab -> Deploy production -> "..." -> Enable workflow)
+# After enabling, every push to main deploys production again.
+# =====================================================================
+#
 # Triggers:
 #   push to main — auto-deploys both Workers, backend then app. No approval gate.
 #   workflow_dispatch — manual run from the Actions tab. Pick the `target`:
