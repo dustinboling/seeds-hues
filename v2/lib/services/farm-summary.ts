@@ -91,8 +91,17 @@ export function validateClaims(claims: DraftClaim[], pages: FetchedPage[]): { ke
 }
 
 function sentences(text: string): string[] {
-  return text
-    .split(/(?<=[.!?])\s+(?=[A-Z0-9“"‘'])/)
+  // Manual split — the lookbehind form (?<=[.!?]) needs Safari 16.4+.
+  const parts: string[] = [];
+  let start = 0;
+  const boundary = /[.!?]\s+(?=[A-Z0-9“"‘'])/g;
+  let m: RegExpExecArray | null;
+  while ((m = boundary.exec(text)) !== null) {
+    parts.push(text.slice(start, m.index + 1));
+    start = m.index + m[0].length;
+  }
+  parts.push(text.slice(start));
+  return parts
     .map((s) => s.trim())
     .filter((s) => s.length >= 20 && s.length <= 320);
 }
@@ -213,7 +222,8 @@ export async function fetchFarmPages(website: string, deps: FetchDeps = {}): Pro
       about = null;
     }
   }
-  about ??= new URL("/about", home);
+  // Explicit assignment, not `??=`: logical assignment is missing in Safari 13.
+  if (about === null) about = new URL("/about", home);
   if (about.toString() !== home.toString() && allowed(about)) {
     const a = await page(about).catch((err: unknown) => {
       if (err instanceof FarmFetchError && err.reason === "unreachable") return null;

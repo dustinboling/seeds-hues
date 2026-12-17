@@ -421,6 +421,98 @@ function flexFallbackRules(selector, eff) {
   return rules;
 }
 
+/**
+ * Partial flex state contributed by one declaration (display/direction/
+ * wrap/gap/margin), or null when the declaration is irrelevant. Shared by
+ * the authored-selector pass and the utility class-set pass.
+ */
+function flexPartialFromDecl(decl) {
+  const prop = decl.prop.toLowerCase();
+  const value = decl.value.trim();
+  const isFlex =
+    prop === "display" ||
+    prop === "flex-direction" ||
+    prop === "flex-wrap" ||
+    prop === "gap" ||
+    prop === "row-gap" ||
+    prop === "column-gap";
+  const isMargin =
+    prop === "margin" ||
+    prop === "margin-top" ||
+    prop === "margin-right" ||
+    prop === "margin-bottom" ||
+    prop === "margin-left" ||
+    prop === "margin-inline" ||
+    prop === "margin-inline-start" ||
+    prop === "margin-inline-end" ||
+    prop === "margin-block" ||
+    prop === "margin-block-start" ||
+    prop === "margin-block-end";
+  if (!isFlex && !isMargin) return null;
+  const st = newFlexState();
+  if (prop === "display") st.displayFlex = value === "flex" || value === "inline-flex";
+  else if (prop === "flex-direction") st.direction = value.toLowerCase();
+  else if (prop === "flex-wrap") st.wrap = value.toLowerCase();
+  else if (prop === "gap") {
+    const parts = splitTopLevel(value);
+    if (parts.length === 1) {
+      st.gapRow = parts[0];
+      st.gapCol = parts[0];
+    } else if (parts.length >= 2) {
+      st.gapRow = parts[0];
+      st.gapCol = parts[1];
+    }
+  } else if (prop === "row-gap") st.gapRow = value;
+  else if (prop === "column-gap") st.gapCol = value;
+  else if (prop === "margin") {
+    const mv = splitTopLevel(value);
+    if (mv.length === 1) {
+      st.marginTop = st.marginRight = st.marginBottom = st.marginLeft = mv[0];
+    } else if (mv.length === 2) {
+      st.marginTop = st.marginBottom = mv[0];
+      st.marginRight = st.marginLeft = mv[1];
+    } else if (mv.length === 3) {
+      st.marginTop = mv[0];
+      st.marginRight = mv[1];
+      st.marginBottom = mv[2];
+    } else if (mv.length >= 4) {
+      st.marginTop = mv[0];
+      st.marginRight = mv[1];
+      st.marginBottom = mv[2];
+      st.marginLeft = mv[3];
+    }
+  } else if (prop === "margin-top") st.marginTop = value;
+  else if (prop === "margin-right") st.marginRight = value;
+  else if (prop === "margin-bottom") st.marginBottom = value;
+  else if (prop === "margin-left") st.marginLeft = value;
+  else if (prop === "margin-inline") {
+    const mv = splitTopLevel(value);
+    st.marginLeft = mv[0];
+    st.marginRight = mv.length > 1 ? mv[1] : mv[0];
+  } else if (prop === "margin-inline-start") st.marginLeft = value;
+  else if (prop === "margin-inline-end") st.marginRight = value;
+  else if (prop === "margin-block") {
+    const mv = splitTopLevel(value);
+    st.marginTop = mv[0];
+    st.marginBottom = mv.length > 1 ? mv[1] : mv[0];
+  } else if (prop === "margin-block-start") st.marginTop = value;
+  else if (prop === "margin-block-end") st.marginBottom = value;
+  return { state: st, isFlex };
+}
+
+/** Insert grouped fallback rules immediately after their anchor nodes. */
+function insertGroupedRules(byNode) {
+  for (const [node, rules] of byNode) {
+    for (let i = rules.length - 1; i >= 0; i--) {
+      const rule = postcss.rule({ selector: rules[i].selector });
+      for (const [prop, value] of rules[i].decls) {
+        rule.append(postcss.decl({ prop, value }));
+      }
+      node.after(rule);
+    }
+  }
+}
+
 function addFlexFallbacks(root) {
   const contexts = new Map(); // chain -> Map<selector, state>
   const ensure = (chain, selector) => {
@@ -438,78 +530,12 @@ function addFlexFallbacks(root) {
       selectors = [rule.selector];
     }
     rule.walkDecls((decl) => {
-      const prop = decl.prop.toLowerCase();
-      const value = decl.value.trim();
-      const isFlex =
-        prop === "display" ||
-        prop === "flex-direction" ||
-        prop === "flex-wrap" ||
-        prop === "gap" ||
-        prop === "row-gap" ||
-        prop === "column-gap";
-      const isMargin =
-        prop === "margin" ||
-        prop === "margin-top" ||
-        prop === "margin-right" ||
-        prop === "margin-bottom" ||
-        prop === "margin-left" ||
-        prop === "margin-inline" ||
-        prop === "margin-inline-start" ||
-        prop === "margin-inline-end" ||
-        prop === "margin-block" ||
-        prop === "margin-block-start" ||
-        prop === "margin-block-end";
-      if (!isFlex && !isMargin) return;
+      const partial = flexPartialFromDecl(decl);
+      if (!partial) return;
       for (const selector of selectors) {
         const st = ensure(chain, selector.trim());
-        if (isFlex) st.lastNode = rule;
-        if (prop === "display") st.displayFlex = value === "flex" || value === "inline-flex";
-        else if (prop === "flex-direction") st.direction = value.toLowerCase();
-        else if (prop === "flex-wrap") st.wrap = value.toLowerCase();
-        else if (prop === "gap") {
-          const parts = splitTopLevel(value);
-          if (parts.length === 1) {
-            st.gapRow = parts[0];
-            st.gapCol = parts[0];
-          } else if (parts.length >= 2) {
-            st.gapRow = parts[0];
-            st.gapCol = parts[1];
-          }
-        } else if (prop === "row-gap") st.gapRow = value;
-        else if (prop === "column-gap") st.gapCol = value;
-        else if (prop === "margin") {
-          const mv = splitTopLevel(value);
-          if (mv.length === 1) {
-            st.marginTop = st.marginRight = st.marginBottom = st.marginLeft = mv[0];
-          } else if (mv.length === 2) {
-            st.marginTop = st.marginBottom = mv[0];
-            st.marginRight = st.marginLeft = mv[1];
-          } else if (mv.length === 3) {
-            st.marginTop = mv[0];
-            st.marginRight = st.marginLeft = mv[1];
-            st.marginBottom = mv[2];
-          } else if (mv.length >= 4) {
-            st.marginTop = mv[0];
-            st.marginRight = mv[1];
-            st.marginBottom = mv[2];
-            st.marginLeft = mv[3];
-          }
-        } else if (prop === "margin-top") st.marginTop = value;
-        else if (prop === "margin-right") st.marginRight = value;
-        else if (prop === "margin-bottom") st.marginBottom = value;
-        else if (prop === "margin-left") st.marginLeft = value;
-        else if (prop === "margin-inline") {
-          const mv = splitTopLevel(value);
-          st.marginLeft = mv[0];
-          st.marginRight = mv.length > 1 ? mv[1] : mv[0];
-        } else if (prop === "margin-inline-start") st.marginLeft = value;
-        else if (prop === "margin-inline-end") st.marginRight = value;
-        else if (prop === "margin-block") {
-          const mv = splitTopLevel(value);
-          st.marginTop = mv[0];
-          st.marginBottom = mv.length > 1 ? mv[1] : mv[0];
-        } else if (prop === "margin-block-start") st.marginTop = value;
-        else if (prop === "margin-block-end") st.marginBottom = value;
+        if (partial.isFlex) st.lastNode = rule;
+        mergeFlexState(st, partial.state);
       }
     });
   });
@@ -562,17 +588,169 @@ function addFlexFallbacks(root) {
       }
     }
   }
-  for (const [node, rules] of byNode) {
-    for (let i = rules.length - 1; i >= 0; i--) {
-      const rule = postcss.rule({ selector: rules[i].selector });
-      for (const [prop, value] of rules[i].decls) {
-        rule.append(postcss.decl({ prop, value }));
-      }
-      node.after(rule);
-    }
-  }
+  insertGroupedRules(byNode);
 }
 
+// ------------------------------------------------ utility-class flex gap
+
+/**
+ * Utility-framework compositions (Tailwind): display/direction/wrap/gap
+ * arrive as separate single-class rules, so the same-selector pass cannot
+ * pair them. When `utilityClassSets` is provided (class-name sets extracted
+ * from component string literals by the build config), synthesize the
+ * fallback per co-occurring set: the effective flex state merges the set's
+ * class rules in document order (cascade order) per breakpoint context,
+ * reusing the authored pass's emission and reset logic.
+ */
+function unescapeClassSelector(selector) {
+  const t = selector.trim();
+  if (!t.startsWith(".")) return null;
+  const body = t.slice(1);
+  for (let i = 0; i < body.length; i++) {
+    const ch = body[i];
+    if (ch === "\\") {
+      i++;
+      continue;
+    }
+    if (ch === ":" || ch === ">" || ch === "+" || ch === "~" || ch === "," || ch === "[" || /\s/.test(ch)) {
+      return null;
+    }
+  }
+  return body.replace(/\\(.)/g, "$1");
+}
+
+function addUtilityFlexFallbacks(root, classSets) {
+  if (!classSets?.length) return;
+  const byChain = new Map(); // chain -> Map token -> {selectorText, entries}
+  let order = 0;
+  root.walkRules((rule) => {
+    let anc = rule.parent;
+    let skip = false;
+    while (anc && anc.type !== "root") {
+      if (anc.type === "atrule") {
+        const name = anc.name.toLowerCase();
+        if (name === "supports" || name.endsWith("keyframes")) skip = true;
+      }
+      anc = anc.parent;
+    }
+    if (skip) return;
+    const token = unescapeClassSelector(rule.selector);
+    if (!token) return;
+    const chain = chainOf(rule);
+    if (!byChain.has(chain)) byChain.set(chain, new Map());
+    const byToken = byChain.get(chain);
+    if (!byToken.has(token)) byToken.set(token, { selectorText: rule.selector.trim(), entries: [] });
+    const rec = byToken.get(token);
+    rule.walkDecls((decl) => {
+      const partial = flexPartialFromDecl(decl);
+      if (!partial) return;
+      const s = partial.state;
+      const relevant =
+        s.displayFlex !== undefined ||
+        s.direction !== undefined ||
+        s.wrap !== undefined ||
+        s.gapRow !== undefined ||
+        s.gapCol !== undefined ||
+        s.marginTop !== undefined ||
+        s.marginRight !== undefined ||
+        s.marginBottom !== undefined ||
+        s.marginLeft !== undefined;
+      if (relevant) rec.entries.push({ order: order++, node: rule, partial: s });
+    });
+  });
+  const flexTokens = new Set();
+  const relevantTokens = new Set();
+  const selectorTextByToken = new Map();
+  const baseOrder = new Map();
+  for (const [chain, byToken] of byChain) {
+    for (const [token, rec] of byToken) {
+      if (!selectorTextByToken.has(token)) selectorTextByToken.set(token, rec.selectorText);
+      for (const e of rec.entries) {
+        relevantTokens.add(token);
+        const s = e.partial;
+        if (s.displayFlex !== undefined || s.gapRow !== undefined || s.gapCol !== undefined) flexTokens.add(token);
+        if (chain === "" && !baseOrder.has(token)) baseOrder.set(token, e.order);
+      }
+    }
+  }
+  const seen = new Set();
+  const candidates = [];
+  for (const rawSet of classSets) {
+    // Trim to flex-relevant classes: shorter selectors, same effective state.
+    const toks = [...new Set(rawSet.filter((t) => relevantTokens.has(t)))];
+    if (toks.length < 2 || !toks.some((t) => flexTokens.has(t))) continue;
+    const key = [...toks].sort().join(" ");
+    if (seen.has(key)) continue;
+    seen.add(key);
+    candidates.push(toks);
+  }
+  if (!candidates.length) return;
+  const effectiveForSet = (toks, chain) => {
+    const eff = newFlexState();
+    for (const prefix of prefixChains(chain)) {
+      const byToken = byChain.get(prefix);
+      if (!byToken) continue;
+      const entries = [];
+      for (const tok of toks) {
+        const rec = byToken.get(tok);
+        if (rec) entries.push(...rec.entries);
+      }
+      entries.sort((a, b) => a.order - b.order);
+      for (const e of entries) mergeFlexState(eff, e.partial);
+    }
+    return eff;
+  };
+  const lastNodeForSet = (toks, chain) => {
+    const byToken = byChain.get(chain);
+    if (!byToken) return null;
+    let best = null;
+    let bestOrder = -1;
+    for (const tok of toks) {
+      const rec = byToken.get(tok);
+      if (!rec) continue;
+      for (const e of rec.entries) {
+        if (e.order > bestOrder) {
+          bestOrder = e.order;
+          best = e.node;
+        }
+      }
+    }
+    return best;
+  };
+  const byNode = new Map();
+  for (const toks of candidates) {
+    const sorted = [...toks].sort(
+      (a, b) => (baseOrder.get(a) ?? Infinity) - (baseOrder.get(b) ?? Infinity) || (a < b ? -1 : 1),
+    );
+    const selector = sorted.map((t) => selectorTextByToken.get(t)).join("");
+    for (const chain of byChain.keys()) {
+      const eff = effectiveForSet(toks, chain);
+      if (eff.displayFlex === undefined && eff.gapRow === undefined && eff.gapCol === undefined) continue;
+      const parentChain = chain ? chain.split(CHAIN_SEP).slice(0, -1).join(CHAIN_SEP) : null;
+      if (parentChain !== null) {
+        const parentEff = effectiveForSet(toks, parentChain);
+        if (parentEff.displayFlex !== undefined && sameFlexState(eff, parentEff)) continue;
+      }
+      const node = lastNodeForSet(toks, chain);
+      if (!node) continue;
+      const emissions = [];
+      if (parentChain !== null) {
+        const parentEff = effectiveForSet(toks, parentChain);
+        if (parentEff.displayFlex === true) {
+          for (const pr of flexFallbackRules(selector, parentEff)) {
+            emissions.push({ kind: pr.kind, selector: pr.selector, decls: pr.decls.map(([p]) => [p, "0"]) });
+          }
+        }
+      }
+      emissions.push(...flexFallbackRules(selector, eff));
+      for (const r of emissions) {
+        if (!byNode.has(node)) byNode.set(node, []);
+        byNode.get(node).push(r);
+      }
+    }
+  }
+  insertGroupedRules(byNode);
+}
 // ------------------------------------------------- individual transforms
 
 /**
@@ -739,6 +917,7 @@ function transform(root, options) {
   }
   addTransformFallbacks(root);
   addFlexFallbacks(root);
+  addUtilityFlexFallbacks(root, options.utilityClassSets);
 }
 
 export default function safari13Postcss(options = {}) {

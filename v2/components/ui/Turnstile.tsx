@@ -28,18 +28,21 @@ let loader: Promise<void> | null = null;
 function loadScript(): Promise<void> {
   if (typeof window === "undefined") return Promise.resolve();
   if (window.turnstile) return Promise.resolve();
-  loader ??= new Promise<void>((resolve, reject) => {
-    const s = document.createElement("script");
-    s.src = SCRIPT_SRC;
-    s.async = true;
-    s.defer = true;
-    s.onload = () => resolve();
-    s.onerror = () => {
-      loader = null;
-      reject(new Error("turnstile script failed"));
-    };
-    document.head.appendChild(s);
-  });
+  // Explicit assignment, not `??=`: logical assignment is missing in Safari 13.
+  if (!loader) {
+    loader = new Promise<void>((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = SCRIPT_SRC;
+      s.async = true;
+      s.defer = true;
+      s.onload = () => resolve();
+      s.onerror = () => {
+        loader = null;
+        reject(new Error("turnstile script failed"));
+      };
+      document.head.appendChild(s);
+    });
+  }
   return loader;
 }
 
