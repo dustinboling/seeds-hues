@@ -217,6 +217,15 @@
   border-radius: 18px;
 }
 
+/* Safari 13 has no aspect-ratio (15+): the <img> itself falls back to its
+   natural proportions at height:auto (contain-fit keeps the whole plate
+   visible either way). Modern browsers never apply this. */
+@supports not (aspect-ratio: 1 / 1) {
+  .variety-hero-img {
+    height: auto;
+  }
+}
+
 .variety-media-caption {
   margin: 0.5rem 0 0;
   text-align: left;
@@ -815,6 +824,8 @@
   overflow: hidden;
 }
 
+/* aspect-ratio: auto is the default — Safari 13 dropping the declaration
+   changes nothing, so this use needs no fallback. */
 .variety-siblings .variety-card-image {
   flex: 1 1 auto;
   aspect-ratio: auto;
@@ -974,6 +985,26 @@
   overflow: hidden;
   border-radius: 8px;
   background: var(--sys-color-bg);
+}
+
+/* Safari 13 has no aspect-ratio (15+): hold the 1:2 frame with padding
+   (percentages resolve against the containing block's width) and fill it
+   with the absolutely-positioned plate (img or placeholder motif).
+   Modern browsers never apply this. */
+@supports not (aspect-ratio: 1 / 1) {
+  .variety-card-image {
+    position: relative;
+    height: 0;
+    padding-top: 200%;
+  }
+
+  .variety-card-image > * {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
 }
 
 .variety-card-placeholder {

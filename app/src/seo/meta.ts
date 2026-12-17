@@ -187,7 +187,11 @@ export function varietyDescription(v: {
   listings: { seller: { slug: string }; packetSizes: { seedCount: number | null }[] }[];
 }): string {
   const crop = shortCommonName(v.plant.commonName);
-  const lastWord = (s: string) => s.trim().split(/\s+/).at(-1) ?? "";
+  // Index access, not `.at(-1)`: Array.prototype.at is missing in Safari 13.
+  const lastWord = (s: string) => {
+    const words = s.trim().split(/\s+/);
+    return words[words.length - 1] ?? "";
+  };
   // The crop word is added only when the variety name does not already end with it
   // (case-insensitive check on the final word): "Cinnamon Basil" + Basil → "Cinnamon Basil seeds".
   const head = `${v.varietyName}${lastWord(v.varietyName).toLowerCase() === lastWord(crop).toLowerCase() ? "" : ` ${crop}`} seeds`;

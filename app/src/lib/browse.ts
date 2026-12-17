@@ -321,13 +321,14 @@ export type RawParam = string | string[] | undefined;
  */
 export function parseSeasonParam(raw: RawParam): SeasonParam | null {
   const v = Array.isArray(raw) ? raw[0] : raw;
-  return v !== undefined && Object.hasOwn(SEASON_PARAMS, v) ? (v as SeasonParam) : null;
+  // hasOwnProperty.call, not Object.hasOwn: Object.hasOwn is missing in Safari 13.
+  return v !== undefined && Object.prototype.hasOwnProperty.call(SEASON_PARAMS, v) ? (v as SeasonParam) : null;
 }
 
 /** ?method= for list pages: "direct" | "trays" (single-select); anything else is ignored (null = all). */
 export function parseMethodParam(raw: RawParam): MethodParam | null {
   const v = Array.isArray(raw) ? raw[0] : raw;
-  return v !== undefined && Object.hasOwn(METHOD_PARAMS, v) ? (v as MethodParam) : null;
+  return v !== undefined && Object.prototype.hasOwnProperty.call(METHOD_PARAMS, v) ? (v as MethodParam) : null;
 }
 
 /** ?life_cycle= for list pages: "annual" | "biennial" | "perennial" (single-select); anything else is ignored. */

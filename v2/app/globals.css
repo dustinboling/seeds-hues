@@ -213,6 +213,68 @@
   .card-image {
     box-shadow: var(--shadow-card-image);
   }
+
+  /* Safari 13 has no aspect-ratio (15+): hold the 1:2 card/skeleton frames
+     with padding (percentages resolve against the containing block's width,
+     which is the element's own width at w-full) and fill them with the
+     absolutely-positioned plate. Fixed-width aspect boxes (skeleton bars)
+     get explicit heights instead — a percentage would resolve against the
+     wrong width. The hero <img> keeps natural proportions. Modern
+     browsers never apply this. */
+  @supports not (aspect-ratio: 1 / 1) {
+    .card-image.aspect-\[1\/2\],
+    .skeleton.aspect-\[1\/2\] {
+      position: relative;
+      height: 0;
+      padding-top: 200%;
+    }
+
+    .card-image.aspect-\[1\/2\] > *,
+    .skeleton.aspect-\[1\/2\] > * {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* HeroArtSkeleton: w-full capped at 380px — cap the padding frame too. */
+    .skeleton.aspect-\[1\/2\].max-w-\[380px\] {
+      max-height: 760px;
+    }
+
+    /* Fixed-width skeleton thumbs: height = 2 x width. */
+    .skeleton.aspect-\[1\/2\].w-18 {
+      height: 9rem;
+      padding-top: 0;
+    }
+
+    /* Seller StatePlate stand-in: square at its fixed widths per breakpoint. */
+    .skeleton.aspect-square {
+      height: 280px;
+    }
+
+    @media (min-width: 640px) {
+      .skeleton.aspect-\[1\/2\].sm\:w-24 {
+        height: 12rem;
+        padding-top: 0;
+      }
+
+      .skeleton.aspect-square {
+        height: 300px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .skeleton.aspect-square {
+        height: 320px;
+      }
+    }
+
+    img.aspect-\[1\/2\] {
+      height: auto;
+    }
+  }
   /* Homepage crop cards as vintage seed packets (branding delta): a keyline frame printed
      inside the card's edge, like the border rule on a paper seed packet. Decorative only —
      the card is identified by its name and link, never by the frame. */

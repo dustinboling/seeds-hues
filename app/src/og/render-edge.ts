@@ -40,10 +40,13 @@ export interface EdgeOgAssets {
 let enginesInit: Promise<void> | null = null;
 
 function ensureEngines(wasm: EdgeOgWasm): Promise<void> {
-  enginesInit ??= (async () => {
-    await initSatori(wasm.yoga);
-    await initWasm(wasm.resvg);
-  })();
+  // Explicit assignment, not `??=`: logical assignment is missing in Safari 13.
+  if (!enginesInit) {
+    enginesInit = (async () => {
+      await initSatori(wasm.yoga);
+      await initWasm(wasm.resvg);
+    })();
+  }
   return enginesInit;
 }
 

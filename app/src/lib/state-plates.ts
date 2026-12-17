@@ -36,5 +36,6 @@ export const STATE_PLATES: Readonly<Record<string, StatePlateArt>> = {
 
 /** The plate for a state slug, or null when that state has none (own keys only). */
 export function statePlateFor(slug: string | null | undefined): StatePlateArt | null {
-  return slug && Object.hasOwn(STATE_PLATES, slug) ? STATE_PLATES[slug]! : null;
+  // hasOwnProperty.call, not Object.hasOwn: Object.hasOwn is missing in Safari 13.
+  return slug && Object.prototype.hasOwnProperty.call(STATE_PLATES, slug) ? STATE_PLATES[slug]! : null;
 }

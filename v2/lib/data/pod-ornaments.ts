@@ -30,7 +30,7 @@ export const POD_ART_BY_PLANT: Record<string, PodArt> = Object.fromEntries(
 
 /** The pod art for a plant slug, or undefined when the plant has none. */
 export function podArtForPlant(slug: string | null | undefined): PodArt | undefined {
-  return slug && Object.hasOwn(POD_ART_BY_PLANT, slug) ? POD_ART_BY_PLANT[slug] : undefined;
+  return slug && Object.prototype.hasOwnProperty.call(POD_ART_BY_PLANT, slug) ? POD_ART_BY_PLANT[slug] : undefined;
 }
 
 /**

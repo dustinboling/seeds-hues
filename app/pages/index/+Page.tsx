@@ -26,7 +26,9 @@ const EVENT_LABEL = { first_seen: "Newly listed", restocked: "Restocked", sold_o
 export default function Page() {
   const { counts, coverage, recent, legacyFilterNotice, noSellerCount } = useData<Data>();
   const withSellers = coverage.reduce((n, c) => n + c.varieties_with_sellers, 0);
-  const lastUpdated = coverage.map((c) => c.last_updated).filter((d): d is string => Boolean(d)).sort().at(-1) ?? null;
+  // Index access, not `.at(-1)`: Array.prototype.at is missing in Safari 13.
+  const updatedDates = coverage.map((c) => c.last_updated).filter((d): d is string => Boolean(d)).sort();
+  const lastUpdated = updatedDates.length > 0 ? updatedDates[updatedDates.length - 1]! : null;
   const lastUpdatedFriendly = formatFriendlyDate(lastUpdated);
 
   return (
