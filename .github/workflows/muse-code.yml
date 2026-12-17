@@ -213,6 +213,8 @@ jobs:
         run: |
           set -o pipefail
           muse exec \
+            --model muse-spark-1.3 \
+            --contributor-mode off \
             --prompt-file "${{ runner.temp }}/bench/task-brief.md" \
             --approval-mode never \
             --disable-sandbox \
@@ -330,6 +332,8 @@ jobs:
               echo '```'
             } > "$BENCH/fix-prompt.md"
             if muse exec \
+              --model muse-spark-1.3 \
+              --contributor-mode off \
               --prompt-file "$BENCH/fix-prompt.md" \
               --approval-mode never \
               --disable-sandbox \
