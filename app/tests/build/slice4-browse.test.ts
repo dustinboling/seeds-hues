@@ -499,9 +499,11 @@ describe("/seller page 1 SSR (raw HTML, no JavaScript)", () => {
     expect(html).toContain('href="/seller?page=2"');
   });
 
-  it("renders the farms artwork, the Small Farm legend, and the state filter as real links", async () => {
+  it("renders the painted US map hero, the Small Farm legend, and the state filter as real links", async () => {
     const html = decodeHtml(stripScripts((await get("/seller")).text));
-    expect(html).toContain("farms-basket");
+    expect(html).toContain("https://media.hues.flowers/seeds/sellers/us-map-painting.webp");
+    expect(html).toContain(`alt="Painted map of the United States"`);
+    expect(html).not.toContain("farms-basket");
     expect(html).toContain("<img");
     expect(html).toContain("The Small farm badge marks a seller we judge to be a small family farm");
     expect(html).toContain('href="/seller?state=OR"');

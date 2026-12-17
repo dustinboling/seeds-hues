@@ -1,6 +1,5 @@
 import { useData } from "vike-react/useData";
 import { Breadcrumbs } from "../../../src/components/Breadcrumbs";
-import { ThemeArt } from "../../../src/components/ThemeArt";
 import { SellerBrowse } from "../../../src/components/seller/SellerBrowse";
 import { JsonLd } from "../../../src/seo/JsonLd";
 import { breadcrumbJsonLd, itemListJsonLd } from "../../../src/seo/jsonld";
@@ -9,10 +8,12 @@ import type { Data } from "./+data";
 
 /**
  * /seller — the seller index, SSR paged (ported from
- * v2/app/seller/page.tsx: same breadcrumbs + BreadcrumbList, same H1, same
- * farms artwork, same page-windowed ItemList with continuous positions —
- * state-scoped under ?state= — and the same browse block with its count
- * line, state cloud, applied row, grid, and pagination).
+ * v2/app/seller/page.tsx: same breadcrumbs + BreadcrumbList and H1, the
+ * painted US map hero (hosted at media.hues.flowers, deliberately outside
+ * the ThemeArt/imageUrl pipeline), same page-windowed ItemList with
+ * continuous positions — state-scoped under ?state= — and the same browse
+ * block with its count line, state cloud, applied row, grid, and
+ * pagination).
  */
 export default function Page() {
   const { browse } = useData<Data>();
@@ -33,7 +34,16 @@ export default function Page() {
       />
       <Breadcrumbs items={crumbs} />
       <h1 className="page-title">Flower seed sellers</h1>
-      <ThemeArt name="farms-basket" priority className="art-frame seller-index-art" />
+      <img
+        src="https://media.hues.flowers/seeds/sellers/us-map-painting.webp"
+        alt="Painted map of the United States"
+        width={2048}
+        height={1152}
+        loading="eager"
+        fetchPriority="high"
+        decoding="async"
+        className="art-frame seller-index-art"
+      />
       <SellerBrowse initial={browse} />
     </>
   );
