@@ -1,8 +1,9 @@
 /**
  * Safari 13.1 compatibility transforms for shipped CSS (built CSS only;
  * sources stay modern). Safari 13.1 lacks: the `inset` shorthand (14.1+),
- * `color-mix()` (16.2+), flexbox `gap` (14.5+; grid gap is fine), and the
- * `dvh` viewport units (15.4+). Every transform is cascade-safe in modern
+ * `color-mix()` (16.2+), flexbox `gap` (14.5+; grid gap is fine), the
+ * `dvh` viewport units (15.4+), and the individual transform properties
+ * `translate`/`rotate`/`scale` (14.1+). Every transform is cascade-safe in modern
  * browsers: longhands replace the shorthand 1:1, fallbacks are inserted
  * BEFORE the modern declaration (same property, so the modern value still
  * wins where supported), and flex-gap margins are gated on the
@@ -278,10 +279,13 @@ function newFlexState() {
     wrap: undefined,
     gapRow: undefined,
     gapCol: undefined,
-    marginTop: false,
-    marginRight: false,
-    marginBottom: false,
-    marginLeft: false,
+    // Author margins on the container itself (last value wins): the wrap
+    // compensation margin skips a side only when a non-zero author margin
+    // already owns it (an author `margin: 0` must not block compensation).
+    marginTop: undefined,
+    marginRight: undefined,
+    marginBottom: undefined,
+    marginLeft: undefined,
     lastNode: null,
   };
 }
@@ -289,14 +293,28 @@ function newFlexState() {
 /** Merge a (possibly inherited) state: later defined fields win. */
 function mergeFlexState(into, from) {
   if (!from) return into;
-  for (const k of ["displayFlex", "direction", "wrap", "gapRow", "gapCol"]) {
+  for (const k of [
+    "displayFlex",
+    "direction",
+    "wrap",
+    "gapRow",
+    "gapCol",
+    "marginTop",
+    "marginRight",
+    "marginBottom",
+    "marginLeft",
+  ]) {
     if (from[k] !== undefined) into[k] = from[k];
-  }
-  for (const k of ["marginTop", "marginRight", "marginBottom", "marginLeft"]) {
-    if (from[k]) into[k] = true;
   }
   if (from.lastNode) into.lastNode = from.lastNode;
   return into;
+}
+
+/** True when an author container margin owns the side (blocks compensation). */
+function marginBlocksCompensation(v) {
+  if (v === undefined) return false;
+  const t = v.trim().toLowerCase();
+  return t !== "auto" && usableGap(t);
 }
 
 function sameFlexState(a, b) {
@@ -326,7 +344,7 @@ function negateGap(v) {
 
 function fallbackSelector(selector) {
   const s = selector.trim();
-  if (/^(html|:root)(?=[\s>+~:.#\[]|$)/.test(s)) {
+  if (/^(html|:root)(?=[\s>+~:.#]|$|\[)/.test(s)) {
     return s.replace(/^(html|:root)/, "html.no-flex-gap");
   }
   return `.no-flex-gap ${s}`;
@@ -383,7 +401,7 @@ function flexFallbackRules(selector, eff) {
   };
   if (usableGap(mainGap)) {
     childDecls.push([mainProp, mainGap.trim()]);
-    if (!eff[SIDE_KEY[mainProp]]) {
+    if (!marginBlocksCompensation(eff[SIDE_KEY[mainProp]])) {
       const neg = negateGap(mainGap);
       if (neg) containerDecls.push([mainProp, neg]);
     }
@@ -393,7 +411,7 @@ function flexFallbackRules(selector, eff) {
   if (usableGap(crossGap)) {
     childDecls.push([crossProp, crossGap.trim()]);
     const crossSide = horizontal ? "marginBottom" : "marginRight";
-    if (!eff[crossSide]) {
+    if (!marginBlocksCompensation(eff[crossSide])) {
       const neg = negateGap(crossGap);
       if (neg) containerDecls.push([crossProp, neg]);
     }
@@ -437,7 +455,10 @@ function addFlexFallbacks(root) {
         prop === "margin-left" ||
         prop === "margin-inline" ||
         prop === "margin-inline-start" ||
-        prop === "margin-inline-end";
+        prop === "margin-inline-end" ||
+        prop === "margin-block" ||
+        prop === "margin-block-start" ||
+        prop === "margin-block-end";
       if (!isFlex && !isMargin) return;
       for (const selector of selectors) {
         const st = ensure(chain, selector.trim());
@@ -457,15 +478,38 @@ function addFlexFallbacks(root) {
         } else if (prop === "row-gap") st.gapRow = value;
         else if (prop === "column-gap") st.gapCol = value;
         else if (prop === "margin") {
-          st.marginTop = st.marginRight = st.marginBottom = st.marginLeft = true;
-        } else if (prop === "margin-top") st.marginTop = true;
-        else if (prop === "margin-right") st.marginRight = true;
-        else if (prop === "margin-bottom") st.marginBottom = true;
-        else if (prop === "margin-left") st.marginLeft = true;
-        else if (prop === "margin-inline" || prop === "margin-inline-start" || prop === "margin-inline-end") {
-          st.marginLeft = true;
-          st.marginRight = true;
-        }
+          const mv = splitTopLevel(value);
+          if (mv.length === 1) {
+            st.marginTop = st.marginRight = st.marginBottom = st.marginLeft = mv[0];
+          } else if (mv.length === 2) {
+            st.marginTop = st.marginBottom = mv[0];
+            st.marginRight = st.marginLeft = mv[1];
+          } else if (mv.length === 3) {
+            st.marginTop = mv[0];
+            st.marginRight = st.marginLeft = mv[1];
+            st.marginBottom = mv[2];
+          } else if (mv.length >= 4) {
+            st.marginTop = mv[0];
+            st.marginRight = mv[1];
+            st.marginBottom = mv[2];
+            st.marginLeft = mv[3];
+          }
+        } else if (prop === "margin-top") st.marginTop = value;
+        else if (prop === "margin-right") st.marginRight = value;
+        else if (prop === "margin-bottom") st.marginBottom = value;
+        else if (prop === "margin-left") st.marginLeft = value;
+        else if (prop === "margin-inline") {
+          const mv = splitTopLevel(value);
+          st.marginLeft = mv[0];
+          st.marginRight = mv.length > 1 ? mv[1] : mv[0];
+        } else if (prop === "margin-inline-start") st.marginLeft = value;
+        else if (prop === "margin-inline-end") st.marginRight = value;
+        else if (prop === "margin-block") {
+          const mv = splitTopLevel(value);
+          st.marginTop = mv[0];
+          st.marginBottom = mv.length > 1 ? mv[1] : mv[0];
+        } else if (prop === "margin-block-start") st.marginTop = value;
+        else if (prop === "margin-block-end") st.marginBottom = value;
       }
     });
   });
@@ -529,6 +573,103 @@ function addFlexFallbacks(root) {
   }
 }
 
+// ------------------------------------------------- individual transforms
+
+/**
+ * `translate`/`rotate`/`scale` individual transform properties (Safari
+ * 14.1+) — Safari 13 drops them, which breaks centering done via
+ * `translate: -50% 0` (tab medallion/disc). For each affected rule, emit
+ * an `@supports not (...)` copy of the rule with the properties folded
+ * into a single `transform` (and transition property names rewritten to
+ * match). The original rule stays untouched for modern browsers.
+ * Keyframe bodies are skipped: the flourish animation is decorative and
+ * @supports cannot nest inside @keyframes.
+ */
+const INDIVIDUAL_TRANSFORM = {
+  translate: "(translate: 0px)",
+  rotate: "(rotate: 0deg)",
+  scale: "(scale: 1)",
+};
+
+function transformPart(prop, value) {
+  const t = value.trim().toLowerCase();
+  if (t === "none") return "";
+  const parts = splitTopLevel(value.trim());
+  if (prop === "translate") {
+    if (parts.length === 1) return `translate(${parts[0]})`;
+    if (parts.length === 2) return `translate(${parts[0]}, ${parts[1]})`;
+    if (parts.length === 3) return `translate3d(${parts[0]}, ${parts[1]}, ${parts[2]})`;
+    return null;
+  }
+  if (prop === "rotate") {
+    // Axis-angle forms (x/y/z + angle) are left untransformed.
+    return parts.length === 1 ? `rotate(${parts[0]})` : null;
+  }
+  if (parts.length === 1) return `scale(${parts[0]})`;
+  if (parts.length === 2) return `scale(${parts[0]}, ${parts[1]})`;
+  if (parts.length === 3) return `scale3d(${parts[0]}, ${parts[1]}, ${parts[2]})`;
+  return null;
+}
+
+function addTransformFallbacks(root) {
+  const jobs = [];
+  root.walkRules((rule) => {
+    let anc = rule.parent;
+    let skip = false;
+    while (anc && anc.type !== "root") {
+      if (anc.type === "atrule") {
+        const name = anc.name.toLowerCase();
+        if (name.endsWith("keyframes") || name === "supports") skip = true;
+      }
+      anc = anc.parent;
+    }
+    if (skip) return;
+    const found = new Map();
+    rule.walkDecls((decl) => {
+      const prop = decl.prop.toLowerCase();
+      if (prop in INDIVIDUAL_TRANSFORM) found.set(prop, decl.value);
+    });
+    if (found.size) jobs.push({ rule, found });
+  });
+  for (const { rule, found } of jobs) {
+    const parts = [];
+    let ok = true;
+    for (const prop of ["translate", "rotate", "scale"]) {
+      if (!found.has(prop)) continue;
+      const part = transformPart(prop, found.get(prop));
+      if (part === null) {
+        ok = false;
+        break;
+      }
+      if (part) parts.push(part);
+    }
+    if (!ok || parts.length === 0) continue;
+    const composed = parts.join(" ");
+    const copy = rule.clone();
+    const copyDecls = [];
+    copy.walkDecls((decl) => copyDecls.push(decl));
+    let sawTransform = false;
+    for (const decl of copyDecls) {
+      const prop = decl.prop.toLowerCase();
+      if (prop in INDIVIDUAL_TRANSFORM) {
+        decl.remove();
+      } else if (prop === "transform") {
+        sawTransform = true;
+        decl.value = decl.value.trim().toLowerCase() === "none" ? composed : `${composed} ${decl.value}`;
+      } else if (prop === "transition" || prop === "transition-property") {
+        decl.value = decl.value.replace(/\b(?:translate|rotate|scale)\b/g, "transform");
+      }
+    }
+    if (!sawTransform) copy.append(postcss.decl({ prop: "transform", value: composed }));
+    const condition = [...found.keys()]
+      .map((prop) => `not ${INDIVIDUAL_TRANSFORM[prop]}`)
+      .join(" or ");
+    const supports = postcss.atRule({ name: "supports", params: condition });
+    supports.append(copy);
+    rule.after(supports);
+  }
+}
+
 // ------------------------------------------------------------------- main
 
 const VIEWPORT_UNIT = /\d(?:dvh|svh|lvh)\b/;
@@ -538,9 +679,24 @@ function transform(root, options) {
   const tokenMap = loadTokenMap(tokenFiles);
   const decls = [];
   root.walkDecls((decl) => decls.push(decl));
+  const customMixByRule = new Map();
   for (const decl of decls) {
     if (INSET_LONGHANDS[decl.prop.toLowerCase()]) {
       expandInset(decl);
+      continue;
+    }
+    if (decl.prop.startsWith("--") && decl.value.includes("color-mix(") && decl.parent?.type === "rule") {
+      const fb = replaceColorMix(decl.value, tokenMap);
+      if (fb !== decl.value) {
+        // esbuild's minifier drops an earlier duplicate custom-property
+        // declaration as dead (a custom value is never "invalid" to it),
+        // so a same-rule fallback cannot survive the build. Keep the
+        // static fallback in the rule and move the color-mix() original
+        // behind @supports, where it still wins in browsers that parse it.
+        decl.before(decl.clone({ value: fb }));
+        if (!customMixByRule.has(decl.parent)) customMixByRule.set(decl.parent, []);
+        customMixByRule.get(decl.parent).push(decl);
+      }
       continue;
     }
     let working = decl.value;
@@ -567,6 +723,21 @@ function transform(root, options) {
       }
     }
   }
+  for (const [rule, movedDecls] of customMixByRule) {
+    const supports = postcss.atRule({
+      name: "supports",
+      params: "(color: color-mix(in srgb, red, blue))",
+    });
+    const movedRule = rule.clone({ selector: rule.selector });
+    movedRule.removeAll();
+    for (const d of movedDecls) {
+      movedRule.append(d.clone());
+      d.remove();
+    }
+    supports.append(movedRule);
+    rule.after(supports);
+  }
+  addTransformFallbacks(root);
   addFlexFallbacks(root);
 }
 

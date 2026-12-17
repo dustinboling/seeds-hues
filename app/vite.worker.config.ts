@@ -41,7 +41,7 @@ export default defineConfig({
   environments: {
     client: {
       // Safari 13.1 floor, same as vite.config.ts (shipped client assets).
-      build: { outDir: "dist-worker/client", target: "safari13.1" },
+      build: { outDir: "dist-worker/client", target: "safari13.1", cssMinify: "esbuild" },
     },
     worker: {
       // A server-side environment (the server-entry + assets-manifest
