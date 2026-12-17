@@ -57,7 +57,7 @@ function listParam(url: URL, key: string, allowed?: readonly string[], re = SLUG
 function seasonParam(url: URL): SeasonClass | undefined {
   const v = url.searchParams.get("season");
   if (v === null || v === "") return undefined;
-  if (!Object.hasOwn(SEASON_PARAMS, v)) {
+  if (!Object.prototype.hasOwnProperty.call(SEASON_PARAMS, v)) {
     throw validationError(`season has an invalid value "${v.slice(0, 40)}" (one of ${Object.keys(SEASON_PARAMS).join(", ")})`);
   }
   return SEASON_PARAMS[v as SeasonParam];
@@ -76,7 +76,7 @@ function methodParam(url: URL): SowingMethod[] | undefined {
   if (parts.length === 0) return undefined;
   if (parts.length > 10) throw validationError("method takes at most 10 values");
   for (const v of parts) {
-    if (!Object.hasOwn(METHOD_PARAMS, v)) {
+    if (!Object.prototype.hasOwnProperty.call(METHOD_PARAMS, v)) {
       throw validationError(`method has an invalid value "${v.slice(0, 40)}" (one of ${Object.keys(METHOD_PARAMS).join(", ")})`);
     }
   }

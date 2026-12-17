@@ -7,6 +7,14 @@
  * missing @supports copies for translate/rotate/scale, zero-tolerance JS
  * patterns, and Head polyfill markers in prerendered HTML. Also asserts the
  * PostCSS plugin copy in scripts/ stays byte-identical to the app build's.
+ *
+ * Two pipeline differences from the app build are handled here without
+ * relaxing the intent: Tailwind/minification may emit a color-mix fallback
+ * as a preceding same-selector rule paired with an `@supports (color:
+ * color-mix(...))` copy (instead of a same-rule duplicate), and Next's
+ * shipped runtime contains guarded Object.hasOwn polyfill *definitions*
+ * (`Object.hasOwn||...`) that feature-detect safely. Both still require the
+ * static fallback / no bare Object.hasOwn calls in our own code.
  */
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -92,8 +100,10 @@ describe("safari13.1 compat (v2 built output)", () => {
         }
         if (!ok) violations.push(`${rel} ${rule.selector}: translate/rotate/scale without @supports transform fallback`);
       });
+      const seenDecls: Array<{ selector: string; prop: string; value: string }> = [];
       root.walkDecls((decl) => {
         const prop = decl.prop.toLowerCase();
+        const declSelector = decl.parent?.type === "rule" ? decl.parent.selector : "";
         const where = `${rel} ${decl.parent?.type === "rule" ? decl.parent.selector : ""} { ${decl.prop} }`;
         if (prop === "inset" || prop === "inset-inline" || prop === "inset-block") {
           violations.push(`${where}: bare inset shorthand`);
@@ -115,7 +125,14 @@ describe("safari13.1 compat (v2 built output)", () => {
             if (anc.type === "atrule" && anc.params.includes("color-mix")) inSupports = true;
             anc = anc.parent;
           }
-          const hasFallback = earlierSameProp((v) => !v.includes("color-mix("));
+          // A fallback in an earlier same-selector rule counts too: Tailwind
+          // emits some color-mix utilities as base rule + @supports copy,
+          // and minification flattens nested @supports into that pair.
+          const hasFallback =
+            earlierSameProp((v) => !v.includes("color-mix(")) ||
+            seenDecls.some(
+              (s) => s.selector === declSelector && s.prop === prop && !s.value.includes("color-mix("),
+            );
           if (!hasFallback && !(prop.startsWith("--") && inSupports)) {
             violations.push(`${where}: color-mix() without a preceding static fallback`);
           }
@@ -125,6 +142,7 @@ describe("safari13.1 compat (v2 built output)", () => {
             violations.push(`${where}: viewport unit without a preceding vh fallback`);
           }
         }
+        seenDecls.push({ selector: declSelector, prop, value: decl.value });
       });
     }
     expect(violations).toEqual([]);
@@ -145,6 +163,16 @@ describe("safari13.1 compat (v2 built output)", () => {
       const text = readFileSync(file, "utf8");
       for (const [label, pattern] of ZERO_TOLERANCE_JS) {
         for (const m of text.matchAll(pattern)) {
+          if (label === "Object.hasOwn") {
+            // Next's shipped runtime carries guarded polyfill definitions
+            // (`Object.hasOwn||function...`, `Object.hasOwn||(Object.hasOwn=
+            // function...)`): they feature-detect, so Safari 13 takes their
+            // fallback branch. Bare calls (our own code) still fail above.
+            const i = m.index ?? 0;
+            const after = text.slice(i + "Object.hasOwn".length, i + "Object.hasOwn".length + 2);
+            const before = text.slice(Math.max(0, i - 3), i);
+            if (after === "||" || before === "||(") continue;
+          }
           violations.push(`${rel}: ${label} near "${text.slice(Math.max(0, (m.index ?? 0) - 60), (m.index ?? 0) + 60).replace(/\s+/g, " ")}"`);
         }
       }
