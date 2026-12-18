@@ -757,44 +757,87 @@ a.az-key[aria-current="location"]:focus-visible {
   }
 }
 
-/* Home. */
+/* Home — "The Cutting Garden". The hero band bleeds through the shell
+   column's padding to the column's edge (negative margins at the same
+   safe-area-aware inset the shell uses), flush under the header; the
+   painting fills the band with cover (full height always shown, sides
+   cropped on narrow boxes — never squeezed). The band's min-height
+   reserves the box before the painting loads. */
 .home-hero {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  padding-block: 0.5rem 1rem;
+  margin-top: -1.5rem;
+  margin-left: calc(-1 * max(1rem, env(safe-area-inset-left)));
+  margin-right: calc(-1 * max(1rem, env(safe-area-inset-right)));
+  min-height: 33rem;
+  background: var(--sys-color-accent-strong);
+  overflow: hidden;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 640px) {
   .home-hero {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-    gap: 2rem;
-    padding-top: 2rem;
+    min-height: 35rem;
   }
 }
 
-.home-hero-art {
-  order: -1;
-}
-
-@media (min-width: 768px) {
-  .home-hero-art {
-    order: 1;
+@media (min-width: 1024px) {
+  .home-hero {
+    min-height: 37rem;
   }
 }
 
-.home-hero-art .art-frame {
-  height: auto;
+.home-hero-img {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: block;
   width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+
+/* Bottom-weighted dark gradient: transparent at the top to deep
+   green-black at the bottom, so copy anchored at the base stays legible
+   over the busiest part of the painting. */
+.home-hero-overlay {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: linear-gradient(
+    to top,
+    rgb(7 24 15 / 0.88) 0%,
+    rgb(7 24 15 / 0.78) 30%,
+    rgb(7 24 15 / 0.55) 55%,
+    rgb(7 24 15 / 0.22) 78%,
+    rgb(7 24 15 / 0) 100%
+  );
+}
+
+.home-hero-content {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: 2.5rem max(1rem, env(safe-area-inset-left)) 2rem max(1rem, env(safe-area-inset-right));
 }
 
 .home-hero h1 {
-  margin: 0.5rem 0 0;
+  margin: 0;
+  max-width: 44rem;
   font-size: 1.875rem;
   font-weight: 600;
-  color: var(--sys-color-accent-strong);
+  line-height: 1.15;
+  color: var(--sys-color-surface);
+  text-shadow: 0 1px 14px rgb(7 24 15 / 0.45);
 }
 
 @media (min-width: 768px) {
@@ -804,10 +847,12 @@ a.az-key[aria-current="location"]:focus-visible {
 }
 
 .home-lede {
-  margin: 0.75rem 0 0;
-  max-width: 42rem;
+  margin: 0.875rem 0 0;
+  max-width: 38rem;
   font-size: 1rem;
-  color: var(--sys-color-text-muted);
+  line-height: 1.5;
+  color: var(--sys-color-surface);
+  text-shadow: 0 1px 10px rgb(7 24 15 / 0.5);
 }
 
 @media (min-width: 768px) {
@@ -816,13 +861,48 @@ a.az-key[aria-current="location"]:focus-visible {
   }
 }
 
+/* The search box as the concept's white pill inside the hero: the shared
+   SearchForm geometry with a full-radius field and button. */
 .home-search {
-  margin-top: 1.25rem;
+  margin-top: 1.375rem;
   max-width: 42rem;
 }
 
+.home-hero .search-form input {
+  border-radius: 999px;
+  border-color: transparent;
+  box-shadow: 0 2px 14px rgb(7 24 15 / 0.35);
+}
+
+.home-hero .search-form .btn {
+  border-radius: 999px;
+}
+
+/* Catalog stat chips over the painting's dark base: cream pills, dark
+   green text (their own ground carries the contrast). Flex margins, not
+   gap (Safari 13 flex gap). */
+.home-stat-chips {
+  list-style: none;
+  margin: 1.125rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.home-stat-chips li {
+  margin: 0 0.5rem 0.5rem 0;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgb(255 253 244 / 0.6);
+  background: rgb(255 253 244 / 0.94);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--sys-color-accent-strong);
+}
+
 .home-coverage {
-  margin: 1rem 0 0;
+  margin: 0.875rem 0 0;
   font-family:
     "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, ui-serif, serif;
   font-size: 0.875rem;
@@ -991,102 +1071,202 @@ a.az-key[aria-current="location"]:focus-visible {
   color: var(--sys-color-text-muted);
 }
 
-.home-crop-cap {
-  margin: 0.75rem 0 0;
-  color: var(--sys-color-text-muted);
+/* Start with the bouquet: the six role cards in one family with the
+   site's other cards. Floor links and hydrated toggle buttons share the
+   dress; the active toggle takes the deep-green ground. The section's
+   bottom padding yields to the season panels' own top margin. */
+.home-roles {
+  padding-bottom: 0;
 }
 
-.home-how {
-  margin-block: 1.5rem;
-  border-radius: 18px;
-  background: var(--sys-color-accent-tint);
-  padding: 1.5rem 1rem;
+.home-roles-intro {
+  margin: 0.5rem 0 0;
+  max-width: 42rem;
+  color: var(--sys-color-text-soft);
 }
 
-@media (min-width: 768px) {
-  .home-how {
-    padding-inline: 1.5rem;
-  }
-}
-
-.home-how h2 {
-  font-size: 1.5rem;
-  font-weight: 600;
-  margin: 0;
-}
-
-.home-how-grid {
+.home-role-grid {
   list-style: none;
   margin: 1rem 0 0;
   padding: 0;
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
 }
 
-@media (min-width: 768px) {
-  .home-how-grid {
-    grid-template-columns: repeat(3, 1fr);
+@media (min-width: 640px) {
+  .home-role-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-.home-how-grid li,
-.home-feature-grid li {
+.home-role-grid li {
+  display: flex;
+}
+
+.home-role-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
   padding: 1rem;
+  font-family: inherit;
+  font-size: 1rem;
+  text-align: left;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
 }
 
-.home-how-grid h3,
-.home-feature-grid h3 {
-  font-weight: 600;
-  margin: 0;
-  font-size: 1.0625rem;
-}
-
-.home-how-grid p,
-.home-feature-grid p {
-  margin: 0.25rem 0 0;
-  font-size: 0.875rem;
-  color: var(--sys-color-text-muted);
-}
-
-/* Walkthrough step numeral: real text above the heading, H2 size at the
-   shell heading settings, darkest green on the card surface. */
-.home-step-num {
-  display: block;
-  margin: 0 0 0.5rem;
+.home-role-name {
   font-family:
     "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, ui-serif, serif;
-  font-size: 1.5rem;
+  font-size: 1.125rem;
   font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  line-height: 1.3;
   color: var(--sys-color-accent-strong);
 }
 
-/* Each step/card link rides its own 44px row below the paragraph. */
-.home-how-grid .home-section-link,
-.home-feature-grid .home-section-link {
-  margin-top: 0.75rem;
+.home-role-def {
+  display: block;
+  flex: 1;
+  margin-top: 0.35rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--sys-color-text-muted);
 }
 
-/* Feature cards: the same card family as the steps, unnumbered, two-across
-   at desktop width. */
-.home-feature-grid {
-  list-style: none;
-  margin: 1rem 0 0;
-  padding: 0;
+.home-role-count {
+  display: block;
+  margin-top: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sys-color-accent);
+}
+
+.home-role-card:focus-visible {
+  outline: 2px solid var(--sys-color-focus);
+  outline-offset: 2px;
+}
+
+.home-role-card[aria-pressed="true"] {
+  background: var(--sys-color-accent-strong);
+  border-color: var(--sys-color-accent-strong);
+}
+
+.home-role-card[aria-pressed="true"] .home-role-name {
+  color: var(--sys-color-surface);
+}
+
+.home-role-card[aria-pressed="true"] .home-role-def {
+  color: rgb(255 253 244 / 0.88);
+}
+
+.home-role-card[aria-pressed="true"] .home-role-count {
+  color: rgb(255 253 244 / 0.78);
+}
+
+/* "All roles" reset (hydrated only): pressed when no role is selected. */
+.home-all-roles[aria-pressed="true"],
+.home-all-roles[aria-pressed="true"]:hover {
+  background: var(--sys-color-accent-strong);
+  border-color: var(--sys-color-accent-strong);
+  color: #fff;
+}
+
+/* Season panels: side by side from iPad width, stacked on phone. The
+   heading link stretches over the panel (the crop-card pattern), so the
+   whole panel is the one link to the season-filtered variety browse. */
+.home-seasons {
+  margin-top: 1.5rem;
+}
+
+.home-season-grid {
   display: grid;
   gap: 0.75rem;
 }
 
 @media (min-width: 768px) {
-  .home-feature-grid {
-    grid-template-columns: repeat(2, 1fr);
+  .home-season-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-.home-feature-intro {
-  margin: 1.5rem 0 0;
+.home-season-panel {
+  position: relative;
+  padding: 1.25rem;
+}
+
+.home-season-panel:focus-within {
+  box-shadow: 0 0 0 2px var(--sys-color-focus);
+}
+
+.home-season-panel h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.home-season-panel p {
+  margin: 0.5rem 0 0;
+  max-width: 28rem;
   color: var(--sys-color-text-soft);
+}
+
+.home-season-link {
+  color: var(--sys-color-text-strong);
+  text-decoration: none;
+}
+
+.home-season-link::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+.home-season-link:hover {
+  text-decoration: underline;
+}
+
+.home-season-link:focus-visible {
+  outline: none;
+}
+
+/* The crop grid section follows the season panels directly. */
+.home-crops {
+  padding-top: 0.75rem;
+}
+
+/* Crop-card meta chips: variety count first (tinted), then season and
+   primary role when classified. Flex margins, not gap (Safari 13). */
+.home-crop-meta {
+  list-style: none;
+  margin: 0.65rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.home-crop-meta li {
+  margin: 0 0.4rem 0.4rem 0;
+  padding: 0.18rem 0.6rem;
+  border: 1px solid var(--sys-color-border-strong);
+  border-radius: 999px;
+  background: var(--sys-color-bg);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--sys-color-text-soft);
+}
+
+.home-crop-meta .home-crop-meta-count {
+  border-color: var(--sys-color-border);
+  background: var(--sys-color-accent-tint);
+  color: var(--sys-color-accent-strong);
 }
 
 /* Moved-filters notice (Ruling 3): rendered only when the URL carried a
@@ -1097,7 +1277,7 @@ a.az-key[aria-current="location"]:focus-visible {
   border: 1px solid var(--sys-color-border-strong);
   border-radius: 12px;
   padding: 0.75rem 1rem;
-  margin-block: 0.5rem 0;
+  margin-block: 1rem 0;
 }
 
 .home-notice p {
@@ -1120,40 +1300,79 @@ a.az-key[aria-current="location"]:focus-visible {
   color: var(--sys-color-link);
 }
 
-/* Seller invitation band: the deeper ground tint, plate geometry, the
-   border stepped to the nearest passing sibling per Ada's rule. */
-.home-invite {
-  margin-block: 1.5rem;
-  border-radius: 18px;
-  background: var(--sys-color-bg-deep);
-  border: 1px solid var(--sys-color-border-strong);
-  padding: 1.5rem 1rem;
+/* Bottom row: the recent feed beside the dark-green note panel, then
+   the waiting-list closing line. Stacked until wide enough for the pair. */
+.home-bottom {
+  padding-block: 1.5rem 0;
 }
 
-@media (min-width: 768px) {
-  .home-invite {
-    padding-inline: 1.5rem;
+.home-bottom-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 900px) {
+  .home-bottom-grid {
+    grid-template-columns: 1.15fr 1fr;
   }
 }
 
-.home-invite h2 {
+.home-recent > h2,
+.home-note h2 {
   font-size: 1.5rem;
   font-weight: 600;
   margin: 0;
 }
 
-.home-invite-text {
+.home-note {
+  border-radius: 18px;
+  background: var(--sys-color-accent-strong);
+  border: 1px solid var(--sys-color-accent-strong);
+  padding: 1.5rem 1.25rem;
+  color: var(--sys-color-surface);
+}
+
+@media (min-width: 768px) {
+  .home-note {
+    padding-inline: 1.5rem;
+  }
+}
+
+.home-note p {
   margin: 0.75rem 0 0;
-  max-width: 42rem;
-  color: var(--sys-color-text-soft);
+  max-width: 30rem;
+  line-height: 1.55;
+  color: rgb(255 253 244 / 0.9);
 }
 
-.home-invite .home-coverage {
-  margin-top: 0.75rem;
+.home-note-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--sys-color-surface);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
-.home-invite-cta {
-  margin-top: 1rem;
+.home-note-link:hover {
+  color: #fff;
+}
+
+.home-note-link:focus-visible {
+  outline: 2px solid var(--sys-color-surface);
+  outline-offset: 2px;
+}
+
+.home-waitlist {
+  margin: 1rem 0 0;
+  max-width: 44rem;
+  color: var(--sys-color-text-muted);
+}
+
+.home-waitlist a {
+  color: var(--sys-color-link);
+  font-weight: 500;
 }
 
 /* Search form (no-JS GET core). */

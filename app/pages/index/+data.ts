@@ -2,9 +2,10 @@ import type { PageContextServer } from "vike/types";
 import { getCatalogApi, getDataCache } from "../../src/data/load";
 import { resolveHomeBrowse } from "../../src/server/browse-route";
 
-// https://vike.dev/data — counts, coverage, recent events, and the two
-// no-fetch derivations (the legacy-filter notice, the no-seller count)
-// render from the live API through the shared data cache, honoring
+// https://vike.dev/data — counts, coverage, recent events, the crop
+// list, and the two no-fetch derivations (the legacy-filter notice, the
+// no-seller count) render from the live API through the shared data
+// cache, honoring
 // ?season= and ?method= (the forgiving scoped parse — unknown values
 // never notice, so prerender's bare URL rests on the plain homepage).
 // Prerender runs this at build so the first HTML carries current data; the

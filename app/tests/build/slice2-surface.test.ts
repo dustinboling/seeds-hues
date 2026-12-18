@@ -76,6 +76,10 @@ let liveSitemap: string;
 let liveAssessment: LiveSitemapAssessment;
 let cropsTotal = 0;
 let firstCrops: { slug: string; commonName: string }[] = [];
+/** Live season/role counts over the FULL crop list (cursor-paginated below). */
+let liveCoolCount = 0;
+let liveWarmCount = 0;
+let liveRoleCounts: number[] = [];
 let openapiPaths: string[] = [];
 let recentFirstVariety = "";
 let coverageWithSellers = 0;
@@ -87,7 +91,7 @@ beforeAll(async () => {
   const [snap, segments, crops, openapi, recent, varieties, sellers, coverage] = await Promise.all([
     getJson<SyncSnapshotData>(`${API}/sync/snapshot`),
     Promise.all(LIVE_SITEMAP_SEGMENTS.map(async (seg) => ({ file: seg, body: await getText(`${SITE}/${seg}`) }))),
-    getJson<{ data: { slug: string; commonName: string }[]; meta: { total?: number } }>(`${API}/crops?limit=100`),
+    getJson<{ data: { slug: string; commonName: string; season_class: string | null; rolePrimary: string | null }[]; meta: { total?: number; nextCursor: string | null } }>(`${API}/crops?limit=100`),
     getJson<{ paths: Record<string, unknown> }>(`${API}/openapi.json`),
     getJson<{ data: { listing: { variety: { varietyName: string } } }[] }>(`${API}/recent?limit=6`),
     getJson<{ meta: { total?: number } }>(`${API}/varieties?limit=1`),
@@ -135,6 +139,24 @@ beforeAll(async () => {
   }
   cropsTotal = crops.meta.total ?? crops.data.length;
   firstCrops = crops.data.slice(0, 3);
+  // The homepage's season panels and role counts derive from the whole
+  // crop list: page through /crops with the meta cursor to count live.
+  {
+    const all: { season_class: string | null; rolePrimary: string | null }[] = [...crops.data];
+    let cursor = crops.meta.nextCursor;
+    while (cursor) {
+      const page = await getJson<{ data: { season_class: string | null; rolePrimary: string | null }[]; meta: { nextCursor: string | null } }>(
+        `${API}/crops?limit=100&cursor=${encodeURIComponent(cursor)}`,
+      );
+      all.push(...page.data);
+      cursor = page.meta.nextCursor;
+    }
+    liveCoolCount = all.filter((c) => c.season_class === "cool_season_hardy_annual").length;
+    liveWarmCount = all.filter((c) => c.season_class === "warm_season_tender_annual").length;
+    liveRoleCounts = ["focal", "spike", "supporting", "filler", "foliage", "airy-trailing"].map(
+      (slug) => all.filter((c) => c.rolePrimary === slug).length,
+    );
+  }
   openapiPaths = Object.keys(openapi.paths);
   recentFirstVariety = recent.data[0]?.listing.variety.varietyName ?? "";
   coverageWithSellers = coverage.data.reduce((n, c) => n + c.varieties_with_sellers, 0);
@@ -252,7 +274,9 @@ describe("Slice 2 built surface", () => {
       expect(text).not.toContain("Font stacks");
       expect(text).toContain("Discover cut flowers, and where to get their seed");
       expect(text).toContain("We don't sell seed.");
-      expect(text).toContain("New to cut flowers");
+      expect(text).toContain("especially for people starting out");
+      expect(html).toContain("https://media.hues.flowers/seeds/homepage/hero-cutting-garden-panorama.webp");
+      expect(html).toContain('rel="preload"');
       expect(text).not.toContain("Hard-to-find flower seed");
       expect(text).not.toContain("Some flower seed is hard to track down");
       expect(html).toContain('role="search"');
@@ -261,11 +285,29 @@ describe("Slice 2 built surface", () => {
       expect(html).toContain('data-testid="home-motif"');
       expect(html).toContain("images.seeds.hues.flowers");
       expect(html).toContain("divider-home");
+      // Cutting Garden sections (live-data counts computed in beforeAll):
+      // six roles with verbatim definitions + primary counts in filter order.
+      expect(text).toContain("Start with the bouquet");
+      for (const def of [
+        "The stars — the big, showy blooms the bouquet is built around.",
+        "The tall spires that give a bouquet its height and outline.",
+        "The round, friendly faces that fill out the middle.",
+        "The small clustered blooms that tuck into every gap.",
+        "The greenery — the base every bouquet is built on.",
+        "The wispy finish — and the spillers that drape over the vase's edge.",
+      ]) {
+        expect(text, `role definition: ${def}`).toContain(def);
+      }
+      const roleCounts = [...html.matchAll(/home-role-count">([^<]+)</g)].map((m) => m[1]);
+      expect(roleCounts).toEqual(liveRoleCounts.map((n) => (n === 1 ? "1 crop" : `${n} crops`)));
+      expect(text).toContain(`Cool-season (${liveCoolCount})`);
+      expect(text).toContain(`Warm-season (${liveWarmCount})`);
+      expect(text).toContain("Browse the crops");
       expect(text).toContain("Recently restocked and newly listed");
-      expect(text).toContain("New to cut flowers? Start here");
-      expect(text).toContain("Sell flower seed? Join the directory");
-      expect(text).toContain("Add Your Farm");
-      expect(html).toContain('href="/add-your-farm"');
+      // The replaced walkthrough/invitation sections are gone.
+      expect(text).not.toContain("New to cut flowers? Start here");
+      expect(text).not.toContain("Sell flower seed? Join the directory");
+      expect(text).not.toContain("Add Your Farm");
       expect(text).not.toContain("Browse by crop");
       expect(text).not.toContain("How this directory works");
       expect(text).not.toContain("see all crops");
