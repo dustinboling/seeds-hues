@@ -206,24 +206,24 @@
         "$value": "92px"
       },
       "medallion-size": {
-        "$description": "LOCKED. Flank medallion box (32 x 32).",
+        "$description": "LOCKED. Flank medallion box (44 x 44). Enlarged from 32 x 32 on Dustin's 2026-12-17 direction; the painted seats are repainted at Ø54 CSS px in the v4 plate.",
         "$extensions": {
           "hues": {
             "source": "Fixed decision (parent brief 2026-12-08); main site tabbar.lock.json medallion-size"
           }
         },
         "$type": "dimension",
-        "$value": "32px"
+        "$value": "44px"
       },
       "medallion-top": {
-        "$description": "LOCKED. Flank medallion top offset. Medallion centre y is therefore 71 CSS px in the plate box.",
+        "$description": "LOCKED. Flank medallion top offset. Medallion centre y is now 69 CSS px in the plate box (47 + 22), enlarged on Dustin's 2026-12-17 direction. The medallion bottom edge lands at y=91, 1px above the locked label-top (92px), so the label band is not touched.",
         "$extensions": {
           "hues": {
             "source": "Fixed decision (parent brief 2026-12-08); main site tabbar.lock.json medallion-top"
           }
         },
         "$type": "dimension",
-        "$value": "55px"
+        "$value": "47px"
       },
       "panel-top": {
         "$description": "LOCKED. The plate painting's flat panel top edge sits at this y inside the plate box. Beyond 390px wide, a plain paper panel continues the bar's lower half full-width from this y. Verified against the main site's plate art: first opaque pixel at y=140px @3x = 46.7 CSS px outside the socket hump.",

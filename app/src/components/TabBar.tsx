@@ -6,7 +6,7 @@ import { useHideTabBar } from "./useHideTabBar";
  * Painted artwork base: the ten Elena exports, media-hosted on the main
  * site's pattern (self-hosted, never repo-local, never the favicon).
  */
-const ART_BASE = "https://media.hues.flowers/seeds/tabbar/v3";
+const ART_BASE = "https://media.hues.flowers/seeds/tabbar/v4";
 
 interface Tab {
   key: string;
@@ -140,7 +140,7 @@ export function TabBar() {
                     data-flourish={flourish ? "true" : undefined}
                   />
                 ) : (
-                  <img className="tabbar-medallion" src={src} alt="" aria-hidden="true" width={32} height={32} />
+                  <img className="tabbar-medallion" src={src} alt="" aria-hidden="true" width={44} height={44} />
                 )}
                 <span className="tabbar-label">{tab.label}</span>
               </a>
