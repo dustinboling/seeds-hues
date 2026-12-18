@@ -30,8 +30,10 @@ buildSync({
   outfile: swDest,
   logLevel: "warning",
 });
-// Skeleton precache: the shell HTML, the manifest, the icon set. Hashed JS/CSS
-// and fonts load on use; offline strategies are later slices.
+// Precache: the shell HTML, the manifest, the icon set. HTML here is the
+// OFFLINE fallback only — src/sw/sw.ts answers navigations network-first
+// from its fetch handler, so a reachable network always yields the current
+// deployment's HTML (whose hashed JS/CSS loads on use below).
 const { count, size } = await injectManifest({
   swSrc: swDest,
   swDest,
