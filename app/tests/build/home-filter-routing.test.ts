@@ -1,6 +1,6 @@
 /**
  * Filtered homepage requests must bypass the static prerender and render
- * the walkthrough homepage PLUS the moved-filters notice (Ruling 3).
+ * the Cutting Garden homepage PLUS the moved-filters notice (Ruling 3).
  * Drives the BUILT app (vike build + the Node server entry, hermetic
  * SEEDS_API_BASE stub serving the browse catalog) over plain HTTP with
  * no JavaScript, Quinn-style.
@@ -49,6 +49,21 @@ const primaryHrefOf = (html: string): string | null => {
 };
 
 const hasStrip = (html: string): boolean => html.includes("This link came with a filter:");
+
+/**
+ * React escapes ' as &#x27; etc. and separates expressions with <!-- -->:
+ * decode and strip before asserting on page TEXT (the slice2-surface
+ * pattern). Routing/prerender byte-equality checks stay on the raw HTML.
+ */
+const decodeHtml = (html: string): string =>
+  html
+    .replace(/<!--.*?-->/g, "")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#x27;/g, "'")
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&");
 
 /**
  * The build reads its catalog data from the in-process stub, so it must run
@@ -146,9 +161,10 @@ describe("filtered homepage requests bypass the static prerender", () => {
     expect(hasStrip(filtered.text)).toBe(true);
     expect(filtered.text).toContain("Cool season");
     expect(primaryHrefOf(filtered.text)).toBe("/variety?season=cool");
-    // ...over the complete walkthrough homepage, with no crop grid.
-    expect(filtered.text).toContain("New to cut flowers? Start here");
-    expect(filtered.text).toContain("Sell flower seed? Join the directory");
+    // ...over the complete Cutting Garden homepage.
+    expect(filtered.text).toContain("Start with the bouquet");
+    expect(filtered.text).toContain("Browse the crops");
+    expect(filtered.text).toContain("We don't sell seed.");
     expect(filtered.text).not.toContain("packet-grid");
     expect(filtered.text).not.toContain('data-testid="filter-result"');
     // /index.html carries the same prerendered file under its file path, so
@@ -183,7 +199,7 @@ describe("filtered homepage requests bypass the static prerender", () => {
     const res = await get("/?season=banana");
     expect(res.status).toBe(200);
     expect(hasStrip(res.text)).toBe(false);
-    expect(res.text).toContain("New to cut flowers? Start here");
+    expect(res.text).toContain("Start with the bouquet");
   });
 
   it("serves GET /index.pageContext.json?season=cool from the renderer", async () => {
@@ -201,22 +217,32 @@ describe("filtered homepage requests bypass the static prerender", () => {
     expect(home.status).toBe(200);
     expect(home.text).toBe(staticHtml);
     expect(hasStrip(home.text)).toBe(false);
-    // The no-JS prerender carries the whole walkthrough, steps to
-    // invitation, with the settled string in the served bytes.
+    // The no-JS prerender carries the whole Cutting Garden page hero to
+    // closing line, with the settled string in the served bytes. The stub
+    // catalog's crops (sweet-pea + testbloom cool, cosmos warm) pin the
+    // season counts; the painting rides as img + preload, direct URL.
+    // Copy assertions run on decoded text: React entity-escapes the
+    // apostrophe in the wispy definition and comment-separates the
+    // interpolated season counts in the raw SSR bytes.
+    const homeText = decodeHtml(home.text);
     for (const text of [
-      "New to cut flowers? Start here",
-      "Start with the basics",
-      "See what else you can grow",
-      "See who has it, and buy it at their shop",
-      "Two more things, here when you need them:",
-      "Every seller has a shop page",
-      "Waiting for a variety?",
+      "Discover cut flowers, and where to get their seed",
+      "hero-cutting-garden-panorama.webp",
+      "Start with the bouquet",
+      "The stars — the big, showy blooms the bouquet is built around.",
+      "The wispy finish — and the spillers that drape over the vase's edge.",
+      "Cool-season (2)",
+      "Warm-season (1)",
+      "Browse the crops",
       "Recently restocked and newly listed",
-      "Sell flower seed? Join the directory",
       "We don't sell seed.",
+      "varieties have no seller yet",
     ]) {
-      expect(home.text, `prerender contains: ${text}`).toContain(text);
+      expect(homeText, `prerender contains: ${text}`).toContain(text);
     }
+    expect(home.text).toContain('rel="preload"');
+    expect(home.text).not.toContain("New to cut flowers? Start here");
+    expect(home.text).not.toContain("Sell flower seed? Join the directory");
     expect(home.text).not.toContain("packet-grid");
     const data = await get("/index.pageContext.json");
     expect(data.status).toBe(200);

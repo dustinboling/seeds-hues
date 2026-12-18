@@ -6,8 +6,8 @@
  * their max age or the revalidate hook purges them.
  *
  * Each loader records the page paths that render its data (the purge
- * routing): e.g. the crops list feeds /crop and /llms.txt, so a
- * variety/seller tag (which fans out to both paths) purges it.
+ * routing): e.g. the crops list feeds /, /crop and /llms.txt, so a
+ * variety/seller tag (which fans out to those paths) purges it.
  */
 import { createCatalogApi, type CatalogApi } from "./api";
 import {
@@ -118,6 +118,8 @@ export interface HomeData {
   counts: CatalogCounts;
   coverage: ApiCoverageItem[];
   recent: ApiRecentItem[];
+  /** The full crop list (the /crop index read): the homepage's role/season sections and crop grid derive from it client-side. */
+  crops: ApiCrop[];
   legacyFilterNotice: LegacyFilterNotice | null;
   noSellerCount: number;
 }
@@ -247,11 +249,24 @@ function snapshotVarietyOpposite(snap: BrowseSnapshotData, filters: BrowseFilter
   return snap.varieties.filter((v) => varietyMatchesGroups(varietyFieldsOf(v), filters) && (filters.smallFarm || flagged.has(v.slug))).length;
 }
 
+/**
+ * The homepage's crop list: the browse snapshot's crops on the snapshot
+ * path (the same entry counts/coverage read — zero added reads), else the
+ * shared cached "crops" entry the /crop index reads. Always a fresh clone
+ * on the snapshot path, never an alias into the cached snapshot.
+ */
+async function loadHomeCrops(api: CatalogApi, cache: DataCache): Promise<ApiCrop[]> {
+  const snap = await tryBrowseSnapshot(api, cache);
+  if (snap) return cloneJson(snap.crops);
+  const { crops } = await loadCropIndexData(api, cache);
+  return crops;
+}
+
 export async function loadHomeData(
   api: CatalogApi = getCatalogApi(),
   cache: DataCache = getDataCache(),
-): Promise<Pick<HomeData, "counts" | "coverage" | "recent">> {
-  const [coverage, recent, counts] = await Promise.all([
+): Promise<Pick<HomeData, "counts" | "coverage" | "recent" | "crops">> {
+  const [coverage, recent, counts, crops] = await Promise.all([
     cache.get<ApiCoverageItem[]>("coverage", async () => {
       const snap = await tryBrowseSnapshot(api, cache);
       return snap
@@ -265,14 +280,18 @@ export async function loadHomeData(
         ? { value: { ...snap.counts }, paths: ["/", "/llms.txt"] }
         : { value: await api.counts(() => loadSnapshot(api, cache)), paths: ["/", "/llms.txt"] };
     }),
+    loadHomeCrops(api, cache),
   ]);
-  return { counts, coverage, recent };
+  return { counts, coverage, recent, crops };
 }
 
 export async function loadCropIndexData(api: CatalogApi = getCatalogApi(), cache: DataCache = getDataCache()): Promise<{ crops: ApiCrop[]; total: number }> {
   const crops = await cache.get("crops", async () => {
     const { items, total } = await api.listCrops();
-    return { value: { items, total }, paths: ["/crop", "/llms.txt"] };
+    // "/" registers too: the homepage's crop grid reads this entry (the
+    // walked fallback behind loadHomeCrops), so a crop write must purge it
+    // for the homepage as well as for /crop.
+    return { value: { items, total }, paths: ["/", "/crop", "/llms.txt"] };
   });
   return { crops: crops.items, total: crops.total };
 }

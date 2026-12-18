@@ -78,9 +78,9 @@ const LEGACY_SEASON_LABELS = { cool: "Cool season", warm: "Warm season" } as con
 const LEGACY_METHOD_LABELS = { direct: "Direct sow", trays: "Start indoors" } as const;
 
 /**
- * The home read: counts, coverage, and recent events, plus the two
- * no-fetch derivations — the legacy-filter notice (null unless the raw
- * query yields a known season and/or method value) and the no-seller
+ * The home read: counts, coverage, recent events, and the crop list, plus
+ * the two no-fetch derivations — the legacy-filter notice (null unless the
+ * raw query yields a known season and/or method value) and the no-seller
  * count. Home never 404s (no page param; unknown filter values are
  * ignored, never errors).
  */
@@ -94,7 +94,7 @@ export async function resolveHomeBrowse(
   // unread, so a hand-crafted ?color_family= never produces a notice,
   // exactly as the old home surface parsed.
   const filters = readBrowseFiltersForGroups(sp, ["season", "method"], "single");
-  const { counts, coverage, recent } = await loadHomeData(api, cache);
+  const { counts, coverage, recent, crops } = await loadHomeData(api, cache);
   const withSellers = coverage.reduce((n, c) => n + c.varieties_with_sellers, 0);
   const labels = [
     filters.season ? LEGACY_SEASON_LABELS[filters.season] : null,
@@ -107,6 +107,7 @@ export async function resolveHomeBrowse(
     counts,
     coverage,
     recent,
+    crops,
     legacyFilterNotice: labels.length === 0 ? null : { filterNames: labels.join(" and "), href: `/variety?${params}` },
     noSellerCount: counts.varieties - withSellers,
   };
