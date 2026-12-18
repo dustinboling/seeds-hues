@@ -51,6 +51,21 @@ const primaryHrefOf = (html: string): string | null => {
 const hasStrip = (html: string): boolean => html.includes("This link came with a filter:");
 
 /**
+ * React escapes ' as &#x27; etc. and separates expressions with <!-- -->:
+ * decode and strip before asserting on page TEXT (the slice2-surface
+ * pattern). Routing/prerender byte-equality checks stay on the raw HTML.
+ */
+const decodeHtml = (html: string): string =>
+  html
+    .replace(/<!--.*?-->/g, "")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#x27;/g, "'")
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&");
+
+/**
  * The build reads its catalog data from the in-process stub, so it must run
  * WITHOUT blocking the event loop (execFileSync would deadlock the stub:
  * the build waits for API reads the blocked loop can never serve).
@@ -206,6 +221,10 @@ describe("filtered homepage requests bypass the static prerender", () => {
     // closing line, with the settled string in the served bytes. The stub
     // catalog's crops (sweet-pea + testbloom cool, cosmos warm) pin the
     // season counts; the painting rides as img + preload, direct URL.
+    // Copy assertions run on decoded text: React entity-escapes the
+    // apostrophe in the wispy definition and comment-separates the
+    // interpolated season counts in the raw SSR bytes.
+    const homeText = decodeHtml(home.text);
     for (const text of [
       "Discover cut flowers, and where to get their seed",
       "hero-cutting-garden-panorama.webp",
@@ -219,7 +238,7 @@ describe("filtered homepage requests bypass the static prerender", () => {
       "We don't sell seed.",
       "varieties have no seller yet",
     ]) {
-      expect(home.text, `prerender contains: ${text}`).toContain(text);
+      expect(homeText, `prerender contains: ${text}`).toContain(text);
     }
     expect(home.text).toContain('rel="preload"');
     expect(home.text).not.toContain("New to cut flowers? Start here");

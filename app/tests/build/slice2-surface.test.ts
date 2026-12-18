@@ -304,10 +304,13 @@ describe("Slice 2 built surface", () => {
       expect(text).toContain(`Warm-season (${liveWarmCount})`);
       expect(text).toContain("Browse the crops");
       expect(text).toContain("Recently restocked and newly listed");
+      // The shell header's Add Your Farm link rides every page (unchanged
+      // by the homepage rebuild — it is nav, not a homepage section).
+      expect(text).toContain("Add Your Farm");
+      expect(html).toContain('href="/add-your-farm"');
       // The replaced walkthrough/invitation sections are gone.
       expect(text).not.toContain("New to cut flowers? Start here");
       expect(text).not.toContain("Sell flower seed? Join the directory");
-      expect(text).not.toContain("Add Your Farm");
       expect(text).not.toContain("Browse by crop");
       expect(text).not.toContain("How this directory works");
       expect(text).not.toContain("see all crops");
