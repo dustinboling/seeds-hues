@@ -41,7 +41,28 @@ export default defineConfig({
   environments: {
     client: {
       // Safari 13.1 floor, same as vite.config.ts (shipped client assets).
-      build: { outDir: "dist-worker/client", target: "safari13.1", cssMinify: "esbuild" },
+      build: {
+        outDir: "dist-worker/client",
+        target: "safari13.1",
+        cssTarget: "safari13.1",
+        cssMinify: "esbuild",
+      },
+    },
+    // The CSS pipeline MUST match the client environment exactly. Vike
+    // merges the ssr build's CSS into the client asset manifest and
+    // dedupes by content hash: when the server pipeline differed
+    // (default minifier/target), the hashes differed, both variants
+    // were kept and moved into dist-worker/client, and every page
+    // linked two stylesheet sets (2026-12-18 unstyled-first-load
+    // repair). Identical pipeline -> identical hash -> Vike drops the
+    // server copies and the client set is the only one shipped.
+    ssr: {
+      build: {
+        outDir: "dist-worker/server",
+        target: "safari13.1",
+        cssTarget: "safari13.1",
+        cssMinify: "esbuild",
+      },
     },
     worker: {
       // A server-side environment (the server-entry + assets-manifest
@@ -49,6 +70,12 @@ export default defineConfig({
       consumer: "server",
       build: {
         outDir: "dist-worker/worker",
+        // Same CSS pipeline as the client/ssr environments (see ssr
+        // above): the Cloudflare plugin otherwise defaults this
+        // environment to target/cssTarget es2024 with the default CSS
+        // minifier, emitting a second variant of every stylesheet.
+        cssTarget: "safari13.1",
+        cssMinify: "esbuild",
         rollupOptions: {
           // Stable entry names: the committed Wrangler config deploys
           // dist-worker/worker/index.js (the plugin's entry chunk keeps

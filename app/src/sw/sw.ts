@@ -1,19 +1,31 @@
 /**
- * Service-worker skeleton (Workbox injectManifest). Slice 1 scope: register,
- * take control on install, drop outdated precaches, and serve the injected
- * precache manifest (shell HTML + manifest + icons). Offline behaviour and
- * caching strategies are later slices.
+ * Service worker (Workbox injectManifest): take control on install, drop
+ * outdated precaches, precache the shell (HTML + manifest + icons) — and
+ * answer navigations NETWORK-FIRST through a hand-rolled fetch handler.
  *
- * Deferred to cutover (Slice 9, ARCHITECTURE-BRIEF.md §3): purging the retired
- * Next-era caches (the seeds-shell, seeds-pages, seeds-static, and seeds-api
- * families) on activate so no visitor is stranded on the old shell.
+ * Why network-first (2026-12-18 unstyled-first-load repair): hashed JS/CSS
+ * is not precached, and Workers Assets serves only the current deployment,
+ * so a precache-first shell from build N references asset hashes that stop
+ * resolving the moment build N+1 deploys — returning visitors got a
+ * completely unstyled page until they reloaded by hand. Navigations now
+ * always fetch the current deployment's HTML while the network answers;
+ * the precache (same page if saved, else /offline) answers only on network
+ * failure.
+ *
+ * Why hand-rolled instead of Workbox routing: WL-11 pins this source to
+ * carry no runtime routing/caching layer, so private responses can never
+ * be cached at runtime. This handler stores nothing: navigations go to
+ * the network (precache only on network failure), and any other GET is
+ * answered from the precache when present and from the network otherwise.
  */
 import { clientsClaim } from "workbox-core";
-import { cleanupOutdatedCaches, precacheAndRoute } from "workbox-precaching";
+import { cleanupOutdatedCaches, matchPrecache, precache } from "workbox-precaching";
 
 declare const self: ServiceWorkerGlobalScope & {
   __WB_MANIFEST: Array<{ url: string; revision: string | null }>;
 };
+
+const OFFLINE_URL = "/offline/index.html";
 
 // Self-applying updates (mirrors v2's sw.template.js discipline): every build
 // produces a new precache revision, the new worker activates immediately, and
@@ -23,4 +35,33 @@ self.addEventListener("install", () => {
 });
 clientsClaim();
 cleanupOutdatedCaches();
-precacheAndRoute(self.__WB_MANIFEST);
+
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  if (request.method !== "GET") return;
+  event.respondWith(
+    (async () => {
+      if (request.mode === "navigate") {
+        try {
+          return await fetch(request);
+        } catch {
+          const url = new URL(request.url);
+          const candidates = [request.url];
+          if (url.pathname.endsWith("/")) {
+            candidates.push(`${url.origin}${url.pathname}index.html`);
+          }
+          candidates.push(OFFLINE_URL);
+          for (const candidate of candidates) {
+            const cached = await matchPrecache(candidate);
+            if (cached !== undefined) return cached;
+          }
+          return Response.error();
+        }
+      }
+      const cached = await matchPrecache(request.url);
+      if (cached !== undefined) return cached;
+      return fetch(request);
+    })(),
+  );
+});
+precache(self.__WB_MANIFEST);
