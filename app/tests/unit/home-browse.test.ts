@@ -1,9 +1,9 @@
 /**
- * Homepage data contract (the walkthrough redesign): the legacy-filter
- * notice derivation, the no-seller count, and the home resolver's shape.
- * Counts are asserted against the hand-computed fixture derivations (see
- * home-fixtures.ts) — production's live numbers drift and are never
- * pinned here.
+ * Homepage data contract (the Cutting Garden redesign): the legacy-filter
+ * notice derivation, the no-seller count, the crop list riding along with
+ * the home read, and the home resolver's shape. Counts are asserted
+ * against the hand-computed fixture derivations (see home-fixtures.ts) —
+ * production's live numbers drift and are never pinned here.
  *
  * Notice semantics (settled): the forgiving season/method parse over the
  * raw query, exactly as readBrowseFiltersForGroups(sp, ["season",
@@ -65,11 +65,29 @@ describe("resolveHomeBrowse noSellerCount", () => {
 });
 
 describe("resolveHomeBrowse shape", () => {
-  it("keeps counts/coverage/recent and drops the crop browse snapshot", async () => {
+  it("keeps counts/coverage/recent and carries the crop list (no browse snapshot)", async () => {
     const data = await homeData("?season=cool");
     expect(data.counts).toEqual({ varieties: 101, plants: 17, sellers: 29, listings: 211 });
     expect(data.coverage).toHaveLength(2);
     expect(data.recent).toEqual([]);
     expect("browse" in data).toBe(false);
+    // The 9 fixture crops ride along for the garden sections: roles,
+    // seasons, and the crop grid all derive from this list.
+    expect(data.crops).toHaveLength(9);
+    expect(data.crops.map((c) => c.slug)).toEqual([
+      "zinnia",
+      "dahlia",
+      "snapdragon",
+      "cosmos",
+      "sweet-pea",
+      "bupleurum",
+      "feverfew",
+      "yarrow",
+      "ornamental-kale",
+    ]);
+    const sweetPea = data.crops.find((c) => c.slug === "sweet-pea")!;
+    expect(sweetPea).toMatchObject({ rolePrimary: "airy-trailing", roleSecondary: "focal", season_class: "cool_season_hardy_annual" });
+    // The null-season fixture crop travels unclassified (panels exclude it).
+    expect(data.crops.find((c) => c.slug === "ornamental-kale")!.season_class).toBeNull();
   });
 });
