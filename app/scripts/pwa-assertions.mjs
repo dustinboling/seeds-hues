@@ -63,3 +63,25 @@ export function swLooksInjected(swText, shape) {
     swText.includes(shape.precachedUrl) && swText.includes('"revision"') && swText.includes("skipWaiting")
   );
 }
+
+/**
+ * Network-first navigation strategy, checked on the service-worker SOURCE
+ * (src/sw/sw.ts): a NavigationRoute whose handler fetches the network and
+ * falls back to the precache must be registered BEFORE precacheAndRoute, or
+ * the precache route (registered later, matched first by Workbox) would
+ * answer navigations cache-first again — the deploy-stranding defect this
+ * guards. Minified bundle text cannot carry these identifiers, hence the
+ * source check here plus the emitted-bundle markers in the build test.
+ * @param {string} swSource
+ */
+export function swLooksNetworkFirst(swSource) {
+  const navAt = swSource.indexOf("new NavigationRoute");
+  const precacheAt = swSource.indexOf("precacheAndRoute(self.__WB_MANIFEST)");
+  return (
+    navAt !== -1 &&
+    precacheAt !== -1 &&
+    navAt < precacheAt &&
+    swSource.includes("fetch(request)") &&
+    swSource.includes("matchPrecache")
+  );
+}

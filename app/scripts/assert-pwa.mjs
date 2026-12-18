@@ -1,8 +1,9 @@
 // Post-build PWA proof (runs as `postbuild`, and therefore inside every
 // `npm run build`, including the build test in the verify gate). Fails the
-// build unless: the SW is emitted with an injected precache manifest, the icon
-// files the manifest names exist, and the shell HTML carries the registration
-// code plus the manifest/theme-color/preload wiring.
+// build unless: the SW is emitted with an injected precache manifest, the
+// SW source registers network-first navigations ahead of the precache, the
+// icon files the manifest names exist, and the shell HTML carries the
+// registration code plus the manifest/theme-color/preload wiring.
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -14,6 +15,7 @@ import {
   htmlHasRegistration,
   missingManifestIcons,
   swLooksInjected,
+  swLooksNetworkFirst,
 } from "./pwa-assertions.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -50,6 +52,16 @@ const read = (rel) => {
 const swText = read("sw.js");
 if (swText !== null && !swLooksInjected(swText, { precachedUrl: "manifest.webmanifest" })) {
   failures.push("sw.js has no injected precache manifest (want precache entries + skipWaiting)");
+}
+
+// 1b. Navigations are network-first (2026-12-18 repair): the source must
+// register its NavigationRoute ahead of precacheAndRoute, fetch the network,
+// and fall back to the precache only on failure.
+const swSource = readFileSync(join(root, "src/sw/sw.ts"), "utf8");
+if (!swLooksNetworkFirst(swSource)) {
+  failures.push(
+    "src/sw/sw.ts does not register a network-first NavigationRoute before precacheAndRoute (want fetch(request) + matchPrecache fallback)",
+  );
 }
 
 // 2. The manifest is emitted, valid, and its icons exist.
@@ -96,5 +108,7 @@ if (failures.length > 0) {
   for (const failure of failures) console.error(`PWA proof FAILED: ${failure}`);
   process.exitCode = 1;
 } else {
-  console.log("PWA proof passed: sw.js emitted + injected, manifest + icons valid, shell carries registration");
+  console.log(
+    "PWA proof passed: sw.js emitted + injected, navigations network-first, manifest + icons valid, shell carries registration",
+  );
 }

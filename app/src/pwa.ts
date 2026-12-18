@@ -5,10 +5,20 @@
  */
 export const SW_URL = "/sw.js";
 
-/** Idempotent registration: no-ops where service workers are unsupported. */
+/**
+ * Idempotent registration: no-ops where service workers are unsupported.
+ * The one-time controllerchange reload is only a complement to the service
+ * worker's network-first navigations (src/sw/sw.ts): it rescues a tab that
+ * was already open, uncontrolled-by-the-new-worker, when a deploy's worker
+ * took over — guarded to pages that already had a controller, so a first
+ * install never reloads, and one-shot so it cannot loop.
+ */
 export function buildRegistrationScript(): string {
   return (
     `if("serviceWorker" in navigator){` +
+    `var hadController=!!navigator.serviceWorker.controller;var reloading=false;` +
+    `navigator.serviceWorker.addEventListener("controllerchange",function(){` +
+    `if(hadController&&!reloading){reloading=true;window.location.reload();}});` +
     `window.addEventListener("load",function(){` +
     `navigator.serviceWorker.register("${SW_URL}").catch(function(){})` +
     `})}`

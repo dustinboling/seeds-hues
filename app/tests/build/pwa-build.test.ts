@@ -30,6 +30,15 @@ describe("production build", () => {
       const html = readFileSync(`${APP_ROOT}/dist/client/index.html`, "utf8");
       expect(html).toContain('<html lang="en-US"');
       expect(html.match(/<meta name="viewport"/g)).toHaveLength(1);
+      // Network-first navigations (2026-12-18 repair): the emitted worker
+      // carries the navigate-mode route and its precache/offline fallback;
+      // the shell carries the one-time controllerchange reload complement.
+      // (The strategy's registration order is pinned on the SW source by
+      // scripts/assert-pwa.mjs; minification strips identifiers here.)
+      const sw = readFileSync(`${APP_ROOT}/dist/client/sw.js`, "utf8");
+      expect(sw).toContain('"navigate"');
+      expect(sw).toContain("/offline/index.html");
+      expect(html).toContain("controllerchange");
     },
   );
 });

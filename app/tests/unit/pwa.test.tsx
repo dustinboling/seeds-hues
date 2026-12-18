@@ -24,6 +24,7 @@ import {
   htmlHasRegistration,
   missingManifestIcons,
   swLooksInjected,
+  swLooksNetworkFirst,
 } from "../../scripts/pwa-assertions.mjs";
 
 const PUBLIC = fileURLToPath(new URL("../../public", import.meta.url));
@@ -31,8 +32,14 @@ const PUBLIC = fileURLToPath(new URL("../../public", import.meta.url));
 describe("SW registration snippet", () => {
   it("is the exact script the shell inlines and the build assertion matches", () => {
     expect(SW_URL).toBe("/sw.js");
+    // Includes the one-time controllerchange reload (2026-12-18 repair):
+    // a complement to network-first navigations, guarded to pages that
+    // already had a controller so first installs never reload.
     expect(buildRegistrationScript()).toBe(
       'if("serviceWorker" in navigator){' +
+        "var hadController=!!navigator.serviceWorker.controller;var reloading=false;" +
+        'navigator.serviceWorker.addEventListener("controllerchange",function(){' +
+        "if(hadController&&!reloading){reloading=true;window.location.reload();}});" +
         'window.addEventListener("load",function(){' +
         'navigator.serviceWorker.register("/sw.js").catch(function(){})' +
         "})}",
@@ -152,5 +159,25 @@ describe("assertion predicates on fixtures", () => {
     expect(swLooksInjected("precacheAndRoute(self.__WB_MANIFEST)", { precachedUrl: "manifest.webmanifest" })).toBe(
       false,
     );
+  });
+
+  it("recognizes network-first navigations registered ahead of the precache", () => {
+    const networkFirst = [
+      "registerRoute(new NavigationRoute(async ({ request }) => {",
+      "  try { return await fetch(request); } catch { return matchPrecache(request.url); }",
+      "}));",
+      "precacheAndRoute(self.__WB_MANIFEST);",
+    ].join("\n");
+    expect(swLooksNetworkFirst(networkFirst)).toBe(true);
+    // Precache-first (the pre-repair skeleton) must not pass.
+    const precacheOnly = "precacheAndRoute(self.__WB_MANIFEST);";
+    expect(swLooksNetworkFirst(precacheOnly)).toBe(false);
+    // Registered after precacheAndRoute, the precache route still wins.
+    const wrongOrder = [
+      "precacheAndRoute(self.__WB_MANIFEST);",
+      "registerRoute(new NavigationRoute(async ({ request }) => fetch(request)));",
+      "matchPrecache(request.url);",
+    ].join("\n");
+    expect(swLooksNetworkFirst(wrongOrder)).toBe(false);
   });
 });
