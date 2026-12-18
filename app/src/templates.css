@@ -1535,9 +1535,14 @@ button.chip-filter[aria-pressed="true"] .swatch-dot {
 }
 
 /* Per-option count inside a chip (v2's ChipCount / CropChipCount /
-   ShopChipCount — one dress, three names). */
+   ShopChipCount — one dress, three names). The leading margin carries the
+   label/count gap: `.chip-filter` is inline-flex, where the JSX whitespace
+   between label and count renders nothing (the `Washington12` jam) — a
+   margin on the count survives flex layout, with no flex-gap dependency
+   (Safari 13.1 has no flexbox gap). */
 .chip-count,
 .browse-chip-count {
+  margin-inline-start: 0.3em;
   color: var(--sys-color-text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -2058,8 +2063,11 @@ button.clear-all:hover {
   gap: 0.5rem;
 }
 
-/* Plain count inside a state chip (v2's text-muted count span). */
+/* Plain count inside a state chip (v2's text-muted count span). The
+   leading margin carries the label/count gap inside the inline-flex chip
+   (see .chip-count above). */
 .chip-count-plain {
+  margin-inline-start: 0.3em;
   color: var(--sys-color-text-muted);
 }
 
