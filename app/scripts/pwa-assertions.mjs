@@ -66,22 +66,30 @@ export function swLooksInjected(swText, shape) {
 
 /**
  * Network-first navigation strategy, checked on the service-worker SOURCE
- * (src/sw/sw.ts): a NavigationRoute whose handler fetches the network and
- * falls back to the precache must be registered BEFORE precacheAndRoute, or
- * the precache route (registered later, matched first by Workbox) would
- * answer navigations cache-first again — the deploy-stranding defect this
- * guards. Minified bundle text cannot carry these identifiers, hence the
- * source check here plus the emitted-bundle markers in the build test.
+ * (src/sw/sw.ts). Two equivalent shapes pass: a NavigationRoute registered
+ * BEFORE precacheAndRoute (Workbox matches the earliest route first), or
+ * the hand-rolled fetch handler WL-11 requires — a "fetch" listener that
+ * checks navigate mode and fetches the network before precache() populates
+ * the cache without adding any route of its own. Either way the handler
+ * must fetch the network and fall back to the precache via matchPrecache,
+ * or navigations answer cache-first again — the deploy-stranding defect
+ * this guards. Minified bundle text cannot carry these identifiers, hence
+ * the source check here plus the emitted-bundle markers in the build test.
  * @param {string} swSource
  */
 export function swLooksNetworkFirst(swSource) {
+  if (!swSource.includes("fetch(request)") || !swSource.includes("matchPrecache")) return false;
   const navAt = swSource.indexOf("new NavigationRoute");
-  const precacheAt = swSource.indexOf("precacheAndRoute(self.__WB_MANIFEST)");
+  const routePrecacheAt = swSource.indexOf("precacheAndRoute(self.__WB_MANIFEST)");
+  if (navAt !== -1 && routePrecacheAt !== -1 && navAt < routePrecacheAt) return true;
+  const fetchAt = swSource.indexOf('addEventListener("fetch"');
+  const precacheAt = swSource.indexOf("precache(self.__WB_MANIFEST)");
+  const navigateAt = swSource.indexOf('"navigate"');
   return (
-    navAt !== -1 &&
+    fetchAt !== -1 &&
     precacheAt !== -1 &&
-    navAt < precacheAt &&
-    swSource.includes("fetch(request)") &&
-    swSource.includes("matchPrecache")
+    fetchAt < precacheAt &&
+    navigateAt !== -1 &&
+    navigateAt < swSource.indexOf("fetch(request)")
   );
 }

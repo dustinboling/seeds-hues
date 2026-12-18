@@ -54,13 +54,13 @@ if (swText !== null && !swLooksInjected(swText, { precachedUrl: "manifest.webman
   failures.push("sw.js has no injected precache manifest (want precache entries + skipWaiting)");
 }
 
-// 1b. Navigations are network-first (2026-12-18 repair): the source must
-// register its NavigationRoute ahead of precacheAndRoute, fetch the network,
-// and fall back to the precache only on failure.
+// 1b. Navigations are network-first (2026-12-18 repair): the source's fetch
+// handler must fetch the network for navigations and fall back to the
+// precache only on failure, ahead of the precache call.
 const swSource = readFileSync(join(root, "src/sw/sw.ts"), "utf8");
 if (!swLooksNetworkFirst(swSource)) {
   failures.push(
-    "src/sw/sw.ts does not register a network-first NavigationRoute before precacheAndRoute (want fetch(request) + matchPrecache fallback)",
+    "src/sw/sw.ts does not answer navigations network-first before precache() (want navigate-mode fetch(request) + matchPrecache fallback)",
   );
 }
 

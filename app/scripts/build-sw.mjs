@@ -31,9 +31,9 @@ buildSync({
   logLevel: "warning",
 });
 // Precache: the shell HTML, the manifest, the icon set. HTML here is the
-// OFFLINE fallback only — src/sw/sw.ts registers a network-first navigation
-// route ahead of the precache, so a reachable network always yields the
-// current deployment's HTML (whose hashed JS/CSS loads on use below).
+// OFFLINE fallback only — src/sw/sw.ts answers navigations network-first
+// from its fetch handler, so a reachable network always yields the current
+// deployment's HTML (whose hashed JS/CSS loads on use below).
 const { count, size } = await injectManifest({
   swSrc: swDest,
   swDest,

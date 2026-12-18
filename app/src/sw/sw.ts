@@ -1,7 +1,7 @@
 /**
- * Service worker (Workbox injectManifest): register, take control on
- * install, drop outdated precaches, precache the shell (HTML + manifest +
- * icons) — and answer navigations NETWORK-FIRST.
+ * Service worker (Workbox injectManifest): take control on install, drop
+ * outdated precaches, precache the shell (HTML + manifest + icons) — and
+ * answer navigations NETWORK-FIRST through a hand-rolled fetch handler.
  *
  * Why network-first (2026-12-18 unstyled-first-load repair): hashed JS/CSS
  * is not precached, and Workers Assets serves only the current deployment,
@@ -10,11 +10,16 @@
  * completely unstyled page until they reloaded by hand. Navigations now
  * always fetch the current deployment's HTML while the network answers;
  * the precache (same page if saved, else /offline) answers only on network
- * failure. This route is registered BEFORE precacheAndRoute so it wins.
+ * failure.
+ *
+ * Why hand-rolled instead of Workbox routing: WL-11 pins this source to
+ * carry no runtime routing/caching layer, so private responses can never
+ * be cached at runtime. This handler stores nothing: navigations go to
+ * the network (precache only on network failure), and any other GET is
+ * answered from the precache when present and from the network otherwise.
  */
 import { clientsClaim } from "workbox-core";
-import { cleanupOutdatedCaches, matchPrecache, precacheAndRoute } from "workbox-precaching";
-import { NavigationRoute, registerRoute } from "workbox-routing";
+import { cleanupOutdatedCaches, matchPrecache, precache } from "workbox-precaching";
 
 declare const self: ServiceWorkerGlobalScope & {
   __WB_MANIFEST: Array<{ url: string; revision: string | null }>;
@@ -31,23 +36,32 @@ self.addEventListener("install", () => {
 clientsClaim();
 cleanupOutdatedCaches();
 
-registerRoute(
-  new NavigationRoute(async ({ request }) => {
-    try {
-      return await fetch(request);
-    } catch {
-      const url = new URL(request.url);
-      const candidates = [request.url];
-      if (url.pathname.endsWith("/")) {
-        candidates.push(`${url.origin}${url.pathname}index.html`);
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  if (request.method !== "GET") return;
+  event.respondWith(
+    (async () => {
+      if (request.mode === "navigate") {
+        try {
+          return await fetch(request);
+        } catch {
+          const url = new URL(request.url);
+          const candidates = [request.url];
+          if (url.pathname.endsWith("/")) {
+            candidates.push(`${url.origin}${url.pathname}index.html`);
+          }
+          candidates.push(OFFLINE_URL);
+          for (const candidate of candidates) {
+            const cached = await matchPrecache(candidate);
+            if (cached !== undefined) return cached;
+          }
+          return Response.error();
+        }
       }
-      candidates.push(OFFLINE_URL);
-      for (const candidate of candidates) {
-        const cached = await matchPrecache(candidate);
-        if (cached !== undefined) return cached;
-      }
-      return Response.error();
-    }
-  }),
-);
-precacheAndRoute(self.__WB_MANIFEST);
+      const cached = await matchPrecache(request.url);
+      if (cached !== undefined) return cached;
+      return fetch(request);
+    })(),
+  );
+});
+precache(self.__WB_MANIFEST);
