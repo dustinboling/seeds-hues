@@ -362,7 +362,7 @@ describe("variety JSON-LD + head", () => {
     expect(head.og.url).toBe(head.canonical);
     expect(head.og.image).toBe(imageUrl("/artwork/sweet-pea-kings-ransom.webp", { width: 1120 }));
     expect([head.og.width, head.og.height]).toEqual([1120, 2240]);
-    expect(head.og.type).toBeUndefined();
+    expect(head.og.type).toBe("image/jpeg");
     expect(head.og.image).not.toBe(head.og.url);
     expect(head.twitter.card).toBe("summary_large_image");
     expect(head.twitter.image).toBe(head.og.image);
@@ -394,7 +394,9 @@ describe("variety JSON-LD + head", () => {
   it("keeps the share-image builders' dimensions", () => {
     const media = mediaOgImage("/artwork/x.webp", "Label");
     expect([media.width, media.height]).toEqual([1120, 2240]);
-    expect(media.type).toBeUndefined();
+    // The CDN format is pinned (format=jpeg), so the MIME type is fixed and correct.
+    expect(media.type).toBe("image/jpeg");
+    expect(media.url).toContain("format=jpeg,fit=scale-down");
     const card = ogImage("variety", "x", "Label");
     expect([card.width, card.height]).toEqual([1200, 630]);
     expect(card.type).toBe("image/png");

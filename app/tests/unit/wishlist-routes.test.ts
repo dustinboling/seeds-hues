@@ -77,6 +77,9 @@ describe("lists routes are private-class (WL-11)", () => {
   it("the service worker has no runtime API caching (private data never cached)", () => {
     const sw = readFileSync(`${APP_ROOT}/src/sw/sw.ts`, "utf8");
     expect(sw).not.toMatch(/registerRoute/);
+    // Cross-origin image loads must bypass the worker: fetch(request) rejects
+    // ERR_FAILED for no-cors images once the worker controls the page.
+    expect(sw).toMatch(/new URL\(request\.url\)\.origin !== self\.location\.origin\) return;/);
     expect(sw).not.toContain("/api/v1/account");
     const buildSw = readFileSync(`${APP_ROOT}/scripts/build-sw.mjs`, "utf8");
     expect(buildSw).toContain('"**/*.html"');

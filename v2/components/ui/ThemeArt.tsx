@@ -27,8 +27,8 @@ export function ThemeArt({ name, className = "", priority = false }: { name: The
   const art = ART[name];
   return (
     <picture>
-      {/* No type attribute: format=auto picks AVIF/WebP per browser, so the format is not fixed. */}
-      {art.wide ? <source media="(min-width: 641px)" srcSet={imageUrl(art.wide, { width: 1600 })} /> : null}
+      {/* The CDN format is pinned to JPEG by lib/images, so the source type is fixed. */}
+      {art.wide ? <source media="(min-width: 641px)" type="image/jpeg" srcSet={imageUrl(art.wide, { width: 1600 })} /> : null}
       {/* A plain <img> inside <picture>: sizing is done by the image CDN's transformations, so next/image adds nothing here. */}
       <img
         src={imageUrl(art.src, { width: art.width })}

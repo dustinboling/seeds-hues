@@ -271,7 +271,7 @@ describe("overhaul: seed-form registry", () => {
       const path = `/artwork/seed-form/${slug}.webp`;
       expect(originalKey(path)).toBe(`artwork/seed-form/${slug}.webp`);
       expect(imageUrl(path, { width: 800 })).toBe(
-        `https://images.seeds.hues.flowers/cdn-cgi/image/width=800,quality=80,format=auto,fit=scale-down/artwork/seed-form/${slug}.webp`,
+        `https://images.seeds.hues.flowers/cdn-cgi/image/width=800,quality=80,format=jpeg,fit=scale-down/artwork/seed-form/${slug}.webp`,
       );
     }
   });

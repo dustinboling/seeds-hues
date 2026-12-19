@@ -200,7 +200,8 @@ describe("policy guardrails", () => {
     expect(offenders(RUNTIME, /images\.seeds\.hues\.flowers/)).toEqual(["lib/images.ts"]);
     // The helper only ever scale-downs (paintings are shown whole: never cropped, never upscaled).
     const helper = stripComments(read("lib/images.ts"));
-    expect(helper).toMatch(/format=auto,fit=scale-down\//);
+    expect(helper).toMatch(/format=jpeg,fit=scale-down\//);
+    expect(helper).not.toMatch(/format=auto/);
     expect(helper).not.toMatch(/fit=(?:cover|crop|pad|contain)|gravity=|trim=/);
     // No pre-generated size variants are referenced anywhere at runtime any more.
     expect(offenders(RUNTIME, /\/artwork\/(?:w480|w768|crops\/thumbs)\//)).toEqual([]);
