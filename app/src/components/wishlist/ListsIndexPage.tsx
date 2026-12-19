@@ -6,7 +6,7 @@
  * empty-no-sellers presentation, and the index's own reserved status
  * region for delete landings (C-b: focus to the h1).
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ThemeArt } from "../ThemeArt";
 import { SignedOutFrame } from "../account/SignedOutFrame";
 import { callApi } from "../account/api";
@@ -25,6 +25,9 @@ import { isOffline, isSessionExpired, readDeletedListName } from "./lib";
 import type { WishlistList } from "./types";
 import { CountsLine } from "./CountsLine";
 import { CreateListForm } from "./CreateListForm";
+
+/** Layout effect on the client, passive on the server (React warns for a bare useLayoutEffect during SSR). */
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 type State =
   | { kind: "loading" }
@@ -62,17 +65,19 @@ export function ListsIndexPage({ siteKey }: { siteKey: string | null }) {
     };
   }, []);
 
-  // C-b: a delete landing moves focus to the index h1.
+  // C-b: a delete landing moves focus to the index h1. A layout effect:
+  // focus must land synchronously with the commit that renders the landing,
+  // so a poll of the new DOM never observes it with focus still behind.
   const landedRef = useRef(false);
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (state.kind === "ready" && state.deletedName && !landedRef.current) {
       landedRef.current = true;
       h1Ref.current?.focus();
     }
   });
 
-  // C-d: a created card takes focus once it is rendered.
-  useEffect(() => {
+  // C-d: a created card takes focus once it is rendered (layout, as C-b).
+  useIsomorphicLayoutEffect(() => {
     const id = focusCardRef.current;
     if (id === null) return;
     focusCardRef.current = null;
