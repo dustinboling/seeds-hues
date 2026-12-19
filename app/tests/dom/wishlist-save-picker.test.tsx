@@ -210,7 +210,12 @@ describe("WL-2 save flow", () => {
     });
     const newRow = rowByName(dialog, "Summer");
     expect(within(newRow).getByText("1 variety")).toBeDefined();
-    expect(document.activeElement).toBe(newRow);
+    // The created row takes focus in ListPicker's C-d passive effect,
+    // which can flush after the aria-pressed commit waited on above;
+    // wait for focus instead of reading it synchronously.
+    await waitFor(() => {
+      expect(document.activeElement).toBe(newRow);
+    });
     expect(await screen.findByText("Saved in Summer")).toBeDefined();
     expect(calls.filter((c) => c.url === "/api/v1/account/lists").map((c) => c.method)).toEqual(["POST"]);
     expect(calls.filter((c) => c.url === "/api/v1/account/lists/items/add")).toHaveLength(1);
@@ -233,6 +238,7 @@ describe("WL-2 save flow", () => {
       "/api/v1/account/lists/items/add": { status: 200, json: { data: { list_id: 1, variety: SLUG, added: true, on_list: true } } },
     });
     render(<SaveControl slug={SLUG} varietyName={NAME} />);
+    const saveTrigger = await screen.findByRole("button", { name: "Save to a list" });
     const dialog = await openPicker();
     fireEvent.click(rowByName(dialog, "Fall planting"));
     await waitFor(() => {
@@ -244,7 +250,12 @@ describe("WL-2 save flow", () => {
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });
-    expect(document.activeElement!.getAttribute("aria-label") ?? document.activeElement!.textContent).toContain("Save to a list");
+    // Focus returns in the cleanup of Sheet's passive effect; the dialog
+    // leaving the DOM does not order after it, so wait for the trigger to
+    // hold focus again (see wishlist-a11y).
+    await waitFor(() => {
+      expect(document.activeElement).toBe(saveTrigger);
+    });
     expect(saveLive.textContent).toBe("");
     expect(screen.getByText("Saved in Fall planting")).toBeDefined();
   });
