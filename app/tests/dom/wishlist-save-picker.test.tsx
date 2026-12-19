@@ -258,7 +258,12 @@ describe("WL-2 save flow", () => {
       </div>,
     );
     const dialog = await openPicker();
-    expect(document.activeElement!.textContent).toBe("Save Lonely Bloom");
+    const heading = document.getElementById(dialog.getAttribute("aria-labelledby")!)!;
+    expect(heading.textContent).toBe("Save Lonely Bloom");
+    // Initial focus lands in a passive effect; wait for it (see wishlist-a11y).
+    await waitFor(() => {
+      expect(document.activeElement).toBe(heading);
+    });
 
     const panel = dialog;
     const focusables = Array.from(panel.querySelectorAll<HTMLElement>("a[href], button:not([disabled]), input:not([disabled])"));
