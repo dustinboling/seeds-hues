@@ -6,7 +6,7 @@ import { useHideTabBar } from "./useHideTabBar";
  * Painted artwork base: the ten Elena exports, media-hosted on the main
  * site's pattern (self-hosted, never repo-local, never the favicon).
  */
-const ART_BASE = "https://media.hues.flowers/seeds/tabbar/v5";
+const ART_BASE = "https://media.hues.flowers/seeds/tabbar/v6";
 
 interface Tab {
   key: string;
