@@ -66,14 +66,24 @@ describe("ADA harness items", () => {
     const dialog = (await screen.findByRole("dialog")) as HTMLElement;
     expect(dialog.getAttribute("aria-modal")).toBe("true");
     const labelledBy = dialog.getAttribute("aria-labelledby")!;
-    expect(document.getElementById(labelledBy)!.textContent).toBe("Save Lonely Bloom");
-    expect(document.activeElement!.textContent).toBe("Save Lonely Bloom");
+    const heading = document.getElementById(labelledBy)!;
+    expect(heading.textContent).toBe("Save Lonely Bloom");
+    // Initial focus lands in a passive effect, which can flush after the
+    // dialog is queryable; wait for it instead of reading focus synchronously.
+    await waitFor(() => {
+      expect(document.activeElement).toBe(heading);
+    });
 
     fireEvent.click(within(dialog).getByRole("button", { name: "Close" }));
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });
-    expect(document.activeElement).toBe(save);
+    // Focus returns in the cleanup of that same passive effect; the
+    // dialog leaving the DOM does not order after it, so wait for the
+    // trigger to hold focus again.
+    await waitFor(() => {
+      expect(document.activeElement).toBe(save);
+    });
   });
 
   it("A5/(h): toggle names carry name + count + state word; View announces View {list}; Remove announces its variety", async () => {
