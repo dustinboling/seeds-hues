@@ -344,11 +344,11 @@ describe("SSR render, with-sellers (raw-HTML drive, no JavaScript)", () => {
     expect(meta(html, "property", "og:url")).toBe(`${SITE}/variety/${WITH_SELLERS}`);
     expect(meta(html, "property", "og:title")).toBe("King's Ransom Sweet Pea Seeds — Where to Buy (2 Sellers)");
     expect(meta(html, "property", "og:image")).toBe(
-      "https://images.seeds.hues.flowers/cdn-cgi/image/width=1120,quality=80,format=auto,fit=scale-down/artwork/sweet-pea-kings-ransom.png",
+      "https://images.seeds.hues.flowers/cdn-cgi/image/width=1120,quality=80,format=jpeg,fit=scale-down/artwork/sweet-pea-kings-ransom.png",
     );
     expect(meta(html, "property", "og:image:width")).toBe("1120");
     expect(meta(html, "property", "og:image:height")).toBe("2240");
-    expect(html.includes("og:image:type")).toBe(false);
+    expect(meta(html, "property", "og:image:type")).toBe("image/jpeg");
     expect(meta(html, "name", "twitter:card")).toBe("summary_large_image");
     expect(meta(html, "name", "twitter:image")).toBe(meta(html, "property", "og:image"));
     expect(meta(html, "property", "og:image")).not.toBe(meta(html, "property", "og:url"));

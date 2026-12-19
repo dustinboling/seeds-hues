@@ -64,8 +64,13 @@ export interface ImageUrlOptions {
 
 /**
  * Transformation URL for a stored path:
- *   https://images.seeds.hues.flowers/cdn-cgi/image/width=<w>,quality=<q>,format=auto,fit=scale-down/<key>
- * SVGs bypass transformations (plain https://images.seeds.hues.flowers/<key>).
+ *   https://images.seeds.hues.flowers/cdn-cgi/image/width=<w>,quality=<q>,format=jpeg,fit=scale-down/<key>
+ * The format is pinned to JPEG, never negotiated: the negotiated
+ * format served 10-bit AVIF to AVIF-advertising clients, which iPhone Safari cannot
+ * decode (blank cards, 2026-12-18). 8-bit JPEG decodes on modern iPhone
+ * Safari and on the Safari 13.1.2 baseline (no WebP/AVIF there), at the
+ * same byte class as the AVIF it replaces on this artwork. SVGs bypass
+ * transformations (plain https://images.seeds.hues.flowers/<key>).
  */
 export function imageUrl(path: string, opts: ImageUrlOptions): string {
   const key = originalKey(path);
@@ -77,7 +82,7 @@ export function imageUrl(path: string, opts: ImageUrlOptions): string {
   if (!Number.isInteger(quality) || quality < 1 || quality > 100) {
     throw new RangeError(`lib/images: quality must be an integer 1–100, got ${quality}`);
   }
-  return `${IMAGE_ORIGIN}/cdn-cgi/image/width=${width},quality=${quality},format=auto,fit=scale-down/${key}`;
+  return `${IMAGE_ORIGIN}/cdn-cgi/image/width=${width},quality=${quality},format=jpeg,fit=scale-down/${key}`;
 }
 
 /**

@@ -118,20 +118,22 @@ function revokeMinted() {
 // transformation of its R2 original (lib/images). Expected URLs are pinned here as literals (not
 // computed with lib/images) so the acceptance run checks the contract independently of the helper.
 const IMG_CDN = "https://images.seeds.hues.flowers";
-/** A transformation URL for an R2 original key (the exact shape lib/images emits). */
-const cdn = (width: number, key: string) => `${IMG_CDN}/cdn-cgi/image/width=${width},quality=80,format=auto,fit=scale-down/${key}`;
+/** A transformation URL for an R2 original key (the exact shape lib/images emits; format pinned to JPEG). */
+const cdn = (width: number, key: string) => `${IMG_CDN}/cdn-cgi/image/width=${width},quality=80,format=jpeg,fit=scale-down/${key}`;
 /** Matches the src of any transformation of an R2 key under `prefix` (regex source, already escaped). */
 const cdnSrcRe = (prefix: string) => `https://images\\.seeds\\.hues\\.flowers/cdn-cgi/image/[^"/]+/${prefix}`;
-/** Width × height of a WebP (VP8 / VP8L / VP8X), or null. */
-function webpSize(b: Uint8Array): { w: number; h: number } | null {
-  const td = new TextDecoder();
-  if (b.length < 30 || td.decode(b.slice(0, 4)) !== "RIFF" || td.decode(b.slice(8, 12)) !== "WEBP") return null;
-  const chunk = td.decode(b.slice(12, 16));
-  if (chunk === "VP8X") return { w: (b[24]! | (b[25]! << 8) | (b[26]! << 16)) + 1, h: (b[27]! | (b[28]! << 8) | (b[29]! << 16)) + 1 };
-  if (chunk === "VP8 ") return { w: (b[26]! | (b[27]! << 8)) & 0x3fff, h: (b[28]! | (b[29]! << 8)) & 0x3fff };
-  if (chunk === "VP8L") {
-    const v = b[21]! | (b[22]! << 8) | (b[23]! << 16) | (b[24]! << 24);
-    return { w: (v & 0x3fff) + 1, h: ((v >>> 14) & 0x3fff) + 1 };
+/** Width × height of a JPEG (SOF0/SOF1/SOF2 segment), or null. Transformations serve pinned JPEG. */
+function jpegSize(b: Uint8Array): { w: number; h: number } | null {
+  if (b.length < 4 || b[0] !== 0xff || b[1] !== 0xd8) return null;
+  let p = 2;
+  while (p + 9 < b.length) {
+    if (b[p] !== 0xff) return null;
+    const marker = b[p + 1]!;
+    if (marker === 0xc0 || marker === 0xc1 || marker === 0xc2) {
+      return { h: (b[p + 5]! << 8) | b[p + 6]!, w: (b[p + 7]! << 8) | b[p + 8]! };
+    }
+    if (marker === 0xd9 || marker === 0xda) return null;
+    p += 2 + ((b[p + 2]! << 8) | b[p + 3]!);
   }
   return null;
 }
@@ -877,8 +879,9 @@ async function main() {
     assert(/immutable/.test(r.headers.get("cache-control") ?? ""), `cache-control ${r.headers.get("cache-control")}`);
     return `${b.length} bytes, ${r.headers.get("cache-control")}`;
   });
-  await check("image CDN: transformations serve WebP at the requested width, whole (scale-down: aspect kept, never upscaled); SVG served as stored", async () => {
-    const probe = async (url: string, accept = "image/webp,*/*") => {
+  await check("image CDN: transformations serve pinned JPEG at the requested width, whole (scale-down: aspect kept, never upscaled); SVG served as stored", async () => {
+    // iPhone-class Accept (advertises AVIF/WebP): the pinned format must still serve JPEG.
+    const probe = async (url: string, accept = "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8") => {
       const r = await fetch(url, { headers: { Accept: accept } });
       assert(r.status === 200, `${url} → ${r.status}`);
       return { type: r.headers.get("content-type") ?? "", bytes: new Uint8Array(await r.arrayBuffer()) };
@@ -887,17 +890,17 @@ async function main() {
     // A shipped WebP original, a .png master looked up from a .webp stored path, and the 1:2 standard.
     for (const [width, key] of [[480, MEDIA_KEY], [768, MEDIA_KEY], [480, "artwork/amaranth-mira-v2.png"]] as const) {
       const { type, bytes } = await probe(cdn(width, key));
-      assert(type.startsWith("image/webp"), `${key}@${width}: content-type ${type}`);
-      const size = webpSize(bytes);
-      assert(size && size.w === width && size.h === width * 2, `${key}@${width}: ${size ? `${size.w}×${size.h}` : "not a WebP"}`);
+      assert(type.startsWith("image/jpeg"), `${key}@${width}: content-type ${type}`);
+      const size = jpegSize(bytes);
+      assert(size && size.w === width && size.h === width * 2, `${key}@${width}: ${size ? `${size.w}×${size.h}` : "not a JPEG"}`);
       out.push(`${key}@${width}=${size.w}×${size.h}`);
     }
     // Never upscaled: asking for more than the 1120-wide original returns the original width.
-    const big = webpSize((await probe(cdn(2000, "artwork/amaranth-mira-v2.png"))).bytes);
-    assert(big && big.w === 1120 && big.h === 2240, `upscaled: ${big ? `${big.w}×${big.h}` : "not a WebP"}`);
+    const big = jpegSize((await probe(cdn(2000, "artwork/amaranth-mira-v2.png"))).bytes);
+    assert(big && big.w === 1120 && big.h === 2240, `upscaled: ${big ? `${big.w}×${big.h}` : "not a JPEG"}`);
     // A non-1:2 crop original keeps its own aspect (no crop / pad by the transformation).
-    const crop = webpSize((await probe(PLANT_HERO_SRC)).bytes);
-    assert(crop && crop.w <= 1120 && crop.h > 0, `crop original: ${crop ? `${crop.w}×${crop.h}` : "not a WebP"}`);
+    const crop = jpegSize((await probe(PLANT_HERO_SRC)).bytes);
+    assert(crop && crop.w <= 1120 && crop.h > 0, `crop original: ${crop ? `${crop.w}×${crop.h}` : "not a JPEG"}`);
     // Clients without WebP/AVIF (link-preview crawlers) still get an image.
     const plain = await probe(cdn(1120, MEDIA_KEY), "*/*");
     assert(/^image\//.test(plain.type), `Accept */*: content-type ${plain.type}`);
@@ -946,8 +949,8 @@ async function main() {
         assert(!h.includes(credit), "credit text rendered on page");
         assert(metaContent(h, "og:image") === cdn(1120, MEDIA_KEY), `og:image ${metaContent(h, "og:image")}`);
         assert(metaContent(h, "og:image:width") === "1120" && metaContent(h, "og:image:height") === "2240", "og:image dimensions");
-        // format=auto negotiates per client (JPEG for crawlers, AVIF/WebP for browsers): no fixed type.
-        assert(metaContent(h, "og:image:type") === null, `og:image:type ${metaContent(h, "og:image:type")}`);
+        // The CDN format is pinned to JPEG, so the MIME type is fixed.
+        assert(metaContent(h, "og:image:type") === "image/jpeg", `og:image:type ${metaContent(h, "og:image:type")}`);
         assert(h.includes(`<meta name="twitter:image" content="${cdn(1120, MEDIA_KEY)}"`), "twitter:image");
         return `fetch ${attempt}`;
       });
@@ -1236,13 +1239,13 @@ async function main() {
     assert(outside.length < doc.length, "no <main> element");
     assert(!outside.includes('data-testid="motif-b"') && !outside.includes(MOTIF_B_KEY), "motif B outside <main>");
   });
-  await check(`image CDN: motif B ${MOTIF_B_KEY} at 1200 → WebP 1200×259, whole (4.63:1 kept)`, async () => {
-    const r = await fetch(MOTIF_B_SRC, { headers: { Accept: "image/webp,*/*" } });
+  await check(`image CDN: motif B ${MOTIF_B_KEY} at 1200 → JPEG 1200×259, whole (4.63:1 kept)`, async () => {
+    const r = await fetch(MOTIF_B_SRC, { headers: { Accept: "image/avif,image/webp,*/*" } });
     assert(r.status === 200, `${MOTIF_B_SRC} → ${r.status}`);
     const type = r.headers.get("content-type") ?? "";
-    assert(type.startsWith("image/webp"), `content-type ${type}`);
-    const size = webpSize(new Uint8Array(await r.arrayBuffer()));
-    assert(size && size.w === 1200 && size.h === 259, `motif B@1200: ${size ? `${size.w}×${size.h}` : "not a WebP"}`);
+    assert(type.startsWith("image/jpeg"), `content-type ${type}`);
+    const size = jpegSize(new Uint8Array(await r.arrayBuffer()));
+    assert(size && size.w === 1200 && size.h === 259, `motif B@1200: ${size ? `${size.w}×${size.h}` : "not a JPEG"}`);
     return `${size.w}×${size.h}`;
   });
 

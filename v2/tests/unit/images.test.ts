@@ -59,20 +59,20 @@ describe("lib/images originalKey", () => {
 });
 
 describe("lib/images imageUrl", () => {
-  it("builds the exact transformation URL (width, default quality 80, format=auto, fit=scale-down)", () => {
+  it("builds the exact transformation URL (width, default quality 80, format=jpeg, fit=scale-down)", () => {
     expect(IMAGE_ORIGIN).toBe(CDN);
     expect(DEFAULT_IMAGE_QUALITY).toBe(80);
     expect(imageUrl("/artwork/amaranth-mira.webp", { width: 480 })).toBe(
-      T("width=480,quality=80,format=auto,fit=scale-down", "artwork/amaranth-mira-v2.png"),
+      T("width=480,quality=80,format=jpeg,fit=scale-down", "artwork/amaranth-mira-v2.png"),
     );
     expect(imageUrl("/theme/hero-cutting-garden-960.webp", { width: 960 })).toBe(
-      T("width=960,quality=80,format=auto,fit=scale-down", "theme/hero-cutting-garden-1600.webp"),
+      T("width=960,quality=80,format=jpeg,fit=scale-down", "theme/hero-cutting-garden-1600.webp"),
     );
   });
 
   it("honours an explicit quality", () => {
     expect(imageUrl("/artwork/crops/zinnia.webp", { width: 1120, quality: 65 })).toBe(
-      T("width=1120,quality=65,format=auto,fit=scale-down", "artwork/crops/zinnia.webp"),
+      T("width=1120,quality=65,format=jpeg,fit=scale-down", "artwork/crops/zinnia.webp"),
     );
   });
 
@@ -82,8 +82,10 @@ describe("lib/images imageUrl", () => {
       .flatMap((p) => [480, 768, 1120, 1600].map((width) => imageUrl(p, { width })));
     expect(urls.length).toBeGreaterThan(0);
     for (const u of urls) {
-      expect(u).toMatch(/^https:\/\/images\.seeds\.hues\.flowers\/cdn-cgi\/image\/width=\d+,quality=\d+,format=auto,fit=scale-down\/[a-z0-9/._-]+$/);
+      expect(u).toMatch(/^https:\/\/images\.seeds\.hues\.flowers\/cdn-cgi\/image\/width=\d+,quality=\d+,format=jpeg,fit=scale-down\/[a-z0-9/._-]+$/);
       expect(u).not.toMatch(/fit=(?:cover|crop|pad|contain)|gravity=|trim=/);
+      // Regression (2026-12-18): format=auto served undecodable 10-bit AVIF to iPhone Safari.
+      expect(u).not.toContain("format=auto");
     }
   });
 
@@ -105,8 +107,8 @@ describe("lib/images imageUrl", () => {
 describe("lib/images imageSrcSet", () => {
   it("lists one transformation of the same original per width", () => {
     expect(imageSrcSet("/artwork/amaranth-mira.webp", [480, 768])).toBe(
-      `${T("width=480,quality=80,format=auto,fit=scale-down", "artwork/amaranth-mira-v2.png")} 480w, ` +
-        `${T("width=768,quality=80,format=auto,fit=scale-down", "artwork/amaranth-mira-v2.png")} 768w`,
+      `${T("width=480,quality=80,format=jpeg,fit=scale-down", "artwork/amaranth-mira-v2.png")} 480w, ` +
+        `${T("width=768,quality=80,format=jpeg,fit=scale-down", "artwork/amaranth-mira-v2.png")} 768w`,
     );
   });
 

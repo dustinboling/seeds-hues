@@ -28,7 +28,7 @@ describe("pod ornaments", () => {
     expect(h).toMatch(/^<div aria-hidden="true" data-testid="pod-divider" class="w-full mt-8"><img /);
     // Image-CDN migration (2026-11-18): the stored path renders as a 1600-wide transformation of its R2 original.
     expect(h).toContain(
-      'src="https://images.seeds.hues.flowers/cdn-cgi/image/width=1600,quality=80,format=auto,fit=scale-down/ornaments/bundle-zinnia.png" alt="" width="1600" height="400" loading="lazy"',
+      'src="https://images.seeds.hues.flowers/cdn-cgi/image/width=1600,quality=80,format=jpeg,fit=scale-down/ornaments/bundle-zinnia.png" alt="" width="1600" height="400" loading="lazy"',
     );
   });
 
@@ -36,13 +36,13 @@ describe("pod ornaments", () => {
     const withArt = renderToStaticMarkup(createElement(VarietyCardImage, { media: [], cropMedia: [], varietyName: "Benary's Giant Lime", cropName: "Zinnia", plantSlug: "zinnia" }));
     expect(withArt).toContain('data-testid="variety-card-placeholder"');
     expect(withArt).toContain(
-      '<img src="https://images.seeds.hues.flowers/cdn-cgi/image/width=480,quality=80,format=auto,fit=scale-down/ornaments/motif-zinnia.png" alt="" aria-hidden="true" width="480" height="480" loading="lazy"',
+      '<img src="https://images.seeds.hues.flowers/cdn-cgi/image/width=480,quality=80,format=jpeg,fit=scale-down/ornaments/motif-zinnia.png" alt="" aria-hidden="true" width="480" height="480" loading="lazy"',
     );
     expect(withArt).not.toContain("divider-stem");
     const without = renderToStaticMarkup(createElement(VarietyCardImage, { media: [], cropMedia: [], varietyName: "Café au Lait", cropName: "Dahlia", plantSlug: "dahlia" }));
     expect(without).toContain('data-testid="variety-card-placeholder"');
     expect(without).toContain(
-      '<img src="https://images.seeds.hues.flowers/cdn-cgi/image/width=480,quality=80,format=auto,fit=scale-down/ornaments/motif-poppy.png" alt="" aria-hidden="true"',
+      '<img src="https://images.seeds.hues.flowers/cdn-cgi/image/width=480,quality=80,format=jpeg,fit=scale-down/ornaments/motif-poppy.png" alt="" aria-hidden="true"',
     );
     expect(without).not.toContain("divider-stem");
   });
