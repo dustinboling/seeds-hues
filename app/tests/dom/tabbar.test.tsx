@@ -9,7 +9,9 @@
  * with data-glow when active. The active link carries aria-current on its
  * matching routes; active matching mirrors v2's TabBar exactly. No
  * placeholder remnant, no SVG glyph, no stem rule, and none of PR #139's
- * deleted wrappers anywhere.
+ * deleted wrappers anywhere. The one inline SVG in the bar is the v7
+ * stitch code layer: a decorative dashed-stitch overlay in the plate
+ * layer (the plate painting itself ships stitch-free).
  */
 import type { ReactNode } from "react";
 import { render, screen, within } from "@testing-library/react";
@@ -64,7 +66,7 @@ describe("tab bar", () => {
       const imgs = link.querySelectorAll("img");
       expect(imgs, `${link.textContent} carries exactly one artwork img`).toHaveLength(1);
       const img = imgs[0]!;
-      expect(img.getAttribute("src"), `${link.textContent} art is media-hosted`).toMatch(/^https:\/\/media\.hues\.flowers\/seeds\/tabbar\/v6\//);
+      expect(img.getAttribute("src"), `${link.textContent} art is media-hosted`).toMatch(/^https:\/\/media\.hues\.flowers\/seeds\/tabbar\/v7\//);
       // Decorative: the visible label names the link, so the art stays silent.
       expect(img.getAttribute("alt")).toBe("");
       expect(img.getAttribute("aria-hidden")).toBe("true");
@@ -86,7 +88,38 @@ describe("tab bar", () => {
   it("has no SVG glyph, no stem rule, and none of PR #139's deleted wrappers", () => {
     renderShell("/variety");
     const nav = getPrimaryNav();
-    expect(nav.querySelector("svg"), "no inline SVG icons in the bar").toBeNull();
+    // The only inline SVG is the v7 stitch code layer in the plate layer:
+    // decorative, pointer-transparent, drawn in plate units (viewBox
+    // 1170x336, stroke scaling with the bar — no non-scaling-stroke).
+    const svgs = nav.querySelectorAll("svg");
+    expect(svgs, "exactly one inline SVG (the stitch layer; no SVG glyph icons)").toHaveLength(1);
+    const stitch = svgs[0]!;
+    expect(nav.querySelector(":scope > .tabbar-plate")!.contains(stitch), "stitch layer lives in the plate layer").toBe(true);
+    expect(stitch.getAttribute("viewBox")).toBe("0 0 1170 336");
+    expect(stitch.getAttribute("preserveAspectRatio")).toBe("none");
+    expect(stitch.getAttribute("aria-hidden")).toBe("true");
+    expect(stitch.style.pointerEvents, "stitch never intercepts taps").toBe("none");
+    expect(stitch.hasAttribute("vector-effect"), "stroke scales with the bar").toBe(false);
+    expect(stitch.style.getPropertyValue("--tabbar-stitch-color")).toBe("rgb(184, 147, 79)");
+    expect(stitch.style.getPropertyValue("--tabbar-stitch-weight")).toBe("2.6");
+    expect(stitch.style.getPropertyValue("--tabbar-stitch-dash")).toBe("10");
+    expect(stitch.style.getPropertyValue("--tabbar-stitch-gap")).toBe("3");
+    const paths = [...stitch.querySelectorAll("path")];
+    expect(paths.map((p) => p.getAttribute("d"))).toEqual([
+      "M 11 145.5 L 470.6 145.5 A 114.5 114.5 0 1 1 699.4 145.5 L 1159 145.5",
+      "M 11 151.5 L 465.5 151.5 A 120 120 0 1 1 704.5 151.5 L 1159 151.5",
+      "M 26 325.5 L 1159 325.5",
+    ]);
+    for (const p of paths) {
+      expect(p.getAttribute("fill")).toBe("none");
+      expect(p.hasAttribute("vector-effect")).toBe(false);
+      expect(p.style.stroke, "stroke reads the stitch color token").toBe("var(--tabbar-stitch-color)");
+      expect(p.style.strokeWidth, "stroke-width reads the stitch weight token").toBe("var(--tabbar-stitch-weight)");
+      expect(p.style.strokeDasharray, "dasharray reads the dash/gap tokens").toBe(
+        "var(--tabbar-stitch-dash) var(--tabbar-stitch-gap)",
+      );
+      expect(p.style.cssText).not.toContain("color-mix");
+    }
     for (const gone of [".tabbar-dot", ".tabbar-stem", ".tabbar-content", ".tabbar-slot", ".tabbar-disc-img"]) {
       expect(nav.querySelector(gone), `no ${gone} anywhere in the bar`).toBeNull();
     }
