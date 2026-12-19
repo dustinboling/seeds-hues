@@ -149,7 +149,7 @@ describe("Motif B retirement (2026-11-21)", () => {
 
 describe("HomeMotifDivider (C3 swap, 2026-11-22)", () => {
   const CDN = "https://images.seeds.hues.flowers";
-  const T = (width: number) => `${CDN}/cdn-cgi/image/width=${width},quality=80,format=auto,fit=scale-down/theme/divider-home.webp`;
+  const T = (width: number) => `${CDN}/cdn-cgi/image/width=${width},quality=80,format=jpeg,fit=scale-down/theme/divider-home.webp`;
   const html = renderToStaticMarkup(createElement(HomeMotifDivider));
   const figure = /<figure\b[^>]*>/.exec(html)?.[0] ?? "";
   const tag = /<img\b[^>]*>/.exec(html)?.[0] ?? "";

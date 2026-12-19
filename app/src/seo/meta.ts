@@ -22,7 +22,7 @@ export interface OgImage {
   width: number;
   height: number;
   alt: string;
-  /** MIME type; omitted when the served format is negotiated (image CDN, format=auto). */
+  /** MIME type of the served file (pinned by the builder that produced the URL). */
   type?: string;
 }
 
@@ -34,11 +34,13 @@ export function ogImage(kind: "variety" | "seller" | "crop" | "site", slug: stri
 /**
  * Own-work variety or crop illustration as the share image: the stored media
  * path rendered as a 1120-wide scale-down transformation from our own image
- * CDN. No `type`: format=auto negotiates the format per client, so a fixed
- * MIME type could be wrong. 1120×2240 is the illustration standard.
+ * CDN. The transformation format is pinned to JPEG, so the type is fixed;
+ * an SVG path bypasses transformations and keeps its own type. 1120×2240 is
+ * the illustration standard.
  */
 export function mediaOgImage(path: string, alt: string): OgImage {
-  return { url: imageUrl(path, { width: 1120 }), width: 1120, height: 2240, alt };
+  const url = imageUrl(path, { width: 1120 });
+  return { url, width: 1120, height: 2240, alt, type: url.includes("/cdn-cgi/image/") ? "image/jpeg" : "image/svg+xml" };
 }
 
 /**
@@ -60,7 +62,7 @@ export interface HeadTags {
     width: number;
     height: number;
     alt: string;
-    /** MIME type; omitted when the served format is negotiated (image CDN, format=auto). */
+    /** MIME type of the served file (pinned by the builder that produced the URL). */
     type?: string;
     title: string;
     description: string;

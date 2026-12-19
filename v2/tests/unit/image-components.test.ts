@@ -14,7 +14,7 @@ import { mediaOgImage, pageMetadata } from "@/lib/seo/metadata";
 import type { Media } from "@/lib/validators";
 
 const T = (width: number, key: string) =>
-  `https://images.seeds.hues.flowers/cdn-cgi/image/width=${width},quality=80,format=auto,fit=scale-down/${key}`;
+  `https://images.seeds.hues.flowers/cdn-cgi/image/width=${width},quality=80,format=jpeg,fit=scale-down/${key}`;
 const media = (url: string): Media => ({ url, licence: "Own work", credit: "Illustration by Hues Floral Park" });
 const attr = (tag: string, name: string) => new RegExp(`\\b${name}="([^"]*)"`).exec(tag)?.[1] ?? null;
 const img = (h: string) => /<img\b[^>]*>/.exec(h)?.[0] ?? "";
@@ -75,12 +75,12 @@ describe("crop card image", () => {
 });
 
 describe("theme art", () => {
-  it("home hero: 960 src and 1600 wide source, both from the single 1600 original; no fixed type", () => {
+  it("home hero: 960 src and 1600 wide source, both from the single 1600 original; type pinned to the jpeg format", () => {
     const h = renderToStaticMarkup(createElement(ThemeArt, { name: "hero", priority: true }));
     const source = /<source\b[^>]*>/.exec(h)?.[0] ?? "";
     expect(attr(source, "srcSet") ?? attr(source, "srcset")).toBe(T(1600, "theme/hero-cutting-garden-1600.webp"));
     expect(attr(source, "media")).toBe("(min-width: 641px)");
-    expect(source).not.toMatch(/\btype=/);
+    expect(attr(source, "type")).toBe("image/jpeg");
     const tag = img(h);
     expect(attr(tag, "src")).toBe(T(960, "theme/hero-cutting-garden-1600.webp"));
     expect(attr(tag, "width")).toBe("960");
@@ -95,9 +95,9 @@ describe("theme art", () => {
 });
 
 describe("OG image for media", () => {
-  it("is the 1120 transformation on the image CDN, 1120×2240, with no fixed MIME type", () => {
+  it("is the 1120 transformation on the image CDN, 1120×2240, with the pinned jpeg MIME type", () => {
     const og = mediaOgImage("/artwork/amaranth-mira.webp", "Mira Amaranth");
-    expect(og).toEqual({ url: T(1120, "artwork/amaranth-mira-v2.png"), width: 1120, height: 2240, alt: "Mira Amaranth" });
+    expect(og).toEqual({ url: T(1120, "artwork/amaranth-mira-v2.png"), width: 1120, height: 2240, alt: "Mira Amaranth", type: "image/jpeg" });
     const md = pageMetadata({ title: "t", description: "d", path: "/variety/amaranth-mira", og });
     expect(md.openGraph?.images).toEqual([og]);
     expect(md.twitter?.images).toEqual([og.url]);

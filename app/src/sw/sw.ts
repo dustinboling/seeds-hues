@@ -15,8 +15,10 @@
  * Why hand-rolled instead of Workbox routing: WL-11 pins this source to
  * carry no runtime routing/caching layer, so private responses can never
  * be cached at runtime. This handler stores nothing: navigations go to
- * the network (precache only on network failure), and any other GET is
- * answered from the precache when present and from the network otherwise.
+ * the network (precache only on network failure), and any other same-origin
+ * GET is answered from the precache when present and from the network
+ * otherwise. Cross-origin requests are never intercepted (see the fetch
+ * handler).
  */
 import { clientsClaim } from "workbox-core";
 import { cleanupOutdatedCaches, matchPrecache, precache } from "workbox-precaching";
@@ -39,6 +41,11 @@ cleanupOutdatedCaches();
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
+  // Cross-origin requests (image CDN, tab-bar art) are never intercepted:
+  // answering them from the worker rejects ERR_FAILED for no-cors image
+  // loads once this worker controls the page, blanking late-loading images
+  // (2026-12-18). Mirrors the origin guard in v2/scripts/sw.template.js.
+  if (new URL(request.url).origin !== self.location.origin) return;
   event.respondWith(
     (async () => {
       if (request.mode === "navigate") {

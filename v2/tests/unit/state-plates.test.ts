@@ -57,7 +57,7 @@ const ADA_A2: Record<string, string> = {
 };
 
 const T = (width: number, key: string) =>
-  `https://images.seeds.hues.flowers/cdn-cgi/image/width=${width},quality=80,format=auto,fit=scale-down/${key}`;
+  `https://images.seeds.hues.flowers/cdn-cgi/image/width=${width},quality=80,format=jpeg,fit=scale-down/${key}`;
 const attr = (tag: string, name: string) => new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1] ?? null;
 const figureOf = (h: string) => /<figure\b[^>]*data-state-plate="[^"]*"[^>]*>[\s\S]*?<\/figure>/.exec(h)?.[0] ?? null;
 const imgOf = (fig: string) => /<img\b[^>]*>/.exec(fig)?.[0] ?? "";
