@@ -129,7 +129,7 @@ describe("P1 art integrity", () => {
     renderBar("/");
     const nav = primaryNav();
     const plate = nav.querySelector("img.tabbar-plate-art")!;
-    expect([plate.getAttribute("width"), plate.getAttribute("height")]).toEqual(["390", "112"]);
+    expect([plate.getAttribute("width"), plate.getAttribute("height")]).toEqual(["390", "136"]);
     const disc = nav.querySelector("img.tabbar-disc")!;
     expect([disc.getAttribute("width"), disc.getAttribute("height")]).toEqual(["74", "74"]);
     for (const medallion of nav.querySelectorAll("img.tabbar-medallion")) {
@@ -142,8 +142,13 @@ describe("P1 art integrity", () => {
       const path = `${ARTWORK_DIR}/${file}`;
       expect(existsSync(path), `${file} archived`).toBe(true);
       const dims = webpDims(path);
-      expect([dims.w, dims.h], `${file} natural size`).toEqual([...ART_NATURAL[file]]);
+      // The round3 archive plate is the old 1170×336 canvas; the served v9
+      // plate (ART_NATURAL) is the taller 1170×408 canvas. Every other
+      // archive export is byte-size locked to its served canvas.
+      const expected = file === "tab-plate.webp" ? [1170, 336] : [...ART_NATURAL[file]];
+      expect([dims.w, dims.h], `${file} natural size`).toEqual(expected);
     }
+    expect(ART_NATURAL["tab-plate.webp"], "served v9 plate canvas").toEqual([1170, 408]);
   });
 
   it("every file carries alpha and the set meets Elena's weight budget", () => {
@@ -161,7 +166,7 @@ describe("P1 art integrity", () => {
 });
 
 describe("P2 rendered rects + squeeze defence", () => {
-  it("renders locked boxes: plate 390×112, disc 74×74, medallions 44×44", () => {
+  it("renders locked boxes: plate 390×136, disc 74×74, medallions 44×44", () => {
     renderBar("/");
     const nav = primaryNav();
     const plate = nav.querySelector("img.tabbar-plate-art") as HTMLElement;
@@ -298,7 +303,7 @@ describe("P6 seat alignment (shifts = 0)", () => {
     });
   });
 
-  it("medallion/disc centres derive from the lock onto column centres (39/117/273/351, disc 195/47, y 69)", () => {
+  it("medallion/disc centres derive from the lock onto column centres (39/117/273/351, disc 195/47, y 82)", () => {
     const css = tokensCss();
     const column = tokenNumber(css, "--comp-tabbar-column-width");
     const plateWidth = tokenNumber(css, "--comp-tabbar-plate-width");
@@ -309,12 +314,12 @@ describe("P6 seat alignment (shifts = 0)", () => {
     expect(PAINT.plateWidth / PAINT.columnWidth).toBe(5);
     // Flank centres: column i centre = 78i + 39 for columns 0, 1, 3, 4.
     expect([0, 1, 3, 4].map((i) => column * i + column / 2)).toEqual([COLUMN_CENTRES[0], COLUMN_CENTRES[1], COLUMN_CENTRES[3], COLUMN_CENTRES[4]]);
-    // Disc centre (195, 47); medallion centre y 69 — from the tokens, not literals.
+    // Disc centre (195, 47); medallion centre y 82 — from the tokens, not literals.
     expect(plateWidth / 2).toBe(195);
     expect(discTop + discSize / 2).toBe(47);
-    expect(medallionTop + PAINT.medallionSize / 2).toBe(69);
-    // Medallion bottom (47 + 44 = 91) stops 1px above the locked label-top (92).
-    expect(medallionTop + PAINT.medallionSize).toBe(91);
+    expect(medallionTop + PAINT.medallionSize / 2).toBe(82);
+    // Medallion bottom (60 + 44 = 104) stops 6px above the locked label-top (110).
+    expect(medallionTop + PAINT.medallionSize).toBe(104);
     expect(medallionTop + PAINT.medallionSize).toBeLessThan(LABEL_TOP);
     // Centering declarations: left 50% with the -50% x-translate on both arts.
     for (const selector of ["\\.tabbar-medallion", "\\.tabbar-disc"]) {
@@ -355,7 +360,7 @@ describe("P11 label lock (type half)", () => {
     expect(tokensCss()).toMatch(/--comp-tabbar-label-face:[^;]*Source Sans 3[^;]*;/);
   });
 
-  it("all five label tops at 92px via the link padding-top; labels are in-flow blocks", () => {
+  it("all five label tops at 110px via the link padding-top; labels are in-flow blocks", () => {
     renderBar("/");
     for (const link of tabLinks()) {
       expect(getComputedStyle(link).getPropertyValue("padding-top"), `${link.textContent} label seat`).toBe(`${LABEL_TOP}px`);
@@ -390,7 +395,7 @@ describe("P11 label lock (type half)", () => {
 });
 
 describe("P12 targets", () => {
-  it("every link is 78×112 at 390 (64×112 at 320), abutting, in order with the specified hrefs", () => {
+  it("every link is 78×136 at 390 (64×136 at 320), abutting, in order with the specified hrefs", () => {
     renderBar("/");
     const links = tabLinks();
     expect(links.map((a) => a.getAttribute("href"))).toEqual(["/", "/variety", "/crop", "/seller", "/search"]);
@@ -405,7 +410,7 @@ describe("P12 targets", () => {
     expect(tabsRule).not.toMatch(/gap/);
     const tabRule = shellCss().match(/\.tabbar-tab\s*\{([^}]*)\}/s)?.[1] ?? "";
     expect(tabRule).toMatch(/flex:\s*1\s+1\s+0/);
-    // Target arithmetic from the lock: 390/5 = 78, 320/5 = 64, height 112 — all ≥ 44.
+    // Target arithmetic from the lock: 390/5 = 78, 320/5 = 64, height 136 — all ≥ 44.
     expect(PAINT.plateWidth / 5).toBe(78);
     expect(320 / 5).toBe(64);
     for (const side of [78, 64, PAINT.plateHeight]) {

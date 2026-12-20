@@ -150,7 +150,7 @@ describe("P9 wide continuation", () => {
     expect(artRule).toMatch(/max-width:\s*100%/);
   });
 
-  it("under Bar B growth the strip below the 112px painting is paper panel, never stretched art", () => {
+  it("under Bar B growth the strip below the 136px painting is paper panel, never stretched art", () => {
     // The layer spans the nav's full content height (top-anchored), so the
     // full-height panel backs the grown strip automatically at every width.
     const plateRule = shellCss().match(/\.tabbar-plate\s*\{([^}]*)\}/s)?.[1] ?? "";
@@ -173,12 +173,12 @@ describe("P13 WCAG 1.4.12 spacing overrides", () => {
     }
   });
 
-  it("the line-height override fits the label band (92 + 18 = 110 ≤ 112) and the seat never moves", () => {
+  it("the line-height override fits the label band (110 + 18 = 128 ≤ 136) and the seat never moves", () => {
     expect(tokensCss()).toContain(`--comp-tabbar-label-top: ${LABEL_TOP}px;`);
     expect(tokensCss()).toContain("--comp-tabbar-label-size: 12px;");
-    // 1.5 × 12px = 18px of line box in the 20px band (92–112).
-    expect(LABEL_TOP + 1.5 * 12).toBe(110);
-    expect(110).toBeLessThanOrEqual(112);
+    // 1.5 × 12px = 18px of line box in the band (110–136).
+    expect(LABEL_TOP + 1.5 * 12).toBe(128);
+    expect(128).toBeLessThanOrEqual(136);
     renderBar("/");
     for (const link of tabLinks()) {
       const label = link.querySelector(".tabbar-label") as HTMLElement;

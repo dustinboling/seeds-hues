@@ -62,13 +62,13 @@ async function dispatchResize(): Promise<void> {
 }
 
 describe("AH1 constant clearance", () => {
-  it("reads H+28+S from the measured var on BOTH properties, with the inset term (Bar A: 140px+2S)", () => {
+  it("reads H+28+S from the measured var on BOTH properties, with the inset term (Bar A: 164px+2S)", () => {
     expect(scrollPaddingDecl(), "scroll-padding-bottom is the settled formula").toBe(CLEARANCE_FORMULA);
     expect(footerPaddingDecl(), "footer padding-bottom is the settled formula").toBe(CLEARANCE_FORMULA);
     // A flat rem-only footer (pb-24 with no inset term) fails this gate.
     expect(footerPaddingDecl()).toContain("env(safe-area-inset-bottom)");
-    // Bar A arithmetic, documented not hard-coded: 112 + 28 = 140.
-    expect(112 + 28).toBe(140);
+    // Bar A arithmetic, documented not hard-coded: 136 + 28 = 164.
+    expect(136 + 28).toBe(164);
   });
 
   it("holds identically shown, hidden, and mid-transition: no state-keyed selector", async () => {
@@ -145,7 +145,7 @@ describe("AH2/H13/H19 grown geometry (Bar B 200%)", () => {
   });
 
   it("H19 footer clearance covers grown obstruction+8 via the 28px term", () => {
-    // Rise is 0 (disc and hump live inside the 112px box); the 28px breathing
+    // Rise is 0 (disc and hump live inside the 136px box); the 28px breathing
     // term is retained, so H+28+S >= H+8 at every measured H.
     expect(28).toBeGreaterThanOrEqual(0 + 8);
     expect(footerPaddingDecl(), "footer carries the 28px term").toBe(CLEARANCE_FORMULA);

@@ -3,7 +3,7 @@
  * Painted-construction color + state + token gates: P3 (no CSS-drawn bar),
  * P5 (glow discipline), P7's CSS half (press scale + flourish keyframes),
  * P10 (forced colors, both states), P11's color half (label lock + Ada's
- * floor), the re-derived hide travel (112 + 40 = 152), Bar B fixed art, and
+ * floor), the re-derived hide travel (136 + 40 = 176), Bar B fixed art, and
  * the lock-mirroring token aliases. Retired with PR #139's construction:
  * R4 (static halo — replaced by P5), R5 (tint-well press — replaced by P7),
  * A4b (CSS ring), A5-V1/A6-V1 (CSS panel pair — replaced by P3/P10), AH6's
@@ -116,15 +116,26 @@ describe("P3 no CSS-drawn bar", () => {
     }
   });
 
-  it("no inline SVG icons and no stem-rule element or class in the component or DOM", () => {
+  it("no inline SVG icons beyond the decorative stitch, and no stem-rule element or class in the component or DOM", () => {
     const component = readAppFile("src/components/TabBar.tsx");
-    expect(component).not.toContain("<svg");
+    // The one permitted svg is the decorative stitch layer: aria-hidden, in
+    // the plate's own 1170×408 coordinate system, carrying the five stitch
+    // paths (crown-split segments, STITCH-SPEC v10) and no icon geometry.
+    // Any other inline svg fails.
+    expect(component.match(/<svg/g), "exactly one inline svg in the component: the stitch").toHaveLength(1);
+    expect(component).toContain('viewBox="0 0 1170 408"');
+    expect(component).toContain('preserveAspectRatio="none"');
     expect(component).not.toMatch(/from ["']\.\/icons["']/);
     expect(component.toLowerCase()).not.toContain("stem");
     expect(shellCss()).not.toMatch(/\.tabbar-stem/);
     renderBar("/variety");
-    expect(primaryNav().querySelector("svg")).toBeNull();
-    expect(primaryNav().querySelector("[class*='stem' i]")).toBeNull();
+    const nav = primaryNav();
+    const svgs = nav.querySelectorAll("svg");
+    expect(svgs, "exactly one svg in the DOM: the stitch layer").toHaveLength(1);
+    expect(svgs[0]!.getAttribute("aria-hidden")).toBe("true");
+    expect(svgs[0]!.querySelectorAll("path"), "the stitch carries its five paths").toHaveLength(5);
+    expect(nav.querySelector(".tabbar-tabs svg"), "no svg inside the tab buttons").toBeNull();
+    expect(nav.querySelector("[class*='stem' i]")).toBeNull();
   });
 });
 
@@ -266,11 +277,11 @@ describe("P11 label lock (color half)", () => {
   });
 });
 
-describe("hide travel (re-derived: 112 + 40 = 152)", () => {
-  it("travels border-box + 40px on one shared nav transform (152px+S at Bar A)", () => {
-    // 112 plate + S + 40 = 152 + S: the hump lives inside the box, so the
+describe("hide travel (re-derived: 136 + 40 = 176)", () => {
+  it("travels border-box + 40px on one shared nav transform (176px+S at Bar A)", () => {
+    // 136 plate + S + 40 = 176 + S: the hump lives inside the box, so the
     // percentage absorbs the whole assembly with no painted remnant.
-    expect(PAINT.plateHeight + 40).toBe(152);
+    expect(PAINT.plateHeight + 40).toBe(176);
     expect(hideTravelResolves().ok, hideTravelResolves().detail).toBe(true);
     expect(HIDE_TRANSLATE).toBe("translateY(calc(100% + 40px))");
     // One shared transform: no descendant counter-moves, mid-transit included.

@@ -196,14 +196,14 @@
         "$value": "1.08"
       },
       "label-top": {
-        "$description": "LOCKED. Label top offset; the 12px caption at line-height 1.45 (17.4px) fits the 20px label band (92 + 17.4 = 109.4 <= 112). WCAG 1.4.12 line-height override (1.5 x 12px = 18px) also fits: 92 + 18 = 110 <= 112.",
+        "$description": "LOCKED. Label top offset; the 12px caption at line-height 1.45 (17.4px) fits: 110 + 17.4 = 127.4 <= 136. WCAG 1.4.12 line-height override (1.5 x 12px = 18px) also fits: 110 + 18 = 128 <= 136.",
         "$extensions": {
           "hues": {
             "source": "Fixed decision (parent brief 2026-12-08); main site tabbar.lock.json label-top"
           }
         },
         "$type": "dimension",
-        "$value": "92px"
+        "$value": "110px"
       },
       "medallion-size": {
         "$description": "LOCKED. Flank medallion box (44 x 44). Enlarged from 32 x 32 on Dustin's 2026-12-17 direction; the painted seats are repainted at Ø54 CSS px in the v4 plate.",
@@ -216,14 +216,14 @@
         "$value": "44px"
       },
       "medallion-top": {
-        "$description": "LOCKED. Flank medallion top offset. Medallion centre y is now 69 CSS px in the plate box (47 + 22), enlarged on Dustin's 2026-12-17 direction. The medallion bottom edge lands at y=91, 1px above the locked label-top (92px), so the label band is not touched.",
+        "$description": "LOCKED. Flank medallion top offset. Medallion centre y is now 82 CSS px in the plate box (60 + 22), lowered with the taller 136px plate on Dustin's 2026-12-19 direction. The medallion bottom edge lands at y=104, 6px above the locked label-top (110px), so the label band is not touched.",
         "$extensions": {
           "hues": {
             "source": "Fixed decision (parent brief 2026-12-08); main site tabbar.lock.json medallion-top"
           }
         },
         "$type": "dimension",
-        "$value": "47px"
+        "$value": "60px"
       },
       "panel-top": {
         "$description": "LOCKED. The plate painting's flat panel top edge sits at this y inside the plate box. Beyond 390px wide, a plain paper panel continues the bar's lower half full-width from this y. Verified against the main site's plate art: first opaque pixel at y=140px @3x = 46.7 CSS px outside the socket hump.",
@@ -243,7 +243,7 @@
           }
         },
         "$type": "dimension",
-        "$value": "112px"
+        "$value": "136px"
       },
       "plate-width": {
         "$description": "LOCKED. Plate box width, centered. Identical to the main site's lock.",

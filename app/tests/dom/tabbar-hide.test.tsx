@@ -508,10 +508,10 @@ describe("H18 inner scrollers", () => {
 
 describe("AH5 full hide", () => {
   it("clears the viewport completely at Bar A: hump inside the box, zero remnant, 0px obstruction", async () => {
-    // Re-derived geometry, documented not hard-coded: 112 (plate, hump and
-    // disc inside) + S + 40 = 152 + S of travel, so the full assembly clears
+    // Re-derived geometry, documented not hard-coded: 136 (plate, hump and
+    // disc inside) + S + 40 = 176 + S of travel, so the full assembly clears
     // the viewport with no painted remnant.
-    expect(112 + 40).toBe(152);
+    expect(136 + 40).toBe(176);
     expect(hideTravelResolves().ok, hideTravelResolves().detail).toBe(true);
     renderBar("/");
     const nav = await hideFromTop();
