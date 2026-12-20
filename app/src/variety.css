@@ -1016,9 +1016,9 @@
 
   /* The sewn label keeps its own geometry, not the frame-filling one. */
   .variety-card-image > .no-illus-tag {
-    top: 71%;
+    top: 74%;
     left: 50%;
-    width: auto;
+    width: max-content;
     height: auto;
   }
 }
@@ -1051,8 +1051,12 @@
 .no-illus-tag {
   position: absolute;
   left: 50%;
-  top: 71%;
-  transform: translateX(-50%);
+  top: 74%;
+  /* An explicit max-content width: with left:50% and width auto, the
+     shrink-to-fit available width is only the frame's right half and
+     the label wraps far more than intended. */
+  width: max-content;
+  transform: translate(-50%, -50%);
   z-index: 1;
   padding: 0.45em 0.85em;
   border-radius: 3px;
@@ -1080,11 +1084,17 @@
   border-radius: 2px;
 }
 
-/* Card frames track the grid (45vw on a phone): the label scales with
-   the viewport between a floor and its full size. clamp() is Safari
-   13.1-safe. */
+/* A phone card frame is ~141px wide — too narrow for the words on one
+   line at a legible size — so the card label wraps to two stacked
+   lines inside a 10.5em measure, the way a sewn garment label stacks
+   its words. The wrap is deterministic: "No illustration" fits the
+   measure, the full line never does. */
 .no-illus-tag-card {
-  font-size: clamp(0.66rem, 3vw, 0.78rem);
+  font-size: 0.72rem;
+  max-width: 10.5em;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.2;
 }
 
 .no-illus-tag-hero {
