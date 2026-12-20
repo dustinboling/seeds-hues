@@ -118,13 +118,23 @@ describe("P3 no CSS-drawn bar", () => {
 
   it("no inline SVG icons and no stem-rule element or class in the component or DOM", () => {
     const component = readAppFile("src/components/TabBar.tsx");
-    expect(component).not.toContain("<svg");
+    // v7 supersedes the old blanket ban: the plate ships stitch-free and
+    // the stitch is an inline SVG code layer in the plate layer. Exactly
+    // one `<svg` in source, and it is that layer — never a tab icon/glyph.
+    expect(component.match(/<svg\b/g), "exactly one inline SVG (the v7 stitch layer)").toHaveLength(1);
     expect(component).not.toMatch(/from ["']\.\/icons["']/);
     expect(component.toLowerCase()).not.toContain("stem");
     expect(shellCss()).not.toMatch(/\.tabbar-stem/);
     renderBar("/variety");
-    expect(primaryNav().querySelector("svg")).toBeNull();
-    expect(primaryNav().querySelector("[class*='stem' i]")).toBeNull();
+    const nav = primaryNav();
+    const svgs = nav.querySelectorAll("svg");
+    expect(svgs, "exactly one inline SVG in the DOM (the stitch layer)").toHaveLength(1);
+    const stitch = svgs[0]!;
+    expect(nav.querySelector(".tabbar-plate")!.contains(stitch), "stitch is in the plate layer, not a tab").toBe(true);
+    expect(nav.querySelector(".tabbar-tabs svg"), "no SVG icons in the tabs layer").toBeNull();
+    expect(stitch.getAttribute("aria-hidden")).toBe("true");
+    expect(stitch.querySelectorAll("path")).toHaveLength(3);
+    expect(nav.querySelector("[class*='stem' i]")).toBeNull();
   });
 });
 
