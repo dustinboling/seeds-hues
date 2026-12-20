@@ -142,13 +142,13 @@ describe("P1 art integrity", () => {
       const path = `${ARTWORK_DIR}/${file}`;
       expect(existsSync(path), `${file} archived`).toBe(true);
       const dims = webpDims(path);
-      // The round3 archive plate is the old 1170×336 canvas; the served v8
+      // The round3 archive plate is the old 1170×336 canvas; the served v9
       // plate (ART_NATURAL) is the taller 1170×408 canvas. Every other
       // archive export is byte-size locked to its served canvas.
       const expected = file === "tab-plate.webp" ? [1170, 336] : [...ART_NATURAL[file]];
       expect([dims.w, dims.h], `${file} natural size`).toEqual(expected);
     }
-    expect(ART_NATURAL["tab-plate.webp"], "served v8 plate canvas").toEqual([1170, 408]);
+    expect(ART_NATURAL["tab-plate.webp"], "served v9 plate canvas").toEqual([1170, 408]);
   });
 
   it("every file carries alpha and the set meets Elena's weight budget", () => {

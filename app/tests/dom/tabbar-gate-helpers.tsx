@@ -71,7 +71,7 @@ export const BAR_A_H = 136;
 export const CLEARANCE_FORMULA = "calc(var(--tabbar-h, 136px) + 28px + env(safe-area-inset-bottom))";
 
 /** Media host for the painted set (main-site pattern: media-hosted, never repo-local). */
-export const ART_BASE = "https://media.hues.flowers/seeds/tabbar/v8";
+export const ART_BASE = "https://media.hues.flowers/seeds/tabbar/v9";
 
 /** The ten painted exports, file names only. */
 export const ART_FILES = [

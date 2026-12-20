@@ -64,7 +64,7 @@ describe("tab bar", () => {
       const imgs = link.querySelectorAll("img");
       expect(imgs, `${link.textContent} carries exactly one artwork img`).toHaveLength(1);
       const img = imgs[0]!;
-      expect(img.getAttribute("src"), `${link.textContent} art is media-hosted`).toMatch(/^https:\/\/media\.hues\.flowers\/seeds\/tabbar\/v8\//);
+      expect(img.getAttribute("src"), `${link.textContent} art is media-hosted`).toMatch(/^https:\/\/media\.hues\.flowers\/seeds\/tabbar\/v9\//);
       // Decorative: the visible label names the link, so the art stays silent.
       expect(img.getAttribute("alt")).toBe("");
       expect(img.getAttribute("aria-hidden")).toBe("true");
@@ -87,8 +87,10 @@ describe("tab bar", () => {
     renderShell("/variety");
     const nav = getPrimaryNav();
     // The intent is "no SVG icons": the one permitted svg is the decorative
-    // stitch layer (aria-hidden, three stitch paths) inside the plate layer,
-    // above the plate art and below the tab buttons. Any other svg fails.
+    // stitch layer (aria-hidden, five stitch paths — the twin top rows are
+    // crown-split segments with tuned dash phase, STITCH-SPEC v10) inside
+    // the plate layer, above the plate art and below the tab buttons. Any
+    // other svg fails.
     const svgs = nav.querySelectorAll("svg");
     expect(svgs, "exactly one svg in the bar: the stitch layer").toHaveLength(1);
     const stitch = svgs[0]!;
@@ -96,12 +98,17 @@ describe("tab bar", () => {
     expect(stitch.getAttribute("viewBox")).toBe("0 0 1170 408");
     expect(stitch.getAttribute("preserveAspectRatio")).toBe("none");
     const paths = stitch.querySelectorAll("path");
-    expect(paths, "the stitch layer carries its three paths").toHaveLength(3);
+    expect(paths, "the stitch layer carries its five paths").toHaveLength(5);
     expect([...paths].map((p) => p.getAttribute("d"))).toEqual([
-      "M 11 145.5 L 464.1 145.5 A 121 121 0 1 1 705.9 145.5 L 1159 145.5",
-      "M 11 151.5 L 458.9 151.5 A 126.5 126.5 0 1 1 711.1 151.5 L 1159 151.5",
+      "M 11 145.5 L 464.1 145.5 A 121 121 0 0 1 585 20",
+      "M 585 20 A 121 121 0 0 1 705.9 145.5 L 1159 145.5",
+      "M 11 151.5 L 458.9 151.5 A 126.5 126.5 0 0 1 585 14.5",
+      "M 585 14.5 A 126.5 126.5 0 0 1 711.1 151.5 L 1159 151.5",
       "M 26 397.5 L 1159 397.5",
     ]);
+    // Only the outer row's right segment (B2) carries a dash phase shift;
+    // it is what keeps the junction dashes out of the inner row's line.
+    expect(paths[3]!.getAttribute("stroke-dashoffset"), "B2 dash phase").toBe("12");
     for (const p of paths) {
       expect(p.getAttribute("fill"), "stitch paths are unfilled strokes").toBe("none");
     }

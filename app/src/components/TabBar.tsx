@@ -7,7 +7,7 @@ import { useHideTabBar } from "./useHideTabBar";
  * Painted artwork base: the ten Elena exports, media-hosted on the main
  * site's pattern (self-hosted, never repo-local, never the favicon).
  */
-const ART_BASE = "https://media.hues.flowers/seeds/tabbar/v8";
+const ART_BASE = "https://media.hues.flowers/seeds/tabbar/v9";
 
 /** Stitch strokes consume the --tabbar-stitch-* custom properties declared on the svg below. */
 const STITCH_PATH_STYLE: CSSProperties = {
@@ -150,13 +150,24 @@ export function TabBar() {
           }
         >
           <path
-            d="M 11 145.5 L 464.1 145.5 A 121 121 0 1 1 705.9 145.5 L 1159 145.5"
+            d="M 11 145.5 L 464.1 145.5 A 121 121 0 0 1 585 20"
             fill="none"
             style={STITCH_PATH_STYLE}
           />
           <path
-            d="M 11 151.5 L 458.9 151.5 A 126.5 126.5 0 1 1 711.1 151.5 L 1159 151.5"
+            d="M 585 20 A 121 121 0 0 1 705.9 145.5 L 1159 145.5"
             fill="none"
+            style={STITCH_PATH_STYLE}
+          />
+          <path
+            d="M 11 151.5 L 458.9 151.5 A 126.5 126.5 0 0 1 585 14.5"
+            fill="none"
+            style={STITCH_PATH_STYLE}
+          />
+          <path
+            d="M 585 14.5 A 126.5 126.5 0 0 1 711.1 151.5 L 1159 151.5"
+            fill="none"
+            strokeDashoffset={12}
             style={STITCH_PATH_STYLE}
           />
           <path d="M 26 397.5 L 1159 397.5" fill="none" style={STITCH_PATH_STYLE} />
