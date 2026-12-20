@@ -29,7 +29,7 @@ html {
   /* WCAG 2.2 SC 2.4.11: focused items are never hidden behind the fixed bar.
      Clearance reads the measured band height identically in both bar states. */
   scroll-padding-top: 1rem;
-  scroll-padding-bottom: calc(var(--tabbar-h, 112px) + 28px + env(safe-area-inset-bottom));
+  scroll-padding-bottom: calc(var(--tabbar-h, 136px) + 28px + env(safe-area-inset-bottom));
 }
 
 body {
@@ -493,7 +493,7 @@ button.header-icon-button {
   background: var(--sys-color-bg-deep);
   border-top: 1px solid var(--sys-color-border);
   color: var(--sys-color-text-soft);
-  padding-bottom: calc(var(--tabbar-h, 112px) + 28px + env(safe-area-inset-bottom));
+  padding-bottom: calc(var(--tabbar-h, 136px) + 28px + env(safe-area-inset-bottom));
 }
 
 @media (min-width: 768px) {

@@ -16,7 +16,7 @@
  *   natural listener wiring (window or document, direct or rAF-throttled)
  *   observes the drive after one flush.
  * - Clearance follows CLEARANCE_FORMULA with the measured bar height carried
- *   in --tabbar-h (112px fallback keeps no-JS at Bar A). The hide travel is
+ *   in --tabbar-h (136px fallback keeps no-JS at Bar A). The hide travel is
  *   a literal stylesheet value; every other bar dimension reads a
  *   --comp-tabbar-* token locked in tabbar.lock.json (shifts are all zero,
  *   applied as one `translate` per tab item).
@@ -47,17 +47,17 @@ export const TAB_KEYS = ["home", "varieties", "disc", "sellers", "search"] as co
 export const TAB_SHIFT_X = [0, 0, 0, 0, 0] as const;
 
 /** Locked label top: every label's top edge lands here at Bar A. */
-export const LABEL_TOP = 92;
+export const LABEL_TOP = 110;
 
 /** Locked plate geometry (CSS px): the bar's coordinate system. */
 export const PAINT = {
   plateWidth: 390,
-  plateHeight: 112,
+  plateHeight: 136,
   panelTop: 47,
   discSize: 74,
   discTop: 10,
   medallionSize: 44,
-  medallionTop: 47,
+  medallionTop: 60,
   columnWidth: 78,
 } as const;
 
@@ -65,13 +65,13 @@ export const PAINT = {
 export const COLUMN_CENTRES = [39, 117, 195, 273, 351] as const;
 
 /** Bar A plate height; the --tabbar-h fallback so no-JS keeps Bar A. */
-export const BAR_A_H = 112;
+export const BAR_A_H = 136;
 
 /** AH1 clearance: measured H + 28px breathing + safe-area, both states. */
-export const CLEARANCE_FORMULA = "calc(var(--tabbar-h, 112px) + 28px + env(safe-area-inset-bottom))";
+export const CLEARANCE_FORMULA = "calc(var(--tabbar-h, 136px) + 28px + env(safe-area-inset-bottom))";
 
 /** Media host for the painted set (main-site pattern: media-hosted, never repo-local). */
-export const ART_BASE = "https://media.hues.flowers/seeds/tabbar/v6";
+export const ART_BASE = "https://media.hues.flowers/seeds/tabbar/v8";
 
 /** The ten painted exports, file names only. */
 export const ART_FILES = [
@@ -89,7 +89,7 @@ export const ART_FILES = [
 
 /** Locked export canvases (natural sizes, px). */
 export const ART_NATURAL: Record<(typeof ART_FILES)[number], readonly [number, number]> = {
-  "tab-plate.webp": [1170, 336],
+  "tab-plate.webp": [1170, 408],
   "crops-disc.webp": [222, 222],
   "tab-home.webp": [96, 96],
   "tab-home-lit.webp": [96, 96],
@@ -279,9 +279,9 @@ const COMMENT_PATTERN = /\/\*[\s\S]*?\*\/|\/\/[^\n]*/g;
  * 5.75rem old-92, 100/101px zones with 100% travel excluded, 108/116 grown
  * figures) plus the new geometry's worked values (128px Bar A top zone,
  * 140px Bar A clearance with its 8.75rem spelling, 152px Bar A travel).
- * Comments may cite worked values; code may not build on them. The 112px
- * --tabbar-h fallback and the 112 BAR_A_H seed are the sanctioned Bar A
- * figures, so 112 is never banned.
+ * Comments may cite worked values; code may not build on them. The 136px
+ * --tabbar-h fallback and the 136 BAR_A_H seed are the sanctioned Bar A
+ * figures, so 136 is never banned.
  */
 export function hardCodedHideLiterals(sources: string[]): string[] {
   const banned: RegExp[] = [
