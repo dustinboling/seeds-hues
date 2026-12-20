@@ -119,9 +119,9 @@ describe("P3 no CSS-drawn bar", () => {
   it("no inline SVG icons beyond the decorative stitch, and no stem-rule element or class in the component or DOM", () => {
     const component = readAppFile("src/components/TabBar.tsx");
     // The one permitted svg is the decorative stitch layer: aria-hidden, in
-    // the plate's own 1170×408 coordinate system, carrying the five stitch
-    // paths (crown-split segments, STITCH-SPEC v10) and no icon geometry.
-    // Any other inline svg fails.
+    // the plate's own 1170×408 coordinate system, carrying the three stitch
+    // paths (single continuous offset rows, STITCH-SPEC v11) and no icon
+    // geometry. Any other inline svg fails.
     expect(component.match(/<svg/g), "exactly one inline svg in the component: the stitch").toHaveLength(1);
     expect(component).toContain('viewBox="0 0 1170 408"');
     expect(component).toContain('preserveAspectRatio="none"');
@@ -133,7 +133,7 @@ describe("P3 no CSS-drawn bar", () => {
     const svgs = nav.querySelectorAll("svg");
     expect(svgs, "exactly one svg in the DOM: the stitch layer").toHaveLength(1);
     expect(svgs[0]!.getAttribute("aria-hidden")).toBe("true");
-    expect(svgs[0]!.querySelectorAll("path"), "the stitch carries its five paths").toHaveLength(5);
+    expect(svgs[0]!.querySelectorAll("path"), "the stitch carries its three paths").toHaveLength(3);
     expect(nav.querySelector(".tabbar-tabs svg"), "no svg inside the tab buttons").toBeNull();
     expect(nav.querySelector("[class*='stem' i]")).toBeNull();
   });
