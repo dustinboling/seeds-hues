@@ -149,25 +149,20 @@ export function TabBar() {
             } as CSSProperties
           }
         >
+          {/* Stitch rows as parallel offsets of the socket outline
+              (STITCH-SPEC v11): the upper straight continues into the
+              OUTER ring and the lower straight into the INNER ring, each
+              row one continuous path joining its ring at the exact
+              line/circle intersection — the centre lines never cross,
+              even rendered solid, and no dashoffset is used anywhere. */}
           <path
-            d="M 11 145.5 L 464.1 145.5 A 121 121 0 0 1 585 20"
+            d="M 11 145.5 L 458.58 145.5 A 126.5 126.5 0 1 1 711.42 145.5 L 1159 145.5"
             fill="none"
             style={STITCH_PATH_STYLE}
           />
           <path
-            d="M 585 20 A 121 121 0 0 1 705.9 145.5 L 1159 145.5"
+            d="M 11 151.5 L 464.46 151.5 A 121 121 0 1 1 705.54 151.5 L 1159 151.5"
             fill="none"
-            style={STITCH_PATH_STYLE}
-          />
-          <path
-            d="M 11 151.5 L 458.9 151.5 A 126.5 126.5 0 0 1 585 14.5"
-            fill="none"
-            style={STITCH_PATH_STYLE}
-          />
-          <path
-            d="M 585 14.5 A 126.5 126.5 0 0 1 711.1 151.5 L 1159 151.5"
-            fill="none"
-            strokeDashoffset={12}
             style={STITCH_PATH_STYLE}
           />
           <path d="M 26 397.5 L 1159 397.5" fill="none" style={STITCH_PATH_STYLE} />
