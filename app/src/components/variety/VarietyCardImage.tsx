@@ -1,6 +1,7 @@
 import { GENERIC_POD_MOTIF, podArtForPlant } from "../../lib/pod-ornaments";
 import { imageSrcSet, imageUrl } from "../../lib/images";
 import { seedFormPlateFor } from "../../lib/seed-form-plates";
+import { NoIllustrationTag } from "./NoIllustrationTag";
 import type { ApiMedia } from "../../data/types";
 
 /**
@@ -10,7 +11,10 @@ import type { ApiMedia } from "../../data/types";
  *  2. the crop's dried seed-form plate — browse contexts: decorative
  *     (alt="", aria-hidden); shop contexts: "{cropName} with seed pods —
  *     generic crop illustration, not the variety" (Ada's ruling: the
- *     variety name never appears in this alt);
+ *     variety name never appears in this alt). This tier also carries
+ *     the sewn "No illustration available" label (NoIllustrationTag,
+ *     Dustin 2026-12-20) — it renders under the same condition that
+ *     selects this tier, so it is gone the moment a variety is painted;
  *  3. the crop's seed-pod device (`podArtForPlant`), decorative;
  *  4. the generic seed-pod device (GENERIC_POD_MOTIF), decorative.
  * The crop's bloom plate is never a card fallback: one variety's bloom
@@ -63,6 +67,7 @@ export function VarietyCardImage({
           style={{ forcedColorAdjust: "none" }}
           className="variety-card-img"
         />
+        {isSeedForm ? <NoIllustrationTag size="card" /> : null}
       </div>
     );
   }

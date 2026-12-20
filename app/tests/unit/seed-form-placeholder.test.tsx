@@ -13,6 +13,7 @@ import { describe, expect, it } from "vitest";
 import type { ApiMedia } from "../../src/data/types";
 import { VarietyCard } from "../../src/components/variety/VarietyCard";
 import { VarietyCardImage } from "../../src/components/variety/VarietyCardImage";
+import { VarietyMediaFigure } from "../../src/components/variety/VarietyMediaFigure";
 import { originalKey } from "../../src/lib/images";
 import { SEED_FORM_PLATES, seedFormPlateFor } from "../../src/lib/seed-form-plates";
 import { fakeCatalogState } from "./fake-catalog";
@@ -140,6 +141,76 @@ describe("VarietyCardImage seed-form tier", () => {
     expect(html).toContain('data-testid="variety-card-placeholder"');
     expect(html).toContain("motif-poppy");
     expect(html).toContain('alt=""');
+  });
+});
+
+describe("the sewn No-illustration label (Dustin 2026-12-20)", () => {
+  it("rides the card's seed-form tier in both contexts, worded exactly", () => {
+    for (const context of ["browse", "shop"] as const) {
+      const html = renderToStaticMarkup(
+        VarietyCardImage({
+          media: [],
+          varietyName: "Rose Queen",
+          cropName: "Sweet Pea",
+          plantSlug: "sweet-pea",
+          context,
+        }),
+      );
+      expect(html, context).toContain("no-illus-tag no-illus-tag-card");
+      expect(decode(html), context).toContain("No illustration available");
+    }
+  });
+
+  it("is absent the moment a variety has its own plate", () => {
+    const blueRibbon = fakeCatalogState().listItems[0]!;
+    const html = renderToStaticMarkup(
+      VarietyCardImage({
+        media: blueRibbon.media,
+        varietyName: "Blue Ribbon",
+        cropName: "Sweet Pea",
+        plantSlug: "sweet-pea",
+      }),
+    );
+    expect(html).not.toContain("no-illus-tag");
+    expect(html).not.toContain("No illustration available");
+  });
+
+  it("stays off the pod-device tier (the label belongs to the seed-form plate)", () => {
+    const html = renderToStaticMarkup(
+      VarietyCardImage({ media: [], varietyName: "X", cropName: "Quinoa-ish", plantSlug: "not-a-crop" }),
+    );
+    expect(html).toContain('data-testid="variety-card-placeholder"');
+    expect(html).not.toContain("no-illus-tag");
+  });
+
+  it("rides the variety page's seed-form figure at hero size", () => {
+    const html = renderToStaticMarkup(
+      VarietyMediaFigure({
+        media: [],
+        label: "Rose Queen Sweet Pea",
+        varietyName: "Rose Queen",
+        cropName: "Sweet Pea",
+        plantSlug: "sweet-pea",
+      }),
+    );
+    expect(html).toContain('data-testid="variety-seed-form"');
+    expect(html).toContain("no-illus-tag no-illus-tag-hero");
+    expect(decode(html)).toContain("No illustration available");
+  });
+
+  it("is absent from the variety page when the variety is painted", () => {
+    const blueRibbon = fakeCatalogState().listItems[0]!;
+    const html = renderToStaticMarkup(
+      VarietyMediaFigure({
+        media: blueRibbon.media,
+        label: "Blue Ribbon Sweet Pea",
+        varietyName: "Blue Ribbon",
+        cropName: "Sweet Pea",
+        plantSlug: "sweet-pea",
+      }),
+    );
+    expect(html).toContain('data-testid="variety-hero"');
+    expect(html).not.toContain("no-illus-tag");
   });
 });
 

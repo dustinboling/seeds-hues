@@ -206,6 +206,13 @@
   }
 }
 
+/* The seed-form tier's positioning frame: the plate plus its sewn
+   label (the own-plate hero renders bare, without this wrapper). */
+.variety-hero-frame {
+  position: relative;
+  display: block;
+}
+
 .variety-hero-img {
   display: block;
   aspect-ratio: 1 / 2;
@@ -979,6 +986,7 @@
 }
 
 .variety-card-image {
+  position: relative;
   margin-bottom: 0.5rem;
   aspect-ratio: 1 / 2;
   width: 100%;
@@ -1005,6 +1013,14 @@
     width: 100%;
     height: 100%;
   }
+
+  /* The sewn label keeps its own geometry, not the frame-filling one. */
+  .variety-card-image > .no-illus-tag {
+    top: 74%;
+    left: 50%;
+    width: max-content;
+    height: auto;
+  }
 }
 
 .variety-card-placeholder {
@@ -1024,6 +1040,65 @@
 .variety-card-placeholder .variety-card-img {
   padding: 2rem;
   opacity: 0.9;
+}
+
+/* The sewn "No illustration available" label (NoIllustrationTag): a
+   cream tag with a dashed gold-thread stitch inset — the card-stitch
+   tone (rgb(146 113 40)) — seated across the lower third of a seed-form
+   placeholder plate, on variety cards and on the variety page's media
+   figure. Plain positioned overlay: no inset shorthand, no color-mix
+   (the Safari 13 discipline). */
+.no-illus-tag {
+  position: absolute;
+  left: 50%;
+  top: 74%;
+  /* An explicit max-content width: with left:50% and width auto, the
+     shrink-to-fit available width is only the frame's right half and
+     the label wraps far more than intended. */
+  width: max-content;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  padding: 0.45em 0.85em;
+  border-radius: 3px;
+  background: var(--sys-color-surface);
+  box-shadow:
+    0 1px 3px rgb(90 70 20 / 0.22),
+    0 0 0 1px rgb(145 130 92 / 0.4);
+  color: var(--sys-color-accent-ink);
+  font-family: var(--variety-display);
+  font-weight: 600;
+  letter-spacing: 0.012em;
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.no-illus-tag::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  bottom: 3px;
+  left: 3px;
+  border: 1.5px dashed rgb(146 113 40 / 0.55);
+  border-radius: 2px;
+}
+
+/* A phone card frame is ~141px wide — too narrow for the words on one
+   line at a legible size — so the card label wraps to two stacked
+   lines inside a 10.5em measure, the way a sewn garment label stacks
+   its words. The wrap is deterministic: "No illustration" fits the
+   measure, the full line never does. */
+.no-illus-tag-card {
+  font-size: 0.72rem;
+  max-width: 10.5em;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.no-illus-tag-hero {
+  font-size: 0.95rem;
 }
 
 .variety-card-text {

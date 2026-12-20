@@ -2,6 +2,7 @@ import type { ApiMedia } from "../../data/types";
 import { imageSrcSet, imageUrl } from "../../lib/images";
 import { GENERIC_POD_MOTIF, podArtForPlant } from "../../lib/pod-ornaments";
 import { seedFormPlateFor } from "../../lib/seed-form-plates";
+import { NoIllustrationTag } from "./NoIllustrationTag";
 import { VARIETY_PLATE_SIZES, VarietyHeroImage } from "./VarietyHeroImage";
 
 /**
@@ -11,7 +12,10 @@ import { VARIETY_PLATE_SIZES, VarietyHeroImage } from "./VarietyHeroImage";
  *  2. the crop's dried seed-form plate for an unpainted variety, labelled
  *     as the crop in its seed phase — never as the variety's portrait (its
  *     own render path, never the hero's "{variety} — illustration" alt,
- *     and the variety's name appears nowhere in its alt or caption);
+ *     and the variety's name appears nowhere in its alt or caption), and
+ *     carrying the sewn "No illustration available" label across the
+ *     plate (NoIllustrationTag, Dustin 2026-12-20) under the same
+ *     condition that selects this tier;
  *  3. the pod-motif device, decorative, where the crop has no seed-form
  *     plate yet (the card lane's tier 3–4 device, at hero geometry).
  * Plates are shown whole (contain), never cropped, at every width.
@@ -42,19 +46,22 @@ export function VarietyMediaFigure({
   if (plate) {
     return (
       <figure className="variety-hero" data-testid="variety-seed-form">
-        {/* A plain <img>: sizing is done by the image CDN's transformations. */}
-        <img
-          src={imageUrl(plate.path, { width: 1120 })}
-          srcSet={imageSrcSet(plate.path, [768, 1120])}
-          sizes={VARIETY_PLATE_SIZES}
-          alt={`${cropName} with seed pods — generic crop illustration, not the variety`}
-          width={1120}
-          height={2240}
-          loading="eager"
-          fetchPriority="high"
-          decoding="async"
-          className="variety-hero-img"
-        />
+        <span className="variety-hero-frame">
+          {/* A plain <img>: sizing is done by the image CDN's transformations. */}
+          <img
+            src={imageUrl(plate.path, { width: 1120 })}
+            srcSet={imageSrcSet(plate.path, [768, 1120])}
+            sizes={VARIETY_PLATE_SIZES}
+            alt={`${cropName} with seed pods — generic crop illustration, not the variety`}
+            width={1120}
+            height={2240}
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+            className="variety-hero-img"
+          />
+          <NoIllustrationTag size="hero" />
+        </span>
         <figcaption className="variety-media-caption">
           <span className="variety-media-caption-label">Crop plate — in seed</span>{" "}
           {cropName} with dried seed pods — not this variety.
