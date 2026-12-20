@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import type { CSSProperties } from "react";
 import { usePageContext } from "vike-react/usePageContext";
 import { useHideTabBar } from "./useHideTabBar";
 
@@ -6,7 +7,15 @@ import { useHideTabBar } from "./useHideTabBar";
  * Painted artwork base: the ten Elena exports, media-hosted on the main
  * site's pattern (self-hosted, never repo-local, never the favicon).
  */
-const ART_BASE = "https://media.hues.flowers/seeds/tabbar/v6";
+const ART_BASE = "https://media.hues.flowers/seeds/tabbar/v8";
+
+/** Stitch strokes consume the --tabbar-stitch-* custom properties declared on the svg below. */
+const STITCH_PATH_STYLE: CSSProperties = {
+  stroke: "var(--tabbar-stitch-color)",
+  strokeOpacity: "var(--tabbar-stitch-opacity)",
+  strokeWidth: "var(--tabbar-stitch-weight)",
+  strokeDasharray: "var(--tabbar-stitch-dash) var(--tabbar-stitch-gap)",
+};
 
 interface Tab {
   key: string;
@@ -63,7 +72,8 @@ const TABS: Tab[] = [
 /**
  * Mobile bottom tab bar: Home / Varieties / Crops (the centre disc) /
  * Sellers / Search. Painted construction (Mina §4, mirror of the main
- * site's TabBar): a plate layer (the tab-plate painting) plus a tabs layer;
+ * site's TabBar): a plate layer (the tab-plate painting under the inline
+ * SVG stitch layer) plus a tabs layer;
  * each flank tab is a medallion <img> that swaps to its separately painted
  * -lit variant when active, and Crops is the one disc painting with the
  * gold glow when active. Art imgs are silent (the label names the link);
@@ -112,8 +122,45 @@ export function TabBar() {
           alt=""
           aria-hidden="true"
           width={390}
-          height={112}
+          height={136}
         />
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1170 408"
+          preserveAspectRatio="none"
+          style={
+            {
+              "--tabbar-stitch-color": "rgb(184, 147, 79)",
+              "--tabbar-stitch-opacity": "0.85",
+              "--tabbar-stitch-weight": "2.3",
+              "--tabbar-stitch-dash": "10",
+              "--tabbar-stitch-gap": "3",
+              position: "absolute",
+              top: 0,
+              left: 0,
+              right: 0,
+              margin: "0 auto",
+              width: "var(--comp-tabbar-plate-width)",
+              maxWidth: "100%",
+              height: "var(--comp-tabbar-plate-height)",
+              display: "block",
+              pointerEvents: "none",
+              zIndex: 1,
+            } as CSSProperties
+          }
+        >
+          <path
+            d="M 11 145.5 L 464.1 145.5 A 121 121 0 1 1 705.9 145.5 L 1159 145.5"
+            fill="none"
+            style={STITCH_PATH_STYLE}
+          />
+          <path
+            d="M 11 151.5 L 458.9 151.5 A 126.5 126.5 0 1 1 711.1 151.5 L 1159 151.5"
+            fill="none"
+            style={STITCH_PATH_STYLE}
+          />
+          <path d="M 26 397.5 L 1159 397.5" fill="none" style={STITCH_PATH_STYLE} />
+        </svg>
       </div>
       <ul className="tabbar-tabs">
         {TABS.map((tab) => {

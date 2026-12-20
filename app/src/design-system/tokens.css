@@ -78,13 +78,13 @@
   --comp-visit-fill: var(--sys-color-visit) /* #DFE9D6 */;
   --comp-stem-rule: var(--sys-color-stem-rule) /* rgb(151 134 95 / 0.45) */;
   --comp-tabbar-plate-width: 390px;
-  --comp-tabbar-plate-height: 112px;
+  --comp-tabbar-plate-height: 136px;
   --comp-tabbar-panel-top: 47px;
   --comp-tabbar-disc-size: 74px;
   --comp-tabbar-disc-top: 10px;
   --comp-tabbar-medallion-size: 44px;
-  --comp-tabbar-medallion-top: 47px;
-  --comp-tabbar-label-top: 92px;
+  --comp-tabbar-medallion-top: 60px;
+  --comp-tabbar-label-top: 110px;
   --comp-tabbar-column-width: 78px;
   --comp-tabbar-shift-home: 0;
   --comp-tabbar-shift-varieties: 0;

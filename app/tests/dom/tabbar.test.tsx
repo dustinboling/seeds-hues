@@ -8,7 +8,7 @@
  * rest and -lit medallion paintings, Crops carries the one disc painting
  * with data-glow when active. The active link carries aria-current on its
  * matching routes; active matching mirrors v2's TabBar exactly. No
- * placeholder remnant, no SVG glyph, no stem rule, and none of PR #139's
+ * placeholder remnant, no SVG icons beyond the decorative stitch layer, no stem rule, and none of PR #139's
  * deleted wrappers anywhere.
  */
 import type { ReactNode } from "react";
@@ -64,7 +64,7 @@ describe("tab bar", () => {
       const imgs = link.querySelectorAll("img");
       expect(imgs, `${link.textContent} carries exactly one artwork img`).toHaveLength(1);
       const img = imgs[0]!;
-      expect(img.getAttribute("src"), `${link.textContent} art is media-hosted`).toMatch(/^https:\/\/media\.hues\.flowers\/seeds\/tabbar\/v6\//);
+      expect(img.getAttribute("src"), `${link.textContent} art is media-hosted`).toMatch(/^https:\/\/media\.hues\.flowers\/seeds\/tabbar\/v8\//);
       // Decorative: the visible label names the link, so the art stays silent.
       expect(img.getAttribute("alt")).toBe("");
       expect(img.getAttribute("aria-hidden")).toBe("true");
@@ -83,10 +83,31 @@ describe("tab bar", () => {
     }
   });
 
-  it("has no SVG glyph, no stem rule, and none of PR #139's deleted wrappers", () => {
+  it("has no SVG icons beyond the decorative stitch layer, no stem rule, and none of PR #139's deleted wrappers", () => {
     renderShell("/variety");
     const nav = getPrimaryNav();
-    expect(nav.querySelector("svg"), "no inline SVG icons in the bar").toBeNull();
+    // The intent is "no SVG icons": the one permitted svg is the decorative
+    // stitch layer (aria-hidden, three stitch paths) inside the plate layer,
+    // above the plate art and below the tab buttons. Any other svg fails.
+    const svgs = nav.querySelectorAll("svg");
+    expect(svgs, "exactly one svg in the bar: the stitch layer").toHaveLength(1);
+    const stitch = svgs[0]!;
+    expect(stitch.getAttribute("aria-hidden"), "stitch layer is decorative").toBe("true");
+    expect(stitch.getAttribute("viewBox")).toBe("0 0 1170 408");
+    expect(stitch.getAttribute("preserveAspectRatio")).toBe("none");
+    const paths = stitch.querySelectorAll("path");
+    expect(paths, "the stitch layer carries its three paths").toHaveLength(3);
+    expect([...paths].map((p) => p.getAttribute("d"))).toEqual([
+      "M 11 145.5 L 464.1 145.5 A 121 121 0 1 1 705.9 145.5 L 1159 145.5",
+      "M 11 151.5 L 458.9 151.5 A 126.5 126.5 0 1 1 711.1 151.5 L 1159 151.5",
+      "M 26 397.5 L 1159 397.5",
+    ]);
+    for (const p of paths) {
+      expect(p.getAttribute("fill"), "stitch paths are unfilled strokes").toBe("none");
+    }
+    const plate = nav.querySelector(":scope > .tabbar-plate");
+    expect(plate?.contains(stitch), "stitch lives inside the plate layer").toBe(true);
+    expect(nav.querySelector(".tabbar-tabs svg"), "no svg inside the tab buttons").toBeNull();
     for (const gone of [".tabbar-dot", ".tabbar-stem", ".tabbar-content", ".tabbar-slot", ".tabbar-disc-img"]) {
       expect(nav.querySelector(gone), `no ${gone} anywhere in the bar`).toBeNull();
     }
