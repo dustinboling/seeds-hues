@@ -216,7 +216,7 @@
         "$value": "44px"
       },
       "medallion-top": {
-        "$description": "LOCKED. Flank medallion top offset. Medallion centre y is now 69 CSS px in the plate box (47 + 22), enlarged on Dustin's 2026-12-17 direction. The medallion bottom edge lands at y=91, 1px above the locked label-top (92px), so the label band is not touched.",
+        "$description": "LOCKED. Flank medallion top offset. Medallion centre y is now 82 CSS px in the plate box (60 + 22), lowered with the taller 136px plate on Dustin's 2026-12-19 direction. The medallion bottom edge lands at y=104, 6px above the locked label-top (110px), so the label band is not touched.",
         "$extensions": {
           "hues": {
             "source": "Fixed decision (parent brief 2026-12-08); main site tabbar.lock.json medallion-top"
