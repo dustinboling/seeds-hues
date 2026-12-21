@@ -9,6 +9,12 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "account_id": "51080ac04974bef5a30d7ceb5b79e9e2",
   "workers_dev": true,
+  // Workers Cache (performance Slice 2, 2026-12-20 audit gap 2): the shared
+  // edge cache for cacheable public GET API responses (the public API
+  // already sends s-maxage). Authenticated admin/ingest/account responses
+  // carry no public caching directives and are never stored; non-GET
+  // requests are never cached.
+  "cache": { "enabled": true },
   // No custom domains/routes: the apex seeds.hues.flowers is served by the
   // `seeds-hues-app` Worker (app/wrangler.production.jsonc). This backend is
   // reached at its workers.dev address only, so a deploy never claims the apex.

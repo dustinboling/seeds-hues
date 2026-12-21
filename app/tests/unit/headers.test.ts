@@ -62,6 +62,11 @@ describe("routeClassFor", () => {
     ["/unsubscribe", "spa-shell"],
     ["/report", "spa-shell"],
     ["/add-your-farm", "spa-shell"],
+    // Client-navigation data is never stored at any cache layer (F2 rule,
+    // load-bearing since the Workers Cache enablement, Slice 2).
+    ["/variety.pageContext.json", "spa-shell"],
+    ["/index.pageContext.json", "spa-shell"],
+    ["/admin.pageContext.json", "spa-shell"],
   ])("%s → %s", (path, expected) => {
     expect(routeClassFor(path)).toBe(expected);
   });
