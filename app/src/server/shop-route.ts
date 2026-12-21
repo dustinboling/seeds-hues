@@ -27,7 +27,8 @@ import {
   loadStateDetail,
   type StateDetailData,
 } from "../data/load";
-import type { ApiCropDetail, ApiCropDetailCounts, ApiPublicListing, ApiSellerDetail, ApiSeriesDetail, ApiVarietyListItem } from "../data/types";
+import type { ApiCrop, ApiCropDetail, ApiCropDetailCounts, ApiPublicListing, ApiRoleSlug, ApiSellerDetail, ApiSeriesDetail, ApiVarietyListItem } from "../data/types";
+import { cropCarriesRole, isRoleSlug } from "../lib/roles";
 import {
   cropDetailCountsFor,
   cropDetailParamsValid,
@@ -38,6 +39,7 @@ import {
   type CropHue,
 } from "../lib/crop-detail";
 import { pageInRange, pageWindow, parsePageParam, totalPages, type RawParam } from "../lib/paging";
+import { searchToParams } from "../lib/query-params";
 import { PAGE_SIZE } from "../site";
 import {
   hasActiveShopState,
@@ -50,17 +52,6 @@ import {
   type ShopCrop,
 } from "../lib/shop-browse";
 import { isSlug } from "./redirects";
-
-/** A live query string as a page-query-shaped record (repeats stay arrays — first wins, v2's rule). */
-function searchToParams(search: string): Record<string, string | string[] | undefined> {
-  const q = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
-  const out: Record<string, string | string[] | undefined> = {};
-  for (const key of new Set(q.keys())) {
-    const all = q.getAll(key);
-    out[key] = all.length > 1 ? all : (all[0] as string | undefined);
-  }
-  return out;
-}
 
 export type ShopRouteResult =
   | {
@@ -213,6 +204,50 @@ export async function resolveSeriesRoute(
   const detail = await loadSeriesDetail(request.slug, api, cache);
   if (!detail) return { kind: "notFound" };
   return { kind: "ok", detail };
+}
+
+export interface RoleHubData {
+  role: ApiRoleSlug;
+  /** Every crop carrying the role (primary OR secondary), in the homepage grid's order. */
+  crops: ApiCrop[];
+  cropCount: number;
+  /** Total varieties across the matched crops (the crops' own live counts, summed). */
+  varietyCount: number;
+  /** Every crop in the directory (the crop index's total, for the onward link). */
+  totalCrops: number;
+}
+
+export type RoleRouteResult = { kind: "ok"; data: RoleHubData } | { kind: "notFound" };
+
+/**
+ * The role hub's read (Dustin, 2026-12-20): the slug must be one of the
+ * six floral roles — anything else is a true 404. Membership is the house
+ * rule (primary OR secondary classification) over the shared cached crop
+ * list, ordered the way the homepage grid ordered crops: variety count
+ * descending, ties by common name A–Z. Counts bind to the live crop rows —
+ * nothing is hard-coded.
+ */
+export async function resolveRoleRoute(
+  api: CatalogApi = getCatalogApi(),
+  cache: DataCache = getDataCache(),
+  request: { slug: string },
+): Promise<RoleRouteResult> {
+  if (!isSlug(request.slug) || !isRoleSlug(request.slug)) return { kind: "notFound" };
+  const role = request.slug;
+  const { crops, total } = await loadCropIndexData(api, cache);
+  const matched = crops
+    .filter((c) => cropCarriesRole(c, role))
+    .sort((a, b) => b.varietyCount - a.varietyCount || a.commonName.localeCompare(b.commonName));
+  return {
+    kind: "ok",
+    data: {
+      role,
+      crops: matched,
+      cropCount: matched.length,
+      varietyCount: matched.reduce((n, c) => n + c.varietyCount, 0),
+      totalCrops: total,
+    },
+  };
 }
 
 export type StateRouteResult = { kind: "ok"; data: StateDetailData } | { kind: "notFound" };

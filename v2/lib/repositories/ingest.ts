@@ -3,7 +3,7 @@
  * listing upsert that auto-publishes exact matches, match context, and the R5 index-rule
  * recompute. Every catalog write bumps catalog_seq inside the same atomic() batch.
  */
-import { and, asc, eq, inArray, isNull, lt, lte, ne, or, sql } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNull, lt, lte, ne, or, sql } from "drizzle-orm";
 import type { Db } from "@/lib/db/client";
 import {
   agentRuns,
@@ -122,6 +122,19 @@ export async function upsertFetchSource(db: Db, row: typeof fetchSources.$inferI
 export async function fetchSourceById(db: Db, id: number): Promise<FetchSourceRow | null> {
   const [r] = await db.select().from(fetchSources).where(eq(fetchSources.id, id)).limit(1);
   return r ?? null;
+}
+
+/**
+ * Distinct snapshot keys referenced by any fetch at or after `sinceIso` —
+ * the keep-set for snapshot retention (lib/services/snapshot-retention.ts):
+ * a fetch/{hash}.txt object is evidence while a recent row points at it.
+ */
+export async function recentFetchSnapshotKeys(db: Db, sinceIso: string): Promise<string[]> {
+  const rows = await db
+    .selectDistinct({ snapshotKey: fetchSources.snapshotKey })
+    .from(fetchSources)
+    .where(gte(fetchSources.fetchedAt, sinceIso));
+  return rows.map((r) => r.snapshotKey);
 }
 
 // ─── sellers / domains / varieties for validation ───────────────────────────

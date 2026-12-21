@@ -87,6 +87,20 @@ describe("buildSitemap rules (Bea §8.2)", () => {
     }
   });
 
+  it("appends the six role hubs to the crops segment, in role order, after the crop details", () => {
+    const build = buildSitemap({ siteUrl: SITE, snapshot: SNAPSHOT, lastmod: LASTMOD });
+    const crops = build.manifest["sitemap-crops.xml"].map((u) => u.loc);
+    expect(crops).toEqual([
+      `${SITE}/crop/sweet-pea`,
+      `${SITE}/role/focal`,
+      `${SITE}/role/spike`,
+      `${SITE}/role/supporting`,
+      `${SITE}/role/filler`,
+      `${SITE}/role/foliage`,
+      `${SITE}/role/airy-trailing`,
+    ]);
+  });
+
   it("lists a state page only for sellers with a mappable US region", () => {
     const build = buildSitemap({ siteUrl: SITE, snapshot: SNAPSHOT, lastmod: LASTMOD });
     expect(build.manifest["sitemap-states.xml"].map((u) => u.loc)).toEqual([`${SITE}/state/oregon`]);

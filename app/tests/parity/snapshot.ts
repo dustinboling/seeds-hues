@@ -169,6 +169,38 @@ function cropDescriptionText(c: {
   return `${c.varietyCount === 1 ? "1 variety" : `${c.varietyCount} varieties`} of ${proseCommon(c.commonName)}${c.latinName ? ` (${c.latinName})` : ""} cataloged; ${c.varietiesWithSellers} sold by sellers in the directory.${date ? ` Last updated ${date}.` : ""}`;
 }
 
+/* ── Role hubs (2026-12-20; restated from pages/role/@slug/head.ts) ── */
+
+const ROLE_ORDER_TEXT = ["focal", "spike", "supporting", "filler", "foliage", "airy-trailing"] as const;
+
+const ROLE_LABELS_TEXT: Record<string, string> = {
+  focal: "Focal",
+  spike: "Spike",
+  supporting: "Supporting",
+  filler: "Filler",
+  foliage: "Foliage",
+  "airy-trailing": "Airy & trailing",
+};
+
+const ROLE_DEFINITIONS_TEXT: Record<string, string> = {
+  focal: "The stars — the big, showy blooms the bouquet is built around.",
+  spike: "The tall spires that give a bouquet its height and outline.",
+  supporting: "The round, friendly faces that fill out the middle.",
+  filler: "The small clustered blooms that tuck into every gap.",
+  foliage: "The greenery — the base every bouquet is built on.",
+  "airy-trailing": "The wispy finish — and the spillers that drape over the vase's edge.",
+};
+
+const pluralText = (n: number, one: string, many = `${one}s`): string => `${n} ${n === 1 ? one : many}`;
+
+function roleTitleText(f: { role: string; cropCount: number; varietyCount: number }): string {
+  return `${ROLE_LABELS_TEXT[f.role]} Role — ${pluralText(f.cropCount, "Crop", "Crops")}, ${pluralText(f.varietyCount, "Variety", "Varieties")}`;
+}
+
+function roleDescriptionText(f: { role: string; cropCount: number; varietyCount: number }): string {
+  return `${ROLE_DEFINITIONS_TEXT[f.role]} The directory catalogs ${pluralText(f.cropCount, "crop")} and ${pluralText(f.varietyCount, "variety", "varieties")} carrying the ${ROLE_LABELS_TEXT[f.role]} role.`;
+}
+
 function seriesTitleText(s: { name: string; cropCommonName: string; varietyCount: number; varietiesWithSellers: number }): string {
   return `${s.name} ${shortCommon(s.cropCommonName)} Series — ${s.varietyCount === 1 ? "1 Variety" : `${s.varietyCount} Varieties`}, ${s.varietiesWithSellers} With Sellers`;
 }
@@ -421,6 +453,27 @@ export function buildSnapshot(state: FakeCatalogState): SnapshotRow[] {
       canonical: `${SITE}/crop/${c.slug}`,
       title: docTitle(`${cropDetailTitleText(crop)}${pageSuffix(1)}`),
       description: cropDescriptionText(crop),
+      robots: "index, follow",
+      types: ["BreadcrumbList", "ItemList"],
+      proof: "rule",
+    });
+  }
+
+  // Roles (the six hubs ride the crops sitemap segment; membership is the
+  // primary-or-secondary rule over the served crop fixtures).
+  for (const role of ROLE_ORDER_TEXT) {
+    const matched = state.crops.filter((c) => c.rolePrimary === role || c.roleSecondary === role);
+    const facts = {
+      role,
+      cropCount: matched.length,
+      varietyCount: matched.reduce((n, c) => n + c.varietyCount, 0),
+    };
+    push({
+      url: `/role/${role}`,
+      status: 200,
+      canonical: `${SITE}/role/${role}`,
+      title: docTitle(roleTitleText(facts)),
+      description: roleDescriptionText(facts),
       robots: "index, follow",
       types: ["BreadcrumbList", "ItemList"],
       proof: "rule",
