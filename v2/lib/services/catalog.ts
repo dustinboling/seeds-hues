@@ -1302,11 +1302,30 @@ export function createCatalogService(db: Db) {
       const pattern = likePattern(query);
       const matches = await searchVarieties(db, query, { limit: 100 });
       const sellers = sellerSearchResults(await repo.searchSellerRows(db, pattern, Math.min(5, lim)));
-      const groupsFor = async (s: BrowseFilterState) => {
+      // The plant/series LIKE scans depend only on the plant-level filters
+      // (season/method/lifeCycle via cropFiltersFromBrowse) — never on hue.
+      // The count matrix below walks ~25 states, but the hue states and the
+      // groups' "All" states repeat the same plant filters, so memoize the
+      // scan pair per distinct filter signature within this call
+      // (performance Slice 3: the un-memoized fan-out re-ran both LIKE
+      // scans for every count state).
+      const scanCache = new Map<string, Promise<{ plantRows: PlantSearchRow[]; seriesRows: SeriesSearchRow[] }>>();
+      const scansFor = (s: BrowseFilterState) => {
         const pf = cropFiltersFromBrowse(s);
-        const [plantRows, seriesRows, vr] = await Promise.all([
-          repo.searchPlantRows(db, pattern, Math.min(5, lim), pf),
-          repo.searchSeriesRows(db, pattern, Math.min(5, lim), pf),
+        const key = JSON.stringify(pf);
+        let hit = scanCache.get(key);
+        if (!hit) {
+          hit = Promise.all([
+            repo.searchPlantRows(db, pattern, Math.min(5, lim), pf),
+            repo.searchSeriesRows(db, pattern, Math.min(5, lim), pf),
+          ]).then(([plantRows, seriesRows]) => ({ plantRows, seriesRows }));
+          scanCache.set(key, hit);
+        }
+        return hit;
+      };
+      const groupsFor = async (s: BrowseFilterState) => {
+        const [{ plantRows, seriesRows }, vr] = await Promise.all([
+          scansFor(s),
           varietySearchResults(matches, varietyFiltersFromBrowse(s), lim),
         ]);
         const crops = cropSearchResults(plantRows);

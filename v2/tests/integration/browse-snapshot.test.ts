@@ -344,12 +344,24 @@ describe("browse snapshot D1 rows_read caps", () => {
   //
   // Cold build: one full snapshot build for a new catalog_seq runs 38 D1
   // statements (paginated varieties/sellers/crops lists + counts, coverage,
-  // small-farm slugs, listing count, media lookups) and measured exactly
-  // 23,038 rows_read (~30 rows per active variety on this fixture). The
-  // ceiling is the measured value: any added scan, unindexed join, or
-  // per-row query pushes it over and fails CI. If the seeded fixture itself
-  // changes size, re-measure and update this ceiling deliberately.
-  const COLD_BUILD_ROWS_READ_MEASURED = 23_038;
+  // small-farm slugs, listing count, media lookups). Originally measured at
+  // 23,038 rows_read with the grouped listingStatsSq subquery: on THIS
+  // fixture (17 listings) the subquery materialized almost for free and its
+  // per-variety probes hit an uncounted temp b-tree. Since migration 0023
+  // (performance Slice 3) the same statements LEFT JOIN the maintained
+  // variety_listing_stats table — real PK probes, ~1 counted row per
+  // variety per statement — re-measuring at exactly 29,035 rows_read
+  // (~37 rows per active variety). The inversion is a fixture-density
+  // artifact: at production density (1,851 visible listings / 1,174
+  // varieties) the subquery's materialization costs ~3,700+ rows per
+  // statement while the table join stays at one probe per variety — the
+  // production count shape measured 9,471 rows_read with the subquery;
+  // the same shape against the maintained table is the Slice 3 gate
+  // record's after-measurement (2026-12-20 audit follow-up). The ceiling is the
+  // measured value: any added scan, unindexed join, or per-row query
+  // pushes it over and fails CI. If the seeded fixture itself changes
+  // size, re-measure and update this ceiling deliberately.
+  const COLD_BUILD_ROWS_READ_MEASURED = 29_035;
   const COLD_BUILD_ROWS_READ_CAP = COLD_BUILD_ROWS_READ_MEASURED;
 
   const hctx = (services: Services, headers: Record<string, string> = {}) => ({
@@ -421,7 +433,9 @@ describe("browse snapshot D1 rows_read caps", () => {
     expect(m.meter.rowsRead).toBeLessThanOrEqual(COLD_BUILD_ROWS_READ_CAP);
     // Proportionality guard: the build is a bounded number of passes over the
     // catalog, so rows_read stays within a small multiple of fixture size.
-    expect(m.meter.rowsRead).toBeLessThanOrEqual(varieties * 30);
+    // (×40 since 0023: the maintained-table probes are counted per variety
+    // per statement — see the ceiling note above.)
+    expect(m.meter.rowsRead).toBeLessThanOrEqual(varieties * 40);
 
     // The handler's cold path adds only the catalog_seq lookup on top.
     const fake2 = new FakeR2Bucket();

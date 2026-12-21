@@ -44,6 +44,7 @@ import {
   subcategories,
   varieties,
   varietyAliases,
+  varietyListingStats,
   varietyTags,
   VISIBLE_LISTING_STATUS,
   type SEASON_CLASSES,
@@ -168,22 +169,17 @@ export interface Page {
 
 // ─── Variety summaries ───────────────────────────────────────────────────────
 
-function listingStatsSq(db: Db) {
-  return db
-    .select({
-      varietyId: listings.varietyId,
-      listingCount: count(listings.id).as("listing_count"),
-      // Distinct sellers over the same visible-listing set (Dustin's ruling, 2026-11-21):
-      // every seller-labelled count uses this; listingCount stays for presence/sort/filter.
-      sellerCount: countDistinct(listings.sellerId).as("seller_count"),
-      inStockCount: sql<number>`sum(CASE WHEN ${listings.availability} = 'in_stock' THEN 1 ELSE 0 END)`.as("in_stock_count"),
-      lastChecked: max(listings.lastCheckedAt).as("last_checked"),
-    })
-    .from(listings)
-    .innerJoin(sellers, eq(sellers.id, listings.sellerId))
-    .where(visibleListing)
-    .groupBy(listings.varietyId)
-    .as("ls");
+const listingStatsTable = alias(varietyListingStats, "ls");
+
+function listingStatsSq(_db: Db) {
+  // Performance Slice 3 (2026-12-20 audit gap 3): this was a grouped
+  // subquery over every visible listing, recomputed on every read
+  // (~1,826 D1 rows read per read query). Since migration 0023 it is the
+  // trigger-maintained variety_listing_stats table under the same "ls"
+  // alias — same columns, same expression, same NULL semantics (no row
+  // for a variety with no visible listings). The db parameter survives
+  // so the seven call sites keep their shape.
+  return listingStatsTable;
 }
 
 function varietyWhere(db: Db, f: VarietyFilters, ls: ReturnType<typeof listingStatsSq>, lifeCycle?: SQL): SQL | undefined {
