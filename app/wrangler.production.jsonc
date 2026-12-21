@@ -16,6 +16,13 @@
   "compatibility_flags": ["nodejs_compat"],
   "account_id": "51080ac04974bef5a30d7ceb5b79e9e2",
   "workers_dev": true,
+  // Workers Cache (performance Slice 2, 2026-12-20 audit gap 2): the shared
+  // edge cache for cacheable public GET responses. The header policy in
+  // src/server/headers.ts is the control plane — public classes carry
+  // s-maxage; account, admin, and SPA-shell classes are no-store and are
+  // never stored. Non-GET requests are never cached. Matrix-tested on the
+  // preview Worker before this production enablement.
+  "cache": { "enabled": true },
   // Steady-state routing truth for this service. The coordinator handles
   // the domain hand-off mechanics at deploy time.
   "routes": [{ "pattern": "seeds.hues.flowers", "custom_domain": true }],

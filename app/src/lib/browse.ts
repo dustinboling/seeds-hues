@@ -14,6 +14,8 @@
  */
 import { SITE_NAME } from "../site";
 import { plural } from "./format";
+import type { RawParam } from "./paging";
+import { searchParamReader } from "./query-params";
 import { COLOR_FAMILY_SWATCHES, type ColorFamily } from "./color-chip";
 import {
   SMALL_FARM_CHIP_LABEL,
@@ -312,8 +314,6 @@ export function chipHref(
 
 /* ── Parsing (page query → state; the forgiving rules list pages always used) ── */
 
-export type RawParam = string | string[] | undefined;
-
 /**
  * ?season= for list pages: "cool" | "warm", anything else is ignored (null
  * = all seasons). Unlike ?page=, an unknown value is not a 404 — the page
@@ -416,12 +416,8 @@ export function parseSearchQueryParam(raw: RawParam): string {
 }
 
 /** A live `location.search` string as a page-query-shaped record (repeats stay arrays). */
-function searchToRecord(search: string): Record<string, string | string[] | undefined> {
-  const q = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
-  const raw = (key: string): RawParam => {
-    const all = q.getAll(key);
-    return all.length > 1 ? all : (all[0] as string | undefined);
-  };
+function searchToRecord(search: string): Record<string, RawParam> {
+  const raw = searchParamReader(search);
   return {
     season: raw("season"),
     method: raw("method"),

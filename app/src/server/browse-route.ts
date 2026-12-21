@@ -27,18 +27,8 @@ import {
 } from "../data/load";
 import { parseSearchQueryParam, readBrowseFilters, readBrowseFiltersForGroups } from "../lib/browse";
 import { pageInRange, parsePageParam, type RawParam } from "../lib/paging";
+import { searchToParams } from "../lib/query-params";
 import { readSellerBrowseFilters } from "../lib/seller-browse";
-
-/** A live query string as a page-query-shaped record (repeats stay arrays — first wins, v2's rule). */
-function searchToParams(search: string): Record<string, string | string[] | undefined> {
-  const q = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
-  const out: Record<string, string | string[] | undefined> = {};
-  for (const key of new Set(q.keys())) {
-    const all = q.getAll(key);
-    out[key] = all.length > 1 ? all : (all[0] as string | undefined);
-  }
-  return out;
-}
 
 export type VarietyBrowseResult = { kind: "ok"; data: VarietyBrowseData } | { kind: "notFound" };
 

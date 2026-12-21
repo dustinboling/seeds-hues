@@ -132,6 +132,13 @@ const NO_STORE_PATHS = new Set(["/report", "/add-your-farm", "/account", "/unsub
 /** Classify a request pathname into its header route class. */
 export function routeClassFor(pathname: string): RouteClass {
   if (pathname === "/sw.js") return "service-worker";
+  // Client-navigation data (.pageContext.json) is never stored at any cache
+  // layer (edge-cache.ts's F2 rule): it varies by the FULL query string
+  // while purge keys are page paths, so a stored copy could serve one
+  // filter state's data as another's and outlive its page's purge. The
+  // Workers Cache enablement (performance Slice 2) makes this
+  // classification load-bearing — before it, no shared cache stored these.
+  if (pathname.endsWith(".pageContext.json")) return "spa-shell";
   if (pathname === "/internal/revalidate" || pathname.startsWith("/internal/")) return "internal";
   if (pathname === "/healthz") return "handler";
   if (pathname === "/api/track" || pathname === "/api/client-errors") return "handler";

@@ -21,7 +21,9 @@
  * canonical in §3–§5 contains one, so no canonical's crawling is blocked —
  * and crucially the patterns never match ?page=, the paginated canonicals'
  * only parameter. Build tests diff this output against the live file and fail
- * on anything but the three parameter lines and the one GPTBot seller-block group.
+ * on anything but the sanctioned additions: the three parameter lines, the
+ * GPTBot seller-block group, and (2026-12-20, performance Slice 4) the
+ * facet-combination lines documented at FACET_COMBINATION_DISALLOWS below.
  */
 
 export const CARRIED_DISALLOWS = [
@@ -40,6 +42,22 @@ export const CARRIED_DISALLOWS = [
 export const PARAMETER_DISALLOWS = ["/*?*sort=*", "/*?*limit=*", "/*?*session=*"] as const;
 
 /**
+ * Facet-combination disallows (performance Slice 4, 2026-12-20 audit gap 4):
+ * GPTBot alone made ~63% of apex requests, much of it walking the faceted
+ * browse space, whose parameter combinations are effectively infinite
+ * (6 facet keys across /variety and the seller shops). For each facet key P
+ * two patterns block P whenever it shares a query string with ANY other
+ * parameter — P not last (`P=*&`) or P not first (`&P=*`) — while a
+ * single-facet URL (`?season=…` alone), clean pagination (`?page=` alone),
+ * and every clean catalog URL stay crawlable. The catalog itself is NOT
+ * restricted: no facet key is ever blocked on its own. Same group-repeat
+ * rule as the parameter disallows: the GPTBot group repeats these too.
+ */
+export const FACET_PARAMS = ["crop", "season", "method", "life_cycle", "color_family", "small_farm"] as const;
+
+export const FACET_COMBINATION_DISALLOWS = FACET_PARAMS.flatMap((p) => [`/*?*${p}=*&`, `/*?*&${p}=*`]);
+
+/**
  * Bots blocked from seller pages only (Dustin's 2026-12-11 ruling,
  * superseding 2026-12-10 O1+O2 for the bot list; hosts and seller-only
  * scope unchanged). Each listed bot gets its own group repeating every
@@ -54,12 +72,14 @@ export function renderRobotsTxt(siteUrl: string): string {
     "Allow: /",
     ...CARRIED_DISALLOWS.map((d) => `Disallow: ${d}`),
     ...PARAMETER_DISALLOWS.map((d) => `Disallow: ${d}`),
+    ...FACET_COMBINATION_DISALLOWS.map((d) => `Disallow: ${d}`),
     "",
     ...SELLER_BLOCKED_BOTS.flatMap((bot) => [
       `User-Agent: ${bot}`,
       "Disallow: /seller/",
       ...CARRIED_DISALLOWS.map((d) => `Disallow: ${d}`),
       ...PARAMETER_DISALLOWS.map((d) => `Disallow: ${d}`),
+      ...FACET_COMBINATION_DISALLOWS.map((d) => `Disallow: ${d}`),
       "",
     ]),
     `Host: ${siteUrl}`,

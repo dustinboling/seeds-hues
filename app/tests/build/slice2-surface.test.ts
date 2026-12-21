@@ -82,13 +82,12 @@ let liveWarmCount = 0;
 let liveRoleCounts: number[] = [];
 let openapiPaths: string[] = [];
 let recentFirstVariety = "";
-let coverageWithSellers = 0;
 let varietiesTotal = 0;
 let sellersTotal = 0;
 
 beforeAll(async () => {
   runProductionBuild({ appRoot: APP_ROOT });
-  const [snap, segments, crops, openapi, recent, varieties, sellers, coverage] = await Promise.all([
+  const [snap, segments, crops, openapi, recent, varieties, sellers] = await Promise.all([
     getJson<SyncSnapshotData>(`${API}/sync/snapshot`),
     Promise.all(LIVE_SITEMAP_SEGMENTS.map(async (seg) => ({ file: seg, body: await getText(`${SITE}/${seg}`) }))),
     getJson<{ data: { slug: string; commonName: string; season_class: string | null; rolePrimary: string | null }[]; meta: { total?: number; nextCursor: string | null } }>(`${API}/crops?limit=100`),
@@ -96,7 +95,6 @@ beforeAll(async () => {
     getJson<{ data: { listing: { variety: { varietyName: string } } }[] }>(`${API}/recent?limit=6`),
     getJson<{ meta: { total?: number } }>(`${API}/varieties?limit=1`),
     getJson<{ meta: { total?: number } }>(`${API}/sellers?limit=1`),
-    getJson<{ data: { varieties_with_sellers: number }[] }>(`${API}/coverage`),
   ]);
   snapshot = snap;
   liveSegments = segments;
@@ -159,7 +157,6 @@ beforeAll(async () => {
   }
   openapiPaths = Object.keys(openapi.paths);
   recentFirstVariety = recent.data[0]?.listing.variety.varietyName ?? "";
-  coverageWithSellers = coverage.data.reduce((n, c) => n + c.varieties_with_sellers, 0);
   varietiesTotal = varieties.meta.total ?? 0;
   sellersTotal = sellers.meta.total ?? 0;
   // Must clear the 480s build budget above plus the live reads.
@@ -281,12 +278,15 @@ describe("Slice 2 built surface", () => {
       expect(text).not.toContain("Some flower seed is hard to track down");
       expect(html).toContain('role="search"');
       expect(html).toContain('action="/search"');
-      expect(html).toContain('data-testid="coverage-line"');
-      expect(html).toContain('data-testid="home-motif"');
+      // The standalone under-hero coverage line and the vine motif divider
+      // were removed (Dustin, 2026-12-20); the hero stat chips carry the
+      // counts on their own.
+      expect(html).not.toContain('data-testid="coverage-line"');
+      expect(html).not.toContain('data-testid="home-motif"');
+      expect(html).not.toContain("divider-home");
       expect(html).toContain("images.seeds.hues.flowers");
-      expect(html).toContain("divider-home");
       // Cutting Garden sections (live-data counts computed in beforeAll):
-      // six roles with verbatim definitions + primary counts in filter order.
+      // six roles with verbatim definitions + primary counts in display order.
       expect(text).toContain("Start with the bouquet");
       for (const def of [
         "The stars — the big, showy blooms the bouquet is built around.",
@@ -302,7 +302,13 @@ describe("Slice 2 built surface", () => {
       expect(roleCounts).toEqual(liveRoleCounts.map((n) => (n === 1 ? "1 crop" : `${n} crops`)));
       expect(text).toContain(`Cool-season (${liveCoolCount})`);
       expect(text).toContain(`Warm-season (${liveWarmCount})`);
-      expect(text).toContain("Browse the crops");
+      // The role tiles link to the role hubs, and the "Browse the crops"
+      // section is gone from the homepage entirely (Dustin, 2026-12-20).
+      for (const slug of ["focal", "spike", "supporting", "filler", "foliage", "airy-trailing"]) {
+        expect(html).toContain(`href="/role/${slug}"`);
+      }
+      expect(text).not.toContain("Browse the crops");
+      expect(html).not.toContain("crop-grid");
       expect(text).toContain("Recently restocked and newly listed");
       // The shell header's Add Your Farm link rides every page (unchanged
       // by the homepage rebuild — it is nav, not a homepage section).
@@ -322,12 +328,13 @@ describe("Slice 2 built surface", () => {
       expect(html).toContain('<link rel="canonical" href="https://seeds.hues.flowers"');
     });
 
-    it("renders the coverage line and recent strip from live data", () => {
+    it("renders the hero stat chips and recent strip from live data", () => {
       const text = decodeHtml(read("index.html"));
       expect(text).toContain(`${varietiesTotal}`);
-      expect(text).toContain(`${coverageWithSellers} with a seller`);
       expect(text).toContain(`${sellersTotal}`);
-      expect(text).toContain(`${snapshot.listings.length}`);
+      // The duplicated under-hero coverage line is gone: its "with a
+      // seller" figure no longer renders anywhere on the homepage.
+      expect(text).not.toContain("with a seller");
       if (recentFirstVariety) expect(text).toContain(recentFirstVariety);
     });
   });

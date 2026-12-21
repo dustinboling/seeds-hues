@@ -15,6 +15,7 @@ import {
   APP_NAME,
   APP_SHORT_NAME,
   BACKGROUND_COLOR,
+  ICON_CDN_BASE,
   SITE_DESCRIPTION,
   THEME_COLOR,
 } from "../../src/site.js";
@@ -53,8 +54,8 @@ describe("+Head", () => {
   it("carries the manifest, theme-color, icons, and font preload", () => {
     expect(head).toContain('<link rel="manifest" href="/manifest.webmanifest"');
     expect(head).toContain(`<meta name="theme-color" content="${THEME_COLOR}"`);
-    expect(head).toContain('<link rel="icon" href="/icons/hues-icon.svg"');
-    expect(head).toContain('<link rel="apple-touch-icon" href="/icons/hues-apple-touch-icon.png"');
+    expect(head).toContain(`<link rel="icon" href="${ICON_CDN_BASE}/hues-icon.svg"`);
+    expect(head).toContain(`<link rel="apple-touch-icon" href="${ICON_CDN_BASE}/hues-apple-touch-icon.png"`);
     const [preload] = preloadFaces();
     expect(head).toContain(`<link rel="preload" href="${preload?.file}"`);
     expect(head).toContain('name="viewport"');
@@ -90,10 +91,14 @@ describe("manifest.webmanifest", () => {
     expect(THEME_COLOR).toBe(sysValue("sys.color.bg"));
   });
 
-  it("names only icons committed in public/icons", () => {
+  it("names only icons served from the media CDN, matching the assets/icons sources", () => {
+    // Since 2026-12-20 the icons are served from media.hues.flowers
+    // (ICON_CDN_BASE); the manifest's srcs are absolute CDN URLs whose
+    // basenames must match the source files of record in assets/icons.
+    const assetsDir = fileURLToPath(new URL("../../assets/icons", import.meta.url));
     const missing = missingManifestIcons(
       manifest as { icons: Array<{ src: string }> },
-      (src) => existsSync(`${PUBLIC}${src}`),
+      (src) => src.startsWith(`${ICON_CDN_BASE}/`) && existsSync(`${assetsDir}/${src.split("/").pop()}`),
     );
     expect(missing).toEqual([]);
   });
@@ -143,12 +148,12 @@ describe("assertion predicates on fixtures", () => {
   });
 
   it("lists missing head wiring", () => {
-    const wiring = { themeColor: "#f8f6ec", preloadHref: "/fonts/f.woff2" };
+    const wiring = { themeColor: "#f8f6ec", preloadHref: "/fonts/f.woff2", iconHref: "https://media.hues.flowers/seeds/icons/v1/hues-icon.svg" };
     const html =
       '<link rel="manifest" href="/manifest.webmanifest"/>' +
       '<meta name="theme-color" content="#f8f6ec"/>' +
       '<link rel="preload" href="/fonts/f.woff2"/>' +
-      '<link rel="icon" href="/icons/hues-icon.svg"/>';
+      '<link rel="icon" href="https://media.hues.flowers/seeds/icons/v1/hues-icon.svg"/>';
     expect(htmlHasHeadWiring(html, wiring)).toEqual([]);
     expect(htmlHasHeadWiring("<html></html>", wiring)).toHaveLength(4);
   });

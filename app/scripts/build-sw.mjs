@@ -30,7 +30,10 @@ buildSync({
   outfile: swDest,
   logLevel: "warning",
 });
-// Precache: the shell HTML, the manifest, the icon set. HTML here is the
+// Precache: the shell HTML and the manifest. The icon set is NOT
+// precached: since 2026-12-20 the icons are served from the media CDN
+// (cross-origin URLs cannot enter a glob precache, and the SW never
+// intercepts cross-origin requests anyway). HTML here is the
 // OFFLINE fallback only — src/sw/sw.ts answers navigations network-first
 // from its fetch handler, so a reachable network always yields the current
 // deployment's HTML (whose hashed JS/CSS loads on use below).
@@ -38,6 +41,6 @@ const { count, size } = await injectManifest({
   swSrc: swDest,
   swDest,
   globDirectory: clientDir,
-  globPatterns: ["**/*.html", "manifest.webmanifest", "icons/*"],
+  globPatterns: ["**/*.html", "manifest.webmanifest"],
 });
 console.log(`sw.js: precaching ${count} files (${size} bytes)`);

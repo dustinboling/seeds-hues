@@ -44,6 +44,8 @@ import {
 import { plural, shortCommonName } from "./format";
 import { lifeCycleBuckets } from "./life-cycle";
 import { foldText, pickDidYouMean } from "./names";
+import type { RawParam } from "./paging";
+import { searchParamReader } from "./query-params";
 import type { ApiAvailability, ApiPublicListing } from "../data/types";
 
 /** One crop in the shop Crop group's global vocabulary (slug + common name). */
@@ -260,8 +262,6 @@ export function shopBrowseHref(basePath: string, state: ShopBrowseState): string
 
 /* ── Parsing (page query → state; forgiving — unknown values are All, never a 404) ── */
 
-type RawParam = string | string[] | undefined;
-
 /**
  * ?crop= for shops: a crop slug in the global vocabulary (trimmed,
  * lowercased). An unrecognized value is ignored (null = all crops) —
@@ -318,11 +318,7 @@ export function readShopBrowseFilters(
  * apply the same rule as first load.
  */
 export function shopBrowseFiltersFromSearch(search: string, crops: Pick<ShopCrop, "slug">[]): ShopBrowseState {
-  const q = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
-  const raw = (key: string): RawParam => {
-    const all = q.getAll(key);
-    return all.length > 1 ? all : (all[0] as string | undefined);
-  };
+  const raw = searchParamReader(search);
   return readShopBrowseFilters(
     {
       crop: raw("crop"),
