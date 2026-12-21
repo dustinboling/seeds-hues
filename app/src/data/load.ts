@@ -26,6 +26,7 @@ import { createDataCache, type DataCache } from "./cache";
 import { BROWSE_SORT_REPO, type BrowseFilterState } from "../lib/browse";
 import { pageWindow, totalPages } from "../lib/paging";
 import type { SellerBrowseState, SellerState, SellerStateOption } from "../lib/seller-browse";
+import { ROLE_ORDER } from "../lib/roles";
 import { stateByCode } from "../lib/states";
 import { PAGE_SIZE } from "../site";
 import type {
@@ -288,10 +289,11 @@ export async function loadHomeData(
 export async function loadCropIndexData(api: CatalogApi = getCatalogApi(), cache: DataCache = getDataCache()): Promise<{ crops: ApiCrop[]; total: number }> {
   const crops = await cache.get("crops", async () => {
     const { items, total } = await api.listCrops();
-    // "/" registers too: the homepage's crop grid reads this entry (the
-    // walked fallback behind loadHomeCrops), so a crop write must purge it
-    // for the homepage as well as for /crop.
-    return { value: { items, total }, paths: ["/", "/crop", "/llms.txt"] };
+    // "/" registers too: the homepage reads this entry (the walked
+    // fallback behind loadHomeCrops), so a crop write must purge it for
+    // the homepage as well as for /crop. The six /role/<slug> hubs read
+    // the same entry (resolveRoleRoute), so their paths register as well.
+    return { value: { items, total }, paths: ["/", "/crop", "/llms.txt", ...ROLE_ORDER.map((r) => `/role/${r}`)] };
   });
   return { crops: crops.items, total: crops.total };
 }

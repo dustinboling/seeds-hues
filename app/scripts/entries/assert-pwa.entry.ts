@@ -4,6 +4,7 @@ export {
   APP_NAME,
   APP_SHORT_NAME,
   BACKGROUND_COLOR,
+  ICON_CDN_BASE,
   SITE_DESCRIPTION,
   THEME_COLOR,
 } from "../../src/site.js";

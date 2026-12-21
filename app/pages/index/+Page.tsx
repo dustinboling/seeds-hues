@@ -1,7 +1,6 @@
 import { useData } from "vike-react/useData";
 import { AvailabilityBadge } from "../../src/components/AvailabilityBadge";
 import { HomeGarden } from "../../src/components/home/HomeGarden";
-import { HomeMotifDivider } from "../../src/components/HomeMotifDivider";
 import { PodDivider } from "../../src/components/PodDivider";
 import { SearchForm } from "../../src/components/SearchForm";
 import { formatFriendlyDate, plural, shortCommonName } from "../../src/lib/format";
@@ -16,19 +15,14 @@ const EVENT_LABEL = { first_seen: "Newly listed", restocked: "Restocked", sold_o
 /**
  * Home — "The Cutting Garden": the panorama painting carries the headline,
  * lede, search, and catalog stat chips over a bottom-weighted gradient;
- * below it the bouquet-role cards filter the crop grid in place, season
+ * below it the bouquet-role tiles link to the role hub pages, season
  * panels carry live crop counts, and the bottom row pairs the recent feed
  * with the "We don't sell seed." note. Filtered legacy URLs (?season=/
  * ?method=) render this same page plus the moved-filters notice strip
  * (Ruling 3).
  */
 export default function Page() {
-  const { counts, coverage, recent, crops, legacyFilterNotice, noSellerCount } = useData<Data>();
-  const withSellers = coverage.reduce((n, c) => n + c.varieties_with_sellers, 0);
-  // Index access, not `.at(-1)`: Array.prototype.at is missing in Safari 13.
-  const updatedDates = coverage.map((c) => c.last_updated).filter((d): d is string => Boolean(d)).sort();
-  const lastUpdated = updatedDates.length > 0 ? updatedDates[updatedDates.length - 1]! : null;
-  const lastUpdatedFriendly = formatFriendlyDate(lastUpdated);
+  const { counts, recent, crops, legacyFilterNotice, noSellerCount } = useData<Data>();
 
   return (
     <>
@@ -68,11 +62,6 @@ export default function Page() {
           </ul>
         </div>
       </section>
-      <p className="home-coverage" data-testid="coverage-line">
-        {plural(counts.varieties, "variety", "varieties")} cataloged across {plural(counts.plants, "crop")} ·{" "}
-        {withSellers} with a seller · {plural(counts.sellers, "seller")} · {plural(counts.listings, "listing")}
-        {lastUpdatedFriendly ? ` · updated ${lastUpdatedFriendly}` : ""}
-      </p>
       {legacyFilterNotice ? (
         <section className="home-notice">
           <p>
@@ -90,10 +79,8 @@ export default function Page() {
           </div>
         </section>
       ) : null}
-      {/* C3 — Vine & Pods, Revised (love-in-a-puff) motif for this major break (hero → bouquet roles). */}
-      <HomeMotifDivider />
-      <HomeGarden crops={crops} plants={counts.plants} />
-      <PodDivider bundle="/ornaments/bundle-sunflower.webp" />
+      <HomeGarden crops={crops} />
+      <PodDivider bundle="/ornaments/bundle-sunflower-clear-v1.png" transparent />
 
       <section aria-labelledby="recent-title" className="home-bottom">
         <div className="home-bottom-grid">

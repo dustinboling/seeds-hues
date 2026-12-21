@@ -2,8 +2,9 @@
 // `npm run build`, including the build test in the verify gate). Fails the
 // build unless: the SW is emitted with an injected precache manifest, the
 // SW source registers network-first navigations ahead of the precache, the
-// icon files the manifest names exist, and the shell HTML carries the
-// registration code plus the manifest/theme-color/preload wiring.
+// manifest icons all point at the media-CDN icon set, and the shell HTML
+// carries the registration code plus the manifest/theme-color/preload
+// wiring.
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -64,7 +65,7 @@ if (!swLooksNetworkFirst(swSource)) {
   );
 }
 
-// 2. The manifest is emitted, valid, and its icons exist.
+// 2. The manifest is emitted, valid, and its icons point at the CDN set.
 const manifestText = read("manifest.webmanifest");
 if (manifestText !== null) {
   let manifest = null;
@@ -83,8 +84,10 @@ if (manifestText !== null) {
     });
     if (problem) failures.push(problem);
     else {
-      const missing = missingManifestIcons(manifest, (src) => existsSync(join(clientDir, src)));
-      for (const src of missing) failures.push(`manifest icon ${src} was not emitted`);
+      // Icons are CDN-served (2026-12-20), not emitted: every src must be
+      // an absolute URL under the versioned media-CDN icon prefix.
+      const offCdn = missingManifestIcons(manifest, (src) => src.startsWith(`${values.ICON_CDN_BASE}/`));
+      for (const src of offCdn) failures.push(`manifest icon ${src} is not served from ${values.ICON_CDN_BASE}`);
     }
   }
 }
@@ -100,6 +103,7 @@ if (html !== null) {
   const missingWiring = htmlHasHeadWiring(html, {
     themeColor: values.THEME_COLOR,
     preloadHref: preload.file,
+    iconHref: `${values.ICON_CDN_BASE}/hues-icon.svg`,
   });
   for (const snippet of missingWiring) failures.push(`index.html is missing: ${snippet}`);
 }

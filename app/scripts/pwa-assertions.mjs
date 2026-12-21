@@ -46,13 +46,13 @@ export function htmlHasRegistration(html, script) {
   return html.includes(script) && html.includes('data-sw-register="/sw.js"');
 }
 
-/** @param {string} html @param {{themeColor:string;preloadHref:string}} wiring */
+/** @param {string} html @param {{themeColor:string;preloadHref:string;iconHref:string}} wiring */
 export function htmlHasHeadWiring(html, wiring) {
   const needs = [
     '<link rel="manifest" href="/manifest.webmanifest"',
     `<meta name="theme-color" content="${wiring.themeColor}"`,
     `<link rel="preload" href="${wiring.preloadHref}"`,
-    '<link rel="icon" href="/icons/hues-icon.svg"',
+    `<link rel="icon" href="${wiring.iconHref}"`,
   ];
   return needs.filter((snippet) => !html.includes(snippet));
 }

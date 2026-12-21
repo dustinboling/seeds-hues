@@ -1,6 +1,7 @@
 /**
  * Service worker (Workbox injectManifest): take control on install, drop
- * outdated precaches, precache the shell (HTML + manifest + icons) — and
+ * outdated precaches, precache the shell (HTML + manifest; the icons are
+ * CDN-served since 2026-12-20 and are not precached) — and
  * answer navigations NETWORK-FIRST through a hand-rolled fetch handler.
  *
  * Why network-first (2026-12-18 unstyled-first-load repair): hashed JS/CSS

@@ -6,13 +6,13 @@ Snapshot: `tests/parity/snapshot.ts` (live-recorded 2026-11-25 + v2-rule restate
 
 ## Tally
 
-- URLs crawled: 220
-- Exact matches: 220
+- URLs crawled: 226
+- Exact matches: 226
 - Mismatches: 0
 
 By expected status:
 
-- 200: 168
+- 200: 174
 - 301: 23
 - 302: 3
 - 404: 24
@@ -22,7 +22,7 @@ By proof:
 
 - delta: 27
 - live: 27
-- rule: 166
+- rule: 172
 
 ## Row deltas (app value asserted, live value + ruling recorded)
 

@@ -19,6 +19,7 @@
  * cache for dates. Generation is pure — the build script and the future
  * request-time regeneration call the same function.
  */
+import { ROLE_ORDER } from "../lib/roles";
 import { stateByCode } from "../lib/states";
 import type { LastmodCache, SyncSnapshotData } from "./types";
 
@@ -126,6 +127,14 @@ export function buildSitemap(input: SitemapInput): SitemapBuild {
     .sort((a, b) => (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0))
     .map((c) => ({ loc: url(`/crop/${c.slug}`) }));
 
+  // The six role hubs ride the crops segment (Dustin, 2026-12-20): they
+  // are crop-family landings with a fixed, code-defined membership — the
+  // role set lives in lib/roles, not in the snapshot — so they append
+  // after the slug-sorted crop details, in ROLE_ORDER. Like the crop
+  // details they carry no lastmod (no cached date source exists for them).
+  const roleUrls: SitemapUrl[] = ROLE_ORDER.map((r) => ({ loc: url(`/role/${r}`) }));
+  const cropSegmentUrls: SitemapUrl[] = [...cropUrls, ...roleUrls];
+
   const seriesUrls: SitemapUrl[] = snapshot.series
     .slice()
     .sort((a, b) => (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0))
@@ -155,7 +164,7 @@ export function buildSitemap(input: SitemapInput): SitemapBuild {
     "sitemap-varieties-listed.xml": listedUrls,
     "sitemap-varieties-zero-seller.xml": zeroSellerUrls,
     "sitemap-sellers.xml": sellerUrls,
-    "sitemap-crops.xml": cropUrls,
+    "sitemap-crops.xml": cropSegmentUrls,
     "sitemap-series.xml": seriesUrls,
     "sitemap-states.xml": stateUrls,
     "sitemap-hubs.xml": hubUrls,
@@ -168,7 +177,7 @@ export function buildSitemap(input: SitemapInput): SitemapBuild {
       "sitemap-varieties-listed.xml": renderUrlset(listedUrls),
       "sitemap-varieties-zero-seller.xml": renderUrlset(zeroSellerUrls),
       "sitemap-sellers.xml": renderUrlset(sellerUrls),
-      "sitemap-crops.xml": renderUrlset(cropUrls),
+      "sitemap-crops.xml": renderUrlset(cropSegmentUrls),
       "sitemap-series.xml": renderUrlset(seriesUrls),
       "sitemap-states.xml": renderUrlset(stateUrls),
       "sitemap-hubs.xml": renderUrlset(hubUrls),
