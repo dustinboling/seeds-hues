@@ -366,7 +366,7 @@ describe("D1 working list", () => {
 
     // Recently updated: the freshest write leads (seed rows carry real wall-clock
     // updated_at, so the probe write jumps decisively past them).
-    advance(30 * 86_400_000);
+    advance(Math.max(30 * 86_400_000, Date.now() - clock.t + 30 * 86_400_000));
     await s.adminSellers.updateSeller("floret", { orderingNotes: "Sort probe." }, ADMIN);
     const byUpdated = await s.adminSellers.listSellers({ q: null, badge: "all", state: "all", sort: "updated" });
     expect(byUpdated.rows[0]!.slug).toBe("floret");
