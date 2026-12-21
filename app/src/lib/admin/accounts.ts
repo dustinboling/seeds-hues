@@ -3,6 +3,9 @@
  * quoted exactly), confirm lines, and status wording. Pure functions only — pages, the
  * actions handler, services and tests share them. "Now" always arrives as an argument,
  * never from the clock.
+ *
+ * Twin copy: v2/lib/admin/accounts.ts must stay code-identical (comments may differ);
+ * app/tests/unit/cross-tree-parity.test.ts fails if the two drift apart.
  */
 
 /** Initial list window (≤ 50); "Show more" appends one window at a time. */

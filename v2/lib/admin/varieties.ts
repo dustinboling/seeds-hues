@@ -2,6 +2,9 @@
  * Varieties section (Slice C): list params, alias labels, danger-zone and confirm copy,
  * and status wording. Pure functions only — pages, the actions handler, services and
  * tests share them. "Now" always arrives as an argument, never from the clock.
+ *
+ * Twin copy: app/src/lib/admin/varieties.ts must stay code-identical (comments may differ);
+ * app/tests/unit/cross-tree-parity.test.ts fails if the two drift apart.
  */
 
 export type VarietyTab = "varieties" | "crops";

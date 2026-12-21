@@ -2,6 +2,9 @@
  * Listings section (Slice C): status words, list params, event words, retire reasons and
  * status wording. Pure functions only — pages, the actions handler, services and tests
  * share them. "Now" always arrives as an argument, never from the clock.
+ *
+ * Twin copy: app/src/lib/admin/listings.ts must stay code-identical (comments may differ);
+ * app/tests/unit/cross-tree-parity.test.ts fails if the two drift apart.
  */
 
 export type ListingChip = "all" | "active" | "sold_out" | "retired";

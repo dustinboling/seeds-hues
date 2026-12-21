@@ -2,6 +2,9 @@
  * Sellers section — ported from v2/lib/admin/sellers.ts (Slice B): status words, list params, ships-to parsing and status wording.
  * Pure functions only — pages, the actions handler and the services share them. "Now" always
  * arrives as an argument, never from the clock.
+ *
+ * Twin copy: v2/lib/admin/sellers.ts must stay code-identical (comments may differ);
+ * app/tests/unit/cross-tree-parity.test.ts fails if the two drift apart.
  */
 
 export type BadgeFilter = "all" | "small" | "not_small";
