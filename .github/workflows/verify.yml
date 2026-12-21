@@ -7,9 +7,11 @@
 # push to `main` and every pull request gets the same verification Muse
 # runs get.
 #
-# The live app is the Next.js app in `v2/` (the root `app/` is a legacy
-# static site), so the gate installs and verifies in `v2/`.
-# `npm run verify` is lint + typecheck + vitest.
+# Both codebases are live: `app/` is the storefront Worker (seeds-hues-app,
+# the apex) and `v2/` is the backend Worker (seeds-hues). The gate installs
+# in `v2/` and runs its `npm run verify`, which is lint + typecheck + vitest
+# for v2 and then `verify:spa` — the same `npm ci` + `npm run verify` in
+# `app/`. So one job covers both.
 
 name: Verify
 
