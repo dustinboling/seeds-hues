@@ -221,24 +221,6 @@
   display: block;
 }
 
-/* Homepage hero→browse break: the C3 vine-and-pods motif, capped at 640px
-   and centred; the img fills the box with its intrinsic aspect reserving the
-   height, so there is no layout shift. */
-.divider-home {
-  width: min(100%, 640px);
-  margin-inline: auto;
-}
-
-.divider-home img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.home-motif {
-  margin-block: 2.5rem 2rem;
-}
-
 .divider-stem-mini {
   width: 2.5rem;
   height: 12px;
@@ -757,18 +739,22 @@ a.az-key[aria-current="location"]:focus-visible {
   }
 }
 
-/* Home — "The Cutting Garden". The hero band bleeds through the shell
-   column's padding to the column's edge (negative margins at the same
-   safe-area-aware inset the shell uses), flush under the header; the
-   painting fills the band with cover (full height always shown, sides
-   cropped on narrow boxes — never squeezed). The band's min-height
-   reserves the box before the painting loads. */
+/* Home — "The Cutting Garden". The hero band bleeds to the viewport's
+   edges at every width: the shell column caps at 72rem, so symmetric
+   negative margins (half the column's width back, half the viewport out)
+   carry the band past the column to the window's edges — below the cap
+   this reduces to the shell-padding bleed the band always had. Flush
+   under the header; the painting fills the band with cover (full height
+   always shown, sides cropped on narrow boxes — never squeezed). The
+   band's min-height reserves the box before the painting loads. The
+   hero's inner content keeps its own 72rem column, so the copy stays
+   aligned with the page column while only the painting bleeds. */
 .home-hero {
   position: relative;
   display: flex;
   margin-top: -1.5rem;
-  margin-left: calc(-1 * max(1rem, env(safe-area-inset-left)));
-  margin-right: calc(-1 * max(1rem, env(safe-area-inset-right)));
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
   min-height: 33rem;
   background: var(--sys-color-accent-strong);
   overflow: hidden;
@@ -901,14 +887,6 @@ a.az-key[aria-current="location"]:focus-visible {
   color: var(--sys-color-accent-strong);
 }
 
-.home-coverage {
-  margin: 0.875rem 0 0;
-  font-family:
-    "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, ui-serif, serif;
-  font-size: 0.875rem;
-  color: var(--sys-color-text-muted);
-}
-
 .home-section {
   padding-block: 1.5rem;
 }
@@ -957,21 +935,6 @@ a.az-key[aria-current="location"]:focus-visible {
    underlines in any state. */
 .recent-context a {
   text-decoration: none;
-}
-
-.home-section-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.home-section-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: 0.875rem;
-  font-weight: 500;
 }
 
 .home-crop-count {
@@ -1150,31 +1113,6 @@ a.az-key[aria-current="location"]:focus-visible {
   outline-offset: 2px;
 }
 
-.home-role-card[aria-pressed="true"] {
-  background: var(--sys-color-accent-strong);
-  border-color: var(--sys-color-accent-strong);
-}
-
-.home-role-card[aria-pressed="true"] .home-role-name {
-  color: var(--sys-color-surface);
-}
-
-.home-role-card[aria-pressed="true"] .home-role-def {
-  color: rgb(255 253 244 / 0.88);
-}
-
-.home-role-card[aria-pressed="true"] .home-role-count {
-  color: rgb(255 253 244 / 0.78);
-}
-
-/* "All roles" reset (hydrated only): pressed when no role is selected. */
-.home-all-roles[aria-pressed="true"],
-.home-all-roles[aria-pressed="true"]:hover {
-  background: var(--sys-color-accent-strong);
-  border-color: var(--sys-color-accent-strong);
-  color: #fff;
-}
-
 /* Season panels: side by side from iPad width, stacked on phone. The
    heading link stretches over the panel (the crop-card pattern), so the
    whole panel is the one link to the season-filtered variety browse. */
@@ -1234,11 +1172,6 @@ a.az-key[aria-current="location"]:focus-visible {
 
 .home-season-link:focus-visible {
   outline: none;
-}
-
-/* The crop grid section follows the season panels directly. */
-.home-crops {
-  padding-top: 0.75rem;
 }
 
 /* Crop-card meta chips: variety count first (tinted), then season and
@@ -3204,6 +3137,84 @@ p.listing-swap {
   margin: 2rem 0 0;
 }
 
+/* ---------- Role hub (/role/<slug>, 2026-12-20) ----------
+   The series hub's composition in role terms: name, definition lede,
+   facts card, the full crop-card grid, and the onward role nav. */
+
+.role-name {
+  margin: 0;
+  font-size: 1.875rem;
+  font-weight: 600;
+  color: var(--sys-color-accent-strong);
+}
+
+.role-lede {
+  margin: 0.5rem 0 0;
+  max-width: 42rem;
+  font-size: 1.125rem;
+  color: var(--sys-color-text);
+}
+
+.role-facts {
+  margin: 1rem 0 0;
+  max-width: 42rem;
+  padding: 1rem;
+  display: grid;
+  grid-template-columns: 1fr;
+  column-gap: 1.5rem;
+  row-gap: 0.5rem;
+}
+
+@media (min-width: 640px) {
+  .role-facts {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.role-facts dd {
+  margin: 0;
+}
+
+.role-facts-label {
+  font-size: 0.875rem;
+  color: var(--sys-color-text-muted);
+}
+
+.role-grid {
+  margin-top: 1.5rem;
+}
+
+.role-empty {
+  margin: 1.5rem 0 0;
+}
+
+.role-more {
+  margin-top: 2.5rem;
+}
+
+.role-more-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--sys-color-accent-strong);
+}
+
+.role-more-list {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.role-more-list li {
+  margin: 0 1rem 0.5rem 0;
+}
+
+.role-crop-link {
+  margin: 1rem 0 0;
+}
+
 /* ---------- Shop variety card (v2's VarietyCard, shop context) ---------- */
 
 /* Card body (v2's card packet flex h-full flex-col items-center p-4
@@ -3648,13 +3659,4 @@ p.listing-swap {
 
 .state-all-link {
   margin: 0.75rem 0 0;
-}
-
-/* Forced-colors kill-switch for the homepage motif. UNLAYERED on purpose:
-   unlayered author CSS beats every @layer, so this hides the motif even if a
-   display utility ever lands on the img again. Do not move into a layer. */
-@media (forced-colors: active) {
-  .divider-home img {
-    display: none;
-  }
 }

@@ -487,10 +487,19 @@ describe("robots diff", () => {
     expect(r.body.equals(Buffer.from(renderRobotsTxt(SITE), "utf8"))).toBe(true);
   });
 
-  it("differs from the live recording by exactly the sanctioned additions (3 parameter lines + the GPTBot seller-block group)", async () => {
+  it("differs from the live recording by exactly the sanctioned additions (3 parameter lines + facet-combination lines + the GPTBot seller-block group)", async () => {
     const live = readFileSync(`${APP_ROOT}/tests/fixtures/robots-live.txt`, "utf8");
     const served = (await get("/robots.txt")).text;
-    const sanctioned = ["Disallow: /*?*sort=*", "Disallow: /*?*limit=*", "Disallow: /*?*session=*"];
+    const sanctioned = [
+      "Disallow: /*?*sort=*",
+      "Disallow: /*?*limit=*",
+      "Disallow: /*?*session=*",
+      // Performance Slice 4 (2026-12-20): facet-combination crawl-trap lines.
+      ...["crop", "season", "method", "life_cycle", "color_family", "small_farm"].flatMap((p) => [
+        `Disallow: /*?*${p}=*&`,
+        `Disallow: /*?*&${p}=*`,
+      ]),
+    ];
     let stripped = served;
     for (const line of sanctioned) {
       // Once in the * group plus once in the GPTBot seller-block group.

@@ -12,6 +12,18 @@ Disallow: /unsubscribe
 Disallow: /*?*sort=*
 Disallow: /*?*limit=*
 Disallow: /*?*session=*
+Disallow: /*?*crop=*&
+Disallow: /*?*&crop=*
+Disallow: /*?*season=*&
+Disallow: /*?*&season=*
+Disallow: /*?*method=*&
+Disallow: /*?*&method=*
+Disallow: /*?*life_cycle=*&
+Disallow: /*?*&life_cycle=*
+Disallow: /*?*color_family=*&
+Disallow: /*?*&color_family=*
+Disallow: /*?*small_farm=*&
+Disallow: /*?*&small_farm=*
 
 User-Agent: GPTBot
 Disallow: /seller/
@@ -27,6 +39,18 @@ Disallow: /unsubscribe
 Disallow: /*?*sort=*
 Disallow: /*?*limit=*
 Disallow: /*?*session=*
+Disallow: /*?*crop=*&
+Disallow: /*?*&crop=*
+Disallow: /*?*season=*&
+Disallow: /*?*&season=*
+Disallow: /*?*method=*&
+Disallow: /*?*&method=*
+Disallow: /*?*life_cycle=*&
+Disallow: /*?*&life_cycle=*
+Disallow: /*?*color_family=*&
+Disallow: /*?*&color_family=*
+Disallow: /*?*small_farm=*&
+Disallow: /*?*&small_farm=*
 
 Host: https://seeds.hues.flowers
 Sitemap: https://seeds.hues.flowers/sitemap.xml

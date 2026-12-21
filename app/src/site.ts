@@ -22,6 +22,14 @@ export const BOT_NAME = "HuesSeedFinderBot";
 export const THEME_COLOR = "#f7f1de";
 export const BACKGROUND_COLOR = "#f7f1de";
 export const OWNER_SITE_URL = "https://hues.flowers";
+/**
+ * The PWA/app icon set lives on the media CDN (Dustin, 2026-12-20), not
+ * the app origin: media.hues.flowers serves it with the long immutable
+ * caching the rest of the media library carries. The path is versioned —
+ * a redesigned icon set ships as v2 alongside, never overwritten in
+ * place. Source files of record live in app/assets/icons/.
+ */
+export const ICON_CDN_BASE = "https://media.hues.flowers/seeds/icons/v1";
 export const TRADEMARK_DISCLAIMER =
   "Variety and cultivar names are trademarks of their respective owners. seeds.hues.flowers is an independent directory, not affiliated with or endorsed by any listed seller.";
 export const CONFLICT_OF_INTEREST =
