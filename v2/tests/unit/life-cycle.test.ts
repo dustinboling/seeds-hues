@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import { parseCatalog } from "@/lib/catalog/importer";
 import { CatalogAssertionError } from "@/lib/catalog/assertions";
 import type { CatalogInput } from "@/lib/catalog/input";
-import { lifeCycleFact } from "@/lib/grower-guide";
 import { lifeCycleBuckets, lifeCycleMatches } from "@/lib/life-cycle";
 import { loadCatalogJson } from "../helpers/d1";
 
@@ -129,13 +128,6 @@ describe("classifications import (catalog.json)", () => {
     expect(bucketsOf("silene")).toEqual(["annual", "biennial"]);
     const counts = (b: "annual" | "biennial" | "perennial") => catalog.plants.filter((p) => lifeCycleMatches(p.lifeCycle, [b])).length;
     expect([counts("annual"), counts("biennial"), counts("perennial")]).toEqual([90, 8, 27]);
-  });
-
-  it("header fact: every crop except the two held and trachelium shows one (yarrow from the file, salvia alone)", () => {
-    const without = catalog.plants.filter((p) => !lifeCycleFact(p.lifeCycle, p.hardiness)).map((p) => p.slug).sort();
-    expect(without).toEqual(NO_LIFE_CYCLE);
-    expect(lifeCycleFact(plant("yarrow").lifeCycle, plant("yarrow").hardiness)).toBe("Perennial in Zones 3-9.");
-    expect(lifeCycleFact(plant("salvia").lifeCycle, plant("salvia").hardiness)).toBe("Perennial");
   });
 
   it("the import rejects a life cycle that maps to no bucket", () => {

@@ -1,9 +1,14 @@
 /**
- * Tranche 3.3 — the public field-state set: CSS state rules and source shape.
+ * Tranche 3.3 — the public field-state set: CSS state rules.
  *
- * No component imports: every test reads globals.css or component source as text, so each one
+ * No component imports: every test reads globals.css as text, so each one
  * fails on pre-build code for its own reason (T-A non-vacuity). Mapping layers, icons, shared
  * UI, and rendered output are covered in the sibling tranche-3-3 files.
+ *
+ * globals.css itself is KEPT (not retired with the v2 UI): its @theme block is the
+ * token source of truth parsed live by app/tests/unit/token-mapping.test.ts. The
+ * inventory source-shape describe that greped the ReportForm/CodeEntry component
+ * sources retired with those components (2026-12-21).
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -11,7 +16,6 @@ import { describe, expect, it } from "vitest";
 
 const ROOT = process.cwd();
 const css = () => readFileSync(join(ROOT, "app/globals.css"), "utf8");
-const src = (file: string) => readFileSync(join(ROOT, file), "utf8");
 
 describe("3.3 — CSS state rules layer onto an untouched resting .field", () => {
   it("keeps the resting .field rule byte-identical (no transition, no restyle of rest)", () => {
@@ -58,32 +62,5 @@ describe("3.3 — CSS state rules layer onto an untouched resting .field", () =>
     expect(text).toMatch(/\.btn-primary:disabled\s*\{\s*box-shadow: none;/);
     expect(text).toMatch(/\.btn:disabled\s*\{\s*cursor: not-allowed;/);
     expect(text).not.toMatch(/\.btn[^{]*\{[^}]*opacity/);
-  });
-});
-
-describe("3.3 — inventory source shape (F-22 grep-zero and the set's class names)", () => {
-  it("retires ReportForm's longhand fields onto .field (grep-zero for the hand-rolled string)", () => {
-    const report = src("components/report/ReportForm.tsx");
-    expect(report).not.toContain("rounded-field border border-line-strong bg-surface");
-    expect(report).toMatch(/className="field"/);
-  });
-
-  it("gives CodeEntry the token width and removes the spaced-paste blockers", () => {
-    const code = src("components/account/CodeEntry.tsx");
-    expect(code).toContain("max-w-[11rem]");
-    expect(code).not.toContain("max-w-[9rem]");
-    expect(code).not.toMatch(/maxLength/);
-    expect(code).not.toMatch(/pattern=/);
-    // The lifetime number comes from the service constant, never a typed numeral.
-    expect(code).toMatch(/import \{ CODE_TTL_MINUTES \} from "@\/lib\/accounts";/);
-    expect(code).toContain("It works for {CODE_TTL_MINUTES} minutes.");
-  });
-
-  it("renders the lifetime hint and the W-2 association ids in CodeEntry source", () => {
-    const code = src("components/account/CodeEntry.tsx");
-    expect(code).toContain("const id = `${props.idPrefix}-code`;");
-    expect(code).toContain("const hintId = `${id}-hint`;");
-    expect(code).toContain("const errorId = `${id}-error`;");
-    expect(code).toContain("aria-describedby={state.fieldError ? `${hintId} ${errorId}` : hintId}");
   });
 });

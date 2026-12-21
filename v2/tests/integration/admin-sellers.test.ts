@@ -1,11 +1,12 @@
 /**
  * Slice B (sellers) on a throwaway D1 (Miniflare): migration 0014 (the internal-notes
- * store), the notes-never-public centerpiece across the five real public surfaces, D3
+ * store), the notes-never-public centerpiece across the public surfaces (API, search,
+ * sitemap, snapshot — the fifth surface, the v2 seller page, retired with the v2 UI on
+ * 2026-12-21; the apex renders seller pages from these same payloads), D3
  * edits, D4 classification + candidate completion, reviewer limits at the service,
  * deactivate / reactivate / remove, the D1 working list, and detail hydration.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { renderToString } from "react-dom/server";
 import type { Services } from "@/lib/services";
 import type { RuntimeEnv } from "@/lib/api/runtime-env";
 
@@ -27,7 +28,6 @@ import { isPubliclyListed, statusWordFor } from "@/lib/admin/sellers";
 import { SellerValidationError } from "@/lib/admin/seller-service";
 import * as sellerRoute from "@/app/api/v1/sellers/[slug]/route";
 import * as searchRoute from "@/app/api/v1/search/route";
-import SellerPage from "@/app/seller/[slug]/page";
 import sitemap from "@/app/sitemap";
 
 let t: TestD1;
@@ -52,11 +52,6 @@ const BASE = "https://seeds.hues.flowers";
 async function callJson(h: Handler, path: string, params: Record<string, string> = {}) {
   const res = await h(new Request(`${BASE}${path}`, { headers: { "cf-connecting-ip": "198.51.100.7" } }), { params: Promise.resolve(params) });
   return { status: res.status, json: (await res.json().catch(() => ({}))) as { data?: unknown } };
-}
-
-async function sellerPageHtml(slug: string): Promise<string> {
-  const el = await SellerPage({ params: Promise.resolve({ slug }), searchParams: Promise.resolve({}) });
-  return renderToString(el);
 }
 
 beforeAll(async () => {
@@ -111,11 +106,6 @@ describe("notes never public — the centerpiece", () => {
     expect(api.status).toBe(200);
     expect(JSON.stringify(api.json.data)).toContain("songbird-seed-co");
     for (const n of needles) expect(JSON.stringify(api.json), `(a) ${n}`).not.toContain(n);
-
-    // (b) the public seller page's rendered HTML, through the real page component.
-    const html = await sellerPageHtml("songbird-seed-co");
-    expect(html).toContain("Songbird Seed Co.");
-    for (const n of needles) expect(html, `(b) ${n}`).not.toContain(n);
 
     // (c) the public search results for the seller's name, through the real search route.
     const found = await callJson(searchRoute.GET as Handler, "/search?q=Songbird&limit=10");
@@ -196,7 +186,6 @@ describe("D3 edit", () => {
     await s.adminSellers.updateSeller("hudson-valley-seed-co", { contactEmail: EMAILMARK }, ADMIN);
     const api = await callJson(sellerRoute.GET as Handler, "/api/v1/sellers/hudson-valley-seed-co", { slug: "hudson-valley-seed-co" });
     expect(JSON.stringify(api.json)).not.toContain(EMAILMARK);
-    expect(await sellerPageHtml("hudson-valley-seed-co")).not.toContain(EMAILMARK);
     const found = await callJson(searchRoute.GET as Handler, "/search?q=Hudson+Valley&limit=10");
     expect(JSON.stringify(found.json)).not.toContain(EMAILMARK);
     expect(JSON.stringify(await sitemap())).not.toContain(EMAILMARK);
