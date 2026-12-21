@@ -7,6 +7,9 @@
  * The canonical form is the answer sentence: "No seller found selling {name} yet."
  * Every surface below derives from this module: the full sentence via
  * zeroSellerSentence(), the fixed wordings via the labeled constants.
+ *
+ * Twin copy: app/src/lib/zero-seller.ts must stay code-identical (comments may differ);
+ * app/tests/unit/cross-tree-parity.test.ts fails if the two drift apart.
  */
 
 /** The canonical zero-seller sentence (the answer sentence). */
