@@ -1,24 +1,19 @@
 /**
  * Tranche 2.1 — Token consolidation (SPEC tranche-2 §2).
  *
- * Two gates, both required by the spec:
+ * One gate remains after the v2 UI retirement (2026-12-21):
  *
- * 1. Token sync (§2.1.1): v2/design-tokens/tokens.json is the source of truth and
- *    the @theme blocks in v2/app/globals.css are kept in exact sync with it. Every
- *    token that declares a cssVariable must exist in @theme with the same value
- *    (aliases resolved), and every @theme variable must be claimed by a token. A
- *    token in only one of the two files is a failure. All expectations are derived
- *    from the two files at test time — no hardcoded counts or name sets.
+ * Arbitrary-value lint (§2.1.5): walks v2/app, v2/components and v2/lib and
+ * fails on the owned families' literal spellings (radius, shadow, breakpoint,
+ * spacing and badge/chip color literals), on a bare `shadow` utility, and on
+ * the two promoted hexes outside tokens.json. Remaining arbitrary values must
+ * each match the explicit per-pattern allowlist below (spec §2.1.5 table, with
+ * same-reason entries for values the table implies).
  *
- * 2. Arbitrary-value lint (§2.1.5): walks v2/app, v2/components and v2/lib and
- *    fails on the owned families' literal spellings (radius, shadow, breakpoint,
- *    spacing and badge/chip color literals), on a bare `shadow` utility, and on
- *    the two promoted hexes outside tokens.json and the @theme block. Remaining
- *    arbitrary values must each match the explicit per-pattern allowlist below
- *    (spec §2.1.5 table, with same-reason entries for values the table implies).
- *
- * Both gates fail on pre-build code (the sync gate on @theme drift, the lint gate
- * on the banned literals) and pass after the item 2.1 migration.
+ * The §2.1.1 token-sync gate (tokens.json vs the @theme blocks in
+ * v2/app/globals.css) retired with globals.css itself: the stylesheet existed
+ * only for the v2 pages, which the apex no longer serves. tokens.json remains
+ * the source of truth and is still exercised by the field-state group below.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -38,147 +33,6 @@ function walk(dir: string): string[] {
   return out;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-interface TokenEntry {
-  path: string;
-  value: unknown;
-  cssVariable: string | null;
-  frozen: boolean;
-}
-
-/** Collect every DTCG token (any object with $value) with its dotted path. */
-function collectTokens(node: unknown, path: string, out: TokenEntry[]): void {
-  if (!isRecord(node)) return;
-  if ("$value" in node) {
-    const ext = node["$extensions"];
-    const seeds = isRecord(ext) && isRecord(ext["seeds-hues"]) ? ext["seeds-hues"] : null;
-    const cssVariable = seeds?.["cssVariable"] ?? null;
-    if (typeof cssVariable !== "string" && cssVariable !== null) {
-      throw new Error(`Token ${path} has no usable cssVariable mapping`);
-    }
-    if (cssVariable === null && typeof seeds?.["reason"] !== "string") {
-      throw new Error(`Token ${path} is documentation-only but states no reason`);
-    }
-    out.push({ path, value: node["$value"], cssVariable, frozen: seeds?.["frozen"] === true });
-    return;
-  }
-  for (const key of Object.keys(node)) {
-    if (key.startsWith("$")) continue;
-    collectTokens(node[key], path === "" ? key : `${path}.${key}`, out);
-  }
-}
-
-/** Resolve DTCG aliases ({a.b.c}) against the token map; walks nested objects. */
-function resolveAliases(value: unknown, byPath: Map<string, TokenEntry>): unknown {
-  if (typeof value === "string") {
-    const alias = /^\{(.+)\}$/.exec(value.trim());
-    if (!alias) return value;
-    const target = alias[1];
-    if (target === undefined) return value;
-    const entry = byPath.get(target);
-    if (!entry) throw new Error(`Alias ${value} points at no token`);
-    return resolveAliases(entry.value, byPath);
-  }
-  if (isRecord(value)) {
-    const out: Record<string, unknown> = {};
-    for (const key of Object.keys(value)) out[key] = resolveAliases(value[key], byPath);
-    return out;
-  }
-  return value;
-}
-
-function normalize(value: string): string {
-  return value.trim().replace(/\s+/g, " ");
-}
-
-/** Parse every @theme block (including `@theme inline`) into variable -> value. */
-function parseTheme(css: string): Map<string, string> {
-  const vars = new Map<string, string>();
-  const blocks = css.match(/@theme(?:\s+inline)?\s*\{[\s\S]*?\n\}/g) ?? [];
-  for (const block of blocks) {
-    const body = block.replace(/\/\*[\s\S]*?\*\//g, " ");
-    const decls = body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g);
-    for (const decl of decls) {
-      const name = decl[1];
-      const raw = decl[2];
-      if (name === undefined || raw === undefined) continue;
-      if (vars.has(name)) throw new Error(`@theme declares ${name} twice`);
-      vars.set(name, normalize(raw));
-    }
-  }
-  return vars;
-}
-
-describe("2.1-A — token sync (tokens.json vs @theme)", () => {
-  const tokensJson = readFileSync(join(ROOT, "design-tokens/tokens.json"), "utf8");
-  const css = readFileSync(join(ROOT, "app/globals.css"), "utf8");
-  const entries: TokenEntry[] = [];
-  collectTokens(JSON.parse(tokensJson) as unknown, "", entries);
-  const byPath = new Map<string, TokenEntry>(entries.map((e): [string, TokenEntry] => [e.path, e]));
-  const theme = parseTheme(css);
-
-  it("holds at least one token and one @theme variable (the sync is not vacuous)", () => {
-    expect(entries.length).toBeGreaterThan(0);
-    expect(theme.size).toBeGreaterThan(0);
-  });
-
-  it("matches every mapped token value against @theme (aliases resolved)", () => {
-    const mapped = entries.filter((e) => e.cssVariable !== null);
-    expect(mapped.length).toBeGreaterThan(0);
-    for (const entry of mapped) {
-      const variable = entry.cssVariable;
-      if (variable === null) continue;
-      const themed = theme.get(variable);
-      expect(themed, `token ${entry.path} -> ${variable} is missing from @theme`).toBeDefined();
-      if (themed === undefined) continue;
-      const resolved = resolveAliases(entry.value, byPath);
-      expect(typeof resolved, `token ${entry.path} resolves to a non-string`).toBe("string");
-      if (typeof resolved !== "string") continue;
-      expect(normalize(resolved), `token ${entry.path} drifts from ${variable}`).toBe(themed);
-    }
-  });
-
-  it("claims every @theme variable from exactly one token (no orphaned variables)", () => {
-    const claimants = new Map<string, string[]>();
-    for (const entry of entries) {
-      if (entry.cssVariable === null) continue;
-      const list = claimants.get(entry.cssVariable) ?? [];
-      list.push(entry.path);
-      claimants.set(entry.cssVariable, list);
-    }
-    for (const name of theme.keys()) {
-      const paths = claimants.get(name) ?? [];
-      expect(paths, `@theme variable ${name} is claimed by no token`).not.toHaveLength(0);
-      expect(paths, `@theme variable ${name} is claimed twice`).toHaveLength(1);
-    }
-  });
-
-  it("resolves every documentation-only token alias to a real token", () => {
-    const documented = entries.filter((e) => e.cssVariable === null);
-    expect(documented.length).toBeGreaterThan(0);
-    for (const entry of documented) {
-      expect(() => resolveAliases(entry.value, byPath), `token ${entry.path} has a dangling alias`).not.toThrow();
-    }
-  });
-
-  it("keeps frozen tokens literal with the retired 151/134/95 RGB (never re-derived)", () => {
-    const frozen = entries.filter((e) => e.frozen);
-    expect(frozen.length).toBeGreaterThan(0);
-    for (const entry of frozen) {
-      expect(typeof entry.value, `frozen token ${entry.path} must be a literal`).toBe("string");
-      if (typeof entry.value !== "string") continue;
-      expect(entry.value.trim().startsWith("{"), `frozen token ${entry.path} must not alias line-strong`).toBe(false);
-      expect(entry.value, `frozen token ${entry.path} lost the 151/134/95 RGB`).toContain("151 134 95");
-    }
-  });
-
-  it("defines no --radius-full in @theme (Tailwind's built-in rounded-full is the rendered pill radius)", () => {
-    expect(theme.has("--radius-full")).toBe(false);
-  });
-});
 
 describe("3.3 — field-state token group (FIELD-STATES-DESIGN.md §4)", () => {
   const tokens = JSON.parse(readFileSync(join(ROOT, "design-tokens/tokens.json"), "utf8")) as Record<string, unknown>;
@@ -290,19 +144,14 @@ describe("2.1-B — arbitrary-value lint", () => {
     }
   });
 
-  it("keeps the promoted hexes out of sources (tokens.json and @theme only)", () => {
+  it("keeps the promoted hexes out of sources (tokens.json only)", () => {
     for (const [file, content] of contents) {
-      // globals.css holds the hexes inside its @theme block by design; every
-      // other occurrence in any walked file is a literal that escaped promotion.
-      const scoped = file === join("app", "globals.css") ? content.replace(/@theme(?:\s+inline)?\s*\{[\s\S]*?\n\}/g, " ") : content;
-      expect(scoped.toLowerCase(), `${file} still carries a promoted hex literal`).not.toContain("e9dfc2");
-      expect(scoped.toLowerCase(), `${file} still carries a promoted hex literal`).not.toContain("dfe9d6");
+      expect(content.toLowerCase(), `${file} still carries a promoted hex literal`).not.toContain("e9dfc2");
+      expect(content.toLowerCase(), `${file} still carries a promoted hex literal`).not.toContain("dfe9d6");
     }
     const tokensJson = readFileSync(join(ROOT, "design-tokens/tokens.json"), "utf8");
-    const css = readFileSync(join(ROOT, "app/globals.css"), "utf8");
     for (const hex of ["#E9DFC2", "#DFE9D6"]) {
       expect(tokensJson, `tokens.json no longer promotes ${hex}`).toContain(hex);
-      expect(css, `@theme no longer carries ${hex}`).toContain(hex);
     }
   });
 

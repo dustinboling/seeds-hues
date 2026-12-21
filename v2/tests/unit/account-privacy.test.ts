@@ -41,7 +41,7 @@ describe("account tables are private", () => {
 describe("the farm-owner flag is admin-set only", () => {
   it("is_farm_owner is written only by the repository's audited setFarmOwner(), called only from the admin farm service", () => {
     const writers = ["lib/repositories/accounts.ts", "lib/services/farms.ts"];
-    for (const f of ["lib/services/accounts.ts", "lib/api/account-routes.ts", "app/api/v1/farm-submissions/route.ts", "components/account/SignupFields.tsx", "components/account/AccountPanel.tsx", "components/account/CreateAccountForm.tsx"]) {
+    for (const f of ["lib/services/accounts.ts", "lib/api/account-routes.ts", "app/api/v1/farm-submissions/route.ts"]) {
       expect(read(f), f).not.toMatch(/isFarmOwner\s*:|setFarmOwner/);
     }
     for (const f of writers) expect(read(f)).toMatch(/isFarmOwner/);
