@@ -1,8 +1,9 @@
 /**
  * Shared plumbing for the GET /api/browse/* in-place payload endpoints (Tranche 3.1b):
  * query-vocabulary harvesting, the strict ?page= rule, the internal headers and the
- * GET-only refusal. Every browse endpoint answers the same shapes, so the hydrated layer
- * treats them identically and the three can never disagree on the guard rules.
+ * GET-only refusal. Every browse endpoint (varieties, crops, crop detail, sellers) answers
+ * the same shapes, so the hydrated layer treats them identically and the four can never
+ * disagree on the guard rules.
  */
 import { jsonError } from "@/lib/api/http";
 
