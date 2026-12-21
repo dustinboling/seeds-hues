@@ -520,8 +520,9 @@ can merge in any order. Each PR was verified locally against the sandbox baselin
 new failures, same tallies or an explained change) and by its own CI run. No test was
 deleted, skipped or weakened. The perf spot checks on the two hot-path PRs (#174, #178)
 show no measurable change (within ±2%, run-to-run noise), and neither touches a D1 query.
-About 45 lines of duplicated code were removed in total. The larger value is the guard
-in #176 and the corrected docs. The remaining duplication is mostly F-01, which only the
+Nine private duplicates were removed: five in `app/` (#174) and four in `v2/` (#178). The
+net line savings are small because the new shared module carries its own comments. The
+larger value is the guard in #176 and the corrected docs. The remaining duplication is mostly F-01, which only the
 L-1 plan can remove.
 
 ### What I deliberately left alone
