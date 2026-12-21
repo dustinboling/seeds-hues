@@ -8,6 +8,7 @@ import { createReportService } from "./reports";
 import { createSyncService } from "./sync";
 import { createAccountService } from "./accounts";
 import { createBrowseSnapshotService } from "./browse-snapshot";
+import { createSnapshotRetentionService } from "./snapshot-retention";
 import { createAdminAuthService } from "./admin-auth";
 import { createAdminReviewService } from "@/lib/admin/review-service";
 import { createAdminSellerService } from "@/lib/admin/seller-service";
@@ -69,6 +70,7 @@ export function createServices(db: Db, deps: ServiceDeps = {}) {
     clicks: createClickService(db),
     sync: createSyncService(db),
     browseSnapshot: createBrowseSnapshotService(db, { catalog, snapshots: deps.snapshots ?? null, now }),
+    snapshotRetention: createSnapshotRetentionService(db, { snapshots: deps.snapshots ?? null, now }),
     admin: createAdminService(db, { now }),
     auth: createAuthService(db),
     ingest: createIngestService(db, { snapshots: deps.snapshots ?? null }),
