@@ -569,10 +569,11 @@ a time, each merge sequenced behind deploy verification.
   `v2/wrangler.remote.jsonc` (one line; the file's remote-binding job is
   unchanged).
 - **PR #184** — F-01 / L-1: retires v2's dead second storefront + admin
-  UI — 227 files / 33,951 lines removed. Deadness proven by a census of
+  UI — 225 files / 32,830 lines removed. Deadness proven by a census of
   the apex's backend calls plus an import-graph classification over v2;
-  the live OG route and all 51 API route handlers are kept (evidence in
-  the PR). Five surviving test files were surgically trimmed — only
+  the live OG route and all 51 API route handlers are kept, as is
+  app/globals.css — app/tests/unit/token-mapping.test.ts parses its
+  @theme block live as a token source of truth (evidence in the PR). Five surviving test files were surgically trimmed — only
   assertions about deleted surfaces removed; the image-CDN confinement
   guard was carried over intact.
 - **PRs #175 (F-05), #176 (F-02), #178 (F-04)** — open, previously
