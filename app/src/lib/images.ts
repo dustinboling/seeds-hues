@@ -60,6 +60,14 @@ export interface ImageUrlOptions {
   width: number;
   /** 1–100; defaults to 80. */
   quality?: number;
+  /**
+   * Output format. Defaults to "jpeg" (the site-wide pin). "png" is the
+   * explicit opt-in for artwork whose alpha channel must survive the
+   * resizer (the transparent sunflower divider, 2026-12-20): PNG is a
+   * fixed format, never negotiated, and decodes on the Safari 13.1.2
+   * baseline — the AVIF incident was a NEGOTIATED format, not a pin.
+   */
+  format?: "jpeg" | "png";
 }
 
 /**
@@ -69,20 +77,22 @@ export interface ImageUrlOptions {
  * format served 10-bit AVIF to AVIF-advertising clients, which iPhone Safari cannot
  * decode (blank cards, 2026-12-18). 8-bit JPEG decodes on modern iPhone
  * Safari and on the Safari 13.1.2 baseline (no WebP/AVIF there), at the
- * same byte class as the AVIF it replaces on this artwork. SVGs bypass
+ * same byte class as the AVIF it replaces on this artwork. The one
+ * exception is the explicit format:"png" opt-in (see ImageUrlOptions) —
+ * still a pin, never a negotiation. SVGs bypass
  * transformations (plain https://images.seeds.hues.flowers/<key>).
  */
 export function imageUrl(path: string, opts: ImageUrlOptions): string {
   const key = originalKey(path);
   if (isSvg(key)) return `${IMAGE_ORIGIN}/${key}`;
-  const { width, quality = DEFAULT_IMAGE_QUALITY } = opts;
+  const { width, quality = DEFAULT_IMAGE_QUALITY, format = "jpeg" } = opts;
   if (!Number.isInteger(width) || width < 1 || width > MAX_WIDTH) {
     throw new RangeError(`lib/images: width must be an integer 1–${MAX_WIDTH}, got ${width}`);
   }
   if (!Number.isInteger(quality) || quality < 1 || quality > 100) {
     throw new RangeError(`lib/images: quality must be an integer 1–100, got ${quality}`);
   }
-  return `${IMAGE_ORIGIN}/cdn-cgi/image/width=${width},quality=${quality},format=jpeg,fit=scale-down/${key}`;
+  return `${IMAGE_ORIGIN}/cdn-cgi/image/width=${width},quality=${quality},format=${format},fit=scale-down/${key}`;
 }
 
 /**

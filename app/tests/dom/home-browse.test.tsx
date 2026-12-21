@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 /**
  * Homepage "The Cutting Garden": the painting hero with search and stat
- * chips, the "Start with the bouquet" role cards filtering the crop grid
- * in place (floor links server-rendered, toggle buttons after hydration),
- * the season panels, the bottom recent/note row, and the legacy-filter
- * notice strip. Numbers are asserted against the fixture derivations
- * (101 / 17 / 29 / 211 / 41 and the 9-crop fixture — never production's
- * snapshot), so a hard-coded catalog total fails here.
+ * chips, the "Start with the bouquet" role tiles linking to the role hub
+ * pages (no in-place filtering, no homepage crop grid — Dustin,
+ * 2026-12-20), the season panels, the bottom recent/note row, and the
+ * legacy-filter notice strip. Numbers are asserted against the fixture
+ * derivations (101 / 17 / 29 / 211 / 41 and the 9-crop fixture — never
+ * production's snapshot), so a hard-coded catalog total fails here.
  */
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import Page from "../../pages/index/+Page";
@@ -41,13 +41,8 @@ async function renderHomeWithCrops(crops: typeof HOME_CROPS_FIXTURE) {
 /** The retired treasure-hunt framings: none may appear in served homepage copy. */
 const BANNED_FRAMINGS = ["hard-to-find", "hard to find", "rare", "track down", "hunt"];
 
-const gridNames = (container: HTMLElement): (string | null)[] =>
-  [...container.querySelectorAll(".crop-card .crop-card-link")].map((a) => a.textContent);
-
-const RESTING_GRID = ["Zinnia", "Dahlia", "Snapdragon", "Cosmos", "Sweet Pea", "Bupleurum"];
-
 describe("homepage hero", () => {
-  it("welcomes newcomers with the discovery headline, lede facts, chips, and coverage line", async () => {
+  it("welcomes newcomers with the discovery headline, lede facts, and chips", async () => {
     const ui = await renderHome();
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Discover cut flowers, and where to get their seed");
     const lede = ui.container.querySelector(".home-lede")!.textContent!;
@@ -58,9 +53,11 @@ describe("homepage hero", () => {
     expect(lede).toContain("direct link to the seller's shop");
     const chips = [...ui.container.querySelectorAll(".home-stat-chips li")].map((li) => li.textContent);
     expect(chips).toEqual(["101 varieties", "17 crops", "29 US sellers", "Stock as last seen"]);
-    expect(within(ui.container).getByTestId("coverage-line").textContent).toBe(
-      "101 varieties cataloged across 17 crops · 60 with a seller · 29 sellers · 211 listings · updated Nov 22, 2026",
-    );
+    // The stats live only in the hero chips: the standalone under-hero
+    // coverage line and the vine motif divider were removed (Dustin,
+    // 2026-12-20) — neither may come back.
+    expect(ui.container.querySelector('[data-testid="coverage-line"]')).toBeNull();
+    expect(ui.container.querySelector('[data-testid="home-motif"]')).toBeNull();
   });
 
   it("carries the painting as the eager LCP image with its reserved box", async () => {
@@ -84,7 +81,7 @@ describe("homepage hero", () => {
 });
 
 describe("start with the bouquet role cards", () => {
-  it("renders the six real roles in filter order with verbatim definitions and live primary counts", async () => {
+  it("renders the six real roles in display order with verbatim definitions and live primary counts", async () => {
     const ui = await renderHome();
     expect(screen.getByRole("heading", { level: 2, name: "Start with the bouquet" })).toBeDefined();
     expect(ui.container.querySelector(".home-roles-intro")!.textContent).toContain("focal flowers");
@@ -105,7 +102,7 @@ describe("start with the bouquet role cards", () => {
     ]);
   });
 
-  it("server-renders the floor: role cards as /crop links over the resting grid", async () => {
+  it("server-renders the tiles as links to the role pages, with no grid below", async () => {
     mockHomeData = await resolveHomeBrowse(createHomeFakeApi() as never, createDataCache(), { search: "" });
     // SSR escapes & and ' as entities; decode before asserting on copy.
     const html = renderToString(<Page />)
@@ -118,18 +115,14 @@ describe("start with the bouquet role cards", () => {
     for (const slug of ROLE_ORDER) {
       expect(html).toContain(ROLE_LABELS[slug]);
       expect(html).toContain(ROLE_DEFINITIONS[slug]);
+      // Each tile links to its own role hub — never a ?role= parameter.
+      expect(html).toContain(`href="/role/${slug}"`);
     }
-    // Floor cards link to the real /crop index — never a ?role= parameter.
-    expect(html).toContain('href="/crop"');
-    expect(html).not.toContain("/crop?role=");
+    expect(html).not.toContain("?role=");
     expect(html).not.toContain("home-all-roles");
-    // The resting grid renders server-side too, in variety-count order.
-    const zinnia = html.indexOf("/crop/zinnia");
-    const dahlia = html.indexOf("/crop/dahlia");
-    const snapdragon = html.indexOf("/crop/snapdragon");
-    expect(zinnia).toBeGreaterThan(-1);
-    expect(zinnia).toBeLessThan(dahlia);
-    expect(dahlia).toBeLessThan(snapdragon);
+    // No crop grid on the homepage at all (the section was removed).
+    expect(html).not.toContain("Browse the crops");
+    expect(html).not.toContain("crop-grid");
   });
 
   it("renders cards without counts when the API returns null roles", async () => {
@@ -137,79 +130,40 @@ describe("start with the bouquet role cards", () => {
     const ui = await renderHomeWithCrops(unclassified);
     expect(ui.container.querySelectorAll(".home-role-card")).toHaveLength(6);
     expect(ui.container.querySelector(".home-role-count")).toBeNull();
-    // The grid rests at its default top crops regardless.
-    expect(gridNames(ui.container)).toEqual(RESTING_GRID);
   });
 });
 
-describe("role filtering of the crop grid", () => {
-  it("rests on the top-6 crops by variety count (ties by common name A–Z) with card links and meta chips", async () => {
+describe("role tiles link to the role pages (no in-place filtering, no homepage crop grid)", () => {
+  it("renders every tile as a link to its /role/<slug> page, in role order", async () => {
     const ui = await renderHome();
-    expect(screen.getByRole("heading", { level: 2, name: "Browse the crops" })).toBeDefined();
-    const all = screen.getByRole("link", { name: "Browse all 17 crops →" });
-    expect(all.getAttribute("href")).toBe("/crop");
-    expect(gridNames(ui.container)).toEqual(RESTING_GRID);
-    const hrefs = [...ui.container.querySelectorAll(".crop-card .crop-card-link")].map((a) => a.getAttribute("href"));
-    expect(hrefs).toEqual(RESTING_GRID.map((n) => `/crop/${n.toLowerCase().replace(" ", "-")}`));
-    // Zinnia card: variety count, season, and primary role chips.
-    const zinnia = ui.container.querySelectorAll(".crop-card")[0]!;
-    expect([...zinnia.querySelectorAll(".home-crop-meta li")].map((li) => li.textContent)).toEqual([
-      "40 varieties",
-      "Warm-season",
-      "Supporting",
-    ]);
-    expect(zinnia.querySelector(".crop-card-latin")!.textContent).toContain("Zinnia elegans");
-    expect(zinnia.querySelector("[data-testid='crop-card-image']")).not.toBeNull();
+    const tiles = [...ui.container.querySelectorAll(".home-role-card")];
+    expect(tiles).toHaveLength(6);
+    for (const [i, slug] of ROLE_ORDER.entries()) {
+      expect(tiles[i]!.tagName).toBe("A");
+      expect(tiles[i]!.getAttribute("href")).toBe(`/role/${slug}`);
+    }
+    const focal = screen.getByRole("link", { name: /^Focal/ });
+    expect(focal.getAttribute("href")).toBe("/role/focal");
   });
 
-  it("selecting Focal filters by primary-or-secondary match, All roles restores", async () => {
+  it("carries no filter UI: no buttons, no pressed state, no All roles reset, no live status", async () => {
     const ui = await renderHome();
-    const focal = screen.getByRole("button", { name: /^Focal/ });
-    expect(focal.getAttribute("aria-pressed")).toBe("false");
-    const allRoles = screen.getByRole("button", { name: "All roles" });
-    expect(allRoles.getAttribute("aria-pressed")).toBe("true");
-
-    fireEvent.click(focal);
-    // Zinnia (secondary focal, 40) · Dahlia (primary focal, 35) · Sweet Pea (secondary focal, 25).
-    expect(gridNames(ui.container)).toEqual(["Zinnia", "Dahlia", "Sweet Pea"]);
-    expect(focal.getAttribute("aria-pressed")).toBe("true");
-    expect(allRoles.getAttribute("aria-pressed")).toBe("false");
-    expect(ui.container.textContent).toContain("Showing Focal crops.");
-
-    fireEvent.click(allRoles);
-    expect(gridNames(ui.container)).toEqual(RESTING_GRID);
-    expect(focal.getAttribute("aria-pressed")).toBe("false");
-    expect(allRoles.getAttribute("aria-pressed")).toBe("true");
-    expect(ui.container.textContent).toContain("Showing all crops.");
+    const roles = ui.container.querySelector(".home-roles")!;
+    expect(roles.querySelectorAll("button")).toHaveLength(0);
+    expect(roles.querySelectorAll("[aria-pressed]")).toHaveLength(0);
+    expect(roles.textContent).not.toContain("All roles");
+    expect(roles.querySelector('[aria-live="polite"]')).toBeNull();
+    expect(ui.container.textContent).not.toContain("Showing Focal crops.");
+    expect(ui.container.textContent).toContain("Pick a role to see the crops that play it.");
+    expect(ui.container.textContent).not.toContain("filter the crops below");
   });
 
-  it("matches a secondary role (Spike via Yarrow) and toggles off on re-tap", async () => {
+  it("shows no crop grid or Browse-the-crops section anywhere on the homepage", async () => {
     const ui = await renderHome();
-    const spike = screen.getByRole("button", { name: /^Spike/ });
-    fireEvent.click(spike);
-    expect(gridNames(ui.container)).toEqual(["Snapdragon", "Yarrow"]);
-    expect(spike.getAttribute("aria-pressed")).toBe("true");
-    fireEvent.click(spike);
-    expect(gridNames(ui.container)).toEqual(RESTING_GRID);
-    expect(spike.getAttribute("aria-pressed")).toBe("false");
-  });
-
-  it("omits the season chip for a null-season crop (Ornamental Kale under Foliage)", async () => {
-    const ui = await renderHome();
-    fireEvent.click(screen.getByRole("button", { name: /^Foliage/ }));
-    expect(gridNames(ui.container)).toEqual(["Bupleurum", "Ornamental Kale"]);
-    const kale = ui.container.querySelectorAll(".crop-card")[1]!;
-    expect([...kale.querySelectorAll(".home-crop-meta li")].map((li) => li.textContent)).toEqual(["10 varieties", "Foliage"]);
-  });
-
-  it("shows the empty line when a role matches no crop", async () => {
-    const noSpike = HOME_CROPS_FIXTURE.filter((c) => c.slug !== "snapdragon").map((c) =>
-      c.slug === "yarrow" ? { ...c, roleSecondary: null } : c,
-    );
-    const ui = await renderHomeWithCrops(noSpike);
-    fireEvent.click(screen.getByRole("button", { name: /^Spike/ }));
-    expect(gridNames(ui.container)).toEqual([]);
-    expect(within(ui.container).getByTestId("home-crop-empty").textContent).toContain("No crops have this role yet.");
+    expect(screen.queryByRole("heading", { level: 2, name: "Browse the crops" })).toBeNull();
+    expect(ui.container.querySelector("ul.crop-grid")).toBeNull();
+    expect(ui.container.querySelectorAll(".crop-card")).toHaveLength(0);
+    expect(ui.container.querySelector('[data-testid="home-crop-empty"]')).toBeNull();
   });
 });
 
@@ -232,7 +186,6 @@ describe("bottom row: recent feed, note panel, waiting list", () => {
     expect([...ui.container.querySelectorAll("h2")].map((h) => h.textContent)).toEqual([
       "Start with the bouquet",
       "Browse by season",
-      "Browse the crops",
       "Recently restocked and newly listed",
       "We don't sell seed.",
     ]);
@@ -280,9 +233,9 @@ describe("bottom row: recent feed, note panel, waiting list", () => {
 });
 
 describe("homepage structure without the retired surfaces", () => {
-  it("carries the crop grid in the /crop card pattern, with no packet grid or filter strips", async () => {
+  it("carries no crop grid, packet grid, or filter strips", async () => {
     const ui = await renderHome();
-    expect(ui.container.querySelector("ul.crop-grid")).not.toBeNull();
+    expect(ui.container.querySelector("ul.crop-grid")).toBeNull();
     expect(ui.container.querySelector("ul.packet-grid")).toBeNull();
     expect(within(ui.container).queryByTestId("filter-result")).toBeNull();
     expect(within(ui.container).queryByTestId("home-crop-cap")).toBeNull();
@@ -311,7 +264,7 @@ describe("homepage framing and capability honesty", () => {
     for (const phrase of ["in bloom", "bloom time", "bloom season", "bloom calendar", "when it blooms", "what's in bloom"]) {
       expect(text, `bloom-time phrase: ${phrase}`).not.toContain(phrase);
     }
-    // Role filtering is the on-page grid only: no link may carry ?role=.
+    // Roles are pages, not parameters: no link may carry ?role=.
     expect(ui.container.querySelectorAll('a[href*="role="]')).toHaveLength(0);
   });
 });

@@ -163,7 +163,8 @@ describe("filtered homepage requests bypass the static prerender", () => {
     expect(primaryHrefOf(filtered.text)).toBe("/variety?season=cool");
     // ...over the complete Cutting Garden homepage.
     expect(filtered.text).toContain("Start with the bouquet");
-    expect(filtered.text).toContain("Browse the crops");
+    expect(filtered.text).toContain('href="/role/focal"');
+    expect(filtered.text).not.toContain("Browse the crops");
     expect(filtered.text).toContain("We don't sell seed.");
     expect(filtered.text).not.toContain("packet-grid");
     expect(filtered.text).not.toContain('data-testid="filter-result"');
@@ -233,7 +234,6 @@ describe("filtered homepage requests bypass the static prerender", () => {
       "The wispy finish — and the spillers that drape over the vase's edge.",
       "Cool-season (2)",
       "Warm-season (1)",
-      "Browse the crops",
       "Recently restocked and newly listed",
       "We don't sell seed.",
       "varieties have no seller yet",

@@ -1,6 +1,6 @@
 import { preloadFaces } from "../src/design-system/fonts";
 import { SW_URL, buildRegistrationScript, buildSafari13Script } from "../src/pwa";
-import { APP_SHORT_NAME, THEME_COLOR } from "../src/site";
+import { APP_SHORT_NAME, ICON_CDN_BASE, THEME_COLOR } from "../src/site";
 
 // https://vike.dev/Head — tags every page carries.
 export function Head() {
@@ -16,9 +16,11 @@ export function Head() {
       <meta name="apple-mobile-web-app-capable" content="yes" />
       <meta name="apple-mobile-web-app-title" content={APP_SHORT_NAME} />
       <link rel="manifest" href="/manifest.webmanifest" />
-      <link rel="icon" href="/icons/hues-icon.svg" type="image/svg+xml" />
-      <link rel="icon" href="/icons/hues-icon-192.png" sizes="192x192" type="image/png" />
-      <link rel="apple-touch-icon" href="/icons/hues-apple-touch-icon.png" />
+      {/* Icons are served from the media CDN (ICON_CDN_BASE), not the app
+          origin — the manifest stays same-origin, its icons do not. */}
+      <link rel="icon" href={`${ICON_CDN_BASE}/hues-icon.svg`} type="image/svg+xml" />
+      <link rel="icon" href={`${ICON_CDN_BASE}/hues-icon-192.png`} sizes="192x192" type="image/png" />
+      <link rel="apple-touch-icon" href={`${ICON_CDN_BASE}/hues-apple-touch-icon.png`} />
       {preloadFaces().map((face) => (
         <link
           key={face.file}

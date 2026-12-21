@@ -4,7 +4,7 @@
  * sellers list, seller Organization, and location parser arrive with their
  * slices. Every payload passes assertNoProhibitedJsonLd at render (JsonLd).
  */
-import { OWNER_SITE_URL, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "../site";
+import { ICON_CDN_BASE, OWNER_SITE_URL, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "../site";
 
 export type Json = Record<string, unknown>;
 
@@ -39,7 +39,7 @@ export function siteOrganizationJsonLd(): Json {
     name: "Hues Floral Park",
     url: OWNER_SITE_URL,
     description: `Hues Floral Park owns and operates ${SITE_NAME}, a directory of flower seed varieties and the US sellers who sell them.`,
-    logo: `${SITE_URL}/icons/hues-icon-512.png`,
+    logo: `${ICON_CDN_BASE}/hues-icon-512.png`,
     sameAs: [OWNER_SITE_URL],
   };
 }
