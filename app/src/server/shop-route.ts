@@ -38,6 +38,7 @@ import {
   type CropHue,
 } from "../lib/crop-detail";
 import { pageInRange, pageWindow, parsePageParam, totalPages, type RawParam } from "../lib/paging";
+import { searchToParams } from "../lib/query-params";
 import { PAGE_SIZE } from "../site";
 import {
   hasActiveShopState,
@@ -50,17 +51,6 @@ import {
   type ShopCrop,
 } from "../lib/shop-browse";
 import { isSlug } from "./redirects";
-
-/** A live query string as a page-query-shaped record (repeats stay arrays — first wins, v2's rule). */
-function searchToParams(search: string): Record<string, string | string[] | undefined> {
-  const q = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
-  const out: Record<string, string | string[] | undefined> = {};
-  for (const key of new Set(q.keys())) {
-    const all = q.getAll(key);
-    out[key] = all.length > 1 ? all : (all[0] as string | undefined);
-  }
-  return out;
-}
 
 export type ShopRouteResult =
   | {

@@ -34,6 +34,8 @@ import {
 } from "./browse";
 import { plural, shortCommonName } from "./format";
 import { legacySlug } from "./legacy";
+import type { RawParam } from "./paging";
+import { searchParamReader } from "./query-params";
 import type { ApiCropDetailCounts, ApiVarietyListItem } from "../data/types";
 
 /** A crop hue family: the shared vocabulary plus "unknown" (the column default, a real option here). */
@@ -203,8 +205,6 @@ export function cropChipHref(
 
 /* ── Parsing (page query → state; forgiving — unknown values ignored, never a 404) ── */
 
-type RawParam = string | string[] | undefined;
-
 /**
  * ?color_family= for crop detail (multi): a comma list and/or repeated
  * params; unknown families are ignored, the set is deduped into canonical
@@ -254,12 +254,8 @@ export function readCropDetailFilters(sp: Record<string, string | string[] | und
 }
 
 /** A live `location.search` string as a searchParams-shaped record (repeats stay arrays). */
-function searchToRecord(search: string): Record<string, string | string[] | undefined> {
-  const q = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
-  const raw = (key: string): RawParam => {
-    const all = q.getAll(key);
-    return all.length > 1 ? all : (all[0] as string | undefined);
-  };
+function searchToRecord(search: string): Record<string, RawParam> {
+  const raw = searchParamReader(search);
   return { color_family: raw("color_family"), series: raw("series"), has_sellers: raw("has_sellers"), sort: raw("sort") };
 }
 
