@@ -549,3 +549,71 @@ L-1 plan can remove.
    `catalog-write.ts`, removing about 45 of the 75 casts.
 5. **F-10 steps 1 and 3:** a root README and a `data/` folder for the files code reads.
 
+
+---
+
+## Completion summary — Phase 2 closeout (2026-12-21)
+
+Executed 2026-12-21 under Dustin's direction ("Get to work on it"), one PR at
+a time, each merge sequenced behind deploy verification.
+
+### Merged
+
+- **PR #173** — this audit (docs only). Squash `bac0058`.
+- **PR #174** — F-03: one shared helper for reading query strings into
+  filter records (app/). Squash `de57a51`.
+
+### Prepared, held for merge (see Blocker)
+
+- **PR #183** — F-06: removes the apex custom-domain claim from
+  `v2/wrangler.remote.jsonc` (one line; the file's remote-binding job is
+  unchanged).
+- **PR #184** — F-01 / L-1: retires v2's dead second storefront + admin
+  UI — 226 files / 33,473 lines removed. Deadness proven by a census of
+  the apex's backend calls plus an import-graph classification over v2;
+  the live OG route and all 51 API route handlers are kept (evidence in
+  the PR). Five surviving test files were surgically trimmed — only
+  assertions about deleted surfaces removed; the image-CDN confinement
+  guard was carried over intact.
+- **PRs #175 (F-05), #176 (F-02), #178 (F-04)** — open, previously
+  CI-green, held in the merge sequence behind the blocker.
+
+### Blocker — pre-existing test time bomb (found 2026-12-21)
+
+`v2/tests/integration/admin-sellers.test.ts` → "counts exactly and holds
+the three sort orders" fails on unmodified `main` since 2026-12-21
+~10:00 UTC (deploy runs 50782836618 and 50784270929: 1 failed / 1,738
+passed / 1 skipped, the identical assertion
+`expected 'dawn-creek-farm' to be 'floret'`). Mechanism, documented in
+the test itself: seed rows carry real wall-clock `updated_at`; the probe
+write advances a fake clock (starting 2026-11-21) by 30 days, landing at
+2026-12-21 ~10:00 UTC — real time has now passed that point, so a seed
+seller outranks the probe. Both merges above are on `main` but their
+deploy jobs were skipped by the failed Verify job; **production remains
+at `51e1025` (PR #181)** and is unaffected.
+
+Proposed fix (one line; NOT applied here — the test guards the live
+admin sellers service and sits outside this engagement's scope): make
+the advance clear real time with margin, e.g.
+`advance(Math.max(30 * 86_400_000, Date.now() - clock.t + 30 * 86_400_000))`,
+so the probe always lands 30 days ahead of wall-clock seed stamps. Once
+it lands: merge #183, #184, #175, #176, #178 in sequence, verifying each
+deploy run, and this section's "prepared" items become "merged".
+
+### F-17 — non-hermetic build: proposal (not started; architectural)
+
+As §5 found: the app production build fetches live production data
+(`app/scripts/vite-plugin-machine-files.ts` → `DEFAULT_API_BASE_URL =
+https://seeds.hues.flowers/api/v1`, `app/src/data/load.ts:51`); the stub
+scheme (`SEEDS_API_BASE=stub:parity`, `app/server/serve.ts:187`) covers
+only the Node harness. The audit's recommendation stands: let build
+tests pass `SEEDS_API_BASE` pointing at a local fixture server, or teach
+`load.ts` the `stub:` scheme — keeping production builds on the live
+API. Sized M, test infrastructure; schedule as its own item.
+
+### Remains proposed (unchanged from the audit)
+
+F-07 (atomic casts — security-adjacent, reported only), F-08 (largely
+overtaken by #184), F-09 (dependency drift — owner's upgrade call),
+F-10 (repo-root sprawl — proposal only), F-11 (mirroring routers — L),
+F-12, F-13 (auth-adjacent, reported only), F-14, F-15 (L), F-16 (L).
