@@ -72,10 +72,10 @@ Ordered by what I would do first. "Done" marks items executed in Phase 2.
 | # | Finding | Area | Size | Status |
 |---|---|---|---|---|
 | F-01 | v2 still carries a complete second storefront + admin UI (~18,200 lines) that the apex no longer serves | Duplication / module shape | L | Proposal (§4) |
-| F-02 | Code-identical rule modules duplicated across trees with no guard against drift | Duplication | S | **Done** (PR: parity guard) |
-| F-03 | Five copies of "query string → filter record" inside `app/` | Duplication | S | **Done** (PR: query helper) |
-| F-04 | `/api/browse/varieties` re-implements the shared browse plumbing | Duplication | S | **Done** (PR: browse plumbing) |
-| F-05 | CI workflow header comments describe a state that is no longer true | Config drift / docs | S | **Done** (PR: workflow comments) |
+| F-02 | Code-identical rule modules duplicated across trees with no guard against drift | Duplication | S | **Done**, #176 |
+| F-03 | Five copies of "query string → filter record" inside `app/` | Duplication | S | **Done**, #174 |
+| F-04 | `/api/browse/varieties` re-implements the shared browse plumbing | Duplication | S | **Done**, #178 |
+| F-05 | CI workflow header comments describe a state that is no longer true | Config drift / docs | S | **Done**, #175 |
 | F-06 | `v2/wrangler.remote.jsonc` claims the apex (see §0.2) | Config drift | S | Reported, not changed |
 | F-07 | 75 `as unknown as AtomicOp` casts at the D1 batch boundary | Type safety | M | Reported (most sit in auth/ingest code) |
 | F-08 | Divergent copies of the same rule across trees (format, names, browse, crop-detail, jsonld, paging…) | Duplication | M–L | Reported; guarded where identical |
@@ -489,6 +489,12 @@ Recorded before the first change, on `main` at `af61b84`.
   Their 38 dependent tests report as skipped. In GitHub CI, with network, all 134 files
   pass. Every Phase 2 PR is therefore checked twice: locally (expect exactly these four)
   and by the PR's own CI run (expect full green).
+- **CI drift seen during Phase 2.** On 2026-12-21 every PR's CI run, including the
+  docs-only #173, reported app as 2,214 passed + 1 skipped. The skip is
+  `tests/build/slice2-surface.test.ts`'s live-sitemap comparison, which skips loudly when
+  production's live sitemap and live snapshot disagree ("1141 live vs 1174 snapshot;
+  catalog moved mid-run?"). It depends on production state, not on the branch, which is
+  more evidence for F-17. Read it as "no change" wherever it appears.
 - Lint: app reports one pre-existing warning (unused `eslint-disable` in
   `app/tests/dom/admin-polish-rendered.test.tsx:31`), zero errors. v2: clean.
 
@@ -497,4 +503,48 @@ Recorded before the first change, on `main` at `af61b84`.
 
 ## 7. Closing summary
 
-_Appended at the end of Phase 2._
+Written 2026-12-21, at the end of Phase 2.
+
+### What changed
+
+| PR | Finding | What | Tally effect |
+|---|---|---|---|
+| #173 | — | This report; creates `docs/` and allowlists it in `.gitignore` | none |
+| #174 | F-03 | `app/src/lib/query-params.ts` replaces five copies of the query-string → filter-record loop; `RawParam` declared once | none |
+| #175 | F-05 | Workflow header comments corrected (deploy workflow is active; app is not legacy) | none |
+| #176 | F-02 | Parity test for the six code-identical app/v2 module pairs, plus "twin copy" header notes | app +1 file, +6 tests |
+| #178 | F-04 | `/api/browse/varieties` uses `lib/api/browse-route.ts` like its siblings | none |
+
+Each PR is independent and branches from `af61b84`; they touch disjoint files, so they
+can merge in any order. Each PR was verified locally against the sandbox baseline (no
+new failures, same tallies or an explained change) and by its own CI run. No test was
+deleted, skipped or weakened. The perf spot checks on the two hot-path PRs (#174, #178)
+show no measurable change (within ±2%, run-to-run noise), and neither touches a D1 query.
+About 45 lines of duplicated code were removed in total. The larger value is the guard
+in #176 and the corrected docs. The remaining duplication is mostly F-01, which only the
+L-1 plan can remove.
+
+### What I deliberately left alone
+
+- **Everything in §0.1** (auth, sessions, API keys, admin sign-in, ingest), including the
+  F-07 casts, the F-13 admin plumbing and the dead admin `SignIn.tsx`.
+- **`v2/wrangler.remote.jsonc`** (§0.2): a deploy-topology change, so it's the owner's call.
+- **Dependency alignment** (F-09): it's an upgrade, not a refactor.
+- **Logging in bare catches** (F-12): it changes observable output.
+- **Dead modules with tests** (F-14): removing them means deleting tests.
+- **The root-file archive** (F-10): it depends on review-agent conventions that live outside this repo.
+- **All L items** (F-01, F-11, F-15, F-16): written up in §4, none started.
+
+### What I would do next with another pass
+
+1. **Decide on L-1 (retire v2's UI).** It is the one change that removes thousands of
+   lines and most of F-08/F-13 in one move. Step 1 (analytics check) and step 2
+   (workers.dev → apex redirects) are cheap and reversible.
+2. **Fix `wrangler.remote.jsonc`** (S) and **align the three drifted dependencies** (S),
+   each in its own PR with a deploy dry run.
+3. **Make the build tests hermetic** (F-17, M), so local and CI verify runs agree and
+   live catalog changes stop showing up as skips.
+4. **F-07 in the non-auth repositories:** a typed `op()` helper for `admin.ts` and
+   `catalog-write.ts`, removing about 45 of the 75 casts.
+5. **F-10 steps 1 and 3:** a root README and a `data/` folder for the files code reads.
+
