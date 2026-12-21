@@ -497,6 +497,23 @@ export const listings = sqliteTable(
   ],
 );
 
+/**
+ * Maintained per-variety listing aggregates (migration 0023, performance
+ * Slice 3): trigger-maintained from listings × visible sellers with the
+ * exact expression the old listingStatsSq subquery computed. A row exists
+ * only for varieties with ≥ 1 visible listing — reads LEFT JOIN it and
+ * coalesce, exactly as they did the subquery.
+ */
+export const varietyListingStats = sqliteTable("variety_listing_stats", {
+  varietyId: integer("variety_id")
+    .primaryKey()
+    .references(() => varieties.id),
+  listingCount: integer("listing_count").notNull(),
+  sellerCount: integer("seller_count").notNull(),
+  inStockCount: integer("in_stock_count").notNull(),
+  lastChecked: text("last_checked"),
+});
+
 export const listingPacketSizes = sqliteTable(
   "listing_packet_sizes",
   {
