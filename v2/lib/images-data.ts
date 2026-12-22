@@ -3,7 +3,7 @@
  * Regenerate with `npm run images:data`.
  *
  * Stored image path (media.r2_key / the app's asset tables) → key of the full-quality original in
- * R2 bucket seeds-hues-images, served at images.seeds.hues.flowers. 1202 entries.
+ * R2 bucket seeds-hues-images, served at images.seeds.hues.flowers. 1211 entries.
  * Read through lib/images.ts only.
  */
 export const IMAGE_KEYS: Readonly<Record<string, string>> = Object.freeze({
@@ -67,6 +67,15 @@ export const IMAGE_KEYS: Readonly<Record<string, string>> = Object.freeze({
   "/artwork/carnation-chabaud-la-france.webp": "artwork/carnation-chabaud-la-france.png",
   "/artwork/carnation-chabaud-orange-sherbet.webp": "artwork/carnation-chabaud-orange-sherbet.png",
   "/artwork/celosia-act-dara-velvet.webp": "artwork/celosia-act-dara-velvet.png",
+  "/artwork/celosia-act-diva-red.webp": "artwork/celosia-act-diva-red.png",
+  "/artwork/celosia-act-mix.webp": "artwork/celosia-act-mix.png",
+  "/artwork/celosia-act-verda-green.webp": "artwork/celosia-act-verda-green.png",
+  "/artwork/celosia-act-vida-lemon.webp": "artwork/celosia-act-vida-lemon.png",
+  "/artwork/celosia-act-zara-orange.webp": "artwork/celosia-act-zara-orange.png",
+  "/artwork/celosia-act-ziva-pink.webp": "artwork/celosia-act-ziva-pink.png",
+  "/artwork/celosia-asuka-select-green.webp": "artwork/celosia-asuka-select-green.png",
+  "/artwork/celosia-asuka-select-orange.webp": "artwork/celosia-asuka-select-orange.png",
+  "/artwork/celosia-asuka-select-pink.webp": "artwork/celosia-asuka-select-pink.png",
   "/artwork/celosia-autumn-blaze.webp": "artwork/celosia-autumn-blaze.png",
   "/artwork/celosia-coral-reef.webp": "artwork/celosia-coral-reef.png",
   "/artwork/celosia-dusty-rose.webp": "artwork/celosia-dusty-rose.png",

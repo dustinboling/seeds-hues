@@ -320,7 +320,14 @@ describe("lib/images-data (generated)", () => {
     // (2026-12-03, app-only; v2 rendering unchanged).
     // +1 for the crop state-flower map master (theme/state-flower-map.png,
     // 2026-12-03; app hero only, v2 rendering unchanged).
-    expect(entries).toHaveLength(1201);
+    // +10 for the variety-illustration queue restart, tranche 1
+    // (2026-12-21, Dustin-approved): Celosia Act Dara Velvet /
+    // Diva Red / Mix / Verda Green / Vida Lemon / Zara Orange /
+    // Ziva Pink and Asuka Select Green / Orange / Pink — the
+    // top un-illustrated varieties by seller count, painted from
+    // breeder references (Evanthia; Asuka-en) and verified
+    // plate-by-plate before shipping.
+    expect(entries).toHaveLength(1211);
     expect(IMAGE_KEYS["/ornaments/motif-divider-b.webp"]).toBe("ornaments/motif-divider-b.webp");
     for (const [path, key] of entries) {
       expect(path).toMatch(/^\/(?:artwork|theme|ornaments)\/[a-z0-9/._-]+\.(?:webp|svg)$/);
