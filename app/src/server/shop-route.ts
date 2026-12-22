@@ -208,7 +208,7 @@ export async function resolveSeriesRoute(
 
 export interface RoleHubData {
   role: ApiRoleSlug;
-  /** Every crop carrying the role (primary OR secondary), in the homepage grid's order. */
+  /** Every crop whose primary role this is, in the homepage grid's order. */
   crops: ApiCrop[];
   cropCount: number;
   /** Total varieties across the matched crops (the crops' own live counts, summed). */
@@ -222,7 +222,7 @@ export type RoleRouteResult = { kind: "ok"; data: RoleHubData } | { kind: "notFo
 /**
  * The role hub's read (Dustin, 2026-12-20): the slug must be one of the
  * six floral roles — anything else is a true 404. Membership is the house
- * rule (primary OR secondary classification) over the shared cached crop
+ * rule (primary classification only) over the shared cached crop
  * list, ordered the way the homepage grid ordered crops: variety count
  * descending, ties by common name A–Z. Counts bind to the live crop rows —
  * nothing is hard-coded.

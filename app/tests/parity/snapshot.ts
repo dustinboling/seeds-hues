@@ -460,9 +460,9 @@ export function buildSnapshot(state: FakeCatalogState): SnapshotRow[] {
   }
 
   // Roles (the six hubs ride the crops sitemap segment; membership is the
-  // primary-or-secondary rule over the served crop fixtures).
+  // primary-only rule over the served crop fixtures).
   for (const role of ROLE_ORDER_TEXT) {
-    const matched = state.crops.filter((c) => c.rolePrimary === role || c.roleSecondary === role);
+    const matched = state.crops.filter((c) => c.rolePrimary === role);
     const facts = {
       role,
       cropCount: matched.length,

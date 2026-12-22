@@ -294,13 +294,14 @@ describe("overhaul: seed-form registry", () => {
   it("registers the identity entries in v2's table and the synced app encoding", () => {
     const v2 = readFileSync(`${APP_ROOT}/../v2/lib/images-data.ts`, "utf8");
     // 1200 at the seed-form landing; +1 for the crop state-flower map
-    // master (theme/state-flower-map.png, 2026-12-03).
-    expect(v2).toContain("1201 entries");
+    // master (theme/state-flower-map.png, 2026-12-03); +10 restart-tranche
+    // variety plates (2026-12-21: Celosia 'Act Dara Velvet' + 9 Act/Asuka).
+    expect(v2).toContain("1211 entries");
     for (const slug of slugs) {
       expect(v2).toContain(`"/artwork/seed-form/${slug}.webp": "artwork/seed-form/${slug}.webp"`);
     }
     const app = readFileSync(`${APP_ROOT}/src/lib/images-data.ts`, "utf8");
-    expect(app).toContain("1201-entry manifest");
+    expect(app).toContain("1211-entry manifest");
   });
 });
 

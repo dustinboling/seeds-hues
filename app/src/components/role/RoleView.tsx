@@ -1,7 +1,7 @@
 /**
  * The role hub page (Dustin, 2026-12-20): one of the six bouquet roles
  * with its definition line, the live counts, and the FULL set of crops
- * carrying the role (primary OR secondary — the house matching rule) in
+ * carrying the role as their primary classification (the house matching rule) in
  * the shared crop-card grid. Modeled on the series hub: breadcrumbs +
  * JSON-LD, H1, facts card, grid, and a way onward (the other roles, the
  * crop index). Every count binds to the resolver's live crop rows.

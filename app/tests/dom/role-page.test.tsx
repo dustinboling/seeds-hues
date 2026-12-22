@@ -17,9 +17,12 @@ const bySlug = (slug: string) => HOME_CROPS_FIXTURE.find((c) => c.slug === slug)
 
 const FOCAL_DATA: RoleHubData = {
   role: "focal",
-  crops: [bySlug("zinnia"), bySlug("dahlia"), bySlug("sweet-pea")],
-  cropCount: 3,
-  varietyCount: 100,
+  // Primary-only membership (Dustin, 2026-12-21): Dahlia is the fixture's
+  // only primary-focal crop — Zinnia and Sweet Pea carry focal as a
+  // secondary tag and no longer resolve onto the Focal hub.
+  crops: [bySlug("dahlia")],
+  cropCount: 1,
+  varietyCount: 35,
   totalCrops: HOME_CROPS_FIXTURE.length,
 };
 
@@ -30,24 +33,24 @@ describe("role hub page", () => {
     expect(ui.container.querySelector(".role-lede")!.textContent).toBe(ROLE_DEFINITIONS.focal);
     const facts = ui.container.querySelector(".role-facts")!;
     expect(facts.textContent).toContain("Crops");
-    expect(facts.textContent).toContain("3");
+    expect(facts.textContent).toContain("1");
     expect(facts.textContent).toContain("Varieties");
-    expect(facts.textContent).toContain("100");
+    expect(facts.textContent).toContain("35");
   });
 
   it("lists the full matched set as crop cards in resolver order, with meta chips", () => {
     const ui = render(<RoleView resolved={{ kind: "ok", data: FOCAL_DATA }} />);
     const cards = [...ui.container.querySelectorAll(".crop-card")];
-    expect(cards).toHaveLength(3);
+    expect(cards).toHaveLength(1);
     const hrefs = [...ui.container.querySelectorAll(".crop-card .crop-card-link")].map((a) => a.getAttribute("href"));
-    expect(hrefs).toEqual(["/crop/zinnia", "/crop/dahlia", "/crop/sweet-pea"]);
-    // Zinnia card: variety count, season, and primary role chips (the /crop card pattern).
+    expect(hrefs).toEqual(["/crop/dahlia"]);
+    // Dahlia card: variety count, season, and primary role chips (the /crop card pattern).
     expect([...cards[0]!.querySelectorAll(".home-crop-meta li")].map((li) => li.textContent)).toEqual([
-      "40 varieties",
+      "35 varieties",
       "Warm-season",
-      "Supporting",
+      "Focal",
     ]);
-    expect(cards[0]!.querySelector(".crop-card-latin")!.textContent).toContain("Zinnia elegans");
+    expect(cards[0]!.querySelector(".crop-card-latin")!.textContent).toContain("Dahlia pinnata");
     expect(cards[0]!.querySelector("[data-testid='crop-card-image']")).not.toBeNull();
   });
 
