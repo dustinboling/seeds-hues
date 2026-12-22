@@ -125,7 +125,10 @@ describe("P9 wide continuation", () => {
     expect(afterRule).toMatch(/bottom:\s*0/);
     expect(afterRule).toMatch(/top:\s*var\(--comp-tabbar-panel-top\)/);
     expect(afterRule).toMatch(/background:\s*var\(--comp-tabbar-panel\)/);
-    expect(afterRule).toMatch(/border-top:\s*1px solid\s+var\(--comp-tabbar-panel-line\)/);
+    // No top border on the panel (Dustin, 2026-12-21): the locked 1px
+    // panel-line drew a continuous hairline along the stitch rows. The
+    // panel-line token stays in the lock; the bar no longer paints it.
+    expect(afterRule).not.toMatch(/border-top\s*:/);
     expect(tokensCss()).toContain("--comp-tabbar-panel-top: 47px;");
     expect(tokensCss()).toContain("--comp-tabbar-panel: var(--sys-color-bg)");
     expect(compValue("comp.tabbar.panel")).toBe("#f7f1de");
@@ -151,11 +154,14 @@ describe("P9 wide continuation", () => {
   });
 
   it("under Bar B growth the strip below the 136px painting is paper panel, never stretched art", () => {
-    // The layer spans the nav's full content height (top-anchored), so the
-    // full-height panel backs the grown strip automatically at every width.
+    // The layer spans the nav's full height (top-anchored, bottom: 0), so
+    // the full-height panel backs the grown strip automatically at every
+    // width — and fills the safe-area strip below the painting, which an
+    // env(safe-area-inset-bottom) inset used to leave transparent, with
+    // page content showing beneath the bar (Dustin, 2026-12-21).
     const plateRule = shellCss().match(/\.tabbar-plate\s*\{([^}]*)\}/s)?.[1] ?? "";
     expect(plateRule).toMatch(/top:\s*0/);
-    expect(plateRule).toMatch(/bottom:\s*env\(safe-area-inset-bottom\)/);
+    expect(plateRule).toMatch(/bottom:\s*0/);
     const artRule = shellCss().match(/\.tabbar-plate-art\s*\{([^}]*)\}/s)?.[1] ?? "";
     expect(artRule, "art never stretches vertically").toMatch(/height:\s*var\(--comp-tabbar-plate-height\)/);
     expect(artRule).not.toMatch(/height:\s*100%/);

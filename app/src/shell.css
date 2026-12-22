@@ -606,21 +606,35 @@ button.header-icon-button {
   }
 }
 
-/* Plate layer: top-anchored and spanning the nav's full content height,
-   so the painting stays registered with the medallions, disc, and labels
-   under Bar B growth. */
+/* Plate layer: top-anchored and spanning the nav's full height —
+   including the safe-area strip below the painting, which the panel
+   continuation fills with the bar's ground (mirroring the main site's
+   panel, which runs through the safe-area inset) — so the painting
+   stays registered with the medallions, disc, and labels under Bar B
+   growth, and no page content shows beneath the bar's bottom edge
+   (Dustin, 2026-12-21: the bar read as floating above the screen
+   bottom while content slid through the unfilled strip). */
 .tabbar-plate {
   position: absolute;
   inset-inline: 0;
   top: 0;
-  bottom: env(safe-area-inset-bottom);
+  bottom: 0;
+  /* The plate layer is its own stacking context at z 0, so the tabs
+     layer paints above it whole — the documented order (plate → SVG
+     stitch → medallion/disc images). Without it the stitch SVG's own
+     z-index 1 lifts the SVG's ground covers over the disc. */
+  z-index: 0;
   pointer-events: none;
 }
 
 /* Wide-viewport continuation (Mina section 8.4): always rendered, visible
    exactly where the plate art does not cover it — the wings past the
-   centred plate beyond 390px, and the strip below the painting under Bar B
-   growth. Above the 47px line the bar stays transparent at every width. */
+   centred plate beyond 390px, the strip below the painting under Bar B
+   growth, and the safe-area strip. Above the 47px line the bar stays
+   transparent at every width. The panel carries no top border: a 1px
+   line on that edge ran along the stitch rows and read as a hairline
+   in the stitch band (Dustin, 2026-12-21); the panel's top edge is the
+   ground-colour step itself. */
 .tabbar-plate::after {
   content: "";
   position: absolute;
@@ -628,7 +642,6 @@ button.header-icon-button {
   bottom: 0;
   top: var(--comp-tabbar-panel-top);
   background: var(--comp-tabbar-panel);
-  border-top: 1px solid var(--comp-tabbar-panel-line);
 }
 
 .tabbar-plate-art {
