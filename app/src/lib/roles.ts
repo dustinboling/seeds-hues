@@ -34,7 +34,12 @@ export function isRoleSlug(value: string): value is ApiRoleSlug {
   return (ROLE_ORDER as readonly string[]).includes(value);
 }
 
-/** The house matching rule: a crop carries a role as its primary OR secondary classification. */
+/**
+ * The house matching rule (Dustin, 2026-12-21): a crop carries a role only
+ * as its PRIMARY classification. A secondary ("also serves") tag does not
+ * put the crop on that role's hub — hub membership matches the homepage
+ * tiles' primary-role counts exactly.
+ */
 export function cropCarriesRole(crop: { rolePrimary: ApiRoleSlug | null; roleSecondary: ApiRoleSlug | null }, role: ApiRoleSlug): boolean {
-  return crop.rolePrimary === role || crop.roleSecondary === role;
+  return crop.rolePrimary === role;
 }
