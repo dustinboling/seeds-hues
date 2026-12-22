@@ -149,6 +149,21 @@ export function TabBar() {
             } as CSSProperties
           }
         >
+          {/* Ground covers for the plate painting's two stray marks
+              (Dustin, 2026-12-21): the painting carries a dark green
+              ring around the socket (r ≈ 111–118) that showed as a
+              green line above the disc between the stitch arcs, and an
+              intermittent dark edge along the panel's top (y ≈ 140–142)
+              that read as random hairlines along the stitch rows. Both
+              zones are painted back to the ground colour here, in the
+              plate's own coordinate space, before the stitch is drawn:
+              a disc at r 120.5 whose edge tucks under the inner ring's
+              stroke (the medallion image covers its inner edge), and a
+              band over the panel's painted edge, y 138.5–144.3, ending
+              just above the upper stitch row. The stitch paths below
+              are unchanged (STITCH-SPEC v11). */}
+          <circle cx={585} cy={141} r={120.5} style={{ fill: "var(--sys-color-bg)" }} />
+          <rect x={0} y={138.5} width={1170} height={5.8} style={{ fill: "var(--sys-color-bg)" }} />
           {/* Stitch rows as parallel offsets of the socket outline
               (STITCH-SPEC v11): the upper straight continues into the
               OUTER ring and the lower straight into the INNER ring, each
