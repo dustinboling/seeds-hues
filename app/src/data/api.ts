@@ -666,8 +666,13 @@ function parseBuyerReviews(row: unknown): ApiBuyerReviews {
 
 function parseSellerDetail(row: unknown): ApiSellerDetail {
   if (!isRecord(row)) throw new ApiShapeError("seller detail: row must be an object");
+  // Nullable-object fields follow this file's opt* convention (absent ⇒ null):
+  // an edge-cached payload from a deploy window can predate a field's
+  // introduction (buyerReviews, PR #193 — seller pages 500ed on the cached
+  // pre-field shape, 2026-12-23), so absence degrades to null and never fails
+  // the whole page. A present, wrong-typed value still throws.
   const imported = row.importedRating;
-  if (imported !== null && !isRecord(imported)) throw new ApiShapeError("seller detail: importedRating must be an object or null");
+  if (imported !== null && imported !== undefined && !isRecord(imported)) throw new ApiShapeError("seller detail: importedRating must be an object or null");
   // A missing key parses as null: seller-detail responses cached at the edge
   // before the field existed (the 2026-12-23 panel rollout) carry no
   // buyerReviews at all, and a cached payload must never fail the page.
