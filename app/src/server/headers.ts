@@ -89,16 +89,22 @@ const PUBLIC_CSP = [
   "worker-src 'self'",
 ].join("; ");
 
-/** The admin CSP: the document policy minus every third-party source. No
- * media-host widening here (F-4, Quinn gate on PR #140): no admin surface
- * renders the painted tab bar or any other media.hues.flowers image, so the
- * allowlist addition ships only in the public policy that needs it. */
+/** The admin CSP: the document policy minus every third-party source.
+ * The first-party media host IS in img-src, deliberately: the shared
+ * root layout renders the painted tab bar (media-hosted art) on the
+ * admin flow pages (sign-in, sign-in-code, no-access), so the F-4
+ * premise from the PR #140 gate — "no admin surface renders the
+ * painted tab bar" — stopped holding once the painted bar entered the
+ * universal shell; without the host, the bar's plate and discs were
+ * CSP-blocked on every /admin page (Dustin, 2026-12-22). What stays
+ * out is every true third party: no GA, no Turnstile, no analytics
+ * beacon in the script/connect/frame sources. */
 const ADMIN_CSP = [
   "default-src 'self'",
   "base-uri 'self'",
   "object-src 'none'",
   "frame-ancestors 'none'",
-  `img-src 'self' data: ${IMAGE_CDN}`,
+  `img-src 'self' data: ${IMAGE_CDN} ${MEDIA}`,
   "font-src 'self' data:",
   "style-src 'self' 'unsafe-inline'",
   "script-src 'self' 'unsafe-inline'",
