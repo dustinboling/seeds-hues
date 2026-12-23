@@ -2806,11 +2806,11 @@ button.clear-all:hover {
   font-weight: 600;
 }
 
-/* ---------- Imported rating panel (v2's ImportedRatingPanel) ---------- */
+/* ---------- Buyer reviews panel ("What buyers say") ---------- */
 
-/* Panel (v2's mt-6 max-w-3xl rounded-card border border-line-strong
-   bg-surface p-4 — the line-strong border, not the card's line). */
-.imported-rating {
+/* Panel: the line-strong border, not the card's line (as the imported-rating
+   panel before it). */
+.buyers-say {
   margin: 1.5rem 0 0;
   max-width: 48rem;
   padding: 1rem;
@@ -2818,15 +2818,27 @@ button.clear-all:hover {
   box-shadow: none;
 }
 
-.imported-rating-heading {
+.buyers-say-heading {
   margin: 0;
   font-size: 1.25rem;
   font-weight: 600;
 }
 
-/* Score row (v2's mt-2 flex flex-wrap items-center gap-x-3 gap-y-1). */
-.imported-rating-row {
-  margin: 0.5rem 0 0;
+/* Method note under the heading. */
+.buyers-say-note {
+  margin: 0.375rem 0 0;
+  font-size: 0.875rem;
+  color: var(--sys-color-text-soft);
+}
+
+/* One source's block (score row + meta + its quotes). */
+.buyers-say-source {
+  margin: 1rem 0 0;
+}
+
+/* Score row: flex wrap, items centered. */
+.buyers-say-row {
+  margin: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -2834,31 +2846,64 @@ button.clear-all:hover {
   row-gap: 0.25rem;
 }
 
-/* "Rated X out of 5" (v2's inline-flex items-center gap-2). */
-.imported-rating-score {
+/* "Rated X out of 5" (stars form). */
+.buyers-say-score {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
 }
 
-/* Aggregate value (v2's text-2xl font-semibold leading-none text-ink). */
-.imported-rating-value {
+/* Score value (text-2xl semibold). */
+.buyers-say-value {
   font-size: 1.5rem;
   font-weight: 600;
   line-height: 1;
   color: var(--sys-color-text);
 }
 
-/* Review count (v2's text-ink-soft). */
-.imported-rating-count {
+/* Review count line. */
+.buyers-say-count {
   color: var(--sys-color-text-soft);
 }
 
-/* Fetch line (v2's mt-2 text-xs text-muted). */
-.imported-rating-meta {
-  margin: 0.5rem 0 0;
+/* Outbound link + checked date line (text-xs muted). */
+.buyers-say-meta {
+  margin: 0.375rem 0 0;
   font-size: 0.75rem;
   color: var(--sys-color-text-muted);
+}
+
+/* One curated quote under its source row. */
+.buyers-say-quote {
+  margin: 0.75rem 0 0;
+  padding: 0 0 0 0.875rem;
+  border-left: 2px solid var(--sys-color-border-strong);
+}
+
+.buyers-say-quote-text {
+  margin: 0;
+}
+
+.buyers-say-quote-by {
+  margin: 0.25rem 0 0;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.8125rem;
+  color: var(--sys-color-text-soft);
+}
+
+/* Google author avatar (shown when Google provides one). */
+.buyers-say-avatar {
+  border-radius: 9999px;
+  flex: none;
+}
+
+/* Link-only sources line ("Also on: BBB"). */
+.buyers-say-also {
+  margin: 1rem 0 0;
+  font-size: 0.875rem;
+  color: var(--sys-color-text-soft);
 }
 
 /* Star stack (v2's relative inline-block). */

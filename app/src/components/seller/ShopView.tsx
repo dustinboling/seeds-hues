@@ -21,7 +21,7 @@ import { statePlateFor } from "../../lib/state-plates";
 import { SMALL_FARM_LEGEND } from "../../lib/small-farm";
 import { PAGE_SIZE } from "../../site";
 import type { ShopRouteResult } from "../../server/shop-route";
-import { ImportedRatingPanel } from "./ImportedRatingPanel";
+import { BuyerReviewsPanel } from "./BuyerReviewsPanel";
 import { SellerContactBlock } from "./SellerContactBlock";
 import { SellerLocations } from "./SellerLocations";
 import { ShopBrowse } from "./ShopBrowse";
@@ -121,8 +121,8 @@ export function ShopView({ resolved }: { resolved: Extract<ShopRouteResult, { ki
           </section>
         ) : null}
 
-        {/* Third-party aggregate, kept apart from our own rating above (still "Not yet rated"). */}
-        {s.importedRating ? <ImportedRatingPanel rating={s.importedRating} /> : null}
+        {/* Third-party review evidence, kept apart from our own rating above (still "Not yet rated"). */}
+        {s.buyerReviews ? <BuyerReviewsPanel reviews={s.buyerReviews} /> : null}
 
         <section aria-labelledby="seller-varieties" className="seller-shop">
           <ShopBrowse

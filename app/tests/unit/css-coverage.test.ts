@@ -88,9 +88,9 @@ const DYNAMIC_FAMILIES: Array<{
   },
   {
     classes: ["imported-stars-base", "imported-stars-value"],
-    source: "src/components/seller/ImportedRatingPanel.tsx",
+    source: "src/components/seller/BuyerReviewsPanel.tsx",
     marker: "row(",
-    note: "ImportedRatingPanel star-row helper arguments.",
+    note: "BuyerReviewsPanel star-row helper arguments.",
   },
   {
     classes: [
