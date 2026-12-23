@@ -17,7 +17,7 @@ export default function Page() {
   return (
     <div className="admin-root admin-narrow">
       <div className="card admin-flow-card">
-        <p className="admin-eyebrow">Seed Directory</p>
+        <p className="admin-eyebrow">The Flower Seed Directory</p>
         <div aria-hidden="true" className="divider-stem" />
         <h1 className="admin-title">Admin sign-in</h1>
         {expired ? (
@@ -30,7 +30,7 @@ export default function Page() {
             You signed out of admin.
           </p>
         ) : null}
-        <p className="admin-prose">Sign in with the email on your Seed Directory account.</p>
+        <p className="admin-prose">Sign in with the email on your Flower Seed Directory account.</p>
         {message ? (
           <p role="alert" className="admin-alert">
             {message}

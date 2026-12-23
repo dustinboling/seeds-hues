@@ -38,7 +38,7 @@ describe("StateView paged branch", () => {
       }),
     );
     const text = decode(html);
-    expect(text).toContain("26 seed sellers in Oregon list seed with the Seed Directory. Page 2 of 2.");
+    expect(text).toContain("26 seed sellers in Oregon list seed with The Flower Seed Directory. Page 2 of 2.");
     // ItemList positions stay continuous across pages (25–26 on page 2).
     const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) =>
       JSON.parse(m[1]!),

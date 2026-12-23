@@ -58,7 +58,7 @@ export function AdminShell({ viewer, section, reviewTotal, children }: { viewer:
     <div className="admin-root admin-shell">
       {!phone ? (
         <nav aria-label="Admin sections" className="admin-rail">
-          <p className="admin-rail-eyebrow">Seed Directory admin</p>
+          <p className="admin-rail-eyebrow">Flower Seed Directory admin</p>
           <ul className="admin-rail-list">
             {items.map((item) => (
               <li key={item.key}>

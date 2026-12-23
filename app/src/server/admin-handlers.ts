@@ -69,7 +69,7 @@ function signedOutJson(deepNext: string): Record<string, unknown> {
 }
 
 function forbiddenPage(back: string, message: string): string {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Not included | Seed Directory admin</title></head><body><main><h1>Not included in your role</h1><p>${message}</p><p><a href="${back}">Back</a></p></main></body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Not included | Flower Seed Directory admin</title></head><body><main><h1>Not included in your role</h1><p>${message}</p><p><a href="${back}">Back</a></p></main></body></html>`;
 }
 
 /* ── Sign-in ── */

@@ -12,7 +12,7 @@
  */
 import { CONTACT_EMAIL } from "@/lib/config";
 
-export const MAIL_FROM = { email: "found@seeds.hues.flowers", name: "Seed Directory" } as const;
+export const MAIL_FROM = { email: "found@seeds.hues.flowers", name: "The Flower Seed Directory" } as const;
 
 /** The subset of the Workers `send_email` binding this app uses. */
 export interface SendEmailBinding {

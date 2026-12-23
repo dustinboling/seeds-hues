@@ -164,7 +164,7 @@ export function own500Html(): string {
     "</head>",
     "<body>",
     "<main>",
-    "<h1>Seed Directory</h1>",
+    "<h1>The Flower Seed Directory</h1>",
     "<p>This page could not be loaded.</p>",
     '<p><a href="/">Back to the start</a></p>',
     "</main>",

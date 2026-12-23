@@ -123,7 +123,7 @@ export function codeFailure(status: number, code: string, detail: string): Mappe
   if (code === "resend_limit") return field("That's the most codes we can send in an hour — please try again later.");
   if (code === "no_alert_phone") return field("Add an alert number first, then ask for a code.");
   if (code === "signed_out") return { fields: [], form: "You've signed out — sign in again, then enter the code." };
-  if (code === "network" || status === 0) return field("Could not reach Seed Directory. Check your connection and try again.");
+  if (code === "network" || status === 0) return field("Could not reach The Flower Seed Directory. Check your connection and try again.");
   if (code === "rate_limited" || status === 429) return field(RATE_LIMITED);
   if (status >= 500) return field(SERVER_ERROR);
   return field(FALLBACK);

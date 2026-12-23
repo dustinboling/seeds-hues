@@ -19,7 +19,7 @@ export async function callApi<T = Record<string, unknown>>(path: string, body?: 
     if (res.ok) return { ok: true, data: json.data as T };
     return { ok: false, status: res.status, code: json.code ?? "error", message: json.detail ?? `Something went wrong (${res.status}).` };
   } catch {
-    return { ok: false, status: 0, code: "network", message: "Could not reach Seed Directory. Check your connection and try again." };
+    return { ok: false, status: 0, code: "network", message: "Could not reach The Flower Seed Directory. Check your connection and try again." };
   }
 }
 

@@ -93,7 +93,7 @@ function firstSentence(prose: string): string | null {
 }
 
 const DESCRIPTION_MAX = 160;
-const DIRECTORY_CLAUSE = "Sellers list packet sizes in the Seed Directory.";
+const DIRECTORY_CLAUSE = "Sellers list packet sizes in The Flower Seed Directory.";
 const HONESTY_CLAUSE = "No US sellers currently list this variety. Join the waitlist.";
 const EACH_LISTING_CLOSING = "Each listing links out to buy.";
 const ZERO_SELLER_TITLE = "No Seller Found Yet";
@@ -137,7 +137,7 @@ function varietyDescriptionText(v: {
     if (joined(base, DIRECTORY_CLAUSE).length <= DESCRIPTION_MAX) return clip(joined(base, DIRECTORY_CLAUSE));
     return clip(base);
   }
-  const count = `Listed by ${sellers} US seller${sellers === 1 ? "" : "s"} in the Seed Directory.`;
+  const count = `Listed by ${sellers} US seller${sellers === 1 ? "" : "s"} in The Flower Seed Directory.`;
   const base = joined(headBlock, count);
   const seedCounts = v.listings.flatMap((l) => l.packetSizes.map((p) => p.seedCount).filter((n): n is number => n !== null));
   if (seedCounts.length > 0) {
@@ -226,7 +226,7 @@ function cropDetailTitleText(c: {
 
 function stateDescriptionText(st: { name: string; sellerCount: number }): string {
   const n = st.sellerCount;
-  return `${n} ${n === 1 ? "farm or seed company" : "farms and seed companies"} in ${st.name} ${n === 1 ? "lists" : "list"} flower seed with the Seed Directory, with the varieties each one carries and when each listing was last checked.`;
+  return `${n} ${n === 1 ? "farm or seed company" : "farms and seed companies"} in ${st.name} ${n === 1 ? "lists" : "list"} flower seed with The Flower Seed Directory, with the varieties they carry and when each listing was last checked.`;
 }
 
 /* ── Live-recorded static/utility heads (fetched 2026-11-25, US spelling as shipped) ── */
@@ -283,7 +283,7 @@ const LIVE_STATIC: Record<string, { title: string; absolute?: boolean; descripti
   "/add-your-farm": {
     title: "Add Your Farm",
     description:
-      "Sell flower seed in the US, from a farm or a seed company of any size? Add your seller to the Seed Directory — free, reviewed by hand, never pay-for-placement.",
+      "Sell flower seed in the US, from a farm or a seed company of any size? Add your seller to The Flower Seed Directory — free, reviewed by hand, never pay-for-placement.",
     robots: "index, follow",
     types: [],
   },
@@ -297,13 +297,13 @@ const LIVE_STATIC: Record<string, { title: string; absolute?: boolean; descripti
   },
   "/account": {
     title: "Your account",
-    description: "Sign in or create a Seed Directory account to join waiting lists and get an alert when a variety is found.",
+    description: "Sign in or create a Flower Seed Directory account to join waiting lists and get an alert when a variety is found.",
     robots: "noindex, follow",
     types: [],
   },
   "/unsubscribe": {
     title: "Unsubscribe",
-    description: "Stop Seed Directory waiting-list alerts for one variety or for everything.",
+    description: "Stop Flower Seed Directory waiting-list alerts for one variety or for everything.",
     robots: "noindex, nofollow",
     types: [],
   },
@@ -519,7 +519,7 @@ export function buildSnapshot(state: FakeCatalogState): SnapshotRow[] {
       url: `/state/${slug}`,
       status: 200,
       canonical: `${SITE}/state/${slug}`,
-      title: `Seed sellers in ${name} — Seed Directory`,
+      title: `Seed sellers in ${name} — The Flower Seed Directory`,
       description: stateDescriptionText({ name, sellerCount }),
       robots: "index, follow",
       types: ["BreadcrumbList", "ItemList"],
@@ -652,7 +652,7 @@ export function buildSnapshot(state: FakeCatalogState): SnapshotRow[] {
     url: "/state/ohio?page=2",
     status: 200,
     canonical: `${SITE}/state/ohio?page=2`,
-    title: "Seed sellers in Ohio — Seed Directory — page 2",
+    title: "Seed sellers in Ohio — The Flower Seed Directory — page 2",
     description: stateDescriptionText({ name: "Ohio", sellerCount: 25 }),
     robots: "index, follow",
     types: ["BreadcrumbList", "ItemList"],

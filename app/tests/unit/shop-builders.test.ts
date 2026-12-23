@@ -101,13 +101,13 @@ describe("crop, series, and state titles and descriptions", () => {
 
   it("words the absolute state title and count description", () => {
     expect(stateTitle({ code: "OR", name: "Oregon", slug: "oregon", sellerCount: 2 })).toBe(
-      "Seed sellers in Oregon — Seed Directory",
+      "Seed sellers in Oregon — The Flower Seed Directory",
     );
     expect(stateDescription({ code: "OR", name: "Oregon", slug: "oregon", sellerCount: 2 })).toBe(
-      "2 farms and seed companies in Oregon list flower seed with the Seed Directory, with the varieties each one carries and when each listing was last checked.",
+      "2 farms and seed companies in Oregon list flower seed with The Flower Seed Directory, with the varieties they carry and when each listing was last checked.",
     );
     expect(stateDescription({ code: "KS", name: "Kansas", slug: "kansas", sellerCount: 1 })).toBe(
-      "1 farm or seed company in Kansas lists flower seed with the Seed Directory, with the varieties each one carries and when each listing was last checked.",
+      "1 farm or seed company in Kansas lists flower seed with The Flower Seed Directory, with the varieties they carry and when each listing was last checked.",
     );
   });
 });
@@ -217,7 +217,7 @@ describe("page-head compositions", () => {
 
   it("renders absolute state titles with self-canonicals", () => {
     const head = stateHead({ code: "OR", name: "Oregon", slug: "oregon", sellerCount: 2 }, 1);
-    expect(head.title).toBe("Seed sellers in Oregon — Seed Directory");
+    expect(head.title).toBe("Seed sellers in Oregon — The Flower Seed Directory");
     expect(head.canonical).toBe(`${SITE}/state/oregon`);
     expect(head.robots).toBe("index, follow");
     expect(head.og.image).toBe(`${SITE}/og/site/default`);

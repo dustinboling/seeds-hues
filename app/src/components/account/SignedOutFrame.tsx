@@ -33,7 +33,7 @@ export function SignedOutFrame({
       <div className="form-head-grid">
         <div>
           <h1 id="account-title" className="page-title">
-            Your Seed Directory account
+            Your Flower Seed Directory account
           </h1>
           {deleted ? (
             <p role="status" className="card field-pad form-message">

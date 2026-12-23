@@ -573,7 +573,7 @@ export function WaitlistBlock({ varietySlug, cropSlug = "", varietyName, floor =
       {floorFormMessage || floorJoinEntries.length >= 2 ? (
         <FieldSummary heading={floorFormMessage ?? WAITLIST_JOIN_SUMMARY_HEADING} entries={floorJoinEntries} summaryRef={floorSummaryRef} />
       ) : null}
-      <p className="waitlist-account-note">Joining creates a free Seed Directory account.</p>
+      <p className="waitlist-account-note">Joining creates a free Flower Seed Directory account.</p>
       <input type="hidden" name="variety" value={varietySlug} />
       <div className="waitlist-field">
         <label htmlFor="waitlist-floor-email" className="waitlist-label">
@@ -805,7 +805,7 @@ export function WaitlistBlock({ varietySlug, cropSlug = "", varietyName, floor =
       aria-label={`Join the waiting list for ${varietyName}`}
     >
       {showJoinSummary ? <FieldSummary heading={joinFailure.form ?? WAITLIST_JOIN_SUMMARY_HEADING} entries={joinEntries} summaryRef={joinSummaryRef} /> : null}
-      <p className="waitlist-account-note">Joining creates a free Seed Directory account.</p>
+      <p className="waitlist-account-note">Joining creates a free Flower Seed Directory account.</p>
       <div className="waitlist-field">
         <label htmlFor="waitlist-email" className="waitlist-label">
           Email
@@ -912,7 +912,7 @@ export function WaitlistBlock({ varietySlug, cropSlug = "", varietyName, floor =
       </h3>
       <p className="waitlist-sub">You can also choose a text alert. One alert when it’s first found; leave the list any time.</p>
       {noteBlock}
-      <p className="waitlist-account-note">Joining creates a free Seed Directory account.</p>
+      <p className="waitlist-account-note">Joining creates a free Flower Seed Directory account.</p>
       <div>
         <button
           type="button"

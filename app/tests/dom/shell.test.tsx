@@ -34,8 +34,8 @@ describe("shell landmarks", () => {
 
   it("renders the header wordmark and footer disclosures", () => {
     renderShell("/");
-    expect(screen.getByRole("link", { name: "Seed Directory — home" }).getAttribute("href")).toBe("/");
-    expect(screen.getByText("Seed Directory", { selector: "p" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "The Flower Seed Directory — home" }).getAttribute("href")).toBe("/");
+    expect(screen.getByText("The Flower Seed Directory", { selector: "p" })).toBeTruthy();
     expect(screen.getByText(/independent directory, not affiliated/)).toBeTruthy();
     expect(screen.getByText(/Sellers do not pay for placement/)).toBeTruthy();
   });

@@ -41,7 +41,7 @@ describe("footer wordmark color", () => {
         <SiteFooter />
       </VikeReactProviderPageContext>,
     );
-    const wordmark = screen.getByText("Seed Directory", { selector: "p.site-footer-wordmark" });
+    const wordmark = screen.getByText("The Flower Seed Directory", { selector: "p.site-footer-wordmark" });
     expect(getComputedStyle(wordmark).getPropertyValue("color")).toBe("rgb(125, 98, 28)");
     // Retention: the hues script beside it stays accent-ink too.
     const logo = document.querySelector(".site-footer-logo")!;

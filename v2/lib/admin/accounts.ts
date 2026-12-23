@@ -47,7 +47,7 @@ export const ROLE_CARDS: readonly { value: AccountRoleValue; title: string; word
     title: "Reviewer",
     words: "Review and approve queues, decide duplicates, read and add seller notes. Can't edit sellers or remove anything — except approving a seller correction, which applies the fix right away.",
   },
-  { value: "visitor", title: "Visitor", words: "No admin access. A normal Seed Directory account." },
+  { value: "visitor", title: "Visitor", words: "No admin access. A normal Flower Seed Directory account." },
 ];
 
 /** The current role as a word: "Visitor — no admin access" / "Reviewer" / "Admin". */

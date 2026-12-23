@@ -37,7 +37,7 @@ export default function Page() {
   return (
     <div className="admin-root admin-narrow">
       <div className="card admin-flow-card">
-        <p className="admin-eyebrow">Seed Directory</p>
+        <p className="admin-eyebrow">The Flower Seed Directory</p>
         <div aria-hidden="true" className="divider-stem" />
         <h1 className="admin-title">Enter your code</h1>
         <p className="admin-prose">

@@ -7,7 +7,7 @@ import { pageHead } from "../../../../src/seo/meta";
  */
 export const listDetailHead = pageHead({
   title: "Your wishlists",
-  description: "One of your wishlists on Seed Directory: who sells each variety you saved, and who has it in stock now.",
+  description: "One of your wishlists on The Flower The Flower Seed Directory: who sells each variety you saved, and who has it in stock now.",
   path: "/account/lists",
   noindex: true,
   follow: true,

@@ -223,7 +223,7 @@ describe("accounts + sessions", () => {
     expect(JSON.stringify(me.json)).not.toContain("97448"); // ZIP is never echoed back
     expect((await call(accountRoute.GET, "/api/v1/account/me")).json.data).toEqual({ signed_in: false });
     // The verification email went out with the 6-digit code.
-    expect(mails.at(-1)).toMatchObject({ to: "mixed.case@example.com", subject: "Your Seed Directory verification code" });
+    expect(mails.at(-1)).toMatchObject({ to: "mixed.case@example.com", subject: "Your Flower Seed Directory verification code" });
     expect(mails.at(-1)!.text).toContain(lastCode("email", u.id));
   });
 
@@ -468,7 +468,7 @@ describe("waiting lists, the publish trigger and the drain", () => {
     expect(toA[0]!.headers).toMatchObject({ "List-Unsubscribe": expect.stringMatching(/^<https:\/\/seeds\.hues\.flowers\/api\/v1\/unsubscribe\?token=u\d+\.all\./), "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" });
     expect(found(B.body.email)).toHaveLength(0);
     expect(found(F.body.email)[0]!.subject).toBe("Good news — Dearest Sunset seeds found");
-    expect(MOCK_SMS_OUTBOX.filter((m) => !/code is/.test(m.body))).toEqual([expect.objectContaining({ to: `+1${String(D.body.phone).replace(/\D/g, "")}`, body: `Seed Directory: Dearest Sunset (Zinnia) is now listed by Waitlist Test Farm — ${SITE}/variety/zinnia-dearest-sunset` })]);
+    expect(MOCK_SMS_OUTBOX.filter((m) => !/code is/.test(m.body))).toEqual([expect.objectContaining({ to: `+1${String(D.body.phone).replace(/\D/g, "")}`, body: `The Flower Seed Directory: Dearest Sunset (Zinnia) is now listed by Waitlist Test Farm — ${SITE}/variety/zinnia-dearest-sunset` })]);
     expect((await rows("SELECT status, detail FROM notification_outbox WHERE user_id = ?", B.id))[0]).toEqual({ status: "suppressed", detail: "notify_opt_out" });
     expect(await rows("SELECT id FROM waitlist_entries WHERE user_id = ? AND notified_at IS NULL", A.id)).toHaveLength(0);
 

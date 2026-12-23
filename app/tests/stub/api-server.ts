@@ -810,7 +810,7 @@ function routeFormsPost(
       // The recognized-contact branch (§3.2.4): a join for an existing
       // email is a 200 with no session, never a 409.
       if (!joinVariety) {
-        reject(send, { status: 409, code: "email_taken", detail: "That email already has a Seed Directory account." });
+        reject(send, { status: 409, code: "email_taken", detail: "That email already has a Flower Seed Directory account." });
         return true;
       }
       state.forms.pendingJoins[email] = joinVariety;

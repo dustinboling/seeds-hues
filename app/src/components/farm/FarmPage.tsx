@@ -75,7 +75,7 @@ export function FarmPage({
               <>Signed in as {session.email} — we’ve filled in your contact details.</>
             ) : (
               <>
-                Have a Seed Directory account? <a href="/account">Sign in</a> first and we’ll link this farm to it.
+                Have a Flower Seed Directory account? <a href="/account">Sign in</a> first and we’ll link this farm to it.
               </>
             )}
           </p>

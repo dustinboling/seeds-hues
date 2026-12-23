@@ -274,16 +274,31 @@ label {
     "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, ui-serif, serif;
   font-weight: 600;
   font-size: 18px;
-  line-height: 1.1;
+  line-height: 1.05;
   letter-spacing: -0.02em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* Phone widths: the full name wraps to a two-line stack beside the logo
+     (never ellipsized); the header row is already 44px tall, so the stack
+     costs no extra height. One line from md up, where the row has room. */
+  white-space: normal;
+  overflow: visible;
 }
 
 @media (min-width: 768px) {
   .site-wordmark-name {
     font-size: 1.25rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .site-wordmark-name {
+    /* 19px, not 20: at exactly 1024 the row (logo + name + byline + full
+       nav + icons) is ~7px short of the full name at 1.25rem. One line,
+       never ellipsized, from here up. */
+    font-size: 1.1875rem;
+    line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 

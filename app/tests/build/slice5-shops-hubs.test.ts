@@ -892,13 +892,13 @@ describe("state hub SSR", () => {
     expect(res.headers.get("cache-control")).toBe(CACHE_CONTROL);
     const html = decodeHtml(res.text);
     // Absolute title — no site-name suffix.
-    expect(titleOf(html)).toBe("Seed sellers in Oregon — Seed Directory");
+    expect(titleOf(html)).toBe("Seed sellers in Oregon — The Flower Seed Directory");
     expect(meta(html, "name", "description")).toBe(
-      "2 farms and seed companies in Oregon list flower seed with the Seed Directory, with the varieties each one carries and when each listing was last checked.",
+      "2 farms and seed companies in Oregon list flower seed with The Flower Seed Directory, with the varieties they carry and when each listing was last checked.",
     );
     expect(canonicalOf(html)).toBe(`${SITE}/state/oregon`);
     expect(html).toContain("Seed sellers in Oregon");
-    expect(html).toContain("2 seed sellers in Oregon list seed with the Seed Directory.");
+    expect(html).toContain("2 seed sellers in Oregon list seed with The Flower Seed Directory.");
     expect(html).toContain('href="/add-your-farm?state=OR"');
     expect(html).toContain("Add Your Farm");
     const lists = itemLists(res.text);
@@ -925,7 +925,7 @@ describe("state hub SSR", () => {
     const res = await get("/state/kansas");
     expect(res.status).toBe(200);
     const html = decodeHtml(res.text);
-    expect(html).toContain("1 seed seller in Kansas lists seed with the Seed Directory.");
+    expect(html).toContain("1 seed seller in Kansas lists seed with The Flower Seed Directory.");
     expect(html).not.toContain('data-testid="state-hero"');
     expect(html).not.toContain("data-state-plate");
     expectHeadExclusivity(res.text);

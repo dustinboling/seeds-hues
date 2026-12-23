@@ -35,10 +35,10 @@ export function SiteFooter() {
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
             <span aria-hidden="true" className="site-footer-divider" />
-            <p className="site-footer-wordmark">Seed Directory</p>
+            <p className="site-footer-wordmark">The Flower Seed Directory</p>
           </div>
           <p>
-            Seed Directory (seeds.hues.flowers) is owned and operated by{" "}
+            The Flower Seed Directory (seeds.hues.flowers) is owned and operated by{" "}
             <a href={OWNER_SITE_URL} target="_blank" rel="noopener noreferrer" className="site-footer-owner-link">
               Hues Floral Park
               <span className="sr-only"> (opens in a new tab)</span>
