@@ -579,7 +579,7 @@ export function createAdminService(db: Db, opts: { now?: () => Date } = {}) {
         // duplicate_hold is refused above (decideDuplicate in the admin UI is its only
         // decision path); the narrowed type keeps it out of this switch.
       }
-      await admin.resolveReviewItem(db, id, "approved", iso(), opts.decider ? { decider: opts.decider } : {});
+      await admin.resolveReviewItem(db, id, "approved", iso(), { ...(opts.decider ? { decider: opts.decider } : {}), ...(body.note ? { note: body.note } : {}) });
       return { data: { id, type: item.type, status: "approved", ...data }, revalidate };
     },
 
@@ -587,7 +587,7 @@ export function createAdminService(db: Db, opts: { now?: () => Date } = {}) {
       const item = await itemOr404(id);
       // Dustin ruling 2026-11-21: same refusal as approve — decideDuplicate only.
       if (item.type === "duplicate_hold") throw new AdminError(422, "duplicate_hold_ui_only", `review item ${id} is a duplicate hold, decided in the admin UI only`);
-      await admin.resolveReviewItem(db, id, "rejected", iso(), { ...(opts.decider ? { decider: opts.decider } : {}), ...(opts.reason ? { reason: opts.reason } : {}) });
+      await admin.resolveReviewItem(db, id, "rejected", iso(), { ...(opts.decider ? { decider: opts.decider } : {}), ...(opts.reason ? { reason: opts.reason, note: opts.reason } : {}) });
       await closeReport(item.proposal, "dismissed");
       return { data: { id, type: item.type, status: "rejected" }, revalidate: [] };
     },
@@ -660,10 +660,11 @@ export function createAdminService(db: Db, opts: { now?: () => Date } = {}) {
     /**
      * Approve an Add Your Farm submission (Slice A C2): create the candidate seller from the
      * submission (the system proposes the slug), link it, and mark the submission approved
-     * with the decider. A candidate is not publicly listed — no public paths change. Never
-     * touches the farm-owner flag (Slice C's G2 owns that).
+     * with the decider. The optional note is kept in decision_note, mirroring the decline
+     * reason in rejectFarmSubmission. A candidate is not publicly listed — no public paths
+     * change. Never touches the farm-owner flag (Slice C's G2 owns that).
      */
-    async approveFarmCandidate(id: number, decider: Decider): Promise<AdminResult<Record<string, unknown>>> {
+    async approveFarmCandidate(id: number, decider: Decider, note?: string): Promise<AdminResult<Record<string, unknown>>> {
       const sub = await farmRepo.farmSubmissionById(db, id);
       if (!sub) throw new AdminError(404, "not_found", `farm submission ${id} not found`);
       if (sub.status !== "pending") throw new AdminError(409, "already_resolved", `farm submission ${id} is ${sub.status}`);
@@ -673,7 +674,7 @@ export function createAdminService(db: Db, opts: { now?: () => Date } = {}) {
       if (await ingest.sellerByDomain(db, domain)) throw new AdminError(409, "seller_exists", `${domain} already exists`);
       const at = iso();
       const s = await admin.createCandidateSeller(db, { name: sub.farmName, homepage: sub.website, domain, at });
-      await farmRepo.updateFarmSubmission(db, id, { status: "approved", reviewedAt: at, reviewedBy: decider.name, sellerId: s.id });
+      await farmRepo.updateFarmSubmission(db, id, { status: "approved", reviewedAt: at, reviewedBy: decider.name, sellerId: s.id, ...(note ? { decisionNote: note } : {}) });
       return { data: { id, type: "farm_submission", status: "approved", seller_id: s.id, seller_slug: s.slug, farm_name: sub.farmName }, revalidate: [] };
     },
 

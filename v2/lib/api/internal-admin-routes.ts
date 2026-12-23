@@ -485,7 +485,7 @@ export const INTERNAL_ADMIN_ROUTES: RouteSpec[] = [
       if (kind === "farm") {
         if (!Number.isInteger(id) || id <= 0) throw new Problem(404, "not_found", `farm submission ${String(body.id ?? "")} not found`);
         if (action === "approve_farm") {
-          const r = await review.approveFarm(id, c);
+          const r = await review.approveFarm(id, c, reason);
           return { data: { status: "seller_created", revalidate: r.revalidate }, revalidate: r.revalidate };
         }
         if (action === "decline_farm") {

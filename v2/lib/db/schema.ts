@@ -839,6 +839,9 @@ export const reviewItems = sqliteTable(
     verifiedAt: text("verified_at"),
     seenByName: text("seen_by_name"),
     seenAt: text("seen_at"),
+    // Migration 0024: the decider's note for the decision (approve or reject), kept on
+    // the record. NULL = no note given. farm_submissions.decision_note is the sibling.
+    decisionNote: text("decision_note"),
   },
   (t) => [
     index("review_items_status_type_idx").on(t.status, t.type),

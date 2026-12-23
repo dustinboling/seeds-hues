@@ -613,9 +613,11 @@ describe("Add Your Farm + admin queue + farm-owner flag", () => {
     expect((view.json.data as unknown as { totals: { accounts: number } }).totals.accounts).toBeGreaterThan(0);
     const id = subs.find((x) => x.farmName === "Fixture Flower Farm")!.id;
     expect((await call(adminRoute.POST, `/api/v1/admin/farm-submissions/${id}/approve`, { body: { seller: "no-such-seller" }, headers: auth })).status).toBe(404);
-    const ap = await call(adminRoute.POST, `/api/v1/admin/farm-submissions/${id}/approve`, { body: { seller: sellerSlug }, headers: auth });
+    const ap = await call(adminRoute.POST, `/api/v1/admin/farm-submissions/${id}/approve`, { body: { seller: sellerSlug, note: "vetted by hand: real farm, owner confirmed" }, headers: auth });
     expect(ap.status).toBe(200);
     expect(ap.json.data).toMatchObject({ status: "approved", seller: sellerSlug, farm_owner: { seller: sellerSlug } });
+    // The decision note round-trips: it is kept on the submission's decision record.
+    expect((await rows("SELECT status, decision_note FROM farm_submissions WHERE id = ?", id))[0]).toEqual({ status: "approved", decision_note: "vetted by hand: real farm, owner confirmed" });
     const userId = (ap.json.data!.farm_owner as { user_id: number }).user_id;
     const sid = (await rows<{ id: number }>("SELECT id FROM sellers WHERE slug = ?", sellerSlug))[0]!.id;
     expect((await rows("SELECT is_farm_owner, seller_id FROM users WHERE id = ?", userId))[0]).toEqual({ is_farm_owner: 1, seller_id: sid });

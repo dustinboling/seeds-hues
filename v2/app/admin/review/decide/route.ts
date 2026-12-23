@@ -98,7 +98,7 @@ export async function POST(req: Request): Promise<Response> {
         break;
       case "approve_farm":
         if (kind !== "farm") return redirect(failed);
-        r = await services.adminReview.approveFarm(id, c);
+        r = await services.adminReview.approveFarm(id, c, reasonText ?? undefined);
         status = { status: "seller_created" };
         break;
       case "decline_farm":

@@ -102,7 +102,7 @@ export async function resolveReviewItem(
   id: number,
   status: Exclude<ReviewStatus, "pending">,
   at: string,
-  extra: { decider?: Decider; reason?: string } = {},
+  extra: { decider?: Decider; reason?: string; note?: string } = {},
 ): Promise<void> {
   await db
     .update(reviewItems)
@@ -111,6 +111,7 @@ export async function resolveReviewItem(
       resolvedAt: at,
       ...(extra.decider ? { decidedByUserId: extra.decider.userId, decidedByName: extra.decider.name } : {}),
       ...(extra.reason !== undefined ? { reason: extra.reason } : {}),
+      ...(extra.note !== undefined ? { decisionNote: extra.note } : {}),
     })
     .where(eq(reviewItems.id, id));
 }
