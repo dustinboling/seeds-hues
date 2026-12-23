@@ -386,7 +386,7 @@ describe("/add-your-farm SSR (raw HTML, no JavaScript)", () => {
     const html = decodeHtml(res.text);
     expect(titleOf(html)).toBe("Add Your Farm | seeds.hues.flowers");
     expect(meta(html, "name", "description")).toBe(
-      "Sell flower seed in the US, from a farm or a seed company of any size? Add your seller to the Seed Directory — free, reviewed by hand, never pay-for-placement.",
+      "Sell flower seed in the US, from a farm or a seed company of any size? Add your seller to The Flower Seed Directory — free, reviewed by hand, never pay-for-placement.",
     );
     expect(canonicalOf(html)).toBe(`${SITE}/add-your-farm`);
     expect(meta(html, "name", "robots")).toBe("index, follow");
@@ -518,14 +518,14 @@ describe("/account SPA shell (raw HTML, no JavaScript)", () => {
     const html = decodeHtml(res.text);
     expect(titleOf(html)).toBe("Your account | seeds.hues.flowers");
     expect(meta(html, "name", "description")).toBe(
-      "Sign in or create a Seed Directory account to join waiting lists and get an alert when a variety is found.",
+      "Sign in or create a Flower Seed Directory account to join waiting lists and get an alert when a variety is found.",
     );
     expect(canonicalOf(html)).toBe(`${SITE}/account`);
     expect(meta(html, "name", "robots")).toBe("noindex, follow");
     expectHeadExclusivity(res.text);
     expectNoPrice(res.text);
     // The signed-out frame in full: no per-user content in the shell.
-    expect(html).toContain("Your Seed Directory account");
+    expect(html).toContain("Your Flower Seed Directory account");
     expect(html).toContain("New here? Create an account");
     expect(html).toContain("Already have one? Sign in");
     expect(html).not.toContain("Willa Gardener");
@@ -838,7 +838,7 @@ describe("/unsubscribe utility", () => {
     expect(res.headers.get("cache-control")).toBe("no-store");
     const html = decodeHtml(res.text);
     expect(titleOf(html)).toBe("Unsubscribe | seeds.hues.flowers");
-    expect(meta(html, "name", "description")).toBe("Stop Seed Directory waiting-list alerts for one variety or for everything.");
+    expect(meta(html, "name", "description")).toBe("Stop Flower Seed Directory waiting-list alerts for one variety or for everything.");
     expect(canonicalOf(html)).toBe(`${SITE}/unsubscribe`);
     expect(meta(html, "name", "robots")).toBe("noindex, nofollow");
     expectHeadExclusivity(res.text);

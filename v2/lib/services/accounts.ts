@@ -326,7 +326,7 @@ export function createAccountService(db: Db, deps: AccountDeps) {
         // The plain /account create keeps its 409; the join path recognizes the contact inline
         // (SPEC §3.2.4) instead of erroring or linking away.
         if (!body.join_variety) {
-          throw new ServiceError(409, "email_taken", "That email already has a Seed Directory account — sign in with your email and phone instead.");
+          throw new ServiceError(409, "email_taken", "That email already has a Flower Seed Directory account — sign in with your email and phone instead.");
         }
         return recognizedJoin(existing, body);
       }
@@ -356,7 +356,7 @@ export function createAccountService(db: Db, deps: AccountDeps) {
         createdAt: at,
         updatedAt: at,
       });
-      if (!user) throw new ServiceError(409, "email_taken", "That email already has a Seed Directory account — sign in with your email and phone instead.");
+      if (!user) throw new ServiceError(409, "email_taken", "That email already has a Flower Seed Directory account — sign in with your email and phone instead.");
       const session = await startSession(user.id);
       const emailCode = await deps.verification.issue("email", user.id, em, { enforceLimits: false });
       let phoneCode: DeliveryStatus | null = null;

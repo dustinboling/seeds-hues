@@ -21,7 +21,7 @@ export async function callAdmin(path: string, body: Record<string, unknown>): Pr
     if (res.ok && json.ok === true) return { ok: true, redirect: typeof json.redirect === "string" ? json.redirect : "" };
     return { ok: false, status: res.status, code: json.code ?? "error", message: json.message ?? `Something went wrong (${res.status}).` };
   } catch {
-    return { ok: false, status: 0, code: "network", message: "Could not reach Seed Directory. Check your connection and try again." };
+    return { ok: false, status: 0, code: "network", message: "Could not reach The Flower Seed Directory. Check your connection and try again." };
   }
 }
 
@@ -39,6 +39,6 @@ export async function getAdmin<T = Record<string, unknown>>(path: string): Promi
     if (json !== null && typeof json === "object" && "data" in json) return { ok: true, data: json.data as T };
     return { ok: false, status: res.status, code: "bad_response", message: "The directory didn’t answer properly. Try again." };
   } catch {
-    return { ok: false, status: 0, code: "network", message: "Could not reach Seed Directory. Check your connection and try again." };
+    return { ok: false, status: 0, code: "network", message: "Could not reach The Flower Seed Directory. Check your connection and try again." };
   }
 }

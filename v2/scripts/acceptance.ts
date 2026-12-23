@@ -695,12 +695,12 @@ async function main() {
     const got = sellerSlugsIn(h);
     assert(JSON.stringify(got) === JSON.stringify(want), `cards ${got.join(",")} ≠ ${want.join(",")}`);
     assert(/<h1[^>]*>Seed sellers in Oregon<\/h1>/.test(h), "H1");
-    assert(titleOf(h) === "Seed sellers in Oregon — Seed Directory", `title "${titleOf(h)}"`);
+    assert(titleOf(h) === "Seed sellers in Oregon — The Flower Seed Directory", `title "${titleOf(h)}"`);
     assert(
       text(h).includes(
         want.length === 1
-          ? "1 seed seller in Oregon lists seed with the Seed Directory."
-          : `${want.length} seed sellers in Oregon list seed with the Seed Directory.`,
+          ? "1 seed seller in Oregon lists seed with The Flower Seed Directory."
+          : `${want.length} seed sellers in Oregon list seed with The Flower Seed Directory.`,
       ),
       "intro",
     );
@@ -1506,7 +1506,7 @@ async function main() {
     assert(!h.includes('data-testid="header-add-farm"'), "Add Your Farm pill still in header");
     assert(h.includes('data-testid="header-menu-button"'), "header menu button");
     assert(/<a[^>]*href="\/account"[^>]*aria-label="Your account"|<a[^>]*aria-label="Your account"[^>]*href="\/account"/.test(h), "account icon link");
-    assert(/<a[^>]*href="\/"[^>]*aria-label="Seed Directory — home"|<a[^>]*aria-label="Seed Directory — home"[^>]*href="\/"/.test(h), "logo → /");
+    assert(/<a[^>]*href="\/"[^>]*aria-label="The Flower Seed Directory — home"|<a[^>]*aria-label="The Flower Seed Directory — home"[^>]*href="\/"/.test(h), "logo → /");
   });
   await check("/account (signed out) shows create + sign-in forms, noindex; /add-your-farm prefills ?state=", async () => {
     const a = await html("/account");

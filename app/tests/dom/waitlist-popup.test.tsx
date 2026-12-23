@@ -107,7 +107,7 @@ describe("WP-1 resting renders", () => {
 
     expect(screen.getByText("Join the waiting list — we’ll let you know when a seller lists Lonely Bloom.")).toBeDefined();
     expect(screen.getByText("You can also choose a text alert. One alert when it’s first found; leave the list any time.")).toBeDefined();
-    expect(screen.getByText("Joining creates a free Seed Directory account.")).toBeDefined();
+    expect(screen.getByText("Joining creates a free Flower Seed Directory account.")).toBeDefined();
     expect(join.getAttribute("aria-expanded")).toBe("false");
     expect(container.querySelector(".card.waitlist-block")).toBeDefined();
     expect(document.getElementById("waitlist-block")).toBeDefined();

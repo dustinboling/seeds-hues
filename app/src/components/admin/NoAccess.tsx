@@ -8,7 +8,7 @@ export function NoAccess({ variant, name, email }: { variant: "no-role" | "revie
   return (
     <div className="admin-root admin-narrow">
       <div className="card admin-flow-card">
-        <p className="admin-eyebrow">Seed Directory</p>
+        <p className="admin-eyebrow">The Flower Seed Directory</p>
         <div aria-hidden="true" className="divider-stem" />
         {variant === "reviewer-accounts" ? (
           <>
@@ -31,7 +31,7 @@ export function NoAccess({ variant, name, email }: { variant: "no-role" | "revie
             </p>
             <div className="admin-stack">
               <a href="/" className="btn btn-primary">
-                Go to the Seed Directory
+                Go to The Flower Seed Directory
               </a>
               <a href="/admin/sign-in" className="btn btn-secondary">
                 Sign in with a different email

@@ -90,14 +90,14 @@ describe("varietyDescription", () => {
   it("composes Template B with packet range + closing (fixture iii: 141 chars)", () => {
     const description = varietyDescription(candyStripe());
     expect(description).toBe(
-      "Candy Stripe Cosmos seeds (Cosmos bipinnatus). Listed by 1 US seller in the Seed Directory. Packets of 25 seeds. Each listing links out to buy.",
+      "Candy Stripe Cosmos seeds (Cosmos bipinnatus). Listed by 1 US seller in The Flower Seed Directory. Packets of 25 seeds. Each listing links out to buy.",
     );
     expect(description.length).toBeLessThanOrEqual(160);
   });
 
   it("composes Template B without Latin (fixture v: 122 chars)", () => {
     expect(varietyDescription(mysteryBloom())).toBe(
-      "Mystery Bloom Cosmos seeds. Listed by 1 US seller in the Seed Directory. Packets of 25 seeds. Each listing links out to buy.",
+      "Mystery Bloom Cosmos seeds. Listed by 1 US seller in The Flower Seed Directory. Packets of 25 seeds. Each listing links out to buy.",
     );
   });
 
@@ -109,7 +109,7 @@ describe("varietyDescription", () => {
       listings: [{ seller: { slug: "a" }, packetSizes: [{ label: "Packet", seedCount: null }] }],
     };
     expect(varietyDescription(detail)).toBe(
-      "Test Bloom Cosmos seeds (Cosmos bipinnatus). Listed by 1 US seller in the Seed Directory. Sellers list packet sizes in the Seed Directory.",
+      "Test Bloom Cosmos seeds (Cosmos bipinnatus). Listed by 1 US seller in The Flower Seed Directory. Sellers list packet sizes in The Flower Seed Directory.",
     );
   });
 
@@ -124,7 +124,7 @@ describe("varietyDescription", () => {
       ],
     };
     expect(varietyDescription(detail)).toBe(
-      "Test Bloom Cosmos seeds. Offered by Hudson Valley Seed Co. in its spring line. Sellers list packet sizes in the Seed Directory.",
+      "Test Bloom Cosmos seeds. Offered by Hudson Valley Seed Co. in its spring line. Sellers list packet sizes in The Flower Seed Directory.",
     );
   });
 
@@ -136,7 +136,7 @@ describe("varietyDescription", () => {
       listings: [{ seller: { slug: "a" }, packetSizes: [] }],
     };
     expect(varietyDescription(detail)).toBe(
-      "Test Bloom Cosmos seeds. Grows 2.5 in tall. Sellers list packet sizes in the Seed Directory.",
+      "Test Bloom Cosmos seeds. Grows 2.5 in tall. Sellers list packet sizes in The Flower Seed Directory.",
     );
   });
 

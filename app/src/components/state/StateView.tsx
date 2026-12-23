@@ -59,8 +59,8 @@ export function StateView({ resolved }: { resolved: Extract<StateRouteResult, { 
           <h1 className="state-name">{`Seed sellers in ${st.name}`}</h1>
           <p className="state-intro" data-state-intro>
             {total === 1
-              ? `1 seed seller in ${st.name} lists seed with the Seed Directory.`
-              : `${total} seed sellers in ${st.name} list seed with the Seed Directory.`}
+              ? `1 seed seller in ${st.name} lists seed with The Flower Seed Directory.`
+              : `${total} seed sellers in ${st.name} list seed with The Flower Seed Directory.`}
             {pages > 1 ? ` Page ${page} of ${pages}.` : ""}
           </p>
           <p className="state-add-farm">

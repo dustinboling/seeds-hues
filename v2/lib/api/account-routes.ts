@@ -1,5 +1,5 @@
 /**
- * /api/v1/account/* — the Seed Directory account, alerts and waiting-list endpoints used by the
+ * /api/v1/account/* — the Flower Seed Directory account, alerts and waiting-list endpoints used by the
  * site's own forms (Phase 3; not part of the documented public API). JSON in, the usual
  * { data, meta } envelope out, application/problem+json errors, every response no-store.
  *
@@ -40,7 +40,7 @@ export function assertSameOrigin(ctx: Pick<WriteContext, "req" | "url" | "env">)
   const origin = ctx.req.headers.get("origin");
   if (!origin) return;
   if (origin === ctx.url.origin || origin === ctx.env.siteUrl || ctx.env.corsOrigins.includes(origin)) return;
-  throw new Problem(403, "cross_origin", "This request must come from the Seed Directory site.");
+  throw new Problem(403, "cross_origin", "This request must come from The Flower Seed Directory site.");
 }
 
 export async function sessionUser(ctx: Pick<WriteContext, "req" | "services">): Promise<UserRow | null> {

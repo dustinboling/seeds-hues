@@ -4,8 +4,8 @@ export const SITE_NAME = "seeds.hues.flowers";
 export const SITE_TITLE = "seeds.hues.flowers — Find Where to Buy Any Flower Seed";
 export const SITE_DESCRIPTION =
   "Search a hard-to-find variety, see US sellers who have it — with stock state as last seen, the date each listing was checked, and a direct link to the seller.";
-export const APP_NAME = "seeds.hues.flowers — Seed Directory";
-export const APP_SHORT_NAME = "Seed Directory";
+export const APP_NAME = "seeds.hues.flowers — The Flower Seed Directory";
+export const APP_SHORT_NAME = "The Flower Seed Directory";
 export const THEME_COLOR = "#F8F1E1";
 export const BACKGROUND_COLOR = "#F8F1E1";
 export const PAGE_SIZE = 24;

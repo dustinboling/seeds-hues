@@ -48,7 +48,7 @@ describe("reportFailure", () => {
     expect(reportFailure(429, "rate_limited", "Too many requests").form).toBe(
       "That’s a lot of requests in a short time — please wait a minute and try again.",
     );
-    expect(reportFailure(0, "network", "Could not reach Seed Directory.")).toEqual({
+    expect(reportFailure(0, "network", "Could not reach The Flower Seed Directory.")).toEqual({
       fields: [],
       form: "Could not send. Check your connection and try again.",
     });

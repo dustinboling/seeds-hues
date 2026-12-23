@@ -49,7 +49,7 @@ describe("AdminShell navigation by role + viewport", () => {
       </AdminShell>,
     );
     const rail = screen.getByRole("navigation", { name: "Admin sections" });
-    expect(rail.textContent).toContain("Seed Directory admin");
+    expect(rail.textContent).toContain("Flower Seed Directory admin");
     for (const label of ["Home", "Review", "Sellers", "Listings", "Varieties", "Statistics", "Accounts"]) {
       expect(rail.textContent).toContain(label);
     }
@@ -80,7 +80,7 @@ describe("AdminShell navigation by role + viewport", () => {
     for (const label of ["Home", "Review", "Sellers", "Stats", "More"]) {
       expect(tabs.textContent).toContain(label);
     }
-    expect(tabs.textContent).not.toContain("Seed Directory admin");
+    expect(tabs.textContent).not.toContain("Flower Seed Directory admin");
   });
 
   it("reviewers never see Accounts (Act = absent, both shells)", () => {
@@ -227,7 +227,7 @@ describe("NoAccess landings (no data of any kind)", () => {
     render(<NoAccess variant="no-role" name="Willa Gardener" email="willa@example.com" />);
     expect(screen.getByText("This is the admin section")).not.toBeNull();
     expect(screen.getByText(/Willa Gardener \(willa@example.com\)/)).not.toBeNull();
-    expect(screen.getByRole("link", { name: "Go to the Seed Directory" })).not.toBeNull();
+    expect(screen.getByRole("link", { name: "Go to The Flower Seed Directory" })).not.toBeNull();
     expect(screen.getByRole("link", { name: "Sign in with a different email" })).not.toBeNull();
   });
 });

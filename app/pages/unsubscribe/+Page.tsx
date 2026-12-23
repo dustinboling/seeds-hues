@@ -24,7 +24,7 @@ export default function Page() {
         </p>
       ) : scope.kind === "all" ? (
         <>
-          <p className="page-lede">Stop every Seed Directory waiting-list alert (email and text) for this account? Your lists are kept, and you can switch alerts back on from your account.</p>
+          <p className="page-lede">Stop every Flower Seed Directory waiting-list alert (email and text) for this account? Your lists are kept, and you can switch alerts back on from your account.</p>
           <UnsubscribeButton token={token} label="Unsubscribe from all alerts" doneText="Done — you won’t get any more waiting-list alerts." />
         </>
       ) : (

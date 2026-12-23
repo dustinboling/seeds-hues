@@ -182,7 +182,7 @@ describe("WaitlistBlock (no-JS floor, server-rendered)", () => {
     expect(html).toContain('method="post"');
     expect(html).toContain('action="/api/v1/account/waitlist/join-form"');
     expect(html).toContain('aria-label="Join the waiting list for Lonely Bloom"');
-    expect(text).toContain("Joining creates a free Seed Directory account.");
+    expect(text).toContain("Joining creates a free Flower Seed Directory account.");
     expect(html).toContain('name="variety"');
     expect(html).toContain('value="cosmos-lonely-bloom"');
     expect(html).toContain('id="waitlist-floor-email"');

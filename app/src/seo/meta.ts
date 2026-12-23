@@ -117,7 +117,7 @@ export function varietyTitle(v: {
 const DESCRIPTION_MAX = 160;
 
 /** Exact Wren clause (48 chars): the only optional element of Templates A and B. Never clipped. */
-const DIRECTORY_CLAUSE = "Sellers list packet sizes in the Seed Directory.";
+const DIRECTORY_CLAUSE = "Sellers list packet sizes in The Flower Seed Directory.";
 
 /** Exact Wren clause (61 chars): renders immediately after the head in Template C. */
 const HONESTY_CLAUSE = "No US sellers currently list this variety. Join the waitlist.";
@@ -217,7 +217,7 @@ export function varietyDescription(v: {
     return clip(base);
   }
   // Template B: the count clause is the only form in which a count appears (singular agreement).
-  const count = `Listed by ${sellers} US seller${sellers === 1 ? "" : "s"} in the Seed Directory.`;
+  const count = `Listed by ${sellers} US seller${sellers === 1 ? "" : "s"} in The Flower Seed Directory.`;
   const base = joined(headBlock, count);
   const seedCounts = v.listings.flatMap((l) => l.packetSizes.map((p) => p.seedCount).filter((n): n is number => n !== null));
   if (seedCounts.length > 0) {
@@ -288,12 +288,12 @@ export function seriesDescription(s: {
 
 /** /state/{slug}: an absolute title (no site-name template suffix). */
 export function stateTitle(st: { code: string; name: string; slug: string; sellerCount: number }): string {
-  return `Seed sellers in ${st.name} — Seed Directory`;
+  return `Seed sellers in ${st.name} — The Flower Seed Directory`;
 }
 
 export function stateDescription(st: { code: string; name: string; slug: string; sellerCount: number }): string {
   const n = st.sellerCount;
   return clip(
-    `${n} ${n === 1 ? "farm or seed company" : "farms and seed companies"} in ${st.name} ${n === 1 ? "lists" : "list"} flower seed with the Seed Directory, with the varieties each one carries and when each listing was last checked.`,
+    `${n} ${n === 1 ? "farm or seed company" : "farms and seed companies"} in ${st.name} ${n === 1 ? "lists" : "list"} flower seed with The Flower Seed Directory, with the varieties they carry and when each listing was last checked.`,
   );
 }

@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "seeds.hues.flowers — Seed Directory",
-  "short_name": "Seed Directory",
+  "name": "seeds.hues.flowers — The Flower Seed Directory",
+  "short_name": "The Flower Seed Directory",
   "description": "Discover cut flower varieties, learn the basics, and see which US farms and seed companies sell each one — stock as last seen, the date checked, and a direct link to the seller.",
   "start_url": "/",
   "scope": "/",

@@ -8,8 +8,8 @@ export const SITE_URL = "https://seeds.hues.flowers";
 export const SITE_NAME = "seeds.hues.flowers";
 export const SITE_DESCRIPTION =
   "Discover cut flower varieties, learn the basics, and see which US farms and seed companies sell each one — stock as last seen, the date checked, and a direct link to the seller.";
-export const APP_NAME = "seeds.hues.flowers — Seed Directory";
-export const APP_SHORT_NAME = "Seed Directory";
+export const APP_NAME = "seeds.hues.flowers — The Flower Seed Directory";
+export const APP_SHORT_NAME = "The Flower Seed Directory";
 export const SITE_TITLE = "seeds.hues.flowers — Discover Cut Flower Seed, and Where to Buy It";
 export const PAGE_SIZE = 24;
 /**

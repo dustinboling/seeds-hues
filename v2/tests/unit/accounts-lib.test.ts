@@ -129,11 +129,11 @@ describe("SMS provider switch (lib/sms.ts)", () => {
     const fetchFn = vi.fn(async () => Response.json({ sid: "SM123" }, { status: 201 })) as unknown as typeof fetch;
     const p = getSmsProvider({ provider: "twilio", senderId: "+15555550100", twilioAccountSid: "AC_test", twilioAuthToken: "tok", fetchFn })!;
     expect(p.name).toBe("twilio");
-    expect(await p.send("+15415550123", "Seed Directory: hi")).toEqual({ ok: true, id: "SM123" });
+    expect(await p.send("+15415550123", "The Flower Seed Directory: hi")).toEqual({ ok: true, id: "SM123" });
     const [url, init] = (fetchFn as unknown as ReturnType<typeof vi.fn>).mock.calls[0]! as [string, RequestInit];
     expect(url).toBe("https://api.twilio.com/2010-04-01/Accounts/AC_test/Messages.json");
     expect((init.headers as Record<string, string>).Authorization).toBe(`Basic ${btoa("AC_test:tok")}`);
-    expect(String(init.body)).toBe(new URLSearchParams({ To: "+15415550123", Body: "Seed Directory: hi", From: "+15555550100" }).toString());
+    expect(String(init.body)).toBe(new URLSearchParams({ To: "+15415550123", Body: "The Flower Seed Directory: hi", From: "+15555550100" }).toString());
     const failing = getSmsProvider({ provider: "twilio", senderId: "MGabc", twilioAccountSid: "AC", twilioAuthToken: "t", fetchFn: (async () => Response.json({ code: 21610, message: "unsubscribed" }, { status: 400 })) as unknown as typeof fetch })!;
     expect(await failing.send("+15415550123", "x")).toMatchObject({ ok: false, code: "twilio_21610" });
   });
