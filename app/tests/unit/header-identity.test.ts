@@ -76,9 +76,13 @@ describe("lockup + wordmark + byline", () => {
     expect(declarations(blocks(shell, ".site-wordmark:hover"), "color")).toEqual(["var(--sys-color-accent-ink)"]);
   });
 
-  it("sets the wordmark name 18px/1.1 base, 1.25rem md+, Fraunces 600 unchanged", () => {
-    expect(declarations(blocks(shell, ".site-wordmark-name"), "font-size")).toEqual(["18px", "1.25rem"]);
-    expect(declarations(blocks(shell, ".site-wordmark-name"), "line-height")).toEqual(["1.1"]);
+  it("sets the wordmark name 18px base, 1.25rem md, 1.1875rem lg, Fraunces 600 unchanged", () => {
+    // Ladder updated for the longer name (The Flower Seed Directory,
+    // 2026-12-23): below lg the name wraps to a two-line stack at 1.05
+    // (never ellipsized); at lg it is one line at 19px — the full row is
+    // ~7px short of the name at 1.25rem once the byline and nav join.
+    expect(declarations(blocks(shell, ".site-wordmark-name"), "font-size")).toEqual(["18px", "1.25rem", "1.1875rem"]);
+    expect(declarations(blocks(shell, ".site-wordmark-name"), "line-height")).toEqual(["1.05", "1.1"]);
     expect(declarations(blocks(shell, ".site-wordmark-name"), "font-weight")).toEqual(["600"]);
     expect(blocks(shell, ".site-wordmark-name")[0]).toContain('"Fraunces"');
   });
