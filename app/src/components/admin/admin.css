@@ -179,6 +179,21 @@
   padding: 1.5rem 1rem;
 }
 
+/* Phone widths: the public tab bar is fixed over the admin flow pages
+   (sign-in, sign-in-code, no-access), and .admin-narrow centres its
+   card in the full viewport height — without clearance, the centred
+   card's lower half (the submit button, the back link) slides under
+   the fixed bar (Dustin, 2026-12-22). Reserve the shell's own
+   clearance formula — the footer's: measured bar height + 28px +
+   safe-area inset — as bottom padding, so the card centres in the
+   space above the bar instead. The bar is display:none at ≥768px,
+   so no clearance is needed there. */
+@media (max-width: 767px) {
+  .admin-narrow {
+    padding-bottom: calc(var(--tabbar-h, 136px) + 28px + env(safe-area-inset-bottom));
+  }
+}
+
 .admin-flow-card {
   display: flex;
   flex-direction: column;

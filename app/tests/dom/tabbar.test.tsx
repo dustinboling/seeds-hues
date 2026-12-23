@@ -164,4 +164,21 @@ describe("tab bar", () => {
     expect(document.querySelector("[data-placeholder]")).toBeNull();
     expect(document.querySelector(".tabbar-placeholder")).toBeNull();
   });
+
+  it("renders on the admin flow pages (sign-in, sign-in-code, no-access mount no AdminShell)", () => {
+    for (const route of ["/admin/sign-in", "/admin/sign-in-code", "/admin/no-access"]) {
+      const { unmount } = renderShell(route);
+      expect(getPrimaryNav(), `${route} keeps the public bar`).not.toBeNull();
+      unmount();
+    }
+  });
+
+  it("does not render on the signed-in admin sections (AdminShell carries its own navigation)", () => {
+    for (const route of ["/admin", "/admin/review", "/admin/sellers", "/admin/statistics", "/admin/more"]) {
+      const { unmount } = renderShell(route);
+      expect(screen.queryByRole("navigation", { name: "Primary" }), `${route} has no public bar`).toBeNull();
+      expect(document.querySelector(".tabbar"), `${route} mounts no tab bar`).toBeNull();
+      unmount();
+    }
+  });
 });
