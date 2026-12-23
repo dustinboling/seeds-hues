@@ -176,3 +176,55 @@ describe("SearchForm autocomplete", () => {
     expect(listbox.hidden).toBe(true);
   });
 });
+
+describe("SearchForm placeholder", () => {
+  const originalMatchMedia = window.matchMedia;
+
+  function stubMatchMedia(matches: boolean) {
+    window.matchMedia = ((query: string) => ({
+      matches,
+      media: query,
+      onchange: null,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    })) as typeof window.matchMedia;
+  }
+
+  afterEach(() => {
+    window.matchMedia = originalMatchMedia;
+  });
+
+  it("shows the full placeholder at desktop widths", async () => {
+    stubMatchMedia(false);
+    const { input } = setup();
+    await act(async () => {});
+    expect(input.placeholder).toBe("Variety, flower or Latin name…");
+  });
+
+  it("swaps to the caller's narrow placeholder at phone widths", async () => {
+    stubMatchMedia(true);
+    const suggest = vi.fn(async (_term: string, _signal: AbortSignal): Promise<ApiSearchResult[]> => []);
+    const navigateFn = vi.fn((_href: string): void => {});
+    render(
+      <SearchForm
+        label="Search flower seeds"
+        placeholderNarrow="Variety or Latin name…"
+        suggest={suggest}
+        navigateFn={navigateFn}
+      />,
+    );
+    await act(async () => {});
+    const input = screen.getByRole("combobox") as HTMLInputElement;
+    expect(input.placeholder).toBe("Variety or Latin name…");
+  });
+
+  it("keeps the full placeholder at phone widths when no narrow variant is given", async () => {
+    stubMatchMedia(true);
+    const { input } = setup();
+    await act(async () => {});
+    expect(input.placeholder).toBe("Variety, flower or Latin name…");
+  });
+});
