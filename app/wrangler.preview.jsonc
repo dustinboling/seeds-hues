@@ -40,6 +40,16 @@
       "database_id": "dcc6098e-e48c-4906-ac79-72cc77e04042"
     }
   ],
+  "r2_buckets": [
+    {
+      // Regenerated machine files, same binding as production
+      // (src/server/machine-file-store.ts); keys are namespaced by the
+      // preview host, so preview regeneration never touches
+      // production's stored copies in the shared bucket.
+      "binding": "MACHINE_FILES",
+      "bucket_name": "seeds-hues-cache"
+    }
+  ],
   "vars": {
     "SEEDS_API_BASE": "https://seeds.hues.flowers/api/v1",
     // The public Turnstile site key (the value of v2/wrangler.jsonc's

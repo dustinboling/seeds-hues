@@ -11,7 +11,15 @@ import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { LastmodCache, SyncSnapshotData } from "../../src/data/types";
-import { assessLiveSitemap, type LiveSitemapAssessment } from "./live-sitemap";
+import {
+  assessCatalogDrift,
+  assessLiveSitemap,
+  DERIVED_DRIFT_WINDOW,
+  parseCatalogSeq,
+  type CatalogDriftVerdict,
+  type DriftTombstone,
+  type LiveSitemapAssessment,
+} from "./live-sitemap";
 import { runProductionBuild } from "./run-build";
 
 const APP_ROOT = fileURLToPath(new URL("../..", import.meta.url));
@@ -65,6 +73,42 @@ const LIVE_SITEMAP_SEGMENTS = [
   "sitemap-series.xml",
   "sitemap-states.xml",
 ] as const;
+
+/**
+ * The changes feed's tombstones after a seq threshold (deletes carry no
+ * seq of their own, so the fetch window IS the seq evidence: everything
+ * returned for since=T has seq > T). Paginated by next_seq; capped at 50
+ * pages — a truncated pool undercounts tombstones, which fails safe
+ * (drift reads unexplained, never excused).
+ */
+async function fetchDeletes(since: number): Promise<DriftTombstone[]> {
+  const deletes: DriftTombstone[] = [];
+  let cursor = since;
+  for (let page = 0; page < 50; page++) {
+    const res = await getJson<{ data: { deletes: DriftTombstone[]; next_seq: number; has_more: boolean } }>(
+      `${API}/sync/changes?since=${cursor}&limit=1000`,
+    );
+    deletes.push(...res.data.deletes);
+    if (!res.data.has_more) return deletes;
+    cursor = res.data.next_seq;
+  }
+  return deletes;
+}
+
+/** Seq-drift evidence for the live comparison, computed in beforeAll. */
+interface DriftContext {
+  /** Per live segment file: the seq it was baked at (embedded comment, or the derived horizon floor). */
+  bakeSeqByFile: Record<string, number>;
+  /** Per segment file: the seq the dist build was generated at (its own embedded comment). */
+  buildSeqByFile: Record<string, number>;
+  /** Tombstone pools keyed by the seq threshold they were fetched after. */
+  tombstonesAfter: Map<number, DriftTombstone[]>;
+  /** Live-only variety slugs with no snapshot row, resolved via variety-status → survivor slug. */
+  mergedSurvivor: Record<string, string | null>;
+  survivorIdBySlug: Record<string, number>;
+}
+
+let drift: DriftContext;
 
 // Live-data reads, fetched once and shared by the live-equality assertions.
 let snapshot: SyncSnapshotData;
@@ -134,6 +178,54 @@ beforeAll(async () => {
   // AND skip with the reason in the test below.
   if (!liveAssessment.judgeable) {
     console.warn(`[slice2-surface] live comparison skips: ${liveAssessment.reason}`);
+  }
+  // Seq-drift evidence (tests/build/live-sitemap.ts carries the invariant):
+  // each live segment's bake seq from its own embedded catalog-seq comment
+  // — or, for legacy assets with no comment, the derived horizon floor —
+  // the dist build's seq from its files' comments, the changes feed's
+  // tombstones after each threshold in play, and variety-status merge
+  // resolutions for live-only varieties the snapshot no longer knows.
+  {
+    const liveByFile = new Map(liveSegments.map((s) => [s.file, s.body] as const));
+    const derivedFloor = Math.max(0, snapshot.catalog_seq - DERIVED_DRIFT_WINDOW);
+    const embedded = LIVE_SITEMAP_SEGMENTS.every((f) => parseCatalogSeq(liveByFile.get(f) ?? "") !== null);
+    const bakeSeqByFile: Record<string, number> = {};
+    const buildSeqByFile: Record<string, number> = {};
+    for (const f of LIVE_SITEMAP_SEGMENTS) {
+      bakeSeqByFile[f] = embedded ? parseCatalogSeq(liveByFile.get(f)!)! : derivedFloor;
+      buildSeqByFile[f] = parseCatalogSeq(readFileSync(`${DIST}/${f}`, "utf8")) ?? bakeSeqByFile[f];
+    }
+    const thresholds = new Set([...Object.values(bakeSeqByFile), ...Object.values(buildSeqByFile), snapshot.catalog_seq]);
+    const tombstonesAfter = new Map<number, DriftTombstone[]>();
+    for (const t of thresholds) {
+      tombstonesAfter.set(t, await fetchDeletes(t));
+    }
+    const slugsOfXml = (xml: string, kind: string): string[] =>
+      [...xml.matchAll(new RegExp(`<loc>${SITE}/${kind}/([^<]+)</loc>`, "g"))].map((m) => m[1]!);
+    const generatedVarieties = new Set([
+      ...slugsOfXml(readFileSync(`${DIST}/sitemap-varieties-listed.xml`, "utf8"), "variety"),
+      ...slugsOfXml(readFileSync(`${DIST}/sitemap-varieties-zero-seller.xml`, "utf8"), "variety"),
+    ]);
+    const snapshotVarietySlugs = new Set(snapshot.varieties.map((v) => v.slug));
+    const mergedSurvivor: Record<string, string | null> = {};
+    const orphans = liveAssessment.liveVarietySlugs.filter((s) => !snapshotVarietySlugs.has(s) && !generatedVarieties.has(s));
+    for (const slug of orphans.slice(0, 200)) {
+      try {
+        const st = await getJson<{ status: string; merged_into: string | null }>(
+          `${SITE}/api/internal/variety-status/${encodeURIComponent(slug)}`,
+        );
+        mergedSurvivor[slug] = st.status === "merged" ? st.merged_into : null;
+      } catch {
+        mergedSurvivor[slug] = null;
+      }
+    }
+    drift = {
+      bakeSeqByFile,
+      buildSeqByFile,
+      tombstonesAfter,
+      mergedSurvivor,
+      survivorIdBySlug: Object.fromEntries(snapshot.varieties.map((v) => [v.slug, v.id] as const)),
+    };
   }
   cropsTotal = crops.meta.total ?? crops.data.length;
   firstCrops = crops.data.slice(0, 3);
@@ -442,26 +534,114 @@ describe("Slice 2 built surface", () => {
       }
     });
 
-    it("matches the live URL set per segment (slugs generated == slugs live)", async ({ skip }) => {
+    it("matches the live URL set per segment (equal, or the drift is fully seq-explained)", async ({ skip }) => {
       // A live read that cannot judge skips LOUDLY — the reason lands in the
       // report and in beforeAll's console.warn. Production's transient state
       // must not fail the gate, and must not silently pass either.
       skip(!liveAssessment.judgeable, liveAssessment.reason);
       const slugsOf = (xml: string, kind: string): string[] =>
         [...xml.matchAll(new RegExp(`<loc>${SITE}/${kind}/([^<]+)</loc>`, "g"))].map((m) => m[1]!).sort();
-      // Sanity first: the API snapshot and the live sitemap agree right now —
-      // if they don't, the catalog moved mid-run and (b) below cannot judge.
-      const snapVarietySlugs = snapshot.varieties.filter((v) => v.indexable).map((v) => v.slug).sort();
-      const liveVarietySlugs = liveAssessment.liveVarietySlugs;
-      expect(liveVarietySlugs, "(a) live sitemap == live snapshot (varieties)").toEqual(snapVarietySlugs);
-      // The generated set equals the live set per type.
+      // The gate's invariant (tests/build/live-sitemap.ts): divergence
+      // between the build and production passes ONLY when catalog sequence
+      // fully accounts for every differing slug; anything unexplained
+      // fails. Explained drift warns loudly — visible, never silent.
+      const spent = new Set<string>();
+      const failures: string[] = [];
+      const judge = (label: string, verdict: CatalogDriftVerdict): void => {
+        if (verdict.status === "explained") console.warn(`[slice2-surface] ${label}: drift explained by catalog seq — ${verdict.reason}`);
+        if (verdict.status === "unexplained") failures.push(`${label}: ${verdict.reason}`);
+      };
+      const pools = (bake: number, build: number) => ({
+        tombstonesAfterBake: drift.tombstonesAfter.get(bake) ?? [],
+        tombstonesAfterBuild: drift.tombstonesAfter.get(build) ?? [],
+        spentTombstones: spent,
+      });
+      const bakeOf = (file: string): number => drift.bakeSeqByFile[file]!;
+      const buildOf = (file: string): number => drift.buildSeqByFile[file]!;
+      // (a) Sanity, in drift form: the live asset against the live
+      // snapshot's own membership — the asset may lag the catalog, but
+      // only by changes that postdate its bake.
+      judge(
+        "(a) live sitemap vs live snapshot (varieties)",
+        assessCatalogDrift({
+          kind: "variety",
+          generated: snapshot.varieties.filter((v) => v.indexable).map((v) => v.slug),
+          live: liveAssessment.liveVarietySlugs,
+          rows: snapshot.varieties,
+          bakeSeq: bakeOf("sitemap-varieties-listed.xml"),
+          buildSeq: snapshot.catalog_seq,
+          ...pools(bakeOf("sitemap-varieties-listed.xml"), snapshot.catalog_seq),
+          mergedSurvivor: drift.mergedSurvivor,
+          survivorIdBySlug: drift.survivorIdBySlug,
+        }),
+      );
+      // (b) The generated set against the live set, per kind.
       const generatedListed = slugsOf(read("sitemap-varieties-listed.xml"), "variety");
       const generatedZero = slugsOf(read("sitemap-varieties-zero-seller.xml"), "variety");
-      expect([...generatedListed, ...generatedZero].sort(), "(b) generated == live (varieties)").toEqual(liveVarietySlugs);
-      expect(slugsOf(read("sitemap-sellers.xml"), "seller"), "generated == live (sellers)").toEqual(slugsOf(liveSitemap, "seller"));
-      expect(slugsOf(read("sitemap-crops.xml"), "crop"), "generated == live (crops)").toEqual(slugsOf(liveSitemap, "crop"));
-      expect(slugsOf(read("sitemap-series.xml"), "series"), "generated == live (series)").toEqual(slugsOf(liveSitemap, "series"));
-      expect(slugsOf(read("sitemap-states.xml"), "state"), "generated == live (states)").toEqual(slugsOf(liveSitemap, "state"));
+      judge(
+        "(b) generated vs live (varieties)",
+        assessCatalogDrift({
+          kind: "variety",
+          generated: [...generatedListed, ...generatedZero],
+          live: liveAssessment.liveVarietySlugs,
+          rows: snapshot.varieties,
+          bakeSeq: bakeOf("sitemap-varieties-listed.xml"),
+          buildSeq: buildOf("sitemap-varieties-listed.xml"),
+          ...pools(bakeOf("sitemap-varieties-listed.xml"), buildOf("sitemap-varieties-listed.xml")),
+          mergedSurvivor: drift.mergedSurvivor,
+          survivorIdBySlug: drift.survivorIdBySlug,
+        }),
+      );
+      judge(
+        "(b) generated vs live (sellers)",
+        assessCatalogDrift({
+          kind: "seller",
+          generated: slugsOf(read("sitemap-sellers.xml"), "seller"),
+          live: slugsOf(liveSitemap, "seller"),
+          rows: snapshot.sellers,
+          bakeSeq: bakeOf("sitemap-sellers.xml"),
+          buildSeq: buildOf("sitemap-sellers.xml"),
+          ...pools(bakeOf("sitemap-sellers.xml"), buildOf("sitemap-sellers.xml")),
+        }),
+      );
+      judge(
+        "(b) generated vs live (crops)",
+        assessCatalogDrift({
+          kind: "crop",
+          generated: slugsOf(read("sitemap-crops.xml"), "crop"),
+          live: slugsOf(liveSitemap, "crop"),
+          rows: snapshot.crops,
+          bakeSeq: bakeOf("sitemap-crops.xml"),
+          buildSeq: buildOf("sitemap-crops.xml"),
+          ...pools(bakeOf("sitemap-crops.xml"), buildOf("sitemap-crops.xml")),
+        }),
+      );
+      judge(
+        "(b) generated vs live (series)",
+        assessCatalogDrift({
+          kind: "series",
+          generated: slugsOf(read("sitemap-series.xml"), "series"),
+          live: slugsOf(liveSitemap, "series"),
+          rows: snapshot.series,
+          bakeSeq: bakeOf("sitemap-series.xml"),
+          buildSeq: buildOf("sitemap-series.xml"),
+          ...pools(bakeOf("sitemap-series.xml"), buildOf("sitemap-series.xml")),
+        }),
+      );
+      judge(
+        "(b) generated vs live (states)",
+        assessCatalogDrift({
+          kind: "state",
+          generated: slugsOf(read("sitemap-states.xml"), "state"),
+          live: slugsOf(liveSitemap, "state"),
+          rows: [],
+          sellerRows: snapshot.sellers,
+          bakeSeq: bakeOf("sitemap-states.xml"),
+          buildSeq: buildOf("sitemap-states.xml"),
+          ...pools(bakeOf("sitemap-states.xml"), buildOf("sitemap-states.xml")),
+        }),
+      );
+      expect(failures, "every divergence between the build and production must be explained by catalog sequence").toEqual([]);
     });
 
     it("generates every segment from the API snapshot (hermetic: dist == snapshot, never skips)", () => {

@@ -46,6 +46,17 @@
       "database_id": "dcc6098e-e48c-4906-ac79-72cc77e04042"
     }
   ],
+  "r2_buckets": [
+    {
+      // Regenerated machine files (sitemaps + llms.txt) written by the
+      // revalidate path and served ahead of the baked assets when newer
+      // (src/server/machine-file-store.ts). The existing cache bucket,
+      // keys namespaced `machine-files/<host>/…` — no collision with
+      // the backend's ISR keys in the same bucket.
+      "binding": "MACHINE_FILES",
+      "bucket_name": "seeds-hues-cache"
+    }
+  ],
   "vars": {
     // The backend (v2) origin on workers.dev: catalog reads, the
     // /api/v1 relay, the admin service, and the OG-card relay all

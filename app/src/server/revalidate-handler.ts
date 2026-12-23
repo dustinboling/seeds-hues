@@ -6,9 +6,11 @@
  * JSON body of `{ tags?: string[]; paths?: string[] }` calls
  * handleRevalidateHttpRequest with the Worker's secret and the shared data
  * cache's invalidatePaths; the Worker then purges the edge cache for the
- * returned `paths` and regenerates the affected machine files via
- * generateMachineFiles. The tag taxonomy is v2's, so existing write paths
- * keep working unmodified until cutover.
+ * returned `paths` and regenerates the machine files via
+ * generateMachineFiles (server/worker-handler.ts's regenerateAfterPurge →
+ * src/server/machine-file-store.ts, which stores them in R2 for serving).
+ * The tag taxonomy is v2's, so existing write paths keep working
+ * unmodified until cutover.
  *
  * This slice proves the loop end to end in tests/invalidation-loop.test.ts:
  * a catalog write → stale reads → this handler → purged keys → fresh reads
