@@ -26,5 +26,17 @@ export async function runScheduled(env: unknown, now = new Date()) {
       console.error("scheduled snapshot retention failed", err);
     }
   }
+  // Weekly Google reviews refresh (the Monday 08:00 UTC tick; lib/services/
+  // google-reviews.ts holds the rule). Env-gated on GOOGLE_PLACES_API_KEY —
+  // without the key it only prunes stale cache rows and reports not_configured.
+  // Housekeeping only: a failure here must never break the drain above.
+  if (now.getUTCDay() === 1 && now.getUTCHours() === 8 && now.getUTCMinutes() < 15) {
+    try {
+      const google = await services.googleReviews.refresh();
+      console.log("scheduled google reviews refresh", JSON.stringify(google));
+    } catch (err) {
+      console.error("scheduled google reviews refresh failed", err);
+    }
+  }
   return report;
 }

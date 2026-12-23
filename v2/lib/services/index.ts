@@ -9,6 +9,7 @@ import { createSyncService } from "./sync";
 import { createAccountService } from "./accounts";
 import { createBrowseSnapshotService } from "./browse-snapshot";
 import { createSnapshotRetentionService } from "./snapshot-retention";
+import { createGoogleReviewsService } from "./google-reviews";
 import { createAdminAuthService } from "./admin-auth";
 import { createAdminReviewService } from "@/lib/admin/review-service";
 import { createAdminSellerService } from "@/lib/admin/seller-service";
@@ -46,6 +47,10 @@ export interface ServiceDeps {
   adminNotifyEmail?: string | null;
   /** CF_ANALYTICS_API_TOKEN — the Visitors card goes live only when this is set. */
   analyticsToken?: string | null;
+  /** GOOGLE_PLACES_API_KEY — the weekly Google reviews refresh runs only when set. */
+  googlePlacesApiKey?: string | null;
+  /** Places API fetch override (tests). */
+  googlePlacesFetch?: typeof fetch;
   /** Web Analytics GraphQL fetch override (tests). */
   analyticsFetch?: typeof fetch;
   /** Web Analytics per-request timeout override (tests). */
@@ -71,6 +76,7 @@ export function createServices(db: Db, deps: ServiceDeps = {}) {
     sync: createSyncService(db),
     browseSnapshot: createBrowseSnapshotService(db, { catalog, snapshots: deps.snapshots ?? null, now }),
     snapshotRetention: createSnapshotRetentionService(db, { snapshots: deps.snapshots ?? null, now }),
+    googleReviews: createGoogleReviewsService(db, { apiKey: deps.googlePlacesApiKey ?? null, fetchFn: deps.googlePlacesFetch, now }),
     admin: createAdminService(db, { now }),
     auth: createAuthService(db),
     ingest: createIngestService(db, { snapshots: deps.snapshots ?? null }),

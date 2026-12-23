@@ -15,5 +15,6 @@ export function servicesFor(db: Db, env: RuntimeEnv): Services {
     unsubscribeKey: env.unsubscribeKey ?? null,
     adminNotifyEmail: env.adminNotifyEmail ?? null,
     analyticsToken: env.analyticsToken ?? null,
+    googlePlacesApiKey: env.googlePlacesApiKey ?? null,
   });
 }

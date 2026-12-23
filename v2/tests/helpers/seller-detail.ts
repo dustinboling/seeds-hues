@@ -32,6 +32,7 @@ export function fakeSellerDetail(overrides: Partial<SellerDetail> = {}): SellerD
     customerServicePhone: null,
     customerServiceEmail: null,
     locations: [],
+    buyerReviews: null,
     ...overrides,
   };
 }

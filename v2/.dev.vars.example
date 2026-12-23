@@ -2,6 +2,11 @@
 # Production: `wrangler secret put REVALIDATE_TOKEN` (never commit a real token).
 REVALIDATE_TOKEN=change-me-local-only
 
+# Google Places API (New) key — enables the weekly Google reviews refresh for the
+# "What buyers say" panel (aggregate write-back + ≤30-day review-text cache).
+# Production: `wrangler secret put GOOGLE_PLACES_API_KEY`. Unset = refresh inert.
+# GOOGLE_PLACES_API_KEY=
+
 # Phase 3 (accounts, waiting lists, Add Your Farm) — optional locally.
 # Cloudflare's PUBLISHED always-pass Turnstile TEST keys (not credentials). With the secret set,
 # the account / waiting-list / Add Your Farm forms verify against siteverify; without it they

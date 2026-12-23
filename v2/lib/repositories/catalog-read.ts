@@ -37,7 +37,10 @@ import {
   media,
   plants,
   plantSowingMethods,
+  sellerGoogleReviewCache,
   sellerLocations,
+  sellerReviewQuotes,
+  sellerReviewSources,
   sellers,
   series,
   sources,
@@ -978,6 +981,70 @@ export async function sellerLocationRows(db: Db, sellerId: number) {
       asc(sellerLocations.state),
       asc(sellerLocations.city),
     );
+}
+
+/**
+ * One seller's review-source rows ("What buyers say" panel, migration 0025): the
+ * DavesGarden tally row and/or the BBB link row. Google never appears here — its
+ * aggregate lives on sellers.imported_rating_* and is merged in by the service.
+ */
+export async function sellerReviewSourceRows(db: Db, sellerId: number) {
+  return db
+    .select({
+      source: sellerReviewSources.source,
+      percentPositive: sellerReviewSources.percentPositive,
+      positiveCount: sellerReviewSources.positiveCount,
+      neutralCount: sellerReviewSources.neutralCount,
+      negativeCount: sellerReviewSources.negativeCount,
+      reviewCount: sellerReviewSources.reviewCount,
+      sourceUrl: sellerReviewSources.sourceUrl,
+      checkedDate: sellerReviewSources.checkedDate,
+    })
+    .from(sellerReviewSources)
+    .where(eq(sellerReviewSources.sellerId, sellerId))
+    .orderBy(asc(sellerReviewSources.source));
+}
+
+/**
+ * One seller's curated quote records (migration 0025), newest review first. Storage
+ * keeps the record; whether a quote renders is the service's read-path rule
+ * (buyerReviewsOf), so this returns every stored quote for the seller.
+ */
+export async function sellerReviewQuoteRows(db: Db, sellerId: number) {
+  return db
+    .select({
+      source: sellerReviewQuotes.source,
+      excerpt: sellerReviewQuotes.excerpt,
+      author: sellerReviewQuotes.author,
+      ratingWord: sellerReviewQuotes.ratingWord,
+      reviewDate: sellerReviewQuotes.reviewDate,
+      sourceUrl: sellerReviewQuotes.sourceUrl,
+      fetchedDate: sellerReviewQuotes.fetchedDate,
+    })
+    .from(sellerReviewQuotes)
+    .where(eq(sellerReviewQuotes.sellerId, sellerId))
+    .orderBy(sql`${sellerReviewQuotes.reviewDate} DESC NULLS LAST`, asc(sellerReviewQuotes.id));
+}
+
+/**
+ * One seller's cached Google review texts (migration 0025), newest first. The service
+ * applies the ≤30-day freshness rule at read time; the refresh job prunes stale rows.
+ */
+export async function sellerGoogleReviewCacheRows(db: Db, sellerId: number) {
+  return db
+    .select({
+      reviewName: sellerGoogleReviewCache.reviewName,
+      authorName: sellerGoogleReviewCache.authorName,
+      authorPhotoUrl: sellerGoogleReviewCache.authorPhotoUrl,
+      rating: sellerGoogleReviewCache.rating,
+      text: sellerGoogleReviewCache.text,
+      publishTime: sellerGoogleReviewCache.publishTime,
+      googleMapsUri: sellerGoogleReviewCache.googleMapsUri,
+      fetchedAt: sellerGoogleReviewCache.fetchedAt,
+    })
+    .from(sellerGoogleReviewCache)
+    .where(eq(sellerGoogleReviewCache.sellerId, sellerId))
+    .orderBy(desc(sellerGoogleReviewCache.publishTime));
 }
 
 /**

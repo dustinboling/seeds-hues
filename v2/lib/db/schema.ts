@@ -41,6 +41,14 @@ export const LISTING_POLICY = ["full", "no_prices", "removed"] as const;
 export const SELLER_PLATFORMS = ["shopify", "woocommerce", "squarespace", "other"] as const;
 /** Third-party aggregate ratings imported per seller (brief #4). Never our own rating. */
 export const IMPORTED_RATING_SOURCES = ["Google"] as const;
+/**
+ * Review sources with their own rows in seller_review_sources ("What buyers say" panel,
+ * migration 0025). Google is NOT here: its aggregate stays on sellers.imported_rating_*
+ * (migration 0007), the single store for Google. BBB rows are link-only by CHECK.
+ */
+export const REVIEW_SOURCES = ["DavesGarden", "BBB"] as const;
+/** Sources a stored curated quote may come from (Google text is never stored — cache only). */
+export const REVIEW_QUOTE_SOURCES = ["DavesGarden"] as const;
 /** Seller-location kinds (seller-as-shop, migration 0018). NULL = recorded "undetermined". */
 export const SELLER_LOCATION_KINDS = ["physical", "warehouse", "mailing"] as const;
 /** Legacy curated values (active/inactive/unverified) + canonical §2 values. 'active' = published. */
@@ -446,6 +454,125 @@ export const sellerLocations = sqliteTable(
     index("seller_locations_seller_idx").on(t.sellerId),
     // NULL passes (SQLite CHECK fails only on FALSE): NULL is the stored "undetermined" kind.
     check("seller_locations_kind_chk", inList("kind", SELLER_LOCATION_KINDS)),
+  ],
+);
+
+/**
+ * One seller's third-party review-source rows ("What buyers say" panel, migration 0025).
+ * 'DavesGarden' rows carry the Garden Watchdog tallies (curated manually: % positive +
+ * positive/neutral/negative counts); 'BBB' rows are link-only — BBB's API terms prohibit
+ * external display of their data while their hyperlinking policy welcomes profile links,
+ * so the shape CHECK keeps every tally NULL on a BBB row. source_url + checked_date are
+ * NOT NULL on every row: a stat never exists without the page it came from and the date
+ * it was checked. Google never appears here (sellers.imported_rating_* is its store).
+ * Third-party data: never feeds rating_count / rating_average or structured data.
+ */
+export const sellerReviewSources = sqliteTable(
+  "seller_review_sources",
+  {
+    id: integer("id").primaryKey(),
+    sellerId: integer("seller_id")
+      .notNull()
+      .references(() => sellers.id),
+    source: text("source", { enum: REVIEW_SOURCES }).notNull(),
+    /** Garden Watchdog: % of ratings that are positive (0–100). NULL on BBB rows. */
+    percentPositive: integer("percent_positive"),
+    positiveCount: integer("positive_count"),
+    neutralCount: integer("neutral_count"),
+    negativeCount: integer("negative_count"),
+    /** Total ratings the tallies cover (positive + neutral + negative). */
+    reviewCount: integer("review_count"),
+    /** The source page the stat came from (the panel's "read all" link). */
+    sourceUrl: text("source_url").notNull(),
+    /** YYYY-MM-DD the stat was checked against the source. */
+    checkedDate: text("checked_date").notNull(),
+  },
+  (t) => [
+    uniqueIndex("seller_review_sources_seller_source_uq").on(t.sellerId, t.source),
+    index("seller_review_sources_seller_idx").on(t.sellerId),
+    check("seller_review_sources_source_chk", inList("source", REVIEW_SOURCES)),
+    check(
+      "seller_review_sources_percent_chk",
+      sql`percent_positive IS NULL OR (percent_positive >= 0 AND percent_positive <= 100)`,
+    ),
+    check(
+      "seller_review_sources_counts_chk",
+      sql`(positive_count IS NULL OR positive_count >= 0) AND (neutral_count IS NULL OR neutral_count >= 0) AND (negative_count IS NULL OR negative_count >= 0) AND (review_count IS NULL OR review_count >= 0)`,
+    ),
+    check(
+      "seller_review_sources_shape_chk",
+      sql`(source = 'DavesGarden' AND percent_positive IS NOT NULL AND positive_count IS NOT NULL AND neutral_count IS NOT NULL AND negative_count IS NOT NULL AND review_count IS NOT NULL) OR (source = 'BBB' AND percent_positive IS NULL AND positive_count IS NULL AND neutral_count IS NULL AND negative_count IS NULL AND review_count IS NULL)`,
+    ),
+  ],
+);
+
+/**
+ * Curated review excerpts of record (migration 0025): short attributed quotes, Dave's
+ * Garden only. Google review text is never stored here — it lives in the refresh cache
+ * below under Google's no-warehousing terms. Every row carries author, review date, the
+ * exact source page URL and fetch date so a quote can be re-verified or pulled in one
+ * step. Whether a quote RENDERS is a read-time decision (services/catalog.ts
+ * buyerReviewsOf: source threshold + per-seller cap); storage keeps the record.
+ */
+export const sellerReviewQuotes = sqliteTable(
+  "seller_review_quotes",
+  {
+    id: integer("id").primaryKey(),
+    sellerId: integer("seller_id")
+      .notNull()
+      .references(() => sellers.id),
+    source: text("source", { enum: REVIEW_QUOTE_SOURCES }).notNull(),
+    excerpt: text("excerpt").notNull(),
+    author: text("author").notNull(),
+    /** The review's own rating word on the source (the balance record); NULL if unrecorded. */
+    ratingWord: text("rating_word", { enum: ["Positive", "Neutral", "Negative"] }),
+    /** YYYY-MM-DD the review was published on the source (NULL if the source hides it). */
+    reviewDate: text("review_date"),
+    sourceUrl: text("source_url").notNull(),
+    /** YYYY-MM-DD the excerpt was taken. */
+    fetchedDate: text("fetched_date").notNull(),
+  },
+  (t) => [
+    index("seller_review_quotes_seller_idx").on(t.sellerId),
+    check("seller_review_quotes_source_chk", inList("source", REVIEW_QUOTE_SOURCES)),
+    check(
+      "seller_review_quotes_rating_word_chk",
+      sql`rating_word IS NULL OR rating_word IN ('Positive','Neutral','Negative')`,
+    ),
+  ],
+);
+
+/**
+ * Google Places review texts (migration 0025), written ONLY by the weekly refresh job
+ * (lib/services/google-reviews.ts) from Place Details responses. Google prohibits
+ * warehousing Places content: rows carry fetched_at, the read path renders only rows
+ * ≤ 30 days old, and the refresh prunes older rows. Empty until GOOGLE_PLACES_API_KEY
+ * is set on the Worker (the refresh is env-gated and inert without one).
+ */
+export const sellerGoogleReviewCache = sqliteTable(
+  "seller_google_review_cache",
+  {
+    id: integer("id").primaryKey(),
+    sellerId: integer("seller_id")
+      .notNull()
+      .references(() => sellers.id),
+    /** The review's Places resource name (places/{id}/reviews/{id}) — stable per review. */
+    reviewName: text("review_name").notNull(),
+    authorName: text("author_name").notNull(),
+    authorPhotoUrl: text("author_photo_url"),
+    rating: integer("rating").notNull(),
+    text: text("text").notNull(),
+    /** ISO-8601 publish time as returned by Places. */
+    publishTime: text("publish_time").notNull(),
+    /** Per-review Google Maps link (Google's display rules require it beside the text). */
+    googleMapsUri: text("google_maps_uri").notNull(),
+    /** ISO-8601 timestamp of the fetch that wrote this row. */
+    fetchedAt: text("fetched_at").notNull(),
+  },
+  (t) => [
+    uniqueIndex("seller_google_review_cache_seller_review_uq").on(t.sellerId, t.reviewName),
+    index("seller_google_review_cache_seller_idx").on(t.sellerId),
+    check("seller_google_review_cache_rating_chk", sql`rating >= 1 AND rating <= 5`),
   ],
 );
 
