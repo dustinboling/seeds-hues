@@ -8,5 +8,5 @@ export {
   SITE_DESCRIPTION,
   THEME_COLOR,
 } from "../../src/site.js";
-export { buildRegistrationScript, SW_URL } from "../../src/pwa.js";
+export { buildRegistrationScript, buildSelfHealScript, SW_URL } from "../../src/pwa.js";
 export { preloadFaces } from "../../src/design-system/fonts.js";
