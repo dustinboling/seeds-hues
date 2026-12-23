@@ -539,6 +539,14 @@ describe("the farm stream", () => {
     expect(await farmRepo.farmSubmissionById(t.db, sub.id)).toMatchObject({ status: "rejected", reviewedBy: "Rae Reviewer", reviewedAt: iso(), decisionNote: "not a working farm" });
   });
 
+  it("approves a submission with its note kept in decision_note", async () => {
+    advance(1000);
+    const sub = await farmSubmission("noted");
+    const r = await review.approveFarm(sub.id, ADMIN, "checked the farm by phone");
+    expect(r.data).toMatchObject({ status: "approved", farm_name: sub.farmName });
+    expect(await farmRepo.farmSubmissionById(t.db, sub.id)).toMatchObject({ status: "approved", reviewedBy: "Ann Admin", reviewedAt: iso(), decisionNote: "checked the farm by phone" });
+  });
+
   it("folds hunt and farm streams oldest-first with exact totals", async () => {
     advance(1000);
     const before = await review.waitingTotal("sellers");

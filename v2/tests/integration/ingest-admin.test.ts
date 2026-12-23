@@ -72,8 +72,10 @@ describe("throwaway seller: candidate → review → approve", () => {
     const r = await s.ingest.sellerCandidate({ name: "Throwaway Test Farm", website_url: "https://throwaway-farm.example", evidence: "test fixture" });
     const item = await raw("SELECT type, status, group_key FROM review_items WHERE id = ?", r.review_item_id).first<Record<string, string>>();
     expect(item).toEqual({ type: "seller_candidate", status: "pending", group_key: "throwaway-farm.example" });
-    const a = await s.admin.approve(r.review_item_id, {});
+    const a = await s.admin.approve(r.review_item_id, { note: "hunt evidence checks out" });
     expect(a.data).toMatchObject({ eligibility: "candidate" });
+    // The decision note round-trips: it is kept on the review item's decision record.
+    expect(await raw("SELECT status, decision_note FROM review_items WHERE id = ?", r.review_item_id).first()).toEqual({ status: "approved", decision_note: "hunt evidence checks out" });
     sellerId = Number(a.data.seller_id);
     sellerSlug = String(a.data.seller_slug);
     expect(sellerSlug).toBe("throwaway-test-farm");

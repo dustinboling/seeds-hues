@@ -487,9 +487,9 @@ export function createAdminReviewService(db: Db, deps: { now?: () => Date } = {}
       return svc.reject(itemId, { decider: c.decider, ...(reason ? { reason } : {}) });
     }
 
-    async function approveFarm(id: number, c: ReviewContext): Promise<AdminResult<Record<string, unknown>>> {
+    async function approveFarm(id: number, c: ReviewContext, note?: string): Promise<AdminResult<Record<string, unknown>>> {
       authed(c);
-      return svc.approveFarmCandidate(id, c.decider);
+      return svc.approveFarmCandidate(id, c.decider, note);
     }
 
     async function declineFarm(id: number, c: ReviewContext, reason?: string): Promise<AdminResult<Record<string, unknown>>> {

@@ -151,7 +151,7 @@ export function createFarmService(db: Db, deps: FarmDeps) {
       const seller = body.seller ? await repo.sellerBySlug(db, body.seller) : null;
       if (body.seller && !seller) throw new ServiceError(404, "seller_not_found", `seller ${body.seller} not found — create the catalog entry first, or approve without a seller`);
       const at = iso();
-      await repo.updateFarmSubmission(db, id, { status: "approved", reviewedAt: at, reviewedBy: actor, sellerId: seller?.id ?? null });
+      await repo.updateFarmSubmission(db, id, { status: "approved", reviewedAt: at, reviewedBy: actor, sellerId: seller?.id ?? null, ...(opt(body.note) ? { decisionNote: opt(body.note) } : {}) });
       let farmOwner: { user_id: number; seller: string } | null = null;
       if (seller) {
         const userId = sub.userId ?? (await repo.userIdByEmail(db, sub.contactEmail));
