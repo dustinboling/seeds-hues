@@ -50,13 +50,24 @@ export default function Page() {
             shows who has it, the packet sizes they list, stock as last seen, and a direct link to the seller's shop.
           </p>
           <div className="home-search">
-            <SearchForm label="Search flower seeds" />
+            {/* The full placeholder clips mid-word at phone width inside the
+                hero pill; the narrow variant keeps it whole there. */}
+            <SearchForm label="Search flower seeds" placeholderNarrow="Variety or Latin name…" />
           </div>
+          {/* The three stat chips are links to the index pages (Dustin,
+              2026-12-22); "Stock as last seen" is a note, not a stat, and
+              stays unlinked. */}
           <ul className="home-stat-chips" aria-label="Catalog at a glance">
-            <li>{plural(counts.varieties, "variety", "varieties")}</li>
-            <li>{plural(counts.plants, "crop")}</li>
             <li>
-              {counts.sellers} US {counts.sellers === 1 ? "seller" : "sellers"}
+              <a href="/variety">{plural(counts.varieties, "variety", "varieties")}</a>
+            </li>
+            <li>
+              <a href="/crop">{plural(counts.plants, "crop")}</a>
+            </li>
+            <li>
+              <a href="/seller">
+                {counts.sellers} US {counts.sellers === 1 ? "seller" : "sellers"}
+              </a>
             </li>
             <li>Stock as last seen</li>
           </ul>

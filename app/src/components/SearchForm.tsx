@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import type { ApiSearchResult } from "../data/types";
 import { useHydrated, vikeNavigate } from "./browse/InPlaceNav";
 import { SearchIcon } from "./icons";
@@ -23,16 +23,53 @@ import { SearchIcon } from "./icons";
  * submitted text, not typed text — no fetch and no open occurs on mount,
  * and focus alone never opens the panel.
  */
+const PLACEHOLDER_FULL = "Variety, flower or Latin name…";
+
+/**
+ * True while the viewport is phone-narrow (≤30rem), read through
+ * useSyncExternalStore: the server snapshot is false, so server render and
+ * hydration agree, and the swap lands with the first client snapshot.
+ * MediaQueryList.addEventListener is Safari 14+; addListener is the
+ * Safari 13 path (deprecated, but still honored by modern browsers).
+ */
+function subscribeNarrowViewport(onStoreChange: () => void): () => void {
+  if (typeof window.matchMedia !== "function") return () => {};
+  const mql = window.matchMedia("(max-width: 30rem)");
+  if (typeof mql.addEventListener === "function") {
+    mql.addEventListener("change", onStoreChange);
+    return () => mql.removeEventListener("change", onStoreChange);
+  }
+  mql.addListener(onStoreChange);
+  return () => mql.removeListener(onStoreChange);
+}
+
+function useNarrowViewport(): boolean {
+  return useSyncExternalStore(
+    subscribeNarrowViewport,
+    () => (typeof window.matchMedia === "function" ? window.matchMedia("(max-width: 30rem)").matches : false),
+    () => false,
+  );
+}
+
+/** The full placeholder, or the caller's narrow variant at phone widths. */
+function usePlaceholder(placeholderNarrow?: string): string {
+  const narrow = useNarrowViewport();
+  return narrow && placeholderNarrow ? placeholderNarrow : PLACEHOLDER_FULL;
+}
+
 export function SearchForm({
   label,
   defaultValue = "",
   autoFocus = false,
+  placeholderNarrow,
   suggest = fetchSuggestions,
   navigateFn = defaultNavigate,
 }: {
   label: string;
   defaultValue?: string;
   autoFocus?: boolean;
+  /** Shorter placeholder shown at phone widths where the full text would clip mid-word. */
+  placeholderNarrow?: string;
   /** Ranked top-10 suggestions for a typed term (injected in tests). */
   suggest?: (term: string, signal: AbortSignal) => Promise<ApiSearchResult[]>;
   /** Result navigation (injected in tests; production: Vike client router). */
@@ -40,16 +77,34 @@ export function SearchForm({
 }) {
   const hydrated = useHydrated();
   if (!hydrated) {
-    return <SearchFormFloor label={label} defaultValue={defaultValue} autoFocus={autoFocus} />;
+    return <SearchFormFloor label={label} defaultValue={defaultValue} autoFocus={autoFocus} placeholderNarrow={placeholderNarrow} />;
   }
   return (
-    <SearchCombobox label={label} defaultValue={defaultValue} autoFocus={autoFocus} suggest={suggest} navigateFn={navigateFn} />
+    <SearchCombobox
+      label={label}
+      defaultValue={defaultValue}
+      autoFocus={autoFocus}
+      placeholderNarrow={placeholderNarrow}
+      suggest={suggest}
+      navigateFn={navigateFn}
+    />
   );
 }
 
 /** The no-JavaScript floor: a plain GET form targeting /search. */
-function SearchFormFloor({ label, defaultValue = "", autoFocus = false }: { label: string; defaultValue?: string; autoFocus?: boolean }) {
+function SearchFormFloor({
+  label,
+  defaultValue = "",
+  autoFocus = false,
+  placeholderNarrow,
+}: {
+  label: string;
+  defaultValue?: string;
+  autoFocus?: boolean;
+  placeholderNarrow?: string;
+}) {
   const id = useId();
+  const placeholder = usePlaceholder(placeholderNarrow);
   return (
     <form role="search" action="/search" method="get" className="search-form" aria-label={label}>
       <label htmlFor={`${id}-input`} className="sr-only">
@@ -65,7 +120,7 @@ function SearchFormFloor({ label, defaultValue = "", autoFocus = false }: { labe
         spellCheck={false}
         enterKeyHint="search"
         autoFocus={autoFocus}
-        placeholder="Variety, flower or Latin name…"
+        placeholder={placeholder}
         defaultValue={defaultValue}
         maxLength={100}
       />
@@ -84,16 +139,19 @@ function SearchCombobox({
   label,
   defaultValue,
   autoFocus,
+  placeholderNarrow,
   suggest,
   navigateFn,
 }: {
   label: string;
   defaultValue: string;
   autoFocus: boolean;
+  placeholderNarrow?: string;
   suggest: (term: string, signal: AbortSignal) => Promise<ApiSearchResult[]>;
   navigateFn: (href: string) => void | Promise<void>;
 }) {
   const id = useId();
+  const placeholder = usePlaceholder(placeholderNarrow);
   const listId = `${id}-list`;
   const [q, setQ] = useState(defaultValue);
   const [results, setResults] = useState<ApiSearchResult[]>([]);
@@ -199,7 +257,7 @@ function SearchCombobox({
         spellCheck={false}
         enterKeyHint="search"
         autoFocus={autoFocus}
-        placeholder="Variety, flower or Latin name…"
+        placeholder={placeholder}
         value={q}
         maxLength={100}
         onChange={(e) => {

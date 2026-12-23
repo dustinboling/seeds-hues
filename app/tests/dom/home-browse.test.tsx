@@ -71,12 +71,29 @@ describe("homepage hero", () => {
     expect(img.getAttribute("fetchpriority")).toBe("high");
   });
 
-  it("gains no second CTA: the hero holds the search form (GET /search) and no links", async () => {
+  it("gains no second CTA: the hero holds the search form (GET /search) and only the stat-chip links", async () => {
     const ui = await renderHome();
     const hero = ui.container.querySelector(".home-hero")!;
     const form = hero.querySelector('form[action="/search"]')!;
     expect(form.getAttribute("method")?.toLowerCase()).toBe("get");
-    expect(hero.querySelectorAll("a")).toHaveLength(0);
+    // The only hero links are the three stat chips (Dustin, 2026-12-22):
+    // no separate CTA button or text link joins them.
+    const hrefs = [...hero.querySelectorAll("a")].map((a) => a.getAttribute("href"));
+    expect(hrefs).toEqual(["/variety", "/crop", "/seller"]);
+  });
+
+  it("links the three stat chips to their index pages and leaves the stock note unlinked", async () => {
+    const ui = await renderHome();
+    const chips = [...ui.container.querySelectorAll(".home-stat-chips li")];
+    const chipLink = (index: number) => chips[index]!.querySelector("a");
+    expect(chipLink(0)!.getAttribute("href")).toBe("/variety");
+    expect(chipLink(0)!.textContent).toBe("101 varieties");
+    expect(chipLink(1)!.getAttribute("href")).toBe("/crop");
+    expect(chipLink(1)!.textContent).toBe("17 crops");
+    expect(chipLink(2)!.getAttribute("href")).toBe("/seller");
+    expect(chipLink(2)!.textContent).toBe("29 US sellers");
+    expect(chips[3]!.textContent).toBe("Stock as last seen");
+    expect(chipLink(3)).toBeNull();
   });
 });
 

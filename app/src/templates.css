@@ -887,6 +887,40 @@ a.az-key[aria-current="location"]:focus-visible {
   color: var(--sys-color-accent-strong);
 }
 
+/* The three stat chips link to the index pages (Dustin, 2026-12-22): the
+   anchor fills the whole pill (negative margins over the li's padding), so
+   the chip itself is the tap target. The "Stock as last seen" note chip has
+   no anchor and keeps the plain li rendering. Hover firms the cream ground
+   up to full strength; the focus ring follows the note-link precedent for
+   links over the painting (surface colour, offset clear of the pill). */
+.home-stat-chips a {
+  display: block;
+  margin: -0.35rem -0.85rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.home-stat-chips a:hover {
+  background: rgb(255 253 244 / 1);
+}
+
+.home-stat-chips a:focus-visible {
+  outline: 2px solid var(--sys-color-surface);
+  outline-offset: 2px;
+}
+
+/* At phone widths the hero search field steps down to 1rem (still at the
+   iOS no-zoom floor) so the placeholder has room to sit whole beside the
+   icon and the Search button; the narrow placeholder text itself swaps in
+   via SearchForm's placeholderNarrow. */
+@media (max-width: 30rem) {
+  .home-hero .search-form input {
+    font-size: 1rem;
+  }
+}
+
 .home-section {
   padding-block: 1.5rem;
 }
