@@ -1,5 +1,5 @@
 import { preloadFaces } from "../src/design-system/fonts";
-import { SW_URL, buildRegistrationScript, buildSafari13Script } from "../src/pwa";
+import { SW_URL, buildRegistrationScript, buildSafari13Script, buildSelfHealScript } from "../src/pwa";
 import { APP_SHORT_NAME, ICON_CDN_BASE, THEME_COLOR } from "../src/site";
 
 // https://vike.dev/Head — tags every page carries.
@@ -38,6 +38,12 @@ export function Head() {
           data-sw-register={SW_URL}
           dangerouslySetInnerHTML={{ __html: buildRegistrationScript() }}
         />
+      )}
+      {/* Stale-shell self-heal (2026-12-23): if this shell's hashed CSS
+          did not apply (stale HTML against a newer deployment), reload
+          once against the live deployment. See src/pwa.ts. */}
+      {import.meta.env.PROD && (
+        <script data-shell-heal dangerouslySetInnerHTML={{ __html: buildSelfHealScript() }} />
       )}
     </>
   );

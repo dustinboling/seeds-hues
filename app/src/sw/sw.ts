@@ -9,17 +9,28 @@
  * so a precache-first shell from build N references asset hashes that stop
  * resolving the moment build N+1 deploys — returning visitors got a
  * completely unstyled page until they reloaded by hand. Navigations now
- * always fetch the current deployment's HTML while the network answers;
- * the precache (same page if saved, else /offline) answers only on network
- * failure.
+ * always fetch the current deployment's HTML while the network answers.
+ *
+ * Why /offline is the ONLY navigation fallback (2026-12-23): the 2026-12-18
+ * repair kept one hole — on navigation network failure it still served the
+ * precached copy of the requested page. That shell is exactly as stale as
+ * the precache-first one was: once the next deploy deletes its hashed
+ * CSS/JS (404 + nosniff), the visitor gets a completely unstyled page
+ * (Dustin, 2026-12-23, in-app browser). A precached page shell is therefore
+ * never a navigation fallback anymore; network failure answers /offline,
+ * full stop. Stale shells that reach a browser by other paths (an older
+ * worker generation, an HTTP cache) are covered by the shell's own
+ * self-heal script instead (src/pwa.ts buildSelfHealScript), which reloads
+ * once against the live deployment. The precache itself stays — /offline
+ * is served from it, and non-navigation GETs still match it below.
  *
  * Why hand-rolled instead of Workbox routing: WL-11 pins this source to
  * carry no runtime routing/caching layer, so private responses can never
  * be cached at runtime. This handler stores nothing: navigations go to
- * the network (precache only on network failure), and any other same-origin
- * GET is answered from the precache when present and from the network
- * otherwise. Cross-origin requests are never intercepted (see the fetch
- * handler).
+ * the network (the /offline precache entry only, on network failure),
+ * and any other same-origin GET is answered from the precache when
+ * present and from the network otherwise. Cross-origin requests are
+ * never intercepted (see the fetch handler).
  */
 import { clientsClaim } from "workbox-core";
 import { cleanupOutdatedCaches, matchPrecache, precache } from "workbox-precaching";
@@ -53,16 +64,11 @@ self.addEventListener("fetch", (event) => {
         try {
           return await fetch(request);
         } catch {
-          const url = new URL(request.url);
-          const candidates = [request.url];
-          if (url.pathname.endsWith("/")) {
-            candidates.push(`${url.origin}${url.pathname}index.html`);
-          }
-          candidates.push(OFFLINE_URL);
-          for (const candidate of candidates) {
-            const cached = await matchPrecache(candidate);
-            if (cached !== undefined) return cached;
-          }
+          // /offline ONLY (2026-12-23): never the precached copy of the
+          // requested page — its hashed assets die with the next deploy,
+          // which strands the visitor on an unstyled shell. See header.
+          const offline = await matchPrecache(OFFLINE_URL);
+          if (offline !== undefined) return offline;
           return Response.error();
         }
       }

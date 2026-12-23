@@ -3,8 +3,8 @@
 // build unless: the SW is emitted with an injected precache manifest, the
 // SW source registers network-first navigations ahead of the precache, the
 // manifest icons all point at the media-CDN icon set, and the shell HTML
-// carries the registration code plus the manifest/theme-color/preload
-// wiring.
+// carries the registration code, the stale-shell self-heal code, and the
+// manifest/theme-color/preload wiring.
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -14,6 +14,7 @@ import {
   checkManifestJson,
   htmlHasHeadWiring,
   htmlHasRegistration,
+  htmlHasSelfHeal,
   missingManifestIcons,
   swLooksInjected,
   swLooksNetworkFirst,
@@ -92,12 +93,16 @@ if (manifestText !== null) {
   }
 }
 
-// 3. The shell HTML carries the registration code and the head wiring.
+// 3. The shell HTML carries the registration code, the stale-shell
+// self-heal code (2026-12-23), and the head wiring.
 const html = read("index.html");
 if (html !== null) {
   const script = values.buildRegistrationScript();
   if (!htmlHasRegistration(html, script)) {
     failures.push("index.html does not contain the SW registration code");
+  }
+  if (!htmlHasSelfHeal(html, values.buildSelfHealScript())) {
+    failures.push("index.html does not contain the stale-shell self-heal code");
   }
   const [preload] = values.preloadFaces();
   const missingWiring = htmlHasHeadWiring(html, {
@@ -113,6 +118,6 @@ if (failures.length > 0) {
   process.exitCode = 1;
 } else {
   console.log(
-    "PWA proof passed: sw.js emitted + injected, navigations network-first, manifest + icons valid, shell carries registration",
+    "PWA proof passed: sw.js emitted + injected, navigations network-first, manifest + icons valid, shell carries registration + self-heal",
   );
 }

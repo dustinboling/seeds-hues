@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 import { Head } from "../../pages/+Head.js";
 import { preloadFaces } from "../../src/design-system/fonts.js";
 import { sysValue } from "../../src/design-system/tokens.js";
-import { SW_URL, buildRegistrationScript } from "../../src/pwa.js";
+import { SW_URL, buildRegistrationScript, buildSelfHealScript } from "../../src/pwa.js";
 import {
   APP_NAME,
   APP_SHORT_NAME,
@@ -23,6 +23,7 @@ import {
   checkManifestJson,
   htmlHasHeadWiring,
   htmlHasRegistration,
+  htmlHasSelfHeal,
   missingManifestIcons,
   swLooksInjected,
   swLooksNetworkFirst,
@@ -48,6 +49,60 @@ describe("SW registration snippet", () => {
   });
 });
 
+describe("shell self-heal snippet", () => {
+  it("is the exact script the shell inlines and the build assertion matches", () => {
+    // The probe value is the sys.color.bg ground as getComputedStyle
+    // serializes it — derived from the token in src/pwa.ts, pinned here so
+    // the script and its proof cannot drift apart.
+    const ground = "rgb(247, 241, 222)";
+    expect(sysValue("sys.color.bg")).toBe("#f7f1de");
+    expect(buildSelfHealScript()).toBe(
+      "(function(){" +
+        'var KEY="shell-css-heal",PARAM="__shell_css_heal";' +
+        "function stored(){try{return window.sessionStorage.getItem(KEY);}catch(e){return null;}}" +
+        'function store(){try{window.sessionStorage.setItem(KEY,"1");}catch(e){}}' +
+        "function clear(){try{window.sessionStorage.removeItem(KEY);}catch(e){}}" +
+        'function busted(){return window.location.search.indexOf(PARAM+"=")!==-1;}' +
+        "function strip(){" +
+        'var parts=window.location.search.replace(/^\\?/,"").split("&");var kept=[];' +
+        'for(var i=0;i<parts.length;i++){if(parts[i]&&parts[i].indexOf(PARAM+"=")!==0)kept.push(parts[i]);}' +
+        'try{window.history.replaceState(window.history.state,"",window.location.pathname+(kept.length?"?"+kept.join("&"):"")+window.location.hash);}catch(e){}}' +
+        "function check(){" +
+        'if(window.location.pathname.indexOf("/offline")===0)return;' +
+        'var bg="";try{bg=window.getComputedStyle(document.documentElement).backgroundColor;}catch(e){}' +
+        `if(bg==="${ground}"){clear();if(busted())strip();return;}` +
+        "if(stored()||busted())return;" +
+        "store();" +
+        'var sep=window.location.search?"&":"?";' +
+        'window.location.replace(window.location.pathname+window.location.search+sep+PARAM+"="+new Date().getTime()+window.location.hash);}' +
+        'if(document.readyState==="complete"){check();}else{window.addEventListener("load",check);}' +
+        "})()",
+    );
+  });
+
+  it("stays ES5 (inline scripts bypass the bundler's Safari 13 lowering)", () => {
+    const script = buildSelfHealScript();
+    for (const banned of ["=>", "const ", "let ", "`", "?.", "??", "Object.hasOwn", "structuredClone", "Promise.any"]) {
+      expect(script).not.toContain(banned);
+    }
+  });
+});
+
+describe("service worker source", () => {
+  const swSource = readFileSync(fileURLToPath(new URL("../../src/sw/sw.ts", import.meta.url)), "utf8");
+
+  it("answers navigations network-first (WL-11 shape)", () => {
+    expect(swLooksNetworkFirst(swSource)).toBe(true);
+  });
+
+  it("falls back to /offline ONLY on navigation failure — never a precached page shell (2026-12-23)", () => {
+    expect(swSource).toContain("matchPrecache(OFFLINE_URL)");
+    // The pre-fix candidate walk (request.url, then path index.html) is gone.
+    expect(swSource).not.toContain("candidates");
+    expect(swSource).not.toContain("matchPrecache(candidate)");
+  });
+});
+
 describe("+Head", () => {
   const head = renderToString(<Head />);
 
@@ -65,6 +120,7 @@ describe("+Head", () => {
   it("omits the SW script outside production builds (no /sw.js in dev)", () => {
     expect(import.meta.env.PROD).toBe(false);
     expect(head).not.toContain("serviceWorker");
+    expect(head).not.toContain("data-shell-heal");
   });
 });
 
@@ -145,6 +201,14 @@ describe("assertion predicates on fixtures", () => {
     const html = `<html><head><script data-sw-register="/sw.js">${script}</script></head></html>`;
     expect(htmlHasRegistration(html, script)).toBe(true);
     expect(htmlHasRegistration("<html></html>", script)).toBe(false);
+  });
+
+  it("detects the self-heal code in shell HTML", () => {
+    const script = buildSelfHealScript();
+    const html = `<html><head><script data-shell-heal>${script}</script></head></html>`;
+    expect(htmlHasSelfHeal(html, script)).toBe(true);
+    expect(htmlHasSelfHeal("<html></html>", script)).toBe(false);
+    expect(htmlHasSelfHeal(`<html><head><script>${script}</script></head></html>`, script)).toBe(false);
   });
 
   it("lists missing head wiring", () => {

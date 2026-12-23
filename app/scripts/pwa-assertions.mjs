@@ -46,6 +46,11 @@ export function htmlHasRegistration(html, script) {
   return html.includes(script) && html.includes('data-sw-register="/sw.js"');
 }
 
+/** @param {string} html @param {string} script */
+export function htmlHasSelfHeal(html, script) {
+  return html.includes(script) && html.includes("data-shell-heal");
+}
+
 /** @param {string} html @param {{themeColor:string;preloadHref:string;iconHref:string}} wiring */
 export function htmlHasHeadWiring(html, wiring) {
   const needs = [

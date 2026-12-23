@@ -1,3 +1,5 @@
+import { sysValue } from "./design-system/tokens.js";
+
 /**
  * PWA registration snippet. The shell inlines this exact script (production
  * builds only); the PWA assertion matches it in the built HTML, so the
@@ -22,6 +24,71 @@ export function buildRegistrationScript(): string {
     `window.addEventListener("load",function(){` +
     `navigator.serviceWorker.register("${SW_URL}").catch(function(){})` +
     `})}`
+  );
+}
+
+/** "#f7f1de" → "rgb(247, 241, 222)" — the serialization getComputedStyle returns. */
+function hexToComputedRgb(hex: string): string {
+  const n = Number.parseInt(hex.slice(1), 16);
+  return `rgb(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255})`;
+}
+
+/**
+ * Self-healing shell snippet, inlined in <head> (production builds only,
+ * asserted in the built HTML like the registration snippet above).
+ *
+ * The failure it heals (2026-12-18, again 2026-12-23): a browser renders a
+ * STALE shell — an older build's HTML, served from a precache, an HTTP
+ * cache, or an in-app browser's own store — whose hashed CSS/JS the live
+ * deployment no longer serves (404 + nosniff), so the page renders
+ * completely unstyled and its bundles never run. This inline script is
+ * the only code guaranteed present in that shell, so it does the rescue:
+ * on window load (stylesheets settled: a failed one still completes the
+ * load event) it probes whether the shell stylesheet actually applied —
+ * shell.css paints <html> with the sys.color.bg ground, so a computed
+ * background other than that ground means the stylesheet never landed —
+ * and, if not, performs ONE hard reload against the live deployment via a
+ * cache-busting query (`__shell_css_heal=<ts>` changes the URL, so no
+ * cache layer can answer it with the stale shell again).
+ *
+ * Loop safety, two independent guards: a sessionStorage flag set before
+ * the reload (and cleared by the next styled load, so a later deploy in
+ * the same session can heal again), and the bust parameter itself, for
+ * browsers where sessionStorage throws (old Safari private mode). A page
+ * that is STILL unstyled after the heal reload is left alone — the
+ * service worker's /offline-only navigation fallback is the remaining
+ * line of defence, not a reload loop. /offline itself is skipped:
+ * reloading the fallback the worker just served cannot help.
+ *
+ * ES5 on purpose, like the Safari 13 snippet below: inline scripts
+ * bypass the bundler, and a stale shell may be rendered by exactly the
+ * old browsers this site still supports.
+ */
+export function buildSelfHealScript(): string {
+  const ground = hexToComputedRgb(sysValue("sys.color.bg"));
+  return (
+    `(function(){` +
+    `var KEY="shell-css-heal",PARAM="__shell_css_heal";` +
+    `function stored(){try{return window.sessionStorage.getItem(KEY);}catch(e){return null;}}` +
+    `function store(){try{window.sessionStorage.setItem(KEY,"1");}catch(e){}}` +
+    `function clear(){try{window.sessionStorage.removeItem(KEY);}catch(e){}}` +
+    `function busted(){return window.location.search.indexOf(PARAM+"=")!==-1;}` +
+    `function strip(){` +
+    `var parts=window.location.search.replace(/^\\?/,"").split("&");var kept=[];` +
+    `for(var i=0;i<parts.length;i++){if(parts[i]&&parts[i].indexOf(PARAM+"=")!==0)kept.push(parts[i]);}` +
+    `try{window.history.replaceState(window.history.state,"",window.location.pathname+(kept.length?"?"+kept.join("&"):"")+window.location.hash);}catch(e){}` +
+    `}` +
+    `function check(){` +
+    `if(window.location.pathname.indexOf("/offline")===0)return;` +
+    `var bg="";try{bg=window.getComputedStyle(document.documentElement).backgroundColor;}catch(e){}` +
+    `if(bg==="${ground}"){clear();if(busted())strip();return;}` +
+    `if(stored()||busted())return;` +
+    `store();` +
+    `var sep=window.location.search?"&":"?";` +
+    `window.location.replace(window.location.pathname+window.location.search+sep+PARAM+"="+new Date().getTime()+window.location.hash);` +
+    `}` +
+    `if(document.readyState==="complete"){check();}else{window.addEventListener("load",check);}` +
+    `})()`
   );
 }
 
