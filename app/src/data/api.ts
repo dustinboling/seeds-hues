@@ -668,7 +668,10 @@ function parseSellerDetail(row: unknown): ApiSellerDetail {
   if (!isRecord(row)) throw new ApiShapeError("seller detail: row must be an object");
   const imported = row.importedRating;
   if (imported !== null && !isRecord(imported)) throw new ApiShapeError("seller detail: importedRating must be an object or null");
-  const buyerReviews = row.buyerReviews;
+  // A missing key parses as null: seller-detail responses cached at the edge
+  // before the field existed (the 2026-12-23 panel rollout) carry no
+  // buyerReviews at all, and a cached payload must never fail the page.
+  const buyerReviews = row.buyerReviews ?? null;
   if (buyerReviews !== null && !isRecord(buyerReviews)) throw new ApiShapeError("seller detail: buyerReviews must be an object or null");
   return {
     slug: reqString(row, "slug", "seller detail"),
