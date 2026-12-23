@@ -195,6 +195,7 @@ function synthesizedSellerDetail(item: ApiSellerItem, varieties: ApiVarietyListI
     ratingAverage: null,
     rating: { state: "not_yet_rated", average: null, review_count: 0 },
     importedRating: null,
+    buyerReviews: null,
     isSmallFarm: item.isSmallFarm,
     description: `${item.name} is a synthesized parity seller in Columbus, Ohio.`,
     orderingNotes: null,

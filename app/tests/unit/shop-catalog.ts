@@ -443,6 +443,7 @@ function sellerDetail(opts: {
   customerServiceEmail: string | null;
   locations: ApiSellerDetail["locations"];
   importedRating?: ApiSellerDetail["importedRating"];
+  buyerReviews?: ApiSellerDetail["buyerReviews"];
 }): ApiSellerDetail {
   return {
     slug: opts.item.slug,
@@ -456,6 +457,7 @@ function sellerDetail(opts: {
     ratingAverage: null,
     rating: { ...NOT_RATED },
     importedRating: opts.importedRating ?? null,
+    buyerReviews: opts.buyerReviews ?? null,
     isSmallFarm: opts.item.isSmallFarm,
     description: opts.description,
     orderingNotes: opts.orderingNotes,
@@ -603,6 +605,55 @@ export function shopCatalogState(): FakeCatalogState {
         rating: 4.7,
         reviewCount: 132,
         fetchedDate: "2026-11-15",
+      },
+      buyerReviews: {
+        sources: [
+          {
+            source: "Google",
+            score: 4.7,
+            scoreScale: "stars5",
+            reviewCount: 132,
+            positiveCount: null,
+            neutralCount: null,
+            negativeCount: null,
+            sourceUrl: "https://www.google.com/maps?cid=1234567890",
+            checkedDate: "2026-11-15",
+          },
+          {
+            source: "DavesGarden",
+            score: 82,
+            scoreScale: "percentPositive",
+            reviewCount: 44,
+            positiveCount: 36,
+            neutralCount: 3,
+            negativeCount: 5,
+            sourceUrl: "https://davesgarden.com/products/gwd/c/999/",
+            checkedDate: "2026-12-20",
+          },
+          {
+            source: "BBB",
+            score: null,
+            scoreScale: null,
+            reviewCount: null,
+            positiveCount: null,
+            neutralCount: null,
+            negativeCount: null,
+            sourceUrl: "https://www.bbb.org/us/ks/lawrence/profile/seed/prairie-seed-house-0000",
+            checkedDate: "2026-12-20",
+          },
+        ],
+        quotes: [
+          {
+            source: "DavesGarden",
+            text: "Seed arrived fresh and germinated evenly.",
+            author: "gardener_j",
+            authorPhotoUrl: null,
+            rating: null,
+            ratingWord: "Positive",
+            reviewDate: "2025-04-02",
+            linkUrl: "https://davesgarden.com/products/gwd/comments.php?compid=999",
+          },
+        ],
       },
     }),
     "two-roads-farm": sellerDetail({

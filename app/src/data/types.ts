@@ -476,6 +476,44 @@ export interface ApiImportedRating {
 }
 
 /**
+ * One source row of the "What buyers say" panel (migration 0025). Scores are
+ * never blended across sources: each row carries its own source's score on its
+ * own scale, its own count, and the date we last checked it. BBB rows are
+ * link-only (score/counts null).
+ */
+export interface ApiReviewSourceRow {
+  source: "Google" | "DavesGarden" | "BBB";
+  score: number | null;
+  scoreScale: "stars5" | "percentPositive" | null;
+  reviewCount: number | null;
+  positiveCount: number | null;
+  neutralCount: number | null;
+  negativeCount: number | null;
+  sourceUrl: string;
+  /** YYYY-MM-DD. */
+  checkedDate: string;
+}
+
+/** One curated quote under its source row (at most 3 per seller, API-enforced). */
+export interface ApiReviewQuote {
+  source: "Google" | "DavesGarden";
+  text: string;
+  author: string;
+  authorPhotoUrl: string | null;
+  rating: number | null;
+  ratingWord: "Positive" | "Neutral" | "Negative" | null;
+  /** YYYY-MM-DD; null when the source gives no usable date. */
+  reviewDate: string | null;
+  linkUrl: string;
+}
+
+/** The panel payload; null when the seller has no third-party review data. */
+export interface ApiBuyerReviews {
+  sources: ApiReviewSourceRow[];
+  quotes: ApiReviewQuote[];
+}
+
+/**
  * GET /api/v1/sellers/[slug]: the SellerSummary slice plus prose, the full
  * listing set, the published customer-service contacts, and the qualifying
  * recorded locations. Removed sellers 410 at the API (gone) and resolve
@@ -495,6 +533,8 @@ export interface ApiSellerDetail {
   rating: ApiRating;
   /** Never omitted: null when no third-party rating was imported. */
   importedRating: ApiImportedRating | null;
+  /** Never omitted: the "What buyers say" panel data; null when no sources. */
+  buyerReviews: ApiBuyerReviews | null;
   /** The seller carries the "Small farm" badge. */
   isSmallFarm: boolean;
   description: string | null;

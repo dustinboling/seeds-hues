@@ -443,16 +443,27 @@ describe("shop bands and graceful absences", () => {
     expect(meta(html, "name", "description")).toMatch(/[.!?]$/);
   });
 
-  it("renders the imported rating as a visible panel only, with graceful contact absence", async () => {
+  it("renders the buyer-reviews panel (per-source rows, never blended) with graceful contact absence", async () => {
     const html = decodeHtml((await get("/seller/prairie-seed-house")).text);
-    expect(html).toContain("Reviews from Google");
+    expect(html).toContain("What buyers say");
     expect(html).toContain("Rated 4.7 out of 5");
+    expect(html).toContain("from 132 reviews on Google");
+    expect(html).toContain("82% positive");
+    expect(html).toContain("36 positive · 3 neutral · 5 negative");
+    expect(html).toContain("Seed arrived fresh and germinated evenly.");
+    expect(html).toContain("Also on:");
     expect(html).toContain("Not yet rated");
     expect(html).toContain("No website on file for this seller.");
     expect(html).toContain("(785) 555-0199");
     expect(html).not.toContain("mailto:");
     expectHeadExclusivity(html);
-    expectNoPriceWithKnownWords(html, ["Reviews from Google", "from 132 reviews on Google"]);
+    expectNoPriceWithKnownWords(html, [
+      "What buyers say",
+      "from 132 reviews on Google",
+      "public review sites",
+      "specific reviews",
+      "Dave's Garden Watchdog review",
+    ]);
   });
 
   it("emits no PostalAddress for an unparseable location, with email-only contact", async () => {

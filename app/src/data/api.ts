@@ -15,7 +15,10 @@ import type {
   ApiCropDetail,
   ApiEnvelope,
   ApiGrowerGuide,
+  ApiBuyerReviews,
   ApiImportedRating,
+  ApiReviewQuote,
+  ApiReviewSourceRow,
   ApiMatchMethod,
   ApiMedia,
   ApiOgSeller,
@@ -608,10 +611,65 @@ function parseImportedRating(row: unknown): ApiImportedRating {
   };
 }
 
+const REVIEW_SOURCES: ReadonlySet<string> = new Set(["Google", "DavesGarden", "BBB"]);
+const REVIEW_QUOTE_SOURCES: ReadonlySet<string> = new Set(["Google", "DavesGarden"]);
+const REVIEW_SCORE_SCALES: ReadonlySet<string> = new Set(["stars5", "percentPositive"]);
+const RATING_WORDS: ReadonlySet<string> = new Set(["Positive", "Neutral", "Negative"]);
+
+function parseReviewSourceRow(row: unknown): ApiReviewSourceRow {
+  if (!isRecord(row)) throw new ApiShapeError("buyer reviews: source row must be an object");
+  const checkedDate = reqString(row, "checkedDate", "buyer reviews");
+  if (!DATE_ONLY.test(checkedDate)) throw new ApiShapeError("buyer reviews: checkedDate must be YYYY-MM-DD");
+  const scale = row.scoreScale;
+  if (scale !== null && (typeof scale !== "string" || !REVIEW_SCORE_SCALES.has(scale))) {
+    throw new ApiShapeError("buyer reviews: scoreScale must be stars5, percentPositive, or null");
+  }
+  return {
+    source: reqEnum(row, "source", "buyer reviews", REVIEW_SOURCES),
+    score: optNumber(row, "score", "buyer reviews"),
+    scoreScale: scale as ApiReviewSourceRow["scoreScale"],
+    reviewCount: optInt(row, "reviewCount", "buyer reviews"),
+    positiveCount: optInt(row, "positiveCount", "buyer reviews"),
+    neutralCount: optInt(row, "neutralCount", "buyer reviews"),
+    negativeCount: optInt(row, "negativeCount", "buyer reviews"),
+    sourceUrl: reqHttpUrl(row, "sourceUrl", "buyer reviews"),
+    checkedDate,
+  };
+}
+
+function parseReviewQuote(row: unknown): ApiReviewQuote {
+  if (!isRecord(row)) throw new ApiShapeError("buyer reviews: quote must be an object");
+  const reviewDate = optDateish(row, "reviewDate", "buyer reviews");
+  if (reviewDate !== null && !DATE_ONLY.test(reviewDate)) {
+    throw new ApiShapeError("buyer reviews: reviewDate must be YYYY-MM-DD or null");
+  }
+  return {
+    source: reqEnum(row, "source", "buyer reviews", REVIEW_QUOTE_SOURCES),
+    text: reqString(row, "text", "buyer reviews"),
+    author: reqString(row, "author", "buyer reviews"),
+    authorPhotoUrl: optString(row, "authorPhotoUrl", "buyer reviews"),
+    rating: optNumber(row, "rating", "buyer reviews"),
+    ratingWord: optEnum(row, "ratingWord", "buyer reviews", RATING_WORDS),
+    reviewDate,
+    linkUrl: reqHttpUrl(row, "linkUrl", "buyer reviews"),
+  };
+}
+
+function parseBuyerReviews(row: unknown): ApiBuyerReviews {
+  if (!isRecord(row)) throw new ApiShapeError("buyer reviews: must be an object");
+  const sources = reqArray(row, "sources", "buyer reviews").map(parseReviewSourceRow);
+  if (sources.length === 0) throw new ApiShapeError("buyer reviews: sources must be non-empty (null carries the empty case)");
+  const quotes = reqArray(row, "quotes", "buyer reviews").map(parseReviewQuote);
+  if (quotes.length > 3) throw new ApiShapeError("buyer reviews: at most 3 quotes per seller");
+  return { sources, quotes };
+}
+
 function parseSellerDetail(row: unknown): ApiSellerDetail {
   if (!isRecord(row)) throw new ApiShapeError("seller detail: row must be an object");
   const imported = row.importedRating;
   if (imported !== null && !isRecord(imported)) throw new ApiShapeError("seller detail: importedRating must be an object or null");
+  const buyerReviews = row.buyerReviews;
+  if (buyerReviews !== null && !isRecord(buyerReviews)) throw new ApiShapeError("seller detail: buyerReviews must be an object or null");
   return {
     slug: reqString(row, "slug", "seller detail"),
     name: reqString(row, "name", "seller detail"),
@@ -624,6 +682,7 @@ function parseSellerDetail(row: unknown): ApiSellerDetail {
     ratingAverage: optNumber(row, "ratingAverage", "seller detail"),
     rating: parseRating(reqRecord(row, "rating", "seller detail")),
     importedRating: imported ? parseImportedRating(imported) : null,
+    buyerReviews: buyerReviews ? parseBuyerReviews(buyerReviews) : null,
     isSmallFarm: reqBoolean(row, "isSmallFarm", "seller detail"),
     description: optString(row, "description", "seller detail"),
     orderingNotes: optString(row, "orderingNotes", "seller detail"),

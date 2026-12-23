@@ -21,6 +21,8 @@ import {
   MATCH_METHOD,
   POLLINATION,
   PROTECTION,
+  REVIEW_QUOTE_SOURCES,
+  REVIEW_SOURCES,
   SEASON_CLASSES,
   SELLER_LOCATION_KINDS,
   SELLER_TYPES,
@@ -203,6 +205,69 @@ export const ImportedRatingSchema = z
   .meta({
     id: "ImportedRating",
     description: "Third-party aggregate (e.g. Google) shown separately from our rating; null when none was imported.",
+  });
+
+/**
+ * One source row in the "What buyers say" panel (migration 0025). `score` is the source's
+ * headline number on its OWN scale — Google: 0–5 stars ("stars5"); Dave's Garden: percent
+ * positive ("percentPositive"); BBB: always null (link only — BBB terms prohibit displaying
+ * their data). Scores from different sources are NEVER blended into a combined rating; each
+ * row stands alone, and every row carries its source link + checked date (no naked stats).
+ */
+export const ReviewSourceRowSchema = z
+  .object({
+    source: z.enum(["Google", ...REVIEW_SOURCES]),
+    score: z.number().nullable(),
+    scoreScale: z.enum(["stars5", "percentPositive"]).nullable(),
+    reviewCount: z.number().int().nonnegative().nullable(),
+    /** Garden Watchdog tally split; null except for DavesGarden rows. */
+    positiveCount: z.number().int().nonnegative().nullable(),
+    neutralCount: z.number().int().nonnegative().nullable(),
+    negativeCount: z.number().int().nonnegative().nullable(),
+    /** The full reviews on the source. Always present. */
+    sourceUrl: httpUrl,
+    /** YYYY-MM-DD the stat was checked against the source. */
+    checkedDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  })
+  .meta({ id: "ReviewSourceRow" });
+
+/**
+ * One curated quote in the panel. Quotes reach this schema only after the read-path rule
+ * (services/catalog.ts buyerReviewsOf): the quote's source clears the 0.68 normalized
+ * threshold and the per-seller cap of 3 holds. Google text comes from the ≤30-day refresh
+ * cache, never from storage of record; DavesGarden excerpts are the stored records.
+ */
+export const ReviewQuoteSchema = z
+  .object({
+    source: z.enum(["Google", ...REVIEW_QUOTE_SOURCES]),
+    text: z.string().min(1),
+    author: z.string().min(1),
+    /** Reviewer avatar URL (Google only, from the Places response); null otherwise. */
+    authorPhotoUrl: httpUrl.nullable(),
+    /** The reviewer's star rating (Google only); null for DavesGarden. */
+    rating: z.number().int().min(1).max(5).nullable(),
+    /** The reviewer's rating word (DavesGarden only); null for Google. */
+    ratingWord: z.enum(["Positive", "Neutral", "Negative"]).nullable(),
+    /** YYYY-MM-DD the review was published; null only when the source hides it. */
+    reviewDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
+    /** Per-review link: the review on Google Maps, or the Watchdog comments page. */
+    linkUrl: httpUrl,
+  })
+  .meta({ id: "ReviewQuote" });
+
+/**
+ * The seller's whole "What buyers say" panel payload: per-source rows plus the curated
+ * quotes that passed the honest rule. Null on SellerDetail when the seller has no review
+ * sources at all — the page then renders no panel (never empty scaffolding).
+ */
+export const BuyerReviewsSchema = z
+  .object({
+    sources: z.array(ReviewSourceRowSchema).min(1),
+    quotes: z.array(ReviewQuoteSchema).max(3),
+  })
+  .meta({
+    id: "BuyerReviews",
+    description: "Third-party review sources + curated quotes for the 'What buyers say' panel; never feeds our rating or structured data.",
   });
 
 export const SellerSummarySchema = z
@@ -400,6 +465,8 @@ export const SellerDetailSchema = SellerSummarySchema.safeExtend({
   customerServiceEmail: z.string().nullable(),
   /** The seller's qualifying recorded locations, in §5.2 order; [] when none. */
   locations: z.array(SellerLocationSchema),
+  /** "What buyers say" panel payload; null when the seller has no review sources. Never omitted. */
+  buyerReviews: BuyerReviewsSchema.nullable(),
 }).meta({ id: "SellerDetail" });
 
 /** A US state with at least one visible seller (/seller?state= chips, /state/{slug} pages). */
@@ -872,6 +939,9 @@ export type SellerListItem = z.infer<typeof SellerListItemSchema>;
 export type SellerDetail = z.infer<typeof SellerDetailSchema>;
 export type SellerLocation = z.infer<typeof SellerLocationSchema>;
 export type ImportedRating = z.infer<typeof ImportedRatingSchema>;
+export type ReviewSourceRow = z.infer<typeof ReviewSourceRowSchema>;
+export type ReviewQuote = z.infer<typeof ReviewQuoteSchema>;
+export type BuyerReviews = z.infer<typeof BuyerReviewsSchema>;
 export type SellerState = z.infer<typeof SellerStateSchema>;
 export type Category = z.infer<typeof CategorySchema>;
 export type CategoryDetail = z.infer<typeof CategoryDetailSchema>;

@@ -105,6 +105,8 @@ import {
   type SearchType,
   type SellerDetail,
   type ImportedRating,
+  type BuyerReviews,
+  type ReviewQuote,
   type SellerBrowseCounts,
   type SellerListItem,
   type SellerState,
@@ -378,6 +380,132 @@ export function importedRatingOf(r: ImportedRatingColumns): ImportedRating | nul
     reviewCount: r.importedRatingCount as number,
     fetchedDate: r.importedRatingFetchedAt as string,
   };
+}
+
+type ReviewSourceRows = Awaited<ReturnType<typeof repo.sellerReviewSourceRows>>;
+type ReviewQuoteRows = Awaited<ReturnType<typeof repo.sellerReviewQuoteRows>>;
+type GoogleCacheRows = Awaited<ReturnType<typeof repo.sellerGoogleReviewCacheRows>>;
+
+/**
+ * The "What buyers say" honest rule, as constants (migration 0025; feasibility report
+ * 2026-12-23 §4): a source's quotes render only when its normalized score clears
+ * QUOTE_MIN_NORMALIZED (Google 3.4/5; Watchdog 68% positive); at most
+ * MAX_QUOTES_PER_SELLER quotes render per seller across all sources; scores are never
+ * blended — each source row stands alone with its own link + checked date.
+ */
+export const QUOTE_MIN_NORMALIZED = 0.68;
+export const MAX_QUOTES_PER_SELLER = 3;
+
+/** Threshold check with float slack: 3.4/5 is 0.67999… in IEEE754 but IS the threshold. */
+function clearsQuoteThreshold(normalized: number): boolean {
+  return normalized + 1e-9 >= QUOTE_MIN_NORMALIZED;
+}
+/** Google's no-warehousing rule: cached review text renders only while this fresh. */
+export const GOOGLE_CACHE_MAX_AGE_MS = 30 * 86_400_000;
+
+/** The place's Google Maps page from its stored place id (numeric CID or ChIJ id). */
+function googlePlaceUrl(placeId: string): string {
+  return /^\d+$/.test(placeId)
+    ? `https://www.google.com/maps?cid=${placeId}`
+    : `https://www.google.com/maps/search/?api=1&query_place_id=${encodeURIComponent(placeId)}`;
+}
+
+/**
+ * Assemble the seller's "What buyers say" panel payload, or null when the seller has no
+ * review sources at all (the page then renders no panel). The Google row derives from
+ * the imported-rating columns (their single store); DavesGarden/BBB rows come from
+ * seller_review_sources. Quotes are attached ONLY from sources clearing the threshold —
+ * Google's from the ≤30-day refresh cache, Watchdog's from the curated records — and
+ * the per-seller cap applies across sources in panel order (Google first).
+ */
+export function buyerReviewsOf(
+  imported: ImportedRating | null,
+  sourceRows: ReviewSourceRows,
+  quoteRows: ReviewQuoteRows,
+  googleCacheRows: GoogleCacheRows,
+  now: Date = new Date(),
+): BuyerReviews | null {
+  const sources: BuyerReviews["sources"] = [];
+  const quotes: ReviewQuote[] = [];
+  const dgRow = sourceRows.find((r) => r.source === "DavesGarden");
+  const bbbRow = sourceRows.find((r) => r.source === "BBB");
+
+  if (imported) {
+    sources.push({
+      source: "Google",
+      score: imported.rating,
+      scoreScale: "stars5",
+      reviewCount: imported.reviewCount,
+      positiveCount: null,
+      neutralCount: null,
+      negativeCount: null,
+      sourceUrl: googlePlaceUrl(imported.placeId),
+      checkedDate: imported.fetchedDate,
+    });
+    if (clearsQuoteThreshold(imported.rating / 5)) {
+      for (const c of googleCacheRows) {
+        if (quotes.length >= MAX_QUOTES_PER_SELLER) break;
+        if (now.getTime() - Date.parse(c.fetchedAt) > GOOGLE_CACHE_MAX_AGE_MS) continue;
+        quotes.push({
+          source: "Google",
+          text: c.text,
+          author: c.authorName,
+          authorPhotoUrl: c.authorPhotoUrl,
+          rating: c.rating,
+          ratingWord: null,
+          reviewDate: c.publishTime.slice(0, 10),
+          linkUrl: c.googleMapsUri,
+        });
+      }
+    }
+  }
+
+  if (dgRow) {
+    sources.push({
+      source: "DavesGarden",
+      score: dgRow.percentPositive,
+      scoreScale: "percentPositive",
+      reviewCount: dgRow.reviewCount,
+      positiveCount: dgRow.positiveCount,
+      neutralCount: dgRow.neutralCount,
+      negativeCount: dgRow.negativeCount,
+      sourceUrl: dgRow.sourceUrl,
+      checkedDate: dgRow.checkedDate,
+    });
+    if (clearsQuoteThreshold((dgRow.percentPositive ?? 0) / 100)) {
+      for (const q of quoteRows) {
+        if (quotes.length >= MAX_QUOTES_PER_SELLER) break;
+        if (q.source !== "DavesGarden") continue;
+        quotes.push({
+          source: "DavesGarden",
+          text: q.excerpt,
+          author: q.author,
+          authorPhotoUrl: null,
+          rating: null,
+          ratingWord: q.ratingWord,
+          reviewDate: q.reviewDate,
+          linkUrl: q.sourceUrl,
+        });
+      }
+    }
+  }
+
+  if (bbbRow) {
+    sources.push({
+      source: "BBB",
+      score: null,
+      scoreScale: null,
+      reviewCount: null,
+      positiveCount: null,
+      neutralCount: null,
+      negativeCount: null,
+      sourceUrl: bbbRow.sourceUrl,
+      checkedDate: bbbRow.checkedDate,
+    });
+  }
+
+  if (sources.length === 0) return null;
+  return { sources, quotes };
 }
 
 function sellerBase(r: SellerRow) {
@@ -1008,7 +1136,13 @@ export function createCatalogService(db: Db) {
     async getSeller(slug: string): Promise<SellerDetail | null> {
       const r = await repo.sellerRow(db, slug);
       if (!r) return null;
-      const [ls, locRows] = await Promise.all([listings({ sellerId: r.id }), repo.sellerLocationRows(db, r.id)]);
+      const [ls, locRows, reviewSourceRows, reviewQuoteRows, googleCacheRows] = await Promise.all([
+        listings({ sellerId: r.id }),
+        repo.sellerLocationRows(db, r.id),
+        repo.sellerReviewSourceRows(db, r.id),
+        repo.sellerReviewQuoteRows(db, r.id),
+        repo.sellerGoogleReviewCacheRows(db, r.id),
+      ]);
       const detail: SellerDetail = {
         ...sellerBase(r),
         description: r.description,
@@ -1022,6 +1156,7 @@ export function createCatalogService(db: Db) {
         customerServicePhone: r.customerServicePhone,
         customerServiceEmail: r.customerServiceEmail,
         locations: locRows.map((l) => parse(SellerLocationSchema, l, "seller location")),
+        buyerReviews: buyerReviewsOf(importedRatingOf(r), reviewSourceRows, reviewQuoteRows, googleCacheRows),
       };
       return parse(SellerDetailSchema, detail, "seller detail");
     },
