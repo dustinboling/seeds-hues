@@ -26,8 +26,9 @@ import {
   type WorkerVikeRenderer,
   type WorkerVikeResult,
 } from "../../server/worker-handler";
+import { createMemoryMachineFileStore, type MachineFileStore } from "../../src/server/machine-file-store";
 import { startStubApi, type StubApi } from "../stub/api-server";
-import { fakeCatalogState } from "./fake-catalog";
+import { fakeCatalogState, fakeLastmodCache } from "./fake-catalog";
 
 const SITE = "https://preview.test";
 const SECRET = "worker-revalidate-secret";
@@ -122,6 +123,8 @@ const testDeps = (overrides: Partial<WorkerDeps> = {}): { deps: WorkerDeps; vike
       edge,
       renderVike: vike.renderVike,
       renderOg: stubOg,
+      machineFiles: null,
+      lastmod: fakeLastmodCache(),
       ...overrides,
     },
     vike,
@@ -230,6 +233,102 @@ describe("POST /internal/revalidate", () => {
     );
     expect(unconfigured.status).toBe(500);
     expect(await jsonOf(unconfigured)).toEqual({ error: "revalidate not configured: set SEEDS_REVALIDATE_SECRET" });
+  });
+});
+
+describe("machine files: revalidate regeneration serves without a deploy", () => {
+  const urlset = (seq: number | null, slugs: string[]): string =>
+    `<?xml version="1.0" encoding="UTF-8"?>\n${seq === null ? "" : `<!-- catalog-seq: ${seq} -->\n`}<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${slugs
+      .map((s) => `<url>\n<loc>https://seeds.hues.flowers/seller/${s}</loc>\n</url>`)
+      .join("\n")}\n</urlset>\n`;
+  // The pre-fix production shape: a baked asset with NO seq comment (it
+  // predates embedding) listing the two fixture sellers.
+  const legacyAsset = {
+    "/sitemap-sellers.xml": { status: 200, headers: { "Content-Type": "application/xml" }, body: urlset(null, ["blue-ridge-seeds", "prairie-seed-house"]) },
+    "/llms.txt": { status: 200, headers: { "Content-Type": "text/plain" }, body: "stale llms body" },
+  };
+  const revalidateSeller = async (deps: WorkerDeps): Promise<Response> =>
+    handleWorkerRequest(
+      req("/internal/revalidate", {
+        method: "POST",
+        headers: { authorization: `Bearer ${SECRET}`, "content-type": "application/json" },
+        body: JSON.stringify({ tags: ["seller:new-farm-seeds"] }),
+      }),
+      deps,
+    );
+
+  it("a catalog write + revalidate makes /sitemap-sellers.xml serve the new seller — no deploy, no rebuild", async () => {
+    const store = createMemoryMachineFileStore();
+    const { deps } = testDeps({ machineFiles: store, assets: stubAssets(legacyAsset) });
+    // Before the write: the baked asset answers (the deadlock's stale 83).
+    const before = await handleWorkerRequest(req("/sitemap-sellers.xml"), deps);
+    expect(await textOf(before)).not.toContain("new-farm-seeds");
+    // The catalog write: a new seller lands in the snapshot at seq 101.
+    stub.state.snapshot.sellers.push({ id: 3, slug: "new-farm-seeds", region: "GA", country: "US", updated_seq: 101 });
+    stub.state.snapshot.catalog_seq = 101;
+    try {
+      const res = await revalidateSeller(deps);
+      expect(res.status).toBe(200);
+      // After: the SAME worker, assets untouched, serves the regenerated
+      // segment with the new seller, stamped at the new seq.
+      const after = await handleWorkerRequest(req("/sitemap-sellers.xml"), deps);
+      expect(after.status).toBe(200);
+      expect(after.headers.get("content-type")).toContain("application/xml");
+      const body = await textOf(after);
+      expect(body).toContain("/seller/new-farm-seeds");
+      expect(body).toContain("<!-- catalog-seq: 101 -->");
+      // llms.txt regenerated in the same pass (the stale asset body is gone).
+      const llms = await handleWorkerRequest(req("/llms.txt"), deps);
+      const llmsBody = await textOf(llms);
+      expect(llmsBody).toContain("# seeds.hues.flowers");
+      expect(llmsBody).not.toBe("stale llms body");
+      // The stored copy answers conditional requests with its ETag.
+      const etag = llms.headers.get("etag");
+      expect(etag).toBeTruthy();
+      const conditional = await handleWorkerRequest(req("/llms.txt", { headers: { "if-none-match": etag! } }), deps);
+      expect(conditional.status).toBe(304);
+    } finally {
+      stub.state.snapshot.sellers.pop();
+      stub.state.snapshot.catalog_seq = 100;
+    }
+  });
+
+  it("serves the baked asset when its embedded seq is newer than the stored copy", async () => {
+    const store = createMemoryMachineFileStore();
+    await store.put("sitemap-sellers.xml", urlset(100, ["blue-ridge-seeds"]), 100);
+    const { deps } = testDeps({
+      machineFiles: store,
+      assets: stubAssets({
+        "/sitemap-sellers.xml": { status: 200, headers: { "Content-Type": "application/xml" }, body: urlset(150, ["blue-ridge-seeds", "prairie-seed-house"]) },
+      }),
+    });
+    const res = await handleWorkerRequest(req("/sitemap-sellers.xml"), deps);
+    const body = await textOf(res);
+    expect(body).toContain("<!-- catalog-seq: 150 -->");
+    expect(body).toContain("prairie-seed-house");
+  });
+
+  it("a regeneration failure never fails the revalidate — the purge stands and the asset keeps serving", async () => {
+    const failingStore: MachineFileStore = {
+      get: async () => null,
+      put: async () => {
+        throw new Error("r2 unavailable");
+      },
+    };
+    const { deps } = testDeps({ machineFiles: failingStore, assets: stubAssets(legacyAsset) });
+    const res = await revalidateSeller(deps);
+    expect(res.status).toBe(200);
+    expect(((await jsonOf(res)) as { revalidated: boolean }).revalidated).toBe(true);
+    const after = await handleWorkerRequest(req("/sitemap-sellers.xml"), deps);
+    expect(await textOf(after)).toContain("blue-ridge-seeds");
+  });
+
+  it("without a store wired, revalidate answers as before and sitemaps serve from the assets alone", async () => {
+    const { deps } = testDeps({ assets: stubAssets(legacyAsset) });
+    const res = await revalidateSeller(deps);
+    expect(res.status).toBe(200);
+    const after = await handleWorkerRequest(req("/sitemap-sellers.xml"), deps);
+    expect(await textOf(after)).not.toContain("new-farm-seeds");
   });
 });
 

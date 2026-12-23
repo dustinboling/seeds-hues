@@ -16,8 +16,9 @@
  *
  * Input is the same data layer as /crop and home (the API client): the live
  * bulk snapshot for membership/segmentation/seqs, the committed lastmod
- * cache for dates. Generation is pure — the build script and the future
- * request-time regeneration call the same function.
+ * cache for dates. Generation is pure — the build script and the
+ * request-time regeneration on revalidate (server/machine-file-store.ts)
+ * call the same function.
  */
 import { ROLE_ORDER } from "../lib/roles";
 import { stateByCode } from "../lib/states";
@@ -69,16 +70,36 @@ export interface SitemapBuild {
 const xmlEscape = (s: string): string =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 
-function renderUrlset(urls: SitemapUrl[]): string {
+/**
+ * Every rendered sitemap (index + segments) carries the catalog seq it was
+ * baked from as an XML comment directly under the declaration:
+ * `<!-- catalog-seq: N -->`. The comment is how the deploy gate tells a
+ * legitimately stale production asset from an unexplained one (the seq-drift
+ * accounting in tests/build/live-sitemap.ts) and how the Worker decides
+ * whether a revalidate-regenerated copy or the build-baked asset is newer
+ * (server/machine-file-store.ts). XML comments are inert to sitemap
+ * consumers; the shape is pinned by tests so the accounting can rely on it.
+ */
+export function catalogSeqComment(seq: number): string {
+  return `<!-- catalog-seq: ${seq} -->`;
+}
+
+/** The seq a sitemap body was baked from, or null when it predates embedding. */
+export function parseCatalogSeq(body: string): number | null {
+  const match = /<!-- catalog-seq: (\d+) -->/.exec(body);
+  return match ? Number(match[1]) : null;
+}
+
+function renderUrlset(urls: SitemapUrl[], catalogSeq: number): string {
   const body = urls
     .map((u) => (u.lastmod ? `<url>\n<loc>${xmlEscape(u.loc)}</loc>\n<lastmod>${xmlEscape(u.lastmod)}</lastmod>\n</url>` : `<url>\n<loc>${xmlEscape(u.loc)}</loc>\n</url>`))
     .join("\n");
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n${catalogSeqComment(catalogSeq)}\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`;
 }
 
-function renderIndex(urls: SitemapUrl[]): string {
+function renderIndex(urls: SitemapUrl[], catalogSeq: number): string {
   const body = urls.map((u) => `<sitemap>\n<loc>${xmlEscape(u.loc)}</loc>\n</sitemap>`).join("\n");
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</sitemapindex>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n${catalogSeqComment(catalogSeq)}\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</sitemapindex>\n`;
 }
 
 export interface SitemapInput {
@@ -172,15 +193,15 @@ export function buildSitemap(input: SitemapInput): SitemapBuild {
   const indexUrls: SitemapUrl[] = SITEMAP_FILENAMES.map((f) => ({ loc: url(`/${f}`) }));
 
   return {
-    index: renderIndex(indexUrls),
+    index: renderIndex(indexUrls, snapshot.catalog_seq),
     files: {
-      "sitemap-varieties-listed.xml": renderUrlset(listedUrls),
-      "sitemap-varieties-zero-seller.xml": renderUrlset(zeroSellerUrls),
-      "sitemap-sellers.xml": renderUrlset(sellerUrls),
-      "sitemap-crops.xml": renderUrlset(cropSegmentUrls),
-      "sitemap-series.xml": renderUrlset(seriesUrls),
-      "sitemap-states.xml": renderUrlset(stateUrls),
-      "sitemap-hubs.xml": renderUrlset(hubUrls),
+      "sitemap-varieties-listed.xml": renderUrlset(listedUrls, snapshot.catalog_seq),
+      "sitemap-varieties-zero-seller.xml": renderUrlset(zeroSellerUrls, snapshot.catalog_seq),
+      "sitemap-sellers.xml": renderUrlset(sellerUrls, snapshot.catalog_seq),
+      "sitemap-crops.xml": renderUrlset(cropSegmentUrls, snapshot.catalog_seq),
+      "sitemap-series.xml": renderUrlset(seriesUrls, snapshot.catalog_seq),
+      "sitemap-states.xml": renderUrlset(stateUrls, snapshot.catalog_seq),
+      "sitemap-hubs.xml": renderUrlset(hubUrls, snapshot.catalog_seq),
     },
     manifest: { ...files, index: indexUrls },
   };

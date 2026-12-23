@@ -33,7 +33,7 @@ import {
   type WorkerVikeResult,
 } from "../../server/worker-handler";
 import { startStubApi, type StubApi } from "../stub/api-server";
-import { fakeCatalogState } from "./fake-catalog";
+import { fakeCatalogState, fakeLastmodCache } from "./fake-catalog";
 
 const SITE = "https://preview.test";
 const SECRET = "jar-revalidate-secret";
@@ -139,6 +139,8 @@ const testDeps = (): { deps: WorkerDeps; cache: DataCache; edge: Map<string, Edg
       edge,
       renderVike: vike.renderVike,
       renderOg: stubOg,
+      machineFiles: null,
+      lastmod: fakeLastmodCache(),
     },
     cache,
     edge,

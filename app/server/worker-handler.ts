@@ -10,8 +10,11 @@
  * detail 200s (a per-isolate Map); everything else through Vike
  * renderPage with ONE shared catalog client + data cache per isolate —
  * plus the Worker's own mounts: GET /api/internal/variety-status/[slug]
- * from D1 (the one Phase B mount the preview carries), and the preview
- * SEO shield behind SEEDS_PREVIEW.
+ * from D1 (the one Phase B mount the preview carries), the preview
+ * SEO shield behind SEEDS_PREVIEW, and machine-file regeneration: a
+ * successful revalidate (either purge funnel) regenerates the sitemaps
+ * and llms.txt into the machine-file store, and GETs serve the newer of
+ * the stored copy and the baked asset (src/server/machine-file-store.ts).
  *
  * Node-only mechanics translate: static reads → the ASSETS binding; gzip
  * → the edge (dropped — the edge compresses); socket IP →
@@ -25,7 +28,7 @@
  * wires the real bindings with per-isolate shared instances and exports
  * the default fetch handler alone (workerd rejects any other export).
  */
-import type { D1Database, Fetcher } from "@cloudflare/workers-types";
+import type { D1Database, Fetcher, R2Bucket } from "@cloudflare/workers-types";
 import type { CatalogApi } from "../src/data/api";
 import type { DataCache } from "../src/data/cache";
 import { buildErrorReport, own500Html, postErrorReport } from "../src/lib/error-report";
@@ -58,12 +61,23 @@ import {
   reportValuesFromSubmission,
 } from "../src/server/form-posts";
 import { handleRevalidateHttpRequest } from "../src/server/revalidate-handler";
+import { parseCatalogSeq } from "../src/data/sitemap";
+import type { LastmodCache } from "../src/data/types";
+import { SITE_URL } from "../src/site";
+import {
+  machineFileContentType,
+  machineFileNameForPath,
+  regenerateMachineFiles,
+  type MachineFileStore,
+} from "../src/server/machine-file-store";
 import { varietyStatusForSlug, type VarietyStatusDb } from "../src/server/variety-status";
 
 /** The Worker's bindings + vars (wrangler.preview.jsonc, then the cutover config). */
 export interface WorkerEnv {
   ASSETS: Fetcher;
   DB: D1Database;
+  /** The regenerated machine-file store's bucket (optional: absent = no regeneration, assets only). */
+  MACHINE_FILES?: R2Bucket;
   SEEDS_API_BASE?: string;
   SEEDS_TURNSTILE_SITE_KEY?: string;
   SEEDS_REVALIDATE_SECRET?: string;
@@ -121,6 +135,14 @@ export interface WorkerDeps {
   edge: Map<string, EdgeEntry>;
   renderVike: WorkerVikeRenderer;
   renderOg: WorkerOgRenderer;
+  /**
+   * The regenerated machine-file store (R2 in the entry; null where no
+   * store is wired — regeneration is skipped and sitemaps serve from the
+   * baked assets alone, the pre-fix behavior).
+   */
+  machineFiles: MachineFileStore | null;
+  /** The committed sitemap lastmod cache (regeneration's date source). */
+  lastmod: LastmodCache;
 }
 
 export const DEFAULT_WORKER_API_BASE = "https://seeds.hues.flowers/api/v1";
@@ -237,6 +259,29 @@ function serviceFetchFor(apiBase: string): ServiceFetch {
 const ADMIN_ACTION_PATTERN = /^\/admin\/(?:sign-in\/(?:request|verify|sign-out)|review\/decide|(sellers|varieties|listings|accounts)\/actions)$/;
 
 /**
+ * Regenerate the machine files after a purge (the revalidate handler's
+ * documented second half — src/server/machine-file-store.ts). Runs only
+ * on the write path, after the data cache has been invalidated, so
+ * generation reads the fresh catalog. Best-effort by design: the purge
+ * already succeeded, so a regeneration failure must not fail the
+ * revalidate — it is logged, the previously stored copy (or the baked
+ * asset) keeps serving, and the next revalidate retries.
+ */
+async function regenerateAfterPurge(deps: WorkerDeps): Promise<void> {
+  if (!deps.machineFiles) return;
+  try {
+    await regenerateMachineFiles(deps.machineFiles, {
+      siteUrl: SITE_URL,
+      api: deps.api,
+      cache: deps.cache,
+      lastmod: deps.lastmod,
+    });
+  } catch (error) {
+    console.error("worker: machine-file regeneration failed", error);
+  }
+}
+
+/**
  * One request through the Worker's routing table — the serve.ts
  * composition in the same mount order, over web-standard Request/Response.
  */
@@ -280,6 +325,10 @@ export async function handleWorkerRequest(request: Request, deps: WorkerDeps): P
         // though the tag names only its own — e.g. a seller tag drops
         // the variety pages behind its listings).
         for (const p of new Set([...result.paths, ...related])) purgeEdge(edge, p);
+        // The purge's second half: regenerate the machine files from the
+        // fresh catalog so a catalog write updates the sitemaps and
+        // llms.txt without a deploy (the deadlock this fixes).
+        await regenerateAfterPurge(deps);
         return respond(pathname, 200, { "Content-Type": "application/json" }, jsonBody(result), { method, preview });
       } catch (error) {
         const auth = error instanceof Error && error.name === "RevalidateAuthError";
@@ -409,6 +458,10 @@ export async function handleWorkerRequest(request: Request, deps: WorkerDeps): P
         const related = cache.relatedPaths(result.revalidate);
         cache.invalidatePaths(result.revalidate);
         for (const p of new Set([...result.revalidate, ...related])) purgeEdge(edge, p);
+        // Same purge funnel as /internal/revalidate: an admin write
+        // regenerates the machine files too (an approved seller reaches
+        // the sitemap from the click that approved it).
+        await regenerateAfterPurge(deps);
       }
       if (result.kind === "redirect") {
         return respond(
@@ -623,6 +676,52 @@ export async function handleWorkerRequest(request: Request, deps: WorkerDeps): P
     // exactly the production bytes.
     if (preview && pathname === "/robots.txt" && (method === "GET" || method === "HEAD")) {
       return respond(pathname, 200, { "Content-Type": "text/plain; charset=utf-8" }, PREVIEW_ROBOTS_TXT, { method, preview });
+    }
+
+    // Machine files (sitemap index + segments, llms.txt): when a
+    // revalidate has stored a regenerated copy, serve whichever copy is
+    // newer — stored vs the build-baked asset — by the catalog-seq
+    // comment both sitemap copies carry (a legacy asset without the
+    // comment counts as oldest, so the stored copy wins the transition).
+    // llms.txt carries no seq comment; its stored copy wins when present
+    // (every catalog write path revalidates, so it is never behind the
+    // baked asset in practice). No stored copy — or no store wired —
+    // falls through to the asset flow below, unchanged. robots.txt is
+    // never stored: it has no catalog input (machine-file-store.ts).
+    const machineName = method === "GET" || method === "HEAD" ? machineFileNameForPath(pathname) : null;
+    if (machineName && deps.machineFiles) {
+      let stored: Awaited<ReturnType<MachineFileStore["get"]>> = null;
+      try {
+        stored = await deps.machineFiles.get(machineName);
+      } catch (error) {
+        console.error("worker: machine-file store read failed", error);
+      }
+      if (stored) {
+        if (machineName !== "llms.txt") {
+          const asset = await deps.assets.fetch(request);
+          if (asset.status === 200) {
+            const assetBody = await asset.text();
+            const assetSeq = parseCatalogSeq(assetBody);
+            if (assetSeq !== null && assetSeq > stored.seq) {
+              const own: Record<string, string> = {};
+              asset.headers.forEach((value, name) => {
+                own[name] = value;
+              });
+              return respond(pathname, asset.status, own, assetBody, { method, preview });
+            }
+          }
+        }
+        if (stored.etag && request.headers.get("if-none-match") === stored.etag) {
+          return respond(pathname, 304, { ETag: stored.etag }, null, { method, preview });
+        }
+        return respond(
+          pathname,
+          200,
+          { "Content-Type": machineFileContentType(machineName), ...(stored.etag ? { ETag: stored.etag } : {}) },
+          stored.body,
+          { method, preview },
+        );
+      }
     }
 
     if (method === "GET" || method === "HEAD") {

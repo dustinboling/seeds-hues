@@ -17,7 +17,10 @@ import type { Fetcher } from "@cloudflare/workers-types";
 import { renderPage } from "vike/server";
 import { createCatalogApi, type CatalogApi } from "../src/data/api";
 import { createDataCache, type DataCache } from "../src/data/cache";
+import lastmodJson from "../src/data/sitemap-lastmod.json";
+import type { LastmodCache } from "../src/data/types";
 import type { EdgeEntry } from "../src/server/edge-cache";
+import { createR2MachineFileStore } from "../src/server/machine-file-store";
 import {
   handleWorkerRequest,
   normalizeApiBase,
@@ -89,6 +92,11 @@ export default {
       api: isolate.api,
       cache: isolate.cache,
       edge: isolate.edge,
+      // The regenerated machine-file store: the R2 bucket, namespaced by
+      // the serving host so preview and production never collide. Absent
+      // binding = no regeneration (the handler serves the baked assets).
+      machineFiles: env.MACHINE_FILES ? createR2MachineFileStore(env.MACHINE_FILES, new URL(request.url).host) : null,
+      lastmod: lastmodJson as LastmodCache,
       renderVike: realRenderVike,
       renderOg: async (kind: string, slug: string): Promise<WorkerOgResult> => {
         // Preview relay: serve the production OG cards through the

@@ -8,6 +8,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { generateMachineFiles } from "../../src/server/machine-files";
+import { parseCatalogSeq } from "../../src/data/sitemap";
 import { createDataCache } from "../../src/data/cache";
 import { createFakeCatalogApi, fakeCatalogState, fakeLastmodCache } from "./fake-catalog";
 
@@ -42,6 +43,27 @@ describe("machine-file generation", () => {
       expect(files[name], `${name} generated`).toBeTypeOf("string");
       expect(files[name].length, `${name} non-empty`).toBeGreaterThan(0);
     }
+  });
+
+  it("stamps every sitemap with the catalog seq it was baked from (the drift-accounting pin)", async () => {
+    const { files } = await generate();
+    // The fake catalog sits at seq 100; every sitemap body — index and
+    // segments — must carry it as the catalog-seq comment, and the
+    // parser the gate + Worker share must read it back.
+    for (const name of [
+      "sitemap.xml",
+      "sitemap-varieties-listed.xml",
+      "sitemap-varieties-zero-seller.xml",
+      "sitemap-sellers.xml",
+      "sitemap-crops.xml",
+      "sitemap-series.xml",
+      "sitemap-states.xml",
+      "sitemap-hubs.xml",
+    ] as const) {
+      expect(files[name], `${name} carries the seq comment`).toContain("<!-- catalog-seq: 100 -->");
+      expect(parseCatalogSeq(files[name]), `${name} seq parses back`).toBe(100);
+    }
+    expect(parseCatalogSeq("<urlset></urlset>"), "a legacy body without the comment parses as null").toBeNull();
   });
 
   it("index lists exactly the seven segment files", async () => {
