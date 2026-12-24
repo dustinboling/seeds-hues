@@ -4,6 +4,7 @@ import "../../src/design-system/fonts.css";
 import "../../src/shell.css";
 import "../../src/templates.css";
 import { AdminHeader } from "../../src/components/admin/AdminHeader";
+import { AdminFooter } from "../../src/components/admin/AdminFooter";
 import { ErrorReporter } from "../../src/components/ErrorReporter";
 import { RouteAnnouncer } from "../../src/components/RouteAnnouncer";
 
@@ -29,6 +30,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       <main id="main" tabIndex={-1} className="admin-app-main">
         {children}
       </main>
+      <AdminFooter />
       <RouteAnnouncer />
       <ErrorReporter />
     </div>

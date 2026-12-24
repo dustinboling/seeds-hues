@@ -232,13 +232,20 @@ describe("count dress (§2.3/§2.4)", () => {
 });
 
 describe("sign-in + code (§2.4)", () => {
-  it("the flow container centres the card in the viewport", () => {
+  it("the flow container centres the card in the space the admin shell leaves", () => {
     const body = rule(".admin-narrow");
     expect(body, ".admin-narrow rule exists").not.toBeNull();
     expect(norm(body!)).toContain("display: grid");
     expect(norm(body!)).toContain("place-items: center");
-    expect(norm(body!)).toContain("min-height: 100dvh");
     expect(norm(body!)).toContain("padding: 1.5rem 1rem");
+    // Since the admin shell split (2026-12-23) the viewport height
+    // lives on the shell frame (.admin-app), and the flow container
+    // flexes into the space below the admin header instead of claiming
+    // 100dvh itself (which would overflow by the header's height).
+    expect(norm(body!)).toContain("flex: 1");
+    const app = rule(".admin-app");
+    expect(app, ".admin-app rule exists").not.toBeNull();
+    expect(norm(app!)).toContain("min-height: 100dvh");
   });
 
   it(".admin-eyebrow left-aligns (no centring)", () => {
