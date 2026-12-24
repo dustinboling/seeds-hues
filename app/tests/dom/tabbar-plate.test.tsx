@@ -303,7 +303,7 @@ describe("P6 seat alignment (shifts = 0)", () => {
     });
   });
 
-  it("medallion/disc centres derive from the lock onto column centres (39/117/273/351, disc 195/47, y 82)", () => {
+  it("medallion/disc centres derive from the lock onto column centres (39/117/273/351, disc 195/59.5, y 82)", () => {
     const css = tokensCss();
     const column = tokenNumber(css, "--comp-tabbar-column-width");
     const plateWidth = tokenNumber(css, "--comp-tabbar-plate-width");
@@ -314,9 +314,12 @@ describe("P6 seat alignment (shifts = 0)", () => {
     expect(PAINT.plateWidth / PAINT.columnWidth).toBe(5);
     // Flank centres: column i centre = 78i + 39 for columns 0, 1, 3, 4.
     expect([0, 1, 3, 4].map((i) => column * i + column / 2)).toEqual([COLUMN_CENTRES[0], COLUMN_CENTRES[1], COLUMN_CENTRES[3], COLUMN_CENTRES[4]]);
-    // Disc centre (195, 47); medallion centre y 82 — from the tokens, not literals.
+    // Disc centre (195, 59.5); medallion centre y 82 — from the tokens, not literals.
     expect(plateWidth / 2).toBe(195);
-    expect(discTop + discSize / 2).toBe(47);
+    expect(discTop + discSize / 2).toBe(59.5);
+    // 33% proud of the panel top (Dustin, 2026-12-23): 24.5 of the 74px
+    // disc above the 47px panel line, the rest inside the bar.
+    expect((PAINT.panelTop - discTop) / discSize).toBeCloseTo(0.331, 3);
     expect(medallionTop + PAINT.medallionSize / 2).toBe(82);
     // Medallion bottom (60 + 44 = 104) stops 6px above the locked label-top (110).
     expect(medallionTop + PAINT.medallionSize).toBe(104);
