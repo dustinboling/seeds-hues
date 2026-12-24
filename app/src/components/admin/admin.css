@@ -110,6 +110,19 @@
   gap: 0.75rem;
 }
 
+/* Stack lists carry their rows as full-width cards (.admin-row-link) or
+   plain rows: the UA marker would paint OUTSIDE the card in the list's
+   default 40px gutter, hanging off the card's left edge (Dustin,
+   2026-12-23, Review queue on his phone). Reset like .admin-rail-list /
+   .admin-plain-list — the cards carry no list numbers at all (Dustin,
+   2026-12-23: "No numbers needed."). */
+ol.admin-stack,
+ul.admin-stack {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
 .admin-stack-sm {
   display: flex;
   flex-direction: column;
