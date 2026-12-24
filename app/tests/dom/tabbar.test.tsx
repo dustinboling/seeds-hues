@@ -89,7 +89,7 @@ describe("tab bar", () => {
     const nav = getPrimaryNav();
     // The intent is "no SVG icons": the one permitted svg is the decorative
     // stitch layer (aria-hidden, three stitch paths — each top row is one
-    // continuous offset of the socket outline, STITCH-SPEC v11: the upper
+    // continuous offset of the disc outline, STITCH-SPEC v11: the upper
     // straight continues into the outer ring, the lower into the inner
     // ring, so the centre lines never cross) inside the plate layer, above
     // the plate art and below the tab buttons. Any other svg fails.
@@ -102,8 +102,8 @@ describe("tab bar", () => {
     const paths = stitch.querySelectorAll("path");
     expect(paths, "the stitch layer carries its three paths").toHaveLength(3);
     expect([...paths].map((p) => p.getAttribute("d"))).toEqual([
-      "M 11 145.5 L 458.58 145.5 A 126.5 126.5 0 1 1 711.42 145.5 L 1159 145.5",
-      "M 11 151.5 L 464.46 151.5 A 121 121 0 1 1 705.54 151.5 L 1159 151.5",
+      "M 11 145.5 L 462.88 145.5 A 126.5 126.5 0 0 1 707.12 145.5 L 1159 145.5",
+      "M 11 151.5 L 467.05 151.5 A 121 121 0 0 1 702.95 151.5 L 1159 151.5",
       "M 26 397.5 L 1159 397.5",
     ]);
     // No dash phase shift anywhere: the v11 paths never cross by

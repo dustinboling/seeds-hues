@@ -55,7 +55,7 @@ export const PAINT = {
   plateHeight: 136,
   panelTop: 47,
   discSize: 74,
-  discTop: 10,
+  discTop: 22.5,
   medallionSize: 44,
   medallionTop: 60,
   columnWidth: 78,

@@ -162,23 +162,34 @@ export function TabBar() {
               a disc at r 120.5 whose edge tucks under the inner ring's
               stroke (the medallion image covers its inner edge), and a
               band over the panel's painted edge, y 138.5–144.3, ending
-              just above the upper stitch row. The stitch paths below
-              are unchanged (STITCH-SPEC v11). */}
+              just above the upper stitch row.
+              The painted-socket cover stays at the painting's own
+              centre (585, 141): the plate art does not move. Since the
+              disc was lowered to 33% proud (Dustin, 2026-12-23; centre
+              (585, 178.5)), a second cover at the disc's own centre
+              paints the annulus between the disc's edge and the inner
+              stitch ring there, so the seat reads flat around the disc
+              exactly as it did around the raised one. */}
           <circle cx={585} cy={141} r={120.5} style={{ fill: "var(--sys-color-bg)" }} />
+          <circle cx={585} cy={178.5} r={120.5} style={{ fill: "var(--sys-color-bg)" }} />
           <rect x={0} y={138.5} width={1170} height={5.8} style={{ fill: "var(--sys-color-bg)" }} />
-          {/* Stitch rows as parallel offsets of the socket outline
-              (STITCH-SPEC v11): the upper straight continues into the
-              OUTER ring and the lower straight into the INNER ring, each
-              row one continuous path joining its ring at the exact
-              line/circle intersection — the centre lines never cross,
-              even rendered solid, and no dashoffset is used anywhere. */}
+          {/* Stitch rows as parallel offsets of the disc outline
+              (STITCH-SPEC v11, re-centred 2026-12-23): the twin rows
+              keep their locked lines (y 145.5 / 151.5); the rings ride
+              with the lowered disc, centred on (585, 178.5) at the same
+              radii (126.5 outer / 121 inner), each row one continuous
+              path joining its ring at the exact line/circle
+              intersection — with the centre now below the rows, the
+              over-the-top arcs are the minor arcs (large-arc 0). The
+              centre lines never cross, even rendered solid, and no
+              dashoffset is used anywhere. */}
           <path
-            d="M 11 145.5 L 458.58 145.5 A 126.5 126.5 0 1 1 711.42 145.5 L 1159 145.5"
+            d="M 11 145.5 L 462.88 145.5 A 126.5 126.5 0 0 1 707.12 145.5 L 1159 145.5"
             fill="none"
             style={STITCH_PATH_STYLE}
           />
           <path
-            d="M 11 151.5 L 464.46 151.5 A 121 121 0 1 1 705.54 151.5 L 1159 151.5"
+            d="M 11 151.5 L 467.05 151.5 A 121 121 0 0 1 702.95 151.5 L 1159 151.5"
             fill="none"
             style={STITCH_PATH_STYLE}
           />

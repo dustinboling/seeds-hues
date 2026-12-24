@@ -54,7 +54,7 @@
   "comp.tabbar.plate.height": { "literal": "136px", "live": "tabbar.lock.json plate-height (TabBar Bar A height; Mina §3)" },
   "comp.tabbar.panel.top": { "literal": "47px", "live": "tabbar.lock.json panel-top (painting panel edge + continuation top; Mina §3)" },
   "comp.tabbar.disc.size": { "literal": "74px", "live": "tabbar.lock.json disc-size (Crops disc box; Mina §3)" },
-  "comp.tabbar.disc.top": { "literal": "10px", "live": "tabbar.lock.json disc-top (disc centre 195/47; Mina §3)" },
+  "comp.tabbar.disc.top": { "literal": "22.5px", "live": "tabbar.lock.json disc-top (disc centre 195/59.5; 33% proud of the panel top, Dustin 2026-12-23)" },
   "comp.tabbar.medallion.size": { "literal": "44px", "live": "tabbar.lock.json medallion-size (flank boxes; Mina §3)" },
   "comp.tabbar.medallion.top": { "literal": "60px", "live": "tabbar.lock.json medallion-top (centre y 82; Mina §3)" },
   "comp.tabbar.label.top": { "literal": "110px", "live": "tabbar.lock.json label-top (label band 110–136; Mina §3)" },
