@@ -49,7 +49,9 @@ describe("AdminShell navigation by role + viewport", () => {
       </AdminShell>,
     );
     const rail = screen.getByRole("navigation", { name: "Admin sections" });
-    expect(rail.textContent).toContain("Flower Seed Directory admin");
+    // The admin identity lives in the shell header (AdminHeader) since
+    // the shell split (2026-12-23); the rail is navigation only.
+    expect(rail.textContent).not.toContain("Flower Seed Directory admin");
     for (const label of ["Home", "Review", "Sellers", "Listings", "Varieties", "Statistics", "Accounts"]) {
       expect(rail.textContent).toContain(label);
     }

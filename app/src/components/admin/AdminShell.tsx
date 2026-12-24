@@ -4,13 +4,17 @@ import { useAdminViewport } from "./viewport";
 import { RoleChip } from "./Banner";
 
 /**
- * The admin shell (spec §4, §6) — ported from v2's AdminShell: one
- * navigation model in two shells — the left rail at ≥744px (216px iPad,
- * 232px desktop), the bottom tab bar below that. 1180px belongs to the
- * iPad band; desktop starts at 1181px. Role rendering rule (§11):
- * Act = absent — items outside the role are not rendered at all.
- * The band switch is viewport-driven (useAdminViewport) so the iPad and
- * phone layouts are structurally distinct, not CSS-only.
+ * The admin section navigation (spec §4, §6) — ported from v2's
+ * AdminShell: one navigation model in two shells — the left rail at
+ * ≥744px (216px iPad, 232px desktop), the bottom tab bar below that.
+ * 1180px belongs to the iPad band; desktop starts at 1181px. Role
+ * rendering rule (§11): Act = absent — items outside the role are not
+ * rendered at all. The band switch is viewport-driven
+ * (useAdminViewport) so the iPad and phone layouts are structurally
+ * distinct, not CSS-only. Identity and sign-out ride at the rail's
+ * foot (phone: the More section). The admin identity itself lives in
+ * the shell header (AdminHeader, mounted by pages/admin/+Layout) —
+ * the rail is navigation only.
  */
 export interface AdminShellViewer {
   name: string;
@@ -58,7 +62,6 @@ export function AdminShell({ viewer, section, reviewTotal, children }: { viewer:
     <div className="admin-root admin-shell">
       {!phone ? (
         <nav aria-label="Admin sections" className="admin-rail">
-          <p className="admin-rail-eyebrow">Flower Seed Directory admin</p>
           <ul className="admin-rail-list">
             {items.map((item) => (
               <li key={item.key}>

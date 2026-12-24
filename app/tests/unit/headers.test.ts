@@ -180,7 +180,7 @@ describe("Content-Security-Policy per class", () => {
 
   it("admin CSP is byte-for-byte unchanged by the analytics allowlist (no GA, no CF beacon)", () => {
     expect(contentSecurityPolicy("admin")).toBe(
-      "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; img-src 'self' data: https://images.seeds.hues.flowers https://media.hues.flowers; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'none'; form-action 'self'; worker-src 'self'",
+      "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; img-src 'self' data: https://images.seeds.hues.flowers; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'none'; form-action 'self'; worker-src 'self'",
     );
     const csp = contentSecurityPolicy("admin");
     expect(csp).not.toContain("googletagmanager");
@@ -194,12 +194,13 @@ describe("Content-Security-Policy per class", () => {
     expect(csp).not.toContain("static.cloudflareinsights.com");
     expect(csp).toContain("frame-src 'none'");
     expect(csp).toContain("https://images.seeds.hues.flowers");
-    // The first-party media host IS in admin img-src: the shared root
-    // layout renders the painted tab bar (media-hosted art) on the admin
-    // flow pages, so the PR #140 F-4 premise ("no admin surface renders
-    // the painted tab bar") no longer holds — without the host the bar
-    // rendered as empty boxes on every /admin page (2026-12-22).
-    expect(csp).toContain("https://media.hues.flowers");
+    // The first-party media host is NOT in admin img-src: the PR #140
+    // F-4 premise ("no admin surface renders the painted tab bar")
+    // holds again since the admin shell split (2026-12-23) — /admin/*
+    // renders inside its own layout, never the public one whose tab
+    // bar is media-hosted art. (PR #189 let the host in for exactly
+    // the span the flow pages rode the shared public layout.)
+    expect(csp).not.toContain("https://media.hues.flowers");
   });
 
   it("api/handler/internal responses carry the tight non-document policy", () => {

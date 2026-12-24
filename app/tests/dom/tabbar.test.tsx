@@ -17,6 +17,7 @@ import type { PageContext } from "vike/types";
 import { VikeReactProviderPageContext } from "vike-react/usePageContext";
 import { describe, expect, it } from "vitest";
 import Layout from "../../pages/+Layout.js";
+import { TabBar } from "../../src/components/TabBar";
 import { ART_BASE } from "./tabbar-gate-helpers";
 
 const TABS: Array<{ href: string; label: string }> = [
@@ -165,19 +166,21 @@ describe("tab bar", () => {
     expect(document.querySelector(".tabbar-placeholder")).toBeNull();
   });
 
-  it("renders on the admin flow pages (sign-in, sign-in-code, no-access mount no AdminShell)", () => {
-    for (const route of ["/admin/sign-in", "/admin/sign-in-code", "/admin/no-access"]) {
-      const { unmount } = renderShell(route);
-      expect(getPrimaryNav(), `${route} keeps the public bar`).not.toBeNull();
-      unmount();
-    }
-  });
-
-  it("does not render on the signed-in admin sections (AdminShell carries its own navigation)", () => {
-    for (const route of ["/admin", "/admin/review", "/admin/sellers", "/admin/statistics", "/admin/more"]) {
-      const { unmount } = renderShell(route);
-      expect(screen.queryByRole("navigation", { name: "Primary" }), `${route} has no public bar`).toBeNull();
-      expect(document.querySelector(".tabbar"), `${route} mounts no tab bar`).toBeNull();
+  it("carries no admin-route suppression of its own (the layout split decides where the bar mounts)", () => {
+    // PR #189 made the bar vanish on signed-in admin routes because the
+    // admin pages rode this public layout. Since the admin shell split
+    // (2026-12-23), /admin/* renders inside pages/admin/+Layout, which
+    // never mounts this bar, and the root layout yields for admin
+    // routes — so the bar itself is route-blind and renders at any
+    // path it is mounted under. That the admin layout mounts no public
+    // chrome is pinned in admin-layout.test.tsx.
+    for (const route of ["/admin/sign-in", "/admin", "/admin/review", "/admin/sellers"]) {
+      const { unmount } = render(
+        <VikeReactProviderPageContext pageContext={{ urlOriginal: route, urlPathname: route } as PageContext}>
+          <TabBar />
+        </VikeReactProviderPageContext>,
+      );
+      expect(getPrimaryNav(), `${route} renders the bar when mounted`).not.toBeNull();
       unmount();
     }
   });

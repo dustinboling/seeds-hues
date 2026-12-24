@@ -90,21 +90,20 @@ const PUBLIC_CSP = [
 ].join("; ");
 
 /** The admin CSP: the document policy minus every third-party source.
- * The first-party media host IS in img-src, deliberately: the shared
- * root layout renders the painted tab bar (media-hosted art) on the
- * admin flow pages (sign-in, sign-in-code, no-access), so the F-4
- * premise from the PR #140 gate — "no admin surface renders the
- * painted tab bar" — stopped holding once the painted bar entered the
- * universal shell; without the host, the bar's plate and discs were
- * CSP-blocked on every /admin page (Dustin, 2026-12-22). What stays
- * out is every true third party: no GA, no Turnstile, no analytics
- * beacon in the script/connect/frame sources. */
+ * The first-party media host stays OUT of img-src: no admin surface
+ * renders the painted tab bar (the F-4 premise from the PR #140 gate).
+ * PR #189 had to let the host in while the admin flow pages rode the
+ * shared public layout, whose tab bar is media-hosted art; since the
+ * admin area got its own shell (pages/admin/+Layout, 2026-12-23) no
+ * admin page mounts the public bar, so the tighter posture holds
+ * again. What stays out is every true third party: no GA, no
+ * Turnstile, no analytics beacon in the script/connect/frame sources. */
 const ADMIN_CSP = [
   "default-src 'self'",
   "base-uri 'self'",
   "object-src 'none'",
   "frame-ancestors 'none'",
-  `img-src 'self' data: ${IMAGE_CDN} ${MEDIA}`,
+  `img-src 'self' data: ${IMAGE_CDN}`,
   "font-src 'self' data:",
   "style-src 'self' 'unsafe-inline'",
   "script-src 'self' 'unsafe-inline'",

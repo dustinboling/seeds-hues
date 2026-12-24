@@ -186,25 +186,16 @@ ul.admin-stack {
   margin: 0 auto;
   width: 100%;
   max-width: 420px;
-  min-height: 100dvh;
+  /* The admin layout's main is a flex column; the narrow flow column
+     takes the height the header leaves, so the card centres in the
+     space below the admin header. (Before the shell split this was
+     min-height:100dvh plus a phone-only bottom padding reserving the
+     PUBLIC tab bar's clearance — the bar no longer renders on admin
+     routes at all, so neither does the reservation.) */
+  flex: 1;
   display: grid;
   place-items: center;
   padding: 1.5rem 1rem;
-}
-
-/* Phone widths: the public tab bar is fixed over the admin flow pages
-   (sign-in, sign-in-code, no-access), and .admin-narrow centres its
-   card in the full viewport height — without clearance, the centred
-   card's lower half (the submit button, the back link) slides under
-   the fixed bar (Dustin, 2026-12-22). Reserve the shell's own
-   clearance formula — the footer's: measured bar height + 28px +
-   safe-area inset — as bottom padding, so the card centres in the
-   space above the bar instead. The bar is display:none at ≥768px,
-   so no clearance is needed there. */
-@media (max-width: 767px) {
-  .admin-narrow {
-    padding-bottom: calc(var(--tabbar-h, 136px) + 28px + env(safe-area-inset-bottom));
-  }
 }
 
 .admin-flow-card {
@@ -397,7 +388,70 @@ input.admin-code-field {
   font-variant-numeric: tabular-nums;
 }
 
-/* ── Shell (rail ≥744px, tabs below) ── */
+/* ── Shell (admin header above; rail ≥744px, tabs below) ── */
+
+/* The admin app frame (pages/admin/+Layout): a flex column the header
+   caps; main takes the rest, so .admin-narrow flow pages centre in the
+   space below the header and section pages scroll under it. Main's
+   measure matches the public shell's (72rem, same side padding) so
+   admin content keeps the width it had inside the public layout. */
+.admin-app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.admin-app-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: 1.5rem max(1rem, env(safe-area-inset-left)) 0 max(1rem, env(safe-area-inset-right));
+}
+
+/* The admin header: deep-ground bar, hairline under, the directory
+   eyebrow over the Admin name on the left, the way back to the public
+   site on the right. One row at every width. */
+.admin-header {
+  border-bottom: 1px solid var(--sys-color-border);
+  background: var(--sys-color-bg-deep);
+  padding-top: env(safe-area-inset-top);
+}
+
+.admin-header-inner {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: 0.625rem max(1rem, env(safe-area-inset-left)) 0.625rem max(1rem, env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.5rem;
+}
+
+.admin-header-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+  color: var(--sys-color-text);
+  text-decoration: none;
+}
+
+.admin-header-name {
+  font-size: 1.25rem;
+  line-height: 1.15;
+  font-weight: 600;
+}
+
+.admin-header-site-link {
+  color: var(--sys-color-link);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
 
 .admin-shell {
   display: flex;
@@ -431,16 +485,6 @@ input.admin-code-field {
   .admin-rail {
     width: 232px;
   }
-}
-
-.admin-rail-eyebrow {
-  padding: 0.5rem 0.75rem 0.25rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--sys-color-text-muted);
-  margin: 0;
 }
 
 .admin-rail-list {
