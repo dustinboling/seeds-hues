@@ -17,23 +17,6 @@ const STITCH_PATH_STYLE: CSSProperties = {
   strokeDasharray: "var(--tabbar-stitch-dash) var(--tabbar-stitch-gap)",
 };
 
-/**
- * Admin flow routes keep the public bar; the signed-in admin sections
- * do not render it. Those pages mount AdminShell, which carries its own
- * navigation (the rail at ≥744px, its own bottom tab bar below) — two
- * fixed bottom bars would stack, and this bar, later in the layout at
- * the same z-index, would bury the admin tabs outright; .admin-main's
- * bottom clearance is likewise sized for the admin tabs, not this bar.
- * The flow pages (sign-in, sign-in-code, no-access) mount no AdminShell,
- * so the public bar is their bottom navigation and stays.
- */
-const ADMIN_FLOW_ROUTES: ReadonlySet<string> = new Set(["/admin/sign-in", "/admin/sign-in-code", "/admin/no-access"]);
-
-export function isAdminShellRoute(pathname: string): boolean {
-  if (ADMIN_FLOW_ROUTES.has(pathname)) return false;
-  return pathname === "/admin" || pathname.startsWith("/admin/");
-}
-
 interface Tab {
   key: string;
   href: string;
@@ -103,8 +86,9 @@ const TABS: Tab[] = [
  * names, focus order, and aria-current are identical shown and hidden.
  * Focus into a hidden bar snaps it back with the transition suppressed.
  * Hidden at ≥768px (desktop has no bottom bar) and never hidden on
- * desktop (D-H1). Not rendered at all on the signed-in admin routes:
- * AdminShell carries its own navigation there (isAdminShellRoute).
+ * desktop (D-H1). Never mounted on admin routes at all: /admin/* has
+ * its own layout (pages/admin/+Layout) with the admin shell, so this
+ * bar needs no route suppression of its own.
  *
  * Pressing the Crops link runs one disc flourish (spec §6.3) unless
  * reduced motion is preferred; every link presses to the locked scale.
@@ -124,11 +108,6 @@ export function TabBar() {
       setFlourish(true);
     });
   }, [reducedMotion]);
-
-  // Signed-in admin sections carry their own shell navigation (see
-  // isAdminShellRoute above); the hook above tolerates the unmounted
-  // nav (its measure falls back, its listeners no-op on a null ref).
-  if (isAdminShellRoute(pathname)) return null;
 
   return (
     <nav
