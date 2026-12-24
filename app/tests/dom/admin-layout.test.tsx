@@ -28,11 +28,15 @@ function renderAdmin(urlOriginal: string, children: ReactNode = <h1>Admin page</
 }
 
 describe("admin shell landmarks", () => {
-  it("renders the admin header, main, and no public chrome", () => {
+  it("renders the admin header, main, the admin footer, and no public chrome", () => {
     renderAdmin("/admin/review");
     expect(screen.getByRole("banner")).toBeTruthy();
     expect(screen.getByRole("main")).toBeTruthy();
-    expect(screen.queryByRole("contentinfo")).toBeNull();
+    // The shell's own contentinfo: the admin footer carrying the
+    // site's policy sentences — never the public footer's element.
+    const footer = screen.getByRole("contentinfo");
+    expect(footer.textContent).toContain("No prices are shown.");
+    expect(footer.className).toContain("admin-footer");
     expect(screen.queryByRole("navigation", { name: "Primary" })).toBeNull();
     expect(document.querySelector(".site-header")).toBeNull();
     expect(document.querySelector(".site-footer")).toBeNull();

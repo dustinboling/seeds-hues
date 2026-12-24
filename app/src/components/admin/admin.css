@@ -453,6 +453,39 @@ input.admin-code-field {
   white-space: nowrap;
 }
 
+/* The admin footer: the policy block on the header's deep ground, a
+   hairline above. In flow at the document's foot; on phone widths the
+   signed-in shell's fixed tab bar overlays the viewport bottom, so
+   the footer clears it (tab height + safe area + breathing room) —
+   flow pages have no tabs and simply gain the air. */
+.admin-footer {
+  border-top: 1px solid var(--sys-color-border);
+  background: var(--sys-color-bg-deep);
+  color: var(--sys-color-text-soft);
+}
+
+@media (max-width: 743px) {
+  .admin-footer {
+    padding-bottom: calc(56px + env(safe-area-inset-bottom) + 1rem);
+  }
+}
+
+.admin-footer-inner {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: 1.25rem max(1rem, env(safe-area-inset-left)) 1.25rem max(1rem, env(safe-area-inset-right));
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.admin-footer-inner p {
+  margin: 0;
+}
+
 .admin-shell {
   display: flex;
   align-items: flex-start;

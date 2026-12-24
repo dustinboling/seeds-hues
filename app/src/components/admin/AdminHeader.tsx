@@ -16,9 +16,11 @@ export function AdminHeader() {
           <span className="admin-eyebrow">The Flower Seed Directory</span>
           <span className="admin-header-name">Admin</span>
         </a>
-        <a href="/" className="admin-header-site-link">
-          Back to seeds.hues.flowers
-        </a>
+        <nav aria-label="Admin">
+          <a href="/" className="admin-header-site-link">
+            Back to seeds.hues.flowers
+          </a>
+        </nav>
       </div>
     </header>
   );
