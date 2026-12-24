@@ -719,6 +719,11 @@ button.header-icon-button {
   min-height: var(--comp-tabbar-plate-height);
   padding-top: var(--comp-tabbar-label-top);
   text-decoration: none;
+  /* No browser tap highlight: the default paints a translucent rectangle
+     over the link's whole column box on tap, which read as a square patch
+     washing out the disc/medallion (Dustin, 2026-12-23). Press feedback is
+     the locked press scale below, which follows the artwork's shape. */
+  -webkit-tap-highlight-color: transparent;
   transition: scale var(--comp-tabbar-press-duration) var(--comp-tabbar-press-ease);
 }
 
