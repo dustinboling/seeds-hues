@@ -221,7 +221,7 @@ export function TabBar() {
                     data-flourish={flourish ? "true" : undefined}
                   />
                 ) : (
-                  <img className="tabbar-medallion" src={src} alt="" aria-hidden="true" width={44} height={44} />
+                  <img className="tabbar-medallion" src={src} alt="" aria-hidden="true" width={52} height={52} />
                 )}
                 <span className="tabbar-label">{tab.label}</span>
               </a>

@@ -47,7 +47,7 @@ export const TAB_KEYS = ["home", "varieties", "disc", "sellers", "search"] as co
 export const TAB_SHIFT_X = [0, 0, 0, 0, 0] as const;
 
 /** Locked label top: every label's top edge lands here at Bar A. */
-export const LABEL_TOP = 110;
+export const LABEL_TOP = 112;
 
 /** Locked plate geometry (CSS px): the bar's coordinate system. */
 export const PAINT = {
@@ -56,8 +56,8 @@ export const PAINT = {
   panelTop: 47,
   discSize: 74,
   discTop: 22.5,
-  medallionSize: 44,
-  medallionTop: 60,
+  medallionSize: 52,
+  medallionTop: 56,
   columnWidth: 78,
 } as const;
 
