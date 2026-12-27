@@ -666,10 +666,13 @@ a.az-key[aria-current="location"]:focus-visible {
   scroll-margin-top: 60px;
 }
 
-.crop-letter-heading:focus-visible {
-  outline: 2px solid var(--sys-color-focus);
-  outline-offset: 2px;
-  border-radius: 4px;
+/* The heading is a programmatic anchor-focus target (tabIndex -1, never in
+   the tab order): a letter-rail tap lands focus here and iOS Safari matches
+   :focus-visible, painting a brown box around the full-width row — the
+   "border" Dustin rejected 2026-12-26. No ring, mirroring #main:focus in
+   shell.css; scroll position + the rail's current-letter state show place. */
+.crop-letter-heading:focus {
+  outline: none;
 }
 
 .crop-letter-glyph {
