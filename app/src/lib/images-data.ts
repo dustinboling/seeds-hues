@@ -1,8 +1,8 @@
 /**
  * SYNCED by scripts/sync-image-keys.mjs from ../v2/lib/images-data.ts — do not edit by hand.
  * Closed-world encoding of v2's 1211-entry manifest: .webp stored paths whose
- * original is the .png twin (881), plus true key overrides (41).
- * Identity entries (289) are omitted — lib/images.ts falls back to identity.
+ * original is the .png twin (881), plus true key overrides (51).
+ * Identity entries (279) are omitted — lib/images.ts falls back to identity.
  * Read through lib/images.ts only. Equivalence with v2's table is asserted
  * at sync time (above) and on every run by tests/unit/image-manifest.test.ts.
  */
@@ -895,8 +895,10 @@ export const KEY_OVERRIDES: Readonly<Record<string, string>> = Object.freeze({
   "/artwork/calendula-zeolights.webp": "artwork/calendula-zeolights-v2.png",
   "/artwork/crops/amaranth.webp": "artwork/crops/amaranth-v2.webp",
   "/artwork/crops/annual-babys-breath.webp": "artwork/crops/annual-babys-breath-v2.webp",
+  "/artwork/crops/apple-of-peru.webp": "artwork/crops/apple-of-peru-v2.webp",
   "/artwork/crops/bee-balm.webp": "artwork/crops/bee-balm-v2.webp",
   "/artwork/crops/bells-of-ireland.webp": "artwork/crops/bells-of-ireland-v2.webp",
+  "/artwork/crops/california-poppy.webp": "artwork/crops/california-poppy-v2.webp",
   "/artwork/crops/candytuft.webp": "artwork/crops/candytuft-v2.webp",
   "/artwork/crops/canterbury-bells.webp": "artwork/crops/canterbury-bells-v2.webp",
   "/artwork/crops/celosia.webp": "artwork/crops/celosia-v2.webp",
@@ -905,8 +907,16 @@ export const KEY_OVERRIDES: Readonly<Record<string, string>> = Object.freeze({
   "/artwork/crops/cress-v2.webp": "artwork/crops/cress-v3.webp",
   "/artwork/crops/delphinium-v2.webp": "artwork/crops/delphinium-v3.webp",
   "/artwork/crops/euphorbia-v2.webp": "artwork/crops/euphorbia-v3.webp",
+  "/artwork/crops/false-indigo.webp": "artwork/crops/false-indigo-v2.webp",
+  "/artwork/crops/feverfew.webp": "artwork/crops/feverfew-v2.webp",
+  "/artwork/crops/flowering-tobacco.webp": "artwork/crops/flowering-tobacco-v2.webp",
+  "/artwork/crops/godetia.webp": "artwork/crops/godetia-v2.webp",
   "/artwork/crops/gomphrena-v3.webp": "artwork/crops/gomphrena-v4.webp",
+  "/artwork/crops/honeywort-v4.webp": "artwork/crops/honeywort-v5.webp",
   "/artwork/crops/hyacinth-bean.webp": "artwork/crops/hyacinth-bean-v2.webp",
+  "/artwork/crops/jewels-of-opar.webp": "artwork/crops/jewels-of-opar-v2.webp",
+  "/artwork/crops/kiss-me-over-the-garden-gate-v2.webp": "artwork/crops/kiss-me-over-the-garden-gate-v3.webp",
+  "/artwork/crops/larkspur-v2.webp": "artwork/crops/larkspur-v3.webp",
   "/artwork/crops/lupine-v2.webp": "artwork/crops/lupine-v3.webp",
   "/artwork/crops/mignonette.webp": "artwork/crops/mignonette-v2.webp",
   "/artwork/crops/mullein-v2.webp": "artwork/crops/mullein-v3.webp",
