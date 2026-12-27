@@ -8,6 +8,7 @@ import {
   DuplicateHoldBodySchema,
   JobBodySchema,
   MergeBodySchema,
+  RejectBodySchema,
   ReviewListQuerySchema,
   SellerActionBodySchema,
   SellerBadgeBodySchema,
@@ -129,12 +130,16 @@ export const ADMIN_ROUTES: RouteSpec[] = [
       idempotent: true,
       handler: async ({ services, params, body }) => {
         const id = intParam(params.id, "review item");
-        const r =
-          action === "approve"
-            ? await services.admin.approve(id, parseBody(ApproveBodySchema, body ?? {}))
-            : action === "reject"
-              ? await services.admin.reject(id)
-              : await services.admin.merge(id, parseBody(MergeBodySchema, body));
+        let r;
+        if (action === "approve") {
+          r = await services.admin.approve(id, parseBody(ApproveBodySchema, body ?? {}));
+        } else if (action === "reject") {
+          const b = parseBody(RejectBodySchema, body ?? {});
+          const reason = b.reason || b.note;
+          r = await services.admin.reject(id, reason ? { reason } : {});
+        } else {
+          r = await services.admin.merge(id, parseBody(MergeBodySchema, body));
+        }
         return { data: r.data, revalidate: r.revalidate };
       },
     }),

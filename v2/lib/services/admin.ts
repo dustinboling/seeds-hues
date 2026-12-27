@@ -41,6 +41,19 @@ export const ApproveBodySchema = z
   })
   .default({});
 
+/**
+ * POST /api/v1/admin/review/:id/reject — the decider's reason, kept in decision_note
+ * (mirroring the admin-panel reject reason). `reason` is the field the panel paths and
+ * production callers send; `note` matches the approve body's field so callers stay
+ * consistent across the two routes. When both arrive, reason wins.
+ */
+export const RejectBodySchema = z
+  .strictObject({
+    reason: z.string().max(500).optional(),
+    note: z.string().max(500).optional(),
+  })
+  .default({});
+
 export const MergeBodySchema = z.strictObject({
   into_id: z.union([z.number().int().positive(), z.string().min(1).max(160)]),
   /** The losing variety; defaults to the item's proposal.variety_id. */
