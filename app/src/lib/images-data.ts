@@ -1,8 +1,8 @@
 /**
  * SYNCED by scripts/sync-image-keys.mjs from ../v2/lib/images-data.ts — do not edit by hand.
  * Closed-world encoding of v2's 1211-entry manifest: .webp stored paths whose
- * original is the .png twin (881), plus true key overrides (21).
- * Identity entries (309) are omitted — lib/images.ts falls back to identity.
+ * original is the .png twin (881), plus true key overrides (31).
+ * Identity entries (299) are omitted — lib/images.ts falls back to identity.
  * Read through lib/images.ts only. Equivalence with v2's table is asserted
  * at sync time (above) and on every run by tests/unit/image-manifest.test.ts.
  */
@@ -893,15 +893,25 @@ export const PNG_TWIN_PATHS: ReadonlySet<string> = new Set([
 export const KEY_OVERRIDES: Readonly<Record<string, string>> = Object.freeze({
   "/artwork/amaranth-mira.webp": "artwork/amaranth-mira-v2.png",
   "/artwork/calendula-zeolights.webp": "artwork/calendula-zeolights-v2.png",
+  "/artwork/crops/amaranth.webp": "artwork/crops/amaranth-v2.webp",
+  "/artwork/crops/annual-babys-breath.webp": "artwork/crops/annual-babys-breath-v2.webp",
+  "/artwork/crops/canterbury-bells.webp": "artwork/crops/canterbury-bells-v2.webp",
   "/artwork/crops/celosia.webp": "artwork/crops/celosia-v2.webp",
+  "/artwork/crops/china-aster.webp": "artwork/crops/china-aster-v2.webp",
   "/artwork/crops/clary-sage.webp": "artwork/crops/clary-sage-v2.webp",
+  "/artwork/crops/cress-v2.webp": "artwork/crops/cress-v3.webp",
+  "/artwork/crops/euphorbia-v2.webp": "artwork/crops/euphorbia-v3.webp",
   "/artwork/crops/gomphrena-v3.webp": "artwork/crops/gomphrena-v4.webp",
+  "/artwork/crops/lupine-v2.webp": "artwork/crops/lupine-v3.webp",
   "/artwork/crops/mignonette.webp": "artwork/crops/mignonette-v2.webp",
+  "/artwork/crops/nigella-v2.webp": "artwork/crops/nigella-v3.webp",
   "/artwork/crops/pincushion-flower.webp": "artwork/crops/pincushion-flower-v2.webp",
   "/artwork/crops/silene-v4.webp": "artwork/crops/silene-v5.webp",
   "/artwork/crops/soapwort.webp": "artwork/crops/soapwort-v2.webp",
   "/artwork/crops/sunflower.webp": "artwork/crops/sunflower-v2.webp",
+  "/artwork/crops/sweet-pea.webp": "artwork/crops/sweet-pea-v2.webp",
   "/artwork/crops/sweet-william.webp": "artwork/crops/sweet-william-v2.webp",
+  "/artwork/crops/trachelium-v2.webp": "artwork/crops/trachelium-v3.webp",
   "/artwork/crops/yarrow.webp": "artwork/crops/yarrow-v2.webp",
   "/artwork/cup-and-saucer-vine-alba.webp": "artwork/cup-and-saucer-vine-alba-v2.png",
   "/artwork/larkspur-imperial-lilac-spire.webp": "artwork/larkspur-imperial-lilac-spire-v2.png",
