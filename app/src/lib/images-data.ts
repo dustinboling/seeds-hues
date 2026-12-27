@@ -1,8 +1,8 @@
 /**
  * SYNCED by scripts/sync-image-keys.mjs from ../v2/lib/images-data.ts — do not edit by hand.
  * Closed-world encoding of v2's 1211-entry manifest: .webp stored paths whose
- * original is the .png twin (881), plus true key overrides (81).
- * Identity entries (249) are omitted — lib/images.ts falls back to identity.
+ * original is the .png twin (881), plus true key overrides (86).
+ * Identity entries (244) are omitted — lib/images.ts falls back to identity.
  * Read through lib/images.ts only. Equivalence with v2's table is asserted
  * at sync time (above) and on every run by tests/unit/image-manifest.test.ts.
  */
@@ -901,6 +901,7 @@ export const KEY_OVERRIDES: Readonly<Record<string, string>> = Object.freeze({
   "/artwork/crops/bee-balm.webp": "artwork/crops/bee-balm-v2.webp",
   "/artwork/crops/bees-friend.webp": "artwork/crops/bees-friend-v2.webp",
   "/artwork/crops/bells-of-ireland.webp": "artwork/crops/bells-of-ireland-v2.webp",
+  "/artwork/crops/calendula.webp": "artwork/crops/calendula-v2.webp",
   "/artwork/crops/california-poppy.webp": "artwork/crops/california-poppy-v2.webp",
   "/artwork/crops/candytuft.webp": "artwork/crops/candytuft-v2.webp",
   "/artwork/crops/canterbury-bells.webp": "artwork/crops/canterbury-bells-v2.webp",
@@ -925,11 +926,13 @@ export const KEY_OVERRIDES: Readonly<Record<string, string>> = Object.freeze({
   "/artwork/crops/kiss-me-over-the-garden-gate-v2.webp": "artwork/crops/kiss-me-over-the-garden-gate-v3.webp",
   "/artwork/crops/larkspur-v2.webp": "artwork/crops/larkspur-v3.webp",
   "/artwork/crops/lavatera.webp": "artwork/crops/lavatera-v2.webp",
+  "/artwork/crops/lavender.webp": "artwork/crops/lavender-v2.webp",
   "/artwork/crops/linaria.webp": "artwork/crops/linaria-v2.webp",
   "/artwork/crops/love-in-a-puff-v2.webp": "artwork/crops/love-in-a-puff-v3.webp",
   "/artwork/crops/lupine-v2.webp": "artwork/crops/lupine-v3.webp",
   "/artwork/crops/malope-v2.webp": "artwork/crops/malope-v3.webp",
   "/artwork/crops/mignonette.webp": "artwork/crops/mignonette-v2.webp",
+  "/artwork/crops/milkweed-v2.webp": "artwork/crops/milkweed-v3.webp",
   "/artwork/crops/mullein-v2.webp": "artwork/crops/mullein-v3.webp",
   "/artwork/crops/nigella-v2.webp": "artwork/crops/nigella-v3.webp",
   "/artwork/crops/oregano.webp": "artwork/crops/oregano-v2.webp",
@@ -943,9 +946,11 @@ export const KEY_OVERRIDES: Readonly<Record<string, string>> = Object.freeze({
   "/artwork/crops/pincushion-flower.webp": "artwork/crops/pincushion-flower-v2.webp",
   "/artwork/crops/poor-mans-orchid-v2.webp": "artwork/crops/poor-mans-orchid-v3.webp",
   "/artwork/crops/quinoa.webp": "artwork/crops/quinoa-v2.webp",
+  "/artwork/crops/ranunculus.webp": "artwork/crops/ranunculus-v2.webp",
   "/artwork/crops/rudbeckia.webp": "artwork/crops/rudbeckia-v2.webp",
   "/artwork/crops/safflower.webp": "artwork/crops/safflower-v2.webp",
   "/artwork/crops/salvia-v2.webp": "artwork/crops/salvia-v3.webp",
+  "/artwork/crops/shiso.webp": "artwork/crops/shiso-v2.webp",
   "/artwork/crops/silene-v4.webp": "artwork/crops/silene-v5.webp",
   "/artwork/crops/silver-lace.webp": "artwork/crops/silver-lace-v2.webp",
   "/artwork/crops/soapwort.webp": "artwork/crops/soapwort-v2.webp",
