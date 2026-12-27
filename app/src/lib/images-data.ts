@@ -1,8 +1,8 @@
 /**
  * SYNCED by scripts/sync-image-keys.mjs from ../v2/lib/images-data.ts — do not edit by hand.
  * Closed-world encoding of v2's 1211-entry manifest: .webp stored paths whose
- * original is the .png twin (881), plus true key overrides (51).
- * Identity entries (279) are omitted — lib/images.ts falls back to identity.
+ * original is the .png twin (881), plus true key overrides (61).
+ * Identity entries (269) are omitted — lib/images.ts falls back to identity.
  * Read through lib/images.ts only. Equivalence with v2's table is asserted
  * at sync time (above) and on every run by tests/unit/image-manifest.test.ts.
  */
@@ -893,6 +893,7 @@ export const PNG_TWIN_PATHS: ReadonlySet<string> = new Set([
 export const KEY_OVERRIDES: Readonly<Record<string, string>> = Object.freeze({
   "/artwork/amaranth-mira.webp": "artwork/amaranth-mira-v2.png",
   "/artwork/calendula-zeolights.webp": "artwork/calendula-zeolights-v2.png",
+  "/artwork/crops/ageratum.webp": "artwork/crops/ageratum-v2.webp",
   "/artwork/crops/amaranth.webp": "artwork/crops/amaranth-v2.webp",
   "/artwork/crops/annual-babys-breath.webp": "artwork/crops/annual-babys-breath-v2.webp",
   "/artwork/crops/apple-of-peru.webp": "artwork/crops/apple-of-peru-v2.webp",
@@ -917,12 +918,21 @@ export const KEY_OVERRIDES: Readonly<Record<string, string>> = Object.freeze({
   "/artwork/crops/jewels-of-opar.webp": "artwork/crops/jewels-of-opar-v2.webp",
   "/artwork/crops/kiss-me-over-the-garden-gate-v2.webp": "artwork/crops/kiss-me-over-the-garden-gate-v3.webp",
   "/artwork/crops/larkspur-v2.webp": "artwork/crops/larkspur-v3.webp",
+  "/artwork/crops/lavatera.webp": "artwork/crops/lavatera-v2.webp",
+  "/artwork/crops/linaria.webp": "artwork/crops/linaria-v2.webp",
   "/artwork/crops/lupine-v2.webp": "artwork/crops/lupine-v3.webp",
+  "/artwork/crops/malope-v2.webp": "artwork/crops/malope-v3.webp",
   "/artwork/crops/mignonette.webp": "artwork/crops/mignonette-v2.webp",
   "/artwork/crops/mullein-v2.webp": "artwork/crops/mullein-v3.webp",
   "/artwork/crops/nigella-v2.webp": "artwork/crops/nigella-v3.webp",
+  "/artwork/crops/ornamental-squash-v2.webp": "artwork/crops/ornamental-squash-v3.webp",
+  "/artwork/crops/painted-tongue-v2.webp": "artwork/crops/painted-tongue-v3.webp",
+  "/artwork/crops/pansy-v2.webp": "artwork/crops/pansy-v3.webp",
   "/artwork/crops/paper-daisy-v2.webp": "artwork/crops/paper-daisy-v3.webp",
+  "/artwork/crops/phlox-v2.webp": "artwork/crops/phlox-v3.webp",
   "/artwork/crops/pincushion-flower.webp": "artwork/crops/pincushion-flower-v2.webp",
+  "/artwork/crops/poor-mans-orchid-v2.webp": "artwork/crops/poor-mans-orchid-v3.webp",
+  "/artwork/crops/salvia-v2.webp": "artwork/crops/salvia-v3.webp",
   "/artwork/crops/silene-v4.webp": "artwork/crops/silene-v5.webp",
   "/artwork/crops/soapwort.webp": "artwork/crops/soapwort-v2.webp",
   "/artwork/crops/sunflower.webp": "artwork/crops/sunflower-v2.webp",
