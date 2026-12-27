@@ -1,8 +1,8 @@
 /**
  * SYNCED by scripts/sync-image-keys.mjs from ../v2/lib/images-data.ts — do not edit by hand.
  * Closed-world encoding of v2's 1211-entry manifest: .webp stored paths whose
- * original is the .png twin (881), plus true key overrides (31).
- * Identity entries (299) are omitted — lib/images.ts falls back to identity.
+ * original is the .png twin (881), plus true key overrides (41).
+ * Identity entries (289) are omitted — lib/images.ts falls back to identity.
  * Read through lib/images.ts only. Equivalence with v2's table is asserted
  * at sync time (above) and on every run by tests/unit/image-manifest.test.ts.
  */
@@ -895,16 +895,23 @@ export const KEY_OVERRIDES: Readonly<Record<string, string>> = Object.freeze({
   "/artwork/calendula-zeolights.webp": "artwork/calendula-zeolights-v2.png",
   "/artwork/crops/amaranth.webp": "artwork/crops/amaranth-v2.webp",
   "/artwork/crops/annual-babys-breath.webp": "artwork/crops/annual-babys-breath-v2.webp",
+  "/artwork/crops/bee-balm.webp": "artwork/crops/bee-balm-v2.webp",
+  "/artwork/crops/bells-of-ireland.webp": "artwork/crops/bells-of-ireland-v2.webp",
+  "/artwork/crops/candytuft.webp": "artwork/crops/candytuft-v2.webp",
   "/artwork/crops/canterbury-bells.webp": "artwork/crops/canterbury-bells-v2.webp",
   "/artwork/crops/celosia.webp": "artwork/crops/celosia-v2.webp",
   "/artwork/crops/china-aster.webp": "artwork/crops/china-aster-v2.webp",
   "/artwork/crops/clary-sage.webp": "artwork/crops/clary-sage-v2.webp",
   "/artwork/crops/cress-v2.webp": "artwork/crops/cress-v3.webp",
+  "/artwork/crops/delphinium-v2.webp": "artwork/crops/delphinium-v3.webp",
   "/artwork/crops/euphorbia-v2.webp": "artwork/crops/euphorbia-v3.webp",
   "/artwork/crops/gomphrena-v3.webp": "artwork/crops/gomphrena-v4.webp",
+  "/artwork/crops/hyacinth-bean.webp": "artwork/crops/hyacinth-bean-v2.webp",
   "/artwork/crops/lupine-v2.webp": "artwork/crops/lupine-v3.webp",
   "/artwork/crops/mignonette.webp": "artwork/crops/mignonette-v2.webp",
+  "/artwork/crops/mullein-v2.webp": "artwork/crops/mullein-v3.webp",
   "/artwork/crops/nigella-v2.webp": "artwork/crops/nigella-v3.webp",
+  "/artwork/crops/paper-daisy-v2.webp": "artwork/crops/paper-daisy-v3.webp",
   "/artwork/crops/pincushion-flower.webp": "artwork/crops/pincushion-flower-v2.webp",
   "/artwork/crops/silene-v4.webp": "artwork/crops/silene-v5.webp",
   "/artwork/crops/soapwort.webp": "artwork/crops/soapwort-v2.webp",
@@ -912,6 +919,9 @@ export const KEY_OVERRIDES: Readonly<Record<string, string>> = Object.freeze({
   "/artwork/crops/sweet-pea.webp": "artwork/crops/sweet-pea-v2.webp",
   "/artwork/crops/sweet-william.webp": "artwork/crops/sweet-william-v2.webp",
   "/artwork/crops/trachelium-v2.webp": "artwork/crops/trachelium-v3.webp",
+  "/artwork/crops/verbena.webp": "artwork/crops/verbena-v2.webp",
+  "/artwork/crops/virginia-stock-v2.webp": "artwork/crops/virginia-stock-v3.webp",
+  "/artwork/crops/winged-everlasting.webp": "artwork/crops/winged-everlasting-v2.webp",
   "/artwork/crops/yarrow.webp": "artwork/crops/yarrow-v2.webp",
   "/artwork/cup-and-saucer-vine-alba.webp": "artwork/cup-and-saucer-vine-alba-v2.png",
   "/artwork/larkspur-imperial-lilac-spire.webp": "artwork/larkspur-imperial-lilac-spire-v2.png",
