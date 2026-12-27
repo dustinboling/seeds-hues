@@ -196,34 +196,34 @@
         "$value": "1.08"
       },
       "label-top": {
-        "$description": "LOCKED. Label top offset; the 12px caption at line-height 1.45 (17.4px) fits: 110 + 17.4 = 127.4 <= 136. WCAG 1.4.12 line-height override (1.5 x 12px = 18px) also fits: 110 + 18 = 128 <= 136.",
+        "$description": "LOCKED. Label top offset; the 12px caption at line-height 1.45 (17.4px) fits: 112 + 17.4 = 129.4 <= 136. WCAG 1.4.12 line-height override (1.5 x 12px = 18px) also fits: 112 + 18 = 130 <= 136. Lowered 110px -> 112px on Dustin's 2026-12-26 direction so the enlarged 52px medallions keep a 4px gap above the labels.",
         "$extensions": {
           "hues": {
-            "source": "Fixed decision (parent brief 2026-12-08); main site tabbar.lock.json label-top"
+            "source": "Fixed decision (parent brief 2026-12-08); main site tabbar.lock.json label-top; lowered 110px -> 112px with the 52px medallion on Dustin's 2026-12-26 direction"
           }
         },
         "$type": "dimension",
-        "$value": "110px"
+        "$value": "112px"
       },
       "medallion-size": {
-        "$description": "LOCKED. Flank medallion box (44 x 44). Enlarged from 32 x 32 on Dustin's 2026-12-17 direction; the painted seats are repainted at Ø54 CSS px in the v4 plate.",
+        "$description": "LOCKED. Flank medallion box (52 x 52). Enlarged from 32 x 32 on Dustin's 2026-12-17 direction, then 44 x 44 -> 52 x 52 on Dustin's 2026-12-26 direction (\"make the smaller tab bar buttons larger\"); the painted seats are Ø54 CSS px in the v4 plate, so the medallion sits centred in its seat with a 1px painted ring each side. Art source is 264 x 264, crisp at 52 CSS px on 3x displays.",
         "$extensions": {
           "hues": {
-            "source": "Fixed decision (parent brief 2026-12-08); main site tabbar.lock.json medallion-size"
+            "source": "Fixed decision (parent brief 2026-12-08); main site tabbar.lock.json medallion-size; enlarged 44px -> 52px on Dustin's 2026-12-26 direction"
           }
         },
         "$type": "dimension",
-        "$value": "44px"
+        "$value": "52px"
       },
       "medallion-top": {
-        "$description": "LOCKED. Flank medallion top offset. Medallion centre y is now 82 CSS px in the plate box (60 + 22), lowered with the taller 136px plate on Dustin's 2026-12-19 direction. The medallion bottom edge lands at y=104, 6px above the locked label-top (110px), so the label band is not touched.",
+        "$description": "LOCKED. Flank medallion top offset. Medallion centre y stays 82 CSS px in the plate box (56 + 26), centred on the painted seat; lowered with the taller 136px plate on Dustin's 2026-12-19 direction and raised 60px -> 56px when the medallion grew to 52px on Dustin's 2026-12-26 direction. The medallion bottom edge lands at y=108, 4px above the label-top (112px).",
         "$extensions": {
           "hues": {
-            "source": "Fixed decision (parent brief 2026-12-08); main site tabbar.lock.json medallion-top"
+            "source": "Fixed decision (parent brief 2026-12-08); main site tabbar.lock.json medallion-top; raised 60px -> 56px with the 52px medallion on Dustin's 2026-12-26 direction, centre held at y=82"
           }
         },
         "$type": "dimension",
-        "$value": "60px"
+        "$value": "56px"
       },
       "panel-top": {
         "$description": "LOCKED. The plate painting's flat panel top edge sits at this y inside the plate box. Beyond 390px wide, a plain paper panel continues the bar's lower half full-width from this y. Verified against the main site's plate art: first opaque pixel at y=140px @3x = 46.7 CSS px outside the socket hump.",

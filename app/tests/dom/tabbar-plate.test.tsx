@@ -133,7 +133,7 @@ describe("P1 art integrity", () => {
     const disc = nav.querySelector("img.tabbar-disc")!;
     expect([disc.getAttribute("width"), disc.getAttribute("height")]).toEqual(["74", "74"]);
     for (const medallion of nav.querySelectorAll("img.tabbar-medallion")) {
-      expect([medallion.getAttribute("width"), medallion.getAttribute("height")]).toEqual(["44", "44"]);
+      expect([medallion.getAttribute("width"), medallion.getAttribute("height")]).toEqual(["52", "52"]);
     }
   });
 
@@ -166,7 +166,7 @@ describe("P1 art integrity", () => {
 });
 
 describe("P2 rendered rects + squeeze defence", () => {
-  it("renders locked boxes: plate 390×136, disc 74×74, medallions 44×44", () => {
+  it("renders locked boxes: plate 390×136, disc 74×74, medallions 52×52", () => {
     renderBar("/");
     const nav = primaryNav();
     const plate = nav.querySelector("img.tabbar-plate-art") as HTMLElement;
@@ -223,12 +223,13 @@ describe("P2 rendered rects + squeeze defence", () => {
     expect(artRule).toMatch(/height:\s*var\(--comp-tabbar-plate-height\)/);
     expect(artRule).toMatch(/object-fit:\s*fill/);
     // 320 arithmetic: 64px columns keep the locked boxes clear (disc 123–197,
-    // Varieties medallion 74–118, Sellers 202–246 — 5px each side).
+    // Varieties medallion 70–122, Sellers 198–250 — 1px each side at the
+    // 52px medallion Dustin directed 2026-12-26; no overlap).
     expect(320 / 5).toBe(64);
     expect(160 - 37).toBe(123);
-    expect(96 + 22).toBe(118);
-    expect(224 - 22).toBe(202);
-    expect(123 - 118).toBe(5);
+    expect(96 + 26).toBe(122);
+    expect(224 - 26).toBe(198);
+    expect(123 - 122).toBe(1);
   });
 });
 
@@ -321,8 +322,9 @@ describe("P6 seat alignment (shifts = 0)", () => {
     // disc above the 47px panel line, the rest inside the bar.
     expect((PAINT.panelTop - discTop) / discSize).toBeCloseTo(0.331, 3);
     expect(medallionTop + PAINT.medallionSize / 2).toBe(82);
-    // Medallion bottom (60 + 44 = 104) stops 6px above the locked label-top (110).
-    expect(medallionTop + PAINT.medallionSize).toBe(104);
+    // Medallion bottom (56 + 52 = 108) stops 4px above the locked label-top
+    // (112; both moved on Dustin's 2026-12-26 enlargement direction).
+    expect(medallionTop + PAINT.medallionSize).toBe(108);
     expect(medallionTop + PAINT.medallionSize).toBeLessThan(LABEL_TOP);
     // Centering declarations: left 50% with the -50% x-translate on both arts.
     for (const selector of ["\\.tabbar-medallion", "\\.tabbar-disc"]) {
@@ -330,8 +332,9 @@ describe("P6 seat alignment (shifts = 0)", () => {
       expect(rule, `${selector} centres on its column`).toMatch(/left:\s*50%/);
       expect(rule, `${selector} recentres by half its box`).toMatch(/translate:\s*-50%\s+0/);
     }
-    // Zero-shift clearances at 78px columns: 19px medallion-to-disc (158 - 139), 8px seat-to-socket (152 - 144; v4 seats are Ø54).
-    expect(158 - 139).toBe(19);
+    // Zero-shift clearances at 78px columns: 15px medallion-to-disc (158 - 143
+    // at the 52px medallion), 8px seat-to-socket (152 - 144; v4 seats are Ø54).
+    expect(158 - 143).toBe(15);
     expect(152 - 144).toBe(8);
   });
 });

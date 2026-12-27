@@ -710,7 +710,7 @@ button.header-icon-button {
 
 /* The link is the full plate height, so the whole plate is tappable and
    the focus ring is never clipped by the bar's own box. The label sits
-   in-flow, seated at the locked 92px by this padding — at Bar A its top
+   in-flow, seated at the locked 112px by this padding — at Bar A its top
    edge lands exactly where the main site's absolute label sits, and a
    wrapped second line under overrides is what grows the bar (Bar B). */
 .tabbar-link {
