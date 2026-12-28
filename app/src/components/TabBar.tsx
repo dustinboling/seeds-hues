@@ -151,64 +151,64 @@ export function TabBar() {
             } as CSSProperties
           }
         >
-          {/* Ground covers for the plate painting's two stray marks
-              (Dustin, 2026-12-21): the painting carries a dark green
-              ring around the socket (r ≈ 111–118) that showed as a
-              green line above the disc between the stitch arcs, and an
-              intermittent dark edge along the panel's top (y ≈ 140–142)
-              that read as random hairlines along the stitch rows. Both
-              zones are painted back to the ground colour here, in the
-              plate's own coordinate space, before the stitch is drawn:
-              a disc at r 120.5 whose edge tucks under the inner ring's
-              stroke (the medallion image covers its inner edge), and a
-              band over the panel's painted edge, y 138.5–144.3, ending
-              just above the upper stitch row.
-              The painted-socket cover stays at the painting's own
-              centre (585, 141): the plate art does not move. Since the
-              disc was lowered to 33% proud (Dustin, 2026-12-23; centre
-              (585, 178.5)), a second cover at the disc's own centre
-              paints the annulus between the disc's edge and the inner
-              stitch ring there, so the seat reads flat around the disc
-              exactly as it did around the raised one. */}
+          {/* Ground cover for the plate painting's stray mark
+              (Dustin, 2026-12-21): an intermittent dark edge along the
+              panel's top (y ≈ 140–142) that read as random hairlines
+              along the stitch rows, painted back to the ground colour
+              as a band y 138.5–144.3 ending just above the upper
+              stitch row. The painting's dark green socket ring
+              (r ≈ 111–118) needs no cover of its own: the gilt bezel
+              below (r 124.5, concentric with the disc lowered to 33%
+              proud 2026-12-23) paints over it entirely. */}
           <defs>
-            <radialGradient id="tabbar-socket" cx="50%" cy="34%" r="72%">
-              <stop offset="0%" stopColor="#fff9e8" />
-              <stop offset="48%" stopColor="#f6ead0" />
-              <stop offset="82%" stopColor="#e8cf96" />
-              <stop offset="100%" stopColor="#cfa95e" />
+            <radialGradient id="tabbar-socket" cx="50%" cy="30%" r="75%">
+              <stop offset="0%" stopColor="#f7e7ba" />
+              <stop offset="52%" stopColor="#e9cd87" />
+              <stop offset="84%" stopColor="#cfa452" />
+              <stop offset="100%" stopColor="#a87c33" />
             </radialGradient>
           </defs>
-          
-          {/* The socket dome, shaded as a raised gilt mount (exhibition
-              polish, 2026-12-27): warm lamplight gradient with a gold rim
-              the stitch arcs hug, replacing the flat cream crescent. */}
+          <rect x={0} y={138.5} width={1170} height={5.8} style={{ fill: "var(--sys-color-bg)" }} />
+          {/* The socket as a tight gilt bezel (exhibition polish fix,
+              2026-12-27): concentric with the disc at (585, 178.5),
+              r 124.5 — a 13.5-unit (4.5px) crescent hugging the disc's
+              own ring (r 111), deep lamplight shading falling to a dark
+              gold rim that reads deliberate against the cream ground,
+              plus a seat-shadow ring just outside the disc edge. The
+              panel-edge cover above is painted first so it never slices
+              the bezel. */}
           <circle
             cx={585}
-            cy={152}
-            r={140}
+            cy={178.5}
+            r={124.5}
             fill="url(#tabbar-socket)"
-            stroke="rgb(184, 147, 79)"
-            strokeOpacity="0.9"
+            stroke="rgb(140, 104, 46)"
+            strokeWidth="4.5"
+          />
+          <circle
+            cx={585}
+            cy={178.5}
+            r={113.5}
+            fill="none"
+            stroke="rgb(96, 70, 26)"
+            strokeOpacity="0.5"
             strokeWidth="3"
           />
-          <rect x={0} y={138.5} width={1170} height={5.8} style={{ fill: "var(--sys-color-bg)" }} />
-          {/* Stitch rows as parallel offsets of the disc outline
-              (STITCH-SPEC v11, re-centred 2026-12-23): the twin rows
-              keep their locked lines (y 145.5 / 151.5); the rings ride
-              with the lowered disc, centred on (585, 178.5) at the same
-              radii (126.5 outer / 121 inner), each row one continuous
-              path joining its ring at the exact line/circle
-              intersection — with the centre now below the rows, the
-              over-the-top arcs are the minor arcs (large-arc 0). The
-              centre lines never cross, even rendered solid, and no
-              dashoffset is used anywhere. */}
+          {/* Stitch rows (STITCH-SPEC v11 lines y 145.5 / 151.5,
+              single-arc fix 2026-12-27): the twin rows keep their
+              locked lines and each stays one continuous path, but both
+              now join the SAME ring, r 133.5 centred on the disc —
+              9 units (3px) outside the bezel rim — at their exact
+              line/circle intersections, so over the disc there is one
+              clean stitch arc instead of a fussy double. The centre
+              lines never cross and no dashoffset is used anywhere. */}
           <path
-            d="M 11 145.5 L 462.88 145.5 A 126.5 126.5 0 0 1 707.12 145.5 L 1159 145.5"
+            d="M 11 145.5 L 455.64 145.5 A 133.5 133.5 0 0 1 714.36 145.5 L 1159 145.5"
             fill="none"
             style={STITCH_PATH_STYLE}
           />
           <path
-            d="M 11 151.5 L 467.05 151.5 A 121 121 0 0 1 702.95 151.5 L 1159 151.5"
+            d="M 11 151.5 L 454.26 151.5 A 133.5 133.5 0 0 1 715.74 151.5 L 1159 151.5"
             fill="none"
             style={STITCH_PATH_STYLE}
           />
