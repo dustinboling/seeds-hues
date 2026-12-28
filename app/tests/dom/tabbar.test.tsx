@@ -65,7 +65,7 @@ describe("tab bar", () => {
       const imgs = link.querySelectorAll("img");
       expect(imgs, `${link.textContent} carries exactly one artwork img`).toHaveLength(1);
       const img = imgs[0]!;
-      expect(img.getAttribute("src"), `${link.textContent} art is media-hosted`).toMatch(/^https:\/\/media\.hues\.flowers\/seeds\/tabbar\/v9\//);
+      expect(img.getAttribute("src"), `${link.textContent} art is media-hosted`).toMatch(/^https:\/\/media\.hues\.flowers\/seeds\/tabbar\/v10\//);
       // Decorative: the visible label names the link, so the art stays silent.
       expect(img.getAttribute("alt")).toBe("");
       expect(img.getAttribute("aria-hidden")).toBe("true");
@@ -102,8 +102,8 @@ describe("tab bar", () => {
     const paths = stitch.querySelectorAll("path");
     expect(paths, "the stitch layer carries its three paths").toHaveLength(3);
     expect([...paths].map((p) => p.getAttribute("d"))).toEqual([
-      "M 11 145.5 L 462.88 145.5 A 126.5 126.5 0 0 1 707.12 145.5 L 1159 145.5",
-      "M 11 151.5 L 467.05 151.5 A 121 121 0 0 1 702.95 151.5 L 1159 151.5",
+      "M 11 145.5 L 455.64 145.5 A 133.5 133.5 0 0 1 714.36 145.5 L 1159 145.5",
+      "M 11 151.5 L 454.26 151.5 A 133.5 133.5 0 0 1 715.74 151.5 L 1159 151.5",
       "M 26 397.5 L 1159 397.5",
     ]);
     // No dash phase shift anywhere: the v11 paths never cross by

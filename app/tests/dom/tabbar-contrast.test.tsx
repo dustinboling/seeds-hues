@@ -151,22 +151,26 @@ describe("P5 glow discipline", () => {
     expect(shellCss()).toMatch(/\.tabbar-disc\[data-glow\][^{]*\{[^}]*filter:\s*var\(--comp-tabbar-disc-glow\)/s);
   });
 
-  it.each(["/", "/variety/cool-crimson", "/seller/floret", "/state/oregon", "/search"])("the disc rests glowless on %s (no filter, shadow, or outline)", (route) => {
+  // Exhibition polish (Dustin, 2026-12-27: "polish this up to exhibition
+  // quality", nothing flat): the disc and medallions now rest on soft cast
+  // shadows, and the ACTIVE flank medallion carries a lamplight halo. The
+  // glow flag itself stays Crops-only; depth is paint, never geometry.
+  it.each(["/", "/variety/cool-crimson", "/seller/floret", "/state/oregon", "/search"])("the disc rests unglowed but shadowed on %s", (route) => {
     renderBar(route);
     const disc = primaryNav().querySelector("img.tabbar-disc") as HTMLElement;
     expect(disc.hasAttribute("data-glow"), "no glow flag at rest").toBe(false);
     const cs = getComputedStyle(disc);
-    expect(cs.getPropertyValue("filter")).toBe("none");
-    expect(UNSET_SHADOW, "no shadow at rest").toContain(cs.getPropertyValue("box-shadow"));
+    expect(cs.getPropertyValue("filter"), "cast shadow at rest").toContain("drop-shadow");
+    expect(UNSET_SHADOW, "no box-shadow at rest").toContain(cs.getPropertyValue("box-shadow"));
   });
 
-  it("medallions never glow on any route; no element in the bar ever has a box-shadow", () => {
+  it("medallions rest shadowed, the active one haloed; no element in the bar ever has a box-shadow", () => {
     for (const route of ["/", "/variety", "/crop", "/seller", "/search"]) {
       const view = renderBar(route);
       try {
         for (const medallion of primaryNav().querySelectorAll("img.tabbar-medallion")) {
           expect((medallion as HTMLElement).hasAttribute("data-glow")).toBe(false);
-          expect(getComputedStyle(medallion as HTMLElement).getPropertyValue("filter")).toBe("none");
+          expect(getComputedStyle(medallion as HTMLElement).getPropertyValue("filter")).toContain("drop-shadow");
         }
       } finally {
         view.unmount();
