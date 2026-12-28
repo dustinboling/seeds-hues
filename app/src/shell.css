@@ -656,10 +656,19 @@ button.header-icon-button {
   inset-inline: 0;
   bottom: 0;
   top: var(--comp-tabbar-panel-top);
+  /* Lamplight panel (exhibition polish, 2026-12-27): warm radial glow
+     behind the centre disc over a cream-to-parchment fall, so the bar
+     reads as a lit surface, never flat cream. Fallback first for
+     Safari 13. */
   background: var(--comp-tabbar-panel);
+  background:
+    radial-gradient(ellipse 62% 130% at 50% 8%, rgb(255 244 205 / 0.95), rgb(255 244 205 / 0) 62%),
+    linear-gradient(180deg, #fbf5e2 0%, var(--comp-tabbar-panel) 34%, #efe3c2 100%);
 }
 
 .tabbar-plate-art {
+  /* Warm the painted panel and lift the whole bar off the page. */
+  filter: sepia(0.16) saturate(1.12) brightness(1.015) drop-shadow(0 -6px 14px rgb(74 58 20 / 0.18));
   display: block;
   width: var(--comp-tabbar-plate-width);
   max-width: 100%;
@@ -734,6 +743,8 @@ button.header-icon-button {
 }
 
 .tabbar-medallion {
+  /* Painted depth: soft cast shadow lifts each medallion off the panel. */
+  filter: drop-shadow(0 3px 5px rgb(74 58 20 / 0.38)) drop-shadow(0 1px 1px rgb(74 58 20 / 0.3));
   position: absolute;
   top: var(--comp-tabbar-medallion-top);
   left: 50%;
@@ -744,6 +755,7 @@ button.header-icon-button {
 }
 
 .tabbar-disc {
+  filter: drop-shadow(0 5px 9px rgb(74 58 20 / 0.42)) drop-shadow(0 1px 2px rgb(74 58 20 / 0.32));
   position: absolute;
   top: var(--comp-tabbar-disc-top);
   left: 50%;
@@ -802,6 +814,19 @@ button.header-icon-button {
 .tabbar-tab[data-active="true"] .tabbar-label {
   font-weight: var(--comp-tabbar-label-weight-active);
   color: var(--comp-tabbar-label-active);
+  /* Deliberate active mark: a gold underline under the word. */
+  text-decoration: underline;
+  text-decoration-color: rgb(184 147 79);
+  text-decoration-thickness: 2.5px;
+  text-underline-offset: 3px;
+}
+
+/* Active flank medallion: lamplight halo so the lit painting reads as
+   lit, matching the Crops disc glow. */
+.tabbar-tab[data-active="true"] .tabbar-medallion {
+  filter:
+    drop-shadow(0 0 10px rgb(212 175 55 / 0.75))
+    drop-shadow(0 3px 5px rgb(74 58 20 / 0.38));
 }
 
 @media (forced-colors: active) {

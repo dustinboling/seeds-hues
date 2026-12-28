@@ -1295,11 +1295,41 @@ a.az-key[aria-current="location"]:focus-visible {
 }
 
 .home-note {
+  /* Rich deep-green panel (exhibition polish, 2026-12-27): lamplight
+     radial over a green fall, gilt inner stitch, soft cast shadow —
+     never a flat rectangle. Fallback solid first for Safari 13. */
+  position: relative;
   border-radius: 18px;
   background: var(--sys-color-accent-strong);
-  border: 1px solid var(--sys-color-accent-strong);
+  background:
+    radial-gradient(ellipse 90% 70% at 18% 0%, rgb(255 226 150 / 0.22), rgb(255 226 150 / 0) 55%),
+    radial-gradient(ellipse 70% 90% at 100% 110%, rgb(45 106 79 / 0.55), rgb(45 106 79 / 0) 60%),
+    linear-gradient(155deg, #24543d 0%, var(--sys-color-accent-strong) 46%, #122e21 100%);
+  border: 1px solid #0f2a1e;
+  box-shadow:
+    inset 0 1px 0 rgb(255 240 200 / 0.28),
+    inset 0 0 0 1px rgb(212 175 55 / 0.35),
+    0 14px 30px rgb(27 67 50 / 0.28),
+    0 3px 8px rgb(27 67 50 / 0.22);
   padding: 1.5rem 1.25rem;
   color: var(--sys-color-surface);
+}
+
+/* Gilt stitch inset, the brand's stitched card edge. */
+.home-note::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  bottom: 9px;
+  left: 9px;
+  border: 1.5px dashed rgb(212 175 55 / 0.55);
+  border-radius: 12px;
+  pointer-events: none;
+}
+
+.home-note h2 {
+  text-shadow: 0 1px 14px rgb(255 226 150 / 0.35), 0 1px 2px rgb(0 0 0 / 0.35);
 }
 
 @media (min-width: 768px) {
@@ -1320,9 +1350,10 @@ a.az-key[aria-current="location"]:focus-visible {
   align-items: center;
   min-height: 44px;
   font-weight: 600;
-  color: var(--sys-color-surface);
+  color: #ffe9b0;
   text-decoration: underline;
-  text-underline-offset: 0.2em;
+  text-decoration-color: rgb(212 175 55 / 0.8);
+  text-underline-offset: 0.25em;
 }
 
 .home-note-link:hover {

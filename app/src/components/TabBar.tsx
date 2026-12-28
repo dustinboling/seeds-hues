@@ -7,7 +7,7 @@ import { useHideTabBar } from "./useHideTabBar";
  * Painted artwork base: the ten Elena exports, media-hosted on the main
  * site's pattern (self-hosted, never repo-local, never the favicon).
  */
-const ART_BASE = "https://media.hues.flowers/seeds/tabbar/v9";
+const ART_BASE = "https://media.hues.flowers/seeds/tabbar/v10";
 
 /** Stitch strokes consume the --tabbar-stitch-* custom properties declared on the svg below. */
 const STITCH_PATH_STYLE: CSSProperties = {
@@ -133,8 +133,8 @@ export function TabBar() {
           style={
             {
               "--tabbar-stitch-color": "rgb(184, 147, 79)",
-              "--tabbar-stitch-opacity": "0.85",
-              "--tabbar-stitch-weight": "2.3",
+              "--tabbar-stitch-opacity": "0.95",
+              "--tabbar-stitch-weight": "2.6",
               "--tabbar-stitch-dash": "10",
               "--tabbar-stitch-gap": "3",
               position: "absolute",
@@ -170,8 +170,27 @@ export function TabBar() {
               paints the annulus between the disc's edge and the inner
               stitch ring there, so the seat reads flat around the disc
               exactly as it did around the raised one. */}
-          <circle cx={585} cy={141} r={120.5} style={{ fill: "var(--sys-color-bg)" }} />
-          <circle cx={585} cy={178.5} r={120.5} style={{ fill: "var(--sys-color-bg)" }} />
+          <defs>
+            <radialGradient id="tabbar-socket" cx="50%" cy="34%" r="72%">
+              <stop offset="0%" stopColor="#fff9e8" />
+              <stop offset="48%" stopColor="#f6ead0" />
+              <stop offset="82%" stopColor="#e8cf96" />
+              <stop offset="100%" stopColor="#cfa95e" />
+            </radialGradient>
+          </defs>
+          
+          {/* The socket dome, shaded as a raised gilt mount (exhibition
+              polish, 2026-12-27): warm lamplight gradient with a gold rim
+              the stitch arcs hug, replacing the flat cream crescent. */}
+          <circle
+            cx={585}
+            cy={152}
+            r={140}
+            fill="url(#tabbar-socket)"
+            stroke="rgb(184, 147, 79)"
+            strokeOpacity="0.9"
+            strokeWidth="3"
+          />
           <rect x={0} y={138.5} width={1170} height={5.8} style={{ fill: "var(--sys-color-bg)" }} />
           {/* Stitch rows as parallel offsets of the disc outline
               (STITCH-SPEC v11, re-centred 2026-12-23): the twin rows
