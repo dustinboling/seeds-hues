@@ -12,6 +12,7 @@
  * to public-API params and count read-side instead) and the /crop index
  * count line (that surface renders no filters).
  */
+import { LIFE_CYCLE_LABELS, LIFE_CYCLE_PARAMS, SEASON_PARAMS, type LifeCycleParam, type SeasonParam } from "./crop-facets";
 import { SITE_NAME } from "../site";
 import { plural } from "./format";
 import type { RawParam } from "./paging";
@@ -34,8 +35,8 @@ export const SEASON_LABELS: Record<ApiSeasonClass, string> = {
 };
 
 /** Short query-param values (`?season=cool|warm`) ↔ season classes. */
-export const SEASON_PARAMS = { cool: "cool_season_hardy_annual", warm: "warm_season_tender_annual" } as const;
-export type SeasonParam = keyof typeof SEASON_PARAMS;
+export { LIFE_CYCLE_LABELS, LIFE_CYCLE_PARAMS, SEASON_PARAMS } from "./crop-facets";
+export type { LifeCycleParam, SeasonParam } from "./crop-facets";
 
 /** Display labels for sowing methods (UI + docs). */
 export const SOWING_METHOD_LABELS: Record<ApiSowingMethod, string> = {
@@ -52,9 +53,6 @@ export type MethodParam = keyof typeof METHOD_PARAMS;
  * the crop is grown, derived from plants.life_cycle by lifeCycleBuckets()
  * in lib/life-cycle.ts (never stored).
  */
-export const LIFE_CYCLE_PARAMS = ["annual", "biennial", "perennial"] as const;
-export type LifeCycleParam = (typeof LIFE_CYCLE_PARAMS)[number];
-export const LIFE_CYCLE_LABELS: Record<LifeCycleParam, string> = { annual: "Annual", biennial: "Biennial", perennial: "Perennial" };
 
 /**
  * Variety colour families ("Hue") — the ONE vocabulary for catalog input,

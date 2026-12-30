@@ -8,7 +8,7 @@
  * as …" qualifier decides alone; otherwise every habit the text names
  * counts. Text the grammar does not recognise gets NO bucket ([]).
  */
-import type { LifeCycleParam } from "./browse";
+import type { LifeCycleParam } from "./crop-facets";
 
 const HABIT = "(annual|biennial|perennial)";
 /** e.g. "hardy annual", "tender short-lived perennial", "biennial to short-lived perennial". */

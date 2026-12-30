@@ -6,11 +6,12 @@
  * already know. A plain GET form, so it works before hydration; hydrated,
  * every change applies in place through onChange.
  */
-import { ROLE_DEFINITIONS, ROLE_GUIDES, ROLE_LABELS } from "../../lib/roles";
+import { ROLE_GUIDES } from "../../lib/role-guides";
+import { ROLE_DEFINITIONS, ROLE_LABELS } from "../../lib/roles";
 import { cropFinderHref, finderCounts, type CropFinderState, type FitParam } from "../../lib/crop-finder";
 import type { ApiCrop } from "../../data/types";
 import { ZONES, parseZone } from "../../lib/zones";
-import { useHydrated } from "../browse/InPlaceNav";
+import { useHydrated } from "../../lib/use-hydrated";
 import { ZipToZone } from "../zone/ZipToZone";
 
 function Field({

@@ -8,12 +8,15 @@ import { describe, expect, it } from "vitest";
 import type { ApiCrop } from "../../src/data/types";
 import { cropIndexHead } from "../../pages/crop/index/head";
 import { bouquetFactsFor } from "../../src/lib/bouquet";
-import { COURSES, FRONT_COURSE_IDS } from "../../src/lib/courses-data";
-import { coursesForRole, courseTiming, frontCourses } from "../../src/lib/courses";
+import { coursesForRole } from "../../src/lib/course-picks";
+import { courseTiming } from "../../src/lib/courses";
+import { COURSES } from "../../src/lib/courses-data";
+import { FRONT_COURSES } from "../../src/lib/courses-front";
 import { CROP_HEROES } from "../../src/lib/crop-heroes";
 import { EMPTY_FINDER, cropFinderHref, finderCountText, finderCounts, findCrops, parseCropFinder } from "../../src/lib/crop-finder";
 import { CROP_ZONES } from "../../src/lib/crop-zones-data";
-import { ROLE_GUIDES, ROLE_ORDER } from "../../src/lib/roles";
+import { ROLE_GUIDES, ROLE_PICTURES } from "../../src/lib/role-guides";
+import { ROLE_ORDER } from "../../src/lib/roles";
 import { TEXTURE_CROPS, withRoleOverride } from "../../src/lib/role-overrides";
 import { zoneFit, zoneFitLabel } from "../../src/lib/zone-fit";
 import { parseZone, zoneForZip, type ZipZoneTable } from "../../src/lib/zones";
@@ -116,8 +119,11 @@ describe("texture role", () => {
     expect(TEXTURE_CROPS.size).toBe(9);
   });
 
-  it("every role's example crop has a painting", () => {
-    for (const role of ROLE_ORDER) expect(CROP_HEROES[ROLE_GUIDES[role].example], role).toBeDefined();
+  it("the role cards' paintings match the crop pages' own", () => {
+    for (const [slug, size] of Object.entries(ROLE_PICTURES)) {
+      expect(CROP_HEROES[slug], slug).toMatchObject({ path: `/artwork/crop-heroes/${slug}.webp`, ...size });
+    }
+    for (const role of ROLE_ORDER) expect(ROLE_PICTURES[ROLE_GUIDES[role].example], role).toBeDefined();
   });
 });
 
@@ -149,8 +155,9 @@ describe("courses", () => {
   });
 
   it("leads with a free lesson, and every front pick exists", () => {
-    expect(frontCourses()).toHaveLength(FRONT_COURSE_IDS.length);
-    expect(frontCourses()[0]!.cost).toBe("free");
+    expect(FRONT_COURSES).toHaveLength(3);
+    for (const c of FRONT_COURSES) expect(COURSES).toContainEqual(c);
+    expect(FRONT_COURSES[0]!.cost).toBe("free");
     for (const role of ROLE_ORDER) expect(coursesForRole(role).length, role).toBeGreaterThan(0);
   });
 

@@ -4,7 +4,7 @@
  * zone table.
  */
 import type { ApiRoleSlug } from "../data/types";
-import type { LifeCycleParam, SeasonParam } from "./browse";
+import type { LifeCycleParam, SeasonParam } from "./crop-facets";
 
 /** With a zone set, the list can narrow to what lives through winter there, or to one-season crops. */
 export type FitParam = "hardy" | "season";

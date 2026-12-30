@@ -8,27 +8,24 @@
  */
 import { plural } from "../../lib/format";
 import { cropFinderHref } from "../../lib/crop-finder-href";
-import { ROLE_DEFINITIONS, ROLE_GUIDES, ROLE_LABELS, ROLE_ORDER } from "../../lib/roles";
+import { ROLE_GUIDES } from "../../lib/role-guides";
+import { ROLE_DEFINITIONS, ROLE_LABELS, ROLE_ORDER } from "../../lib/roles";
 import { Breadcrumbs } from "../Breadcrumbs";
 import { CropGrid } from "../CropGrid";
 import { JsonLd } from "../../seo/JsonLd";
 import { breadcrumbJsonLd, itemListJsonLd } from "../../seo/jsonld";
 import type { RoleRouteResult } from "../../server/shop-route";
-import { coursesForRole } from "../../lib/courses";
 import { CourseList } from "../courses/CourseList";
 import { RoleCard } from "./RoleCard";
 
-const MAX_COURSES = 4;
-
 export function RoleView({ resolved }: { resolved: Extract<RoleRouteResult, { kind: "ok" }> }) {
-  const { role, crops, cropCount, varietyCount, totalCrops } = resolved.data;
+  const { role, crops, cropCount, varietyCount, totalCrops, courses } = resolved.data;
   const label = ROLE_LABELS[role];
   const guide = ROLE_GUIDES[role];
   const crumbs = [
     { name: "Home", href: "/" },
     { name: `${label} role`, href: `/role/${role}` },
   ];
-  const courses = coursesForRole(role).slice(0, MAX_COURSES);
   const others = ROLE_ORDER.filter((r) => r !== role);
   return (
     <>

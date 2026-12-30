@@ -6,22 +6,22 @@
  * role. Shared by the homepage tiles and the role pages' "other roles".
  */
 import type { ApiRoleSlug } from "../../data/types";
-import { cropHeroFor } from "../../lib/crop-heroes";
 import { imageSrcSet, imageUrl } from "../../lib/images";
-import { ROLE_DEFINITIONS, ROLE_GUIDES, ROLE_LABELS } from "../../lib/roles";
+import { ROLE_GUIDES, ROLE_PICTURES, type RolePictureSlug } from "../../lib/role-guides";
+import { ROLE_DEFINITIONS, ROLE_LABELS } from "../../lib/roles";
 
-export function CropPicture({ slug }: { slug: string }) {
-  const hero = cropHeroFor(slug);
-  if (!hero) return null;
+export function CropPicture({ slug }: { slug: RolePictureSlug }) {
+  const path = `/artwork/crop-heroes/${slug}.webp`;
+  const { width, height } = ROLE_PICTURES[slug];
   return (
     <span className="role-card-picture">
       <img
-        src={imageUrl(hero.path, { width: 480 })}
-        srcSet={imageSrcSet(hero.path, [320, 480, 768])}
+        src={imageUrl(path, { width: 480 })}
+        srcSet={imageSrcSet(path, [320, 480, 768])}
         sizes="(max-width: 639px) calc(50vw - 2rem), 280px"
         alt=""
-        width={hero.width}
-        height={hero.height}
+        width={width}
+        height={height}
         loading="lazy"
         decoding="async"
       />

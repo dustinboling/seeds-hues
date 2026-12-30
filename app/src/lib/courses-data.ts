@@ -6,9 +6,6 @@ import type { Course } from "./courses";
 
 export const COURSES_CHECKED = "2026-12-30";
 
-/** The courses the homepage and the page's top section lead with, in order. */
-export const FRONT_COURSE_IDS: readonly string[] = ["ellen-frost-six-elements","floral-coach-build-better-bouquets","osu-growing-designing","floret-arranging","vsu-pre-conference-2027","common-farm-foliage"];
-
 export const COURSES: readonly Course[] = [
   {"id":"ellen-frost-six-elements","course":"Six Elements of Floral Design","teacher":"Ellen Frost","url":"https://ellenfrostflowers.substack.com/p/make-beautiful-arrangements-with","group":"free","covers":"One arrangement built part by part: foliage, line, filler, focal, second focal, then pods, grasses and other small touches.","format":"online","cost":"free","roles":["focal","spike","supporting","filler","foliage","texture"]},
   {"id":"floral-coach-build-better-bouquets","course":"Build Better Bouquets","teacher":"Amy Balsters, The Floral Coach","url":"https://thefloralcoach.com/webinar","group":"free","covers":"The four flower categories in a bouquet, how to choose stems, and a recipe that puts them together.","format":"online","cost":"free"},

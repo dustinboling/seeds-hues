@@ -7,7 +7,8 @@
  */
 import type { ApiRoleSlug } from "../../data/types";
 import { cropFinderHref } from "../../lib/crop-finder-href";
-import { ROLE_DEFINITIONS, ROLE_GUIDES, ROLE_LABELS, ROLE_ORDER } from "../../lib/roles";
+import { ROLE_GUIDES } from "../../lib/role-guides";
+import { ROLE_DEFINITIONS, ROLE_LABELS, ROLE_ORDER } from "../../lib/roles";
 import { JsonLd } from "../../seo/JsonLd";
 import { breadcrumbJsonLd } from "../../seo/jsonld";
 import { Breadcrumbs } from "../Breadcrumbs";

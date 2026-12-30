@@ -15,6 +15,8 @@
  */
 import type { CatalogApi } from "../data/api";
 import type { DataCache } from "../data/cache";
+import { coursesForRole } from "../lib/course-picks";
+import type { Course } from "../lib/courses";
 import { bouquetFactsFor, type BouquetFacts } from "../lib/bouquet";
 import { compareVarietyAvailability } from "../data/browse";
 import {
@@ -211,6 +213,8 @@ export async function resolveSeriesRoute(
   return { kind: "ok", detail };
 }
 
+const MAX_ROLE_COURSES = 4;
+
 export interface RoleHubData {
   role: ApiRoleSlug;
   /** Every crop whose primary role this is, in the homepage grid's order. */
@@ -220,6 +224,8 @@ export interface RoleHubData {
   varietyCount: number;
   /** Every crop in the directory (the crop index's total, for the onward link). */
   totalCrops: number;
+  /** Courses whose own page teaches the role, picked here so the page ships only these. */
+  courses: Course[];
 }
 
 export type RoleRouteResult = { kind: "ok"; data: RoleHubData } | { kind: "notFound" };
@@ -251,6 +257,7 @@ export async function resolveRoleRoute(
       cropCount: matched.length,
       varietyCount: matched.reduce((n, c) => n + c.varietyCount, 0),
       totalCrops: total,
+      courses: coursesForRole(role).slice(0, MAX_ROLE_COURSES),
     },
   };
 }

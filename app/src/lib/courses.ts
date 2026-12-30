@@ -1,9 +1,9 @@
 /**
- * The floral design course directory: the row type and the few selections
- * the homepage, the role pages and /floral-design-courses share.
+ * The floral design course directory: the row type, the groups, and how a
+ * course's facts read. No course rows here: the homepage, which shows
+ * three, must not ship all of them.
  */
 import type { ApiRoleSlug } from "../data/types";
-import { COURSES, FRONT_COURSE_IDS } from "./courses-data";
 
 export type CourseGroup = "free" | "farmer" | "design" | "selling" | "school";
 
@@ -37,21 +37,6 @@ export const COURSE_GROUPS: readonly { group: CourseGroup; id: string; title: st
   { group: "design", id: "online", title: "Go deeper online" },
   { group: "school", id: "schools", title: "Schools and certificates" },
 ];
-
-export function coursesIn(group: CourseGroup): Course[] {
-  return COURSES.filter((c) => c.group === group);
-}
-
-export function frontCourses(): Course[] {
-  return FRONT_COURSE_IDS.map((id) => COURSES.find((c) => c.id === id)).filter((c): c is Course => c !== undefined);
-}
-
-/** Courses whose own page teaches the role: free first, then the most focused. */
-export function coursesForRole(role: ApiRoleSlug): Course[] {
-  return COURSES.filter((c) => c.roles?.includes(role)).sort(
-    (a, b) => Number(b.cost === "free") - Number(a.cost === "free") || (a.roles?.length ?? 0) - (b.roles?.length ?? 0),
-  );
-}
 
 /** "Free · online · beginner" — only what the course's page states. */
 export function courseFacts(c: Course): string {

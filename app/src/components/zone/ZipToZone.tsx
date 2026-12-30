@@ -7,7 +7,7 @@
  */
 import { useId, useState, type FormEvent } from "react";
 import { zoneForZip, type ZipZoneTable } from "../../lib/zones";
-import { useHydrated } from "../browse/InPlaceNav";
+import { useHydrated } from "../../lib/use-hydrated";
 
 let tablePromise: Promise<ZipZoneTable> | null = null;
 

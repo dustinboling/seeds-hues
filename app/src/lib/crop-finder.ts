@@ -8,7 +8,7 @@
  */
 import type { ApiCrop } from "../data/types";
 import type { CropFinderState } from "./crop-finder-href";
-import { LIFE_CYCLE_LABELS, LIFE_CYCLE_PARAMS, SEASON_PARAMS, type LifeCycleParam, type SeasonParam } from "./browse";
+import { LIFE_CYCLE_LABELS, LIFE_CYCLE_PARAMS, SEASON_PARAMS, type LifeCycleParam, type SeasonParam } from "./crop-facets";
 import { plural } from "./format";
 import { lifeCycleBuckets } from "./life-cycle";
 import { ROLE_LABELS, ROLE_ORDER, isRoleSlug } from "./roles";

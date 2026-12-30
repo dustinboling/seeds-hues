@@ -8,6 +8,7 @@
  */
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { coursesForRole } from "../../src/lib/course-picks";
 import { RoleView } from "../../src/components/role/RoleView";
 import { ROLE_DEFINITIONS, ROLE_LABELS, ROLE_ORDER } from "../../src/lib/roles";
 import type { RoleHubData } from "../../src/server/shop-route";
@@ -24,6 +25,7 @@ const FOCAL_DATA: RoleHubData = {
   cropCount: 1,
   varietyCount: 35,
   totalCrops: HOME_CROPS_FIXTURE.length,
+  courses: coursesForRole("focal").slice(0, 4),
 };
 
 describe("role hub page", () => {
@@ -79,7 +81,7 @@ describe("role hub page", () => {
   });
 
   it("shows the empty line when the role matches no crop", () => {
-    const empty: RoleHubData = { role: "foliage", crops: [], cropCount: 0, varietyCount: 0, totalCrops: 9 };
+    const empty: RoleHubData = { role: "foliage", crops: [], cropCount: 0, varietyCount: 0, totalCrops: 9, courses: [] };
     const ui = render(<RoleView resolved={{ kind: "ok", data: empty }} />);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Foliage");
     expect(ui.container.querySelector('[data-testid="role-crop-empty"]')!.textContent).toContain("No crops have this role yet.");

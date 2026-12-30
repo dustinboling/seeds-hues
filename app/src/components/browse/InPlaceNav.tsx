@@ -39,13 +39,13 @@
  * the server truth — instead of v2's stand-plus-alert; the failure line
  * below covers only a navigate() that rejects without navigating.
  */
+import { useHydrated } from "../../lib/use-hydrated";
 import {
   useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
-  useSyncExternalStore,
   type MouseEvent,
   type RefObject,
 } from "react";
@@ -60,28 +60,6 @@ export type NavigateFn = (href: string) => Promise<void>;
 export async function vikeNavigate(href: string): Promise<void> {
   const { navigate } = await import("vike/client/router");
   await navigate(href, { keepScrollPosition: true });
-}
-
-function subscribeHydrated(): () => void {
-  return () => {};
-}
-
-function snapshotHydrated(): boolean {
-  return true;
-}
-
-function snapshotServer(): boolean {
-  return false;
-}
-
-/**
- * True once the component has hydrated. `useSyncExternalStore` replays the
- * server snapshot (`false`) during the hydration pass — SSR and hydration
- * render identical links — then flips to the client snapshot (`true`) with
- * no setState-in-effect.
- */
-export function useHydrated(): boolean {
-  return useSyncExternalStore(subscribeHydrated, snapshotHydrated, snapshotServer);
 }
 
 /** Layout effect on the client, passive on the server (React warns for a bare useLayoutEffect during SSR). */

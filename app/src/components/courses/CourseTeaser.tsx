@@ -1,8 +1,6 @@
 /** The homepage's way in to the course list, right under the bouquet roles. */
-import { frontCourses } from "../../lib/courses";
+import { FRONT_COURSES } from "../../lib/courses-front";
 import { CourseList } from "./CourseList";
-
-const TEASER_COUNT = 3;
 
 export function CourseTeaser() {
   return (
@@ -11,7 +9,7 @@ export function CourseTeaser() {
       <p className="home-roles-intro">
         Every flower has a job in a bouquet. These are the people who teach how the jobs fit together, online and in person.
       </p>
-      <CourseList courses={frontCourses().slice(0, TEASER_COUNT)} />
+      <CourseList courses={FRONT_COURSES} />
       <p className="course-more">
         <a href="/floral-design-courses">See every course and teacher →</a>
       </p>

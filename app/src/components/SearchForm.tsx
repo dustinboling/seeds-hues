@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import type { ApiSearchResult } from "../data/types";
-import { useHydrated, vikeNavigate } from "./browse/InPlaceNav";
+import { useHydrated } from "../lib/use-hydrated";
+import { vikeNavigate } from "./browse/InPlaceNav";
 import { SearchIcon } from "./icons";
 
 /**

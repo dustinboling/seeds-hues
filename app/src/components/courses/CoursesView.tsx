@@ -2,7 +2,8 @@
  * /floral-design-courses — who teaches floral design. Free lessons first,
  * then the courses made for growers. Static content from lib/courses-data.
  */
-import { COURSE_GROUPS, coursesIn } from "../../lib/courses";
+import { coursesIn } from "../../lib/course-picks";
+import { COURSE_GROUPS } from "../../lib/courses";
 import { COURSES, COURSES_CHECKED } from "../../lib/courses-data";
 import { formatFriendlyDate, plural } from "../../lib/format";
 import { JsonLd } from "../../seo/JsonLd";
