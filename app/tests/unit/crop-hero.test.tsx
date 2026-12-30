@@ -160,20 +160,37 @@ const TRANCHE_11 = [
   { slug: "safflower", varieties: ["Zanzibar"] },
 ] as const;
 
+const TRANCHE_12 = [
+  { slug: "salvia", varieties: ["Rose Queen"], version: 3 },
+  { slug: "shiso", varieties: ["Purple Frills"], version: 2 },
+  { slug: "silver-lace", varieties: ["Silver Lace"], version: 2 },
+  { slug: "sweet-rocket", varieties: ["Pale Lavender"], version: 2 },
+  { slug: "sweet-sultan", varieties: ["Imperial Bride White"], version: 2 },
+  { slug: "sweet-william", varieties: ["Super Duplex Mix"], version: 4 },
+  { slug: "tickseed", varieties: ["Incredible"], version: 4 },
+  { slug: "virginia-stock", varieties: ["Virginia Stock"], version: 5 },
+  { slug: "winged-everlasting", varieties: ["Winged Everlasting"], version: 2 },
+  { slug: "xeranthemum", varieties: ["Xeranthemum"] },
+  { slug: "yarrow", varieties: ["Summer Berries"], version: 3 },
+] as const;
+
 describe("crop hero manifest data", () => {
-  it("holds exactly the three Phase 1 pilots plus Tranches 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, and 11", () => {
+  it("holds exactly the three Phase 1 pilots plus Tranches 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, and 12 (final; all 124 crops)", () => {
     expect(Object.keys(CROP_HEROES).sort()).toEqual(
-      [...PILOTS.map((p) => p.slug), ...TRANCHE_1.map((t) => t.slug), ...TRANCHE_2.map((t) => t.slug), ...TRANCHE_3.map((t) => t.slug), ...TRANCHE_4.map((t) => t.slug), ...TRANCHE_5.map((t) => t.slug), ...TRANCHE_6.map((t) => t.slug), ...TRANCHE_7.map((t) => t.slug), ...TRANCHE_8.map((t) => t.slug), ...TRANCHE_9.map((t) => t.slug), ...TRANCHE_10.map((t) => t.slug), ...TRANCHE_11.map((t) => t.slug)].sort(),
+      [...PILOTS.map((p) => p.slug), ...TRANCHE_1.map((t) => t.slug), ...TRANCHE_2.map((t) => t.slug), ...TRANCHE_3.map((t) => t.slug), ...TRANCHE_4.map((t) => t.slug), ...TRANCHE_5.map((t) => t.slug), ...TRANCHE_6.map((t) => t.slug), ...TRANCHE_7.map((t) => t.slug), ...TRANCHE_8.map((t) => t.slug), ...TRANCHE_9.map((t) => t.slug), ...TRANCHE_10.map((t) => t.slug), ...TRANCHE_11.map((t) => t.slug), ...TRANCHE_12.map((t) => t.slug)].sort(),
     );
   });
 
-  it("maps each Tranche 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, and 11 crop to its versioned key, 2400x1600, variety-naming alt", () => {
-    for (const t of [...TRANCHE_1, ...TRANCHE_2, ...TRANCHE_3, ...TRANCHE_4, ...TRANCHE_5, ...TRANCHE_6, ...TRANCHE_7, ...TRANCHE_8, ...TRANCHE_9, ...TRANCHE_10, ...TRANCHE_11]) {
+  it("maps each Tranche 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, and 12 crop to its versioned key, 2400x1600, variety-naming alt", () => {
+    for (const t of [...TRANCHE_1, ...TRANCHE_2, ...TRANCHE_3, ...TRANCHE_4, ...TRANCHE_5, ...TRANCHE_6, ...TRANCHE_7, ...TRANCHE_8, ...TRANCHE_9, ...TRANCHE_10, ...TRANCHE_11, ...TRANCHE_12]) {
       // Nigella/flowering-tobacco/california-poppy v2: repainted after checker FAILed v1.
       // Argentine-forget-me-not v3: v1 sent back by Daisy (border/sky), v2 repaint bust byte budget, v3 re-encode ships.
       // Tranche 9 v2s (candytuft/chocolate-lace-flower/clarkia/dill): byte-budget re-encodes.
       // Tranche 10 v2s + kiss-me-over-the-garden-gate v5: byte-budget re-encodes.
       // Tranche 11 v2/v4s (love-in-a-puff/painted-tongue v2, poor-mans-orchid/quinoa v4): byte-budget re-encodes.
+      // Tranche 12 (final): sweet-sultan v2 estimated byte-budget re-encode (real CDN tiers pass);
+      // salvia v3, shiso/silver-lace/sweet-rocket/winged-everlasting v2, sweet-william/tickseed v4,
+      // virginia-stock v5, yarrow v3: further SMOOTH re-encodes after real CDN tiers bust the byte budget.
       const version = "version" in t ? t.version : 1;
       const hero = cropHeroFor(t.slug);
       expect(hero, t.slug).toBeDefined();
@@ -205,8 +222,10 @@ describe("crop hero manifest data", () => {
   });
 
   it("has no hero for hero-less or unknown crops", () => {
-    expect(cropHeroFor("salvia")).toBeUndefined();
-    expect(cropHeroFor("shiso")).toBeUndefined();
+    // Final tranche (12) completes all 124 crops: no real hero-less crop
+    // remains, so the hero-less case is synthetic/unknown slugs only.
+    expect(cropHeroFor("no-such-crop")).toBeUndefined();
+    expect(cropHeroFor("synthetic-hero-less-crop")).toBeUndefined();
     expect(cropHeroFor("")).toBeUndefined();
     expect(cropHeroFor("constructor")).toBeUndefined();
   });
@@ -229,6 +248,6 @@ describe("CropHero rendering", () => {
   });
 
   it("renders nothing for a hero-less crop (no placeholder, no hole)", () => {
-    expect(renderToString(<CropHero slug="salvia" />)).toBe("");
+    expect(renderToString(<CropHero slug="synthetic-hero-less-crop" />)).toBe("");
   });
 });
