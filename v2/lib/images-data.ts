@@ -3,7 +3,7 @@
  * Regenerate with `npm run images:data`.
  *
  * Stored image path (media.r2_key / the app's asset tables) → key of the full-quality original in
- * R2 bucket seeds-hues-images, served at images.seeds.hues.flowers. 1264 entries.
+ * R2 bucket seeds-hues-images, served at images.seeds.hues.flowers. 1274 entries.
  * Read through lib/images.ts only.
  */
 export const IMAGE_KEYS: Readonly<Record<string, string>> = Object.freeze({
@@ -221,6 +221,16 @@ export const IMAGE_KEYS: Readonly<Record<string, string>> = Object.freeze({
   "/artwork/crop-heroes/nasturtium.webp": "artwork/crop-heroes/nasturtium-v1.webp",
   "/artwork/crop-heroes/pincushion-flower.webp": "artwork/crop-heroes/pincushion-flower-v1.webp",
   "/artwork/crop-heroes/tomato.webp": "artwork/crop-heroes/tomato-v1.webp",
+  "/artwork/crop-heroes/feverfew.webp": "artwork/crop-heroes/feverfew-v1.webp",
+  "/artwork/crop-heroes/honesty.webp": "artwork/crop-heroes/honesty-v1.webp",
+  "/artwork/crop-heroes/lavender.webp": "artwork/crop-heroes/lavender-v1.webp",
+  "/artwork/crop-heroes/paper-daisy.webp": "artwork/crop-heroes/paper-daisy-v1.webp",
+  "/artwork/crop-heroes/anise-hyssop.webp": "artwork/crop-heroes/anise-hyssop-v1.webp",
+  "/artwork/crop-heroes/chinese-forget-me-not.webp": "artwork/crop-heroes/chinese-forget-me-not-v1.webp",
+  "/artwork/crop-heroes/false-sunflower.webp": "artwork/crop-heroes/false-sunflower-v1.webp",
+  "/artwork/crop-heroes/goldenrod.webp": "artwork/crop-heroes/goldenrod-v1.webp",
+  "/artwork/crop-heroes/lace-flower.webp": "artwork/crop-heroes/lace-flower-v1.webp",
+  "/artwork/crop-heroes/mullein.webp": "artwork/crop-heroes/mullein-v1.webp",
   "/artwork/crops/ageratum.webp": "artwork/crops/ageratum-v2.webp",
   "/artwork/crops/amaranth.webp": "artwork/crops/amaranth-v2.webp",
   "/artwork/crops/anise-hyssop.webp": "artwork/crops/anise-hyssop.webp",
