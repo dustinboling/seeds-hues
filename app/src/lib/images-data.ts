@@ -1,7 +1,7 @@
 /**
  * SYNCED by scripts/sync-image-keys.mjs from ../v2/lib/images-data.ts — do not edit by hand.
- * Closed-world encoding of v2's 1304-entry manifest: .webp stored paths whose
- * original is the .png twin (881), plus true key overrides (179).
+ * Closed-world encoding of v2's 1314-entry manifest: .webp stored paths whose
+ * original is the .png twin (881), plus true key overrides (189).
  * Identity entries (244) are omitted — lib/images.ts falls back to identity.
  * Read through lib/images.ts only. Equivalence with v2's table is asserted
  * at sync time (above) and on every run by tests/unit/image-manifest.test.ts.
@@ -986,6 +986,16 @@ export const KEY_OVERRIDES: Readonly<Record<string, string>> = Object.freeze({
   "/artwork/crop-heroes/dill.webp": "artwork/crop-heroes/dill-v2.webp",
   "/artwork/crop-heroes/euphorbia.webp": "artwork/crop-heroes/euphorbia-v1.webp",
   "/artwork/crop-heroes/false-indigo.webp": "artwork/crop-heroes/false-indigo-v1.webp",
+  "/artwork/crop-heroes/figwort.webp": "artwork/crop-heroes/figwort-v2.webp",
+  "/artwork/crop-heroes/flax.webp": "artwork/crop-heroes/flax-v1.webp",
+  "/artwork/crop-heroes/formosa-lily.webp": "artwork/crop-heroes/formosa-lily-v1.webp",
+  "/artwork/crop-heroes/godetia.webp": "artwork/crop-heroes/godetia-v1.webp",
+  "/artwork/crop-heroes/honeywort.webp": "artwork/crop-heroes/honeywort-v1.webp",
+  "/artwork/crop-heroes/hyacinth-bean.webp": "artwork/crop-heroes/hyacinth-bean-v2.webp",
+  "/artwork/crop-heroes/jewels-of-opar.webp": "artwork/crop-heroes/jewels-of-opar-v2.webp",
+  "/artwork/crop-heroes/kiss-me-over-the-garden-gate.webp": "artwork/crop-heroes/kiss-me-over-the-garden-gate-v5.webp",
+  "/artwork/crop-heroes/lavatera.webp": "artwork/crop-heroes/lavatera-v1.webp",
+  "/artwork/crop-heroes/linaria.webp": "artwork/crop-heroes/linaria-v2.webp",
   "/artwork/crops/ageratum.webp": "artwork/crops/ageratum-v2.webp",
   "/artwork/crops/amaranth.webp": "artwork/crops/amaranth-v2.webp",
   "/artwork/crops/annual-babys-breath.webp": "artwork/crops/annual-babys-breath-v2.webp",

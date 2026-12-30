@@ -329,7 +329,7 @@ describe("lib/images-data (generated)", () => {
     // plate-by-plate before shipping.
     // +3 crop-page garden-bed hero pilots (2026-12-29): snapdragon,
     // sweet-pea, zinnia at artwork/crop-heroes/<slug>-v2.webp.
-    expect(entries).toHaveLength(1304);
+    expect(entries).toHaveLength(1314);
     expect(IMAGE_KEYS["/ornaments/motif-divider-b.webp"]).toBe("ornaments/motif-divider-b.webp");
     for (const [path, key] of entries) {
       expect(path).toMatch(/^\/(?:artwork|theme|ornaments)\/[a-z0-9/._-]+\.(?:webp|svg)$/);
