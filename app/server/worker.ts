@@ -63,7 +63,10 @@ let shared: IsolateShared | null = null;
 /** The isolate's ONE catalog client + data cache + edge map. */
 function isolateShared(apiBase: string): IsolateShared {
   if (!shared || shared.apiBase !== apiBase) {
-    shared = { apiBase, api: createCatalogApi({ baseUrl: apiBase }), cache: createDataCache(), edge: new Map<string, EdgeEntry>() };
+    // No pacing: the 350 ms default spreads out a build's hundreds of reads, but here it only
+    // makes a visitor wait. A seller page's three reads cost it 0.7 s. The backend counts the
+    // storefront's reads in a bucket of their own (v2/lib/api/rate-limit.ts, rateIdentity).
+    shared = { apiBase, api: createCatalogApi({ baseUrl: apiBase, paceMs: 0 }), cache: createDataCache(), edge: new Map<string, EdgeEntry>() };
   }
   return shared;
 }

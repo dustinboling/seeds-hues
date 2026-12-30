@@ -9,10 +9,12 @@ import { describe, expect, it } from "vitest";
 import {
   HSTS_VALUE,
   contentSecurityPolicy,
+  CDN_CACHE,
   headersFor,
   mergeHeaders,
   routeClassFor,
   shouldCompress,
+  withCdnCache,
   type RouteClass,
 } from "../../src/server/headers";
 
@@ -208,6 +210,31 @@ describe("Content-Security-Policy per class", () => {
       const csp = contentSecurityPolicy(routeClass);
       expect(csp).toContain("default-src 'none'");
       expect(csp).toContain("frame-ancestors 'none'");
+    }
+  });
+});
+
+describe("withCdnCache", () => {
+  const page = headersFor("public-ssr", { status: 200, contentType: "text/html; charset=utf-8" });
+
+  it("gives Cloudflare a form that serves stale while it refreshes, and leaves Cache-Control alone", () => {
+    const out = withCdnCache(200, page);
+    expect(out["Cloudflare-CDN-Cache-Control"]).toBe("public, max-age=3600, stale-while-revalidate=21600, stale-if-error=21600");
+    // Any of these three switches stale serving off.
+    expect(CDN_CACHE).not.toMatch(/s-maxage|must-revalidate|proxy-revalidate/);
+    expect(out["Cache-Control"]).toBe(page["Cache-Control"]);
+  });
+
+  it("never touches a response that set its own policy, a private class, or an error", () => {
+    expect(withCdnCache(200, { "Cache-Control": "no-store" })).toEqual({ "Cache-Control": "no-store" });
+    expect(withCdnCache(200, { "Cache-Control": "private, max-age=60" })).toEqual({ "Cache-Control": "private, max-age=60" });
+    for (const routeClass of ["spa-shell", "admin", "internal", "api", "static-asset", "machine-file"] as const) {
+      const own = headersFor(routeClass, { status: 200, contentType: "text/html; charset=utf-8" });
+      expect(withCdnCache(200, own), routeClass).toEqual(own);
+    }
+    for (const status of [301, 404, 410, 500]) {
+      const own = headersFor("public-ssr", { status, contentType: "text/html; charset=utf-8" });
+      expect(withCdnCache(status, own), String(status)).toEqual(own);
     }
   });
 });
