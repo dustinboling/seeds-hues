@@ -3,7 +3,7 @@
  * Regenerate with `npm run images:data`.
  *
  * Stored image path (media.r2_key / the app's asset tables) → key of the full-quality original in
- * R2 bucket seeds-hues-images, served at images.seeds.hues.flowers. 1274 entries.
+ * R2 bucket seeds-hues-images, served at images.seeds.hues.flowers. 1284 entries.
  * Read through lib/images.ts only.
  */
 export const IMAGE_KEYS: Readonly<Record<string, string>> = Object.freeze({
@@ -231,6 +231,16 @@ export const IMAGE_KEYS: Readonly<Record<string, string>> = Object.freeze({
   "/artwork/crop-heroes/goldenrod.webp": "artwork/crop-heroes/goldenrod-v1.webp",
   "/artwork/crop-heroes/lace-flower.webp": "artwork/crop-heroes/lace-flower-v1.webp",
   "/artwork/crop-heroes/mullein.webp": "artwork/crop-heroes/mullein-v1.webp",
+  "/artwork/crop-heroes/verbena.webp": "artwork/crop-heroes/verbena-v1.webp",
+  "/artwork/crop-heroes/ageratum.webp": "artwork/crop-heroes/ageratum-v1.webp",
+  "/artwork/crop-heroes/bee-balm.webp": "artwork/crop-heroes/bee-balm-v1.webp",
+  "/artwork/crop-heroes/corn-cockle.webp": "artwork/crop-heroes/corn-cockle-v1.webp",
+  "/artwork/crop-heroes/craspedia.webp": "artwork/crop-heroes/craspedia-v1.webp",
+  "/artwork/crop-heroes/cup-and-saucer-vine.webp": "artwork/crop-heroes/cup-and-saucer-vine-v1.webp",
+  "/artwork/crop-heroes/dusty-miller.webp": "artwork/crop-heroes/dusty-miller-v1.webp",
+  "/artwork/crop-heroes/globe-thistle.webp": "artwork/crop-heroes/globe-thistle-v1.webp",
+  "/artwork/crop-heroes/lupine.webp": "artwork/crop-heroes/lupine-v1.webp",
+  "/artwork/crop-heroes/masterwort.webp": "artwork/crop-heroes/masterwort-v1.webp",
   "/artwork/crops/ageratum.webp": "artwork/crops/ageratum-v2.webp",
   "/artwork/crops/amaranth.webp": "artwork/crops/amaranth-v2.webp",
   "/artwork/crops/anise-hyssop.webp": "artwork/crops/anise-hyssop.webp",

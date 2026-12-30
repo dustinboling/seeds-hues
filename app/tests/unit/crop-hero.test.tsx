@@ -1,5 +1,5 @@
 /**
- * Crop-page garden-bed hero slot (Phase 1 pilots + Tranches 1–6): approved
+ * Crop-page garden-bed hero slot (Phase 1 pilots + Tranches 1–7): approved
  * paintings render at the top of their crop pages through the image
  * manifest's versioned keys; hero-less crops render nothing at all, so
  * their layout is byte-identical to before the slot existed.
@@ -95,15 +95,28 @@ const TRANCHE_6 = [
   { slug: "mullein", varieties: ["Southern Charm", "Violetta", "Wedding Candles"] },
 ] as const;
 
+const TRANCHE_7 = [
+  { slug: "verbena", varieties: ["Finesse", "Vanity", "Verbena bonariensis"] },
+  { slug: "ageratum", varieties: ["Tall Blue Planet", "Timeless Mix"] },
+  { slug: "bee-balm", varieties: ["Bergamo", "Lambada"] },
+  { slug: "corn-cockle", varieties: ["Dawn Creek Blush", "Ocean Pearls"] },
+  { slug: "craspedia", varieties: ["Drumstick", "Sun Ball"] },
+  { slug: "cup-and-saucer-vine", varieties: ["Alba", "Purple"] },
+  { slug: "dusty-miller", varieties: ["New Look", "Silver Dust"] },
+  { slug: "globe-thistle", varieties: ["Globe Thistle", "Veitch's Blue"] },
+  { slug: "lupine", varieties: ["Javelin White", "Sunrise"] },
+  { slug: "masterwort", varieties: ["Great Masterwort", "Rosensinfonie"] },
+] as const;
+
 describe("crop hero manifest data", () => {
-  it("holds exactly the three Phase 1 pilots plus Tranches 1, 2, 3, 4, 5, and 6", () => {
+  it("holds exactly the three Phase 1 pilots plus Tranches 1, 2, 3, 4, 5, 6, and 7", () => {
     expect(Object.keys(CROP_HEROES).sort()).toEqual(
-      [...PILOTS.map((p) => p.slug), ...TRANCHE_1.map((t) => t.slug), ...TRANCHE_2.map((t) => t.slug), ...TRANCHE_3.map((t) => t.slug), ...TRANCHE_4.map((t) => t.slug), ...TRANCHE_5.map((t) => t.slug), ...TRANCHE_6.map((t) => t.slug)].sort(),
+      [...PILOTS.map((p) => p.slug), ...TRANCHE_1.map((t) => t.slug), ...TRANCHE_2.map((t) => t.slug), ...TRANCHE_3.map((t) => t.slug), ...TRANCHE_4.map((t) => t.slug), ...TRANCHE_5.map((t) => t.slug), ...TRANCHE_6.map((t) => t.slug), ...TRANCHE_7.map((t) => t.slug)].sort(),
     );
   });
 
   it("maps each Tranche 1, 2, 3, 4, 5, and 6 crop to its versioned key, 2400x1600, variety-naming alt", () => {
-    for (const t of [...TRANCHE_1, ...TRANCHE_2, ...TRANCHE_3, ...TRANCHE_4, ...TRANCHE_5, ...TRANCHE_6]) {
+    for (const t of [...TRANCHE_1, ...TRANCHE_2, ...TRANCHE_3, ...TRANCHE_4, ...TRANCHE_5, ...TRANCHE_6, ...TRANCHE_7]) {
       // Nigella/flowering-tobacco/california-poppy v2: repainted after checker FAILed v1.
       const version = "version" in t ? t.version : 1;
       const hero = cropHeroFor(t.slug);
@@ -136,8 +149,8 @@ describe("crop hero manifest data", () => {
   });
 
   it("has no hero for hero-less or unknown crops", () => {
-    expect(cropHeroFor("verbena")).toBeUndefined();
-    expect(cropHeroFor("ageratum")).toBeUndefined();
+    expect(cropHeroFor("mignonette")).toBeUndefined();
+    expect(cropHeroFor("perennial-babys-breath")).toBeUndefined();
     expect(cropHeroFor("")).toBeUndefined();
     expect(cropHeroFor("constructor")).toBeUndefined();
   });
@@ -160,6 +173,6 @@ describe("CropHero rendering", () => {
   });
 
   it("renders nothing for a hero-less crop (no placeholder, no hole)", () => {
-    expect(renderToString(<CropHero slug="verbena" />)).toBe("");
+    expect(renderToString(<CropHero slug="mignonette" />)).toBe("");
   });
 });

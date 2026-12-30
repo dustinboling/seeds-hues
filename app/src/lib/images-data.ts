@@ -1,7 +1,7 @@
 /**
  * SYNCED by scripts/sync-image-keys.mjs from ../v2/lib/images-data.ts — do not edit by hand.
- * Closed-world encoding of v2's 1274-entry manifest: .webp stored paths whose
- * original is the .png twin (881), plus true key overrides (149).
+ * Closed-world encoding of v2's 1284-entry manifest: .webp stored paths whose
+ * original is the .png twin (881), plus true key overrides (159).
  * Identity entries (244) are omitted — lib/images.ts falls back to identity.
  * Read through lib/images.ts only. Equivalence with v2's table is asserted
  * at sync time (above) and on every run by tests/unit/image-manifest.test.ts.
@@ -956,6 +956,16 @@ export const KEY_OVERRIDES: Readonly<Record<string, string>> = Object.freeze({
   "/artwork/crop-heroes/goldenrod.webp": "artwork/crop-heroes/goldenrod-v1.webp",
   "/artwork/crop-heroes/lace-flower.webp": "artwork/crop-heroes/lace-flower-v1.webp",
   "/artwork/crop-heroes/mullein.webp": "artwork/crop-heroes/mullein-v1.webp",
+  "/artwork/crop-heroes/verbena.webp": "artwork/crop-heroes/verbena-v1.webp",
+  "/artwork/crop-heroes/ageratum.webp": "artwork/crop-heroes/ageratum-v1.webp",
+  "/artwork/crop-heroes/bee-balm.webp": "artwork/crop-heroes/bee-balm-v1.webp",
+  "/artwork/crop-heroes/corn-cockle.webp": "artwork/crop-heroes/corn-cockle-v1.webp",
+  "/artwork/crop-heroes/craspedia.webp": "artwork/crop-heroes/craspedia-v1.webp",
+  "/artwork/crop-heroes/cup-and-saucer-vine.webp": "artwork/crop-heroes/cup-and-saucer-vine-v1.webp",
+  "/artwork/crop-heroes/dusty-miller.webp": "artwork/crop-heroes/dusty-miller-v1.webp",
+  "/artwork/crop-heroes/globe-thistle.webp": "artwork/crop-heroes/globe-thistle-v1.webp",
+  "/artwork/crop-heroes/lupine.webp": "artwork/crop-heroes/lupine-v1.webp",
+  "/artwork/crop-heroes/masterwort.webp": "artwork/crop-heroes/masterwort-v1.webp",
   "/artwork/crops/ageratum.webp": "artwork/crops/ageratum-v2.webp",
   "/artwork/crops/amaranth.webp": "artwork/crops/amaranth-v2.webp",
   "/artwork/crops/annual-babys-breath.webp": "artwork/crops/annual-babys-breath-v2.webp",
