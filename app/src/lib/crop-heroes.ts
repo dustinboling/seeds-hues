@@ -404,6 +404,65 @@ export const CROP_HEROES: Readonly<Record<string, CropHero>> = Object.freeze({
     width: 2400,
     height: 1600,
     alt: "Mullein garden bed painting — Southern Charm, Violetta, and Wedding Candles mullein growing at their true relative heights",
+  },  verbena: {
+    path: "/artwork/crop-heroes/verbena.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Verbena garden bed painting — Finesse, Vanity, and Verbena bonariensis verbena growing at their true relative heights",
+  },
+  ageratum: {
+    path: "/artwork/crop-heroes/ageratum.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Ageratum garden bed painting — Tall Blue Planet and Timeless Mix ageratum growing at their true relative heights",
+  },
+  "bee-balm": {
+    path: "/artwork/crop-heroes/bee-balm.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Bee balm garden bed painting — Bergamo and Lambada bee balm growing at their true relative heights",
+  },
+  "corn-cockle": {
+    path: "/artwork/crop-heroes/corn-cockle.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Corn cockle garden bed painting — Dawn Creek Blush and Ocean Pearls corn cockles growing at their true relative heights",
+  },
+  craspedia: {
+    path: "/artwork/crop-heroes/craspedia.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Craspedia garden bed painting — Drumstick and Sun Ball craspedia growing at their true relative heights",
+  },
+  "cup-and-saucer-vine": {
+    path: "/artwork/crop-heroes/cup-and-saucer-vine.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Cup and saucer vine garden bed painting — Alba and Purple cup and saucer vines climbing at their true relative heights",
+  },
+  "dusty-miller": {
+    path: "/artwork/crop-heroes/dusty-miller.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Dusty miller garden bed painting — New Look and Silver Dust dusty miller growing at their true relative heights",
+  },
+  "globe-thistle": {
+    path: "/artwork/crop-heroes/globe-thistle.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Globe thistle garden bed painting — Globe Thistle and Veitch's Blue globe thistles growing at their true relative heights",
+  },
+  lupine: {
+    path: "/artwork/crop-heroes/lupine.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Lupine garden bed painting — Javelin White and Sunrise lupines growing at their true relative heights",
+  },
+  masterwort: {
+    path: "/artwork/crop-heroes/masterwort.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Masterwort garden bed painting — Great Masterwort and Rosensinfonie masterwort growing at their true relative heights",
   },
 });
 
