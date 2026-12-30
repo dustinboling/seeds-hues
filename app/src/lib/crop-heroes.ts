@@ -345,6 +345,66 @@ export const CROP_HEROES: Readonly<Record<string, CropHero>> = Object.freeze({
     height: 1600,
     alt: "Eryngium garden bed painting — Blue Glitter, White Glitter, Blaukappe, and Blue Hobbit eryngium growing at their true relative heights",
   },
+  feverfew: {
+    path: "/artwork/crop-heroes/feverfew.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Feverfew garden bed painting — Magic Lime Green, Tetra White, Vegmo Single, and Vegmo Snowball feverfew growing at their true relative heights",
+  },
+  honesty: {
+    path: "/artwork/crop-heroes/honesty.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Honesty garden bed painting — Alba Variegata, Albiflora, Chedglow, and Honesty honesty growing at their true relative heights",
+  },
+  lavender: {
+    path: "/artwork/crop-heroes/lavender.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Lavender garden bed painting — Ellagance Purple, Ellagance White, Munstead-Type, and Munstead-Type Organic lavender growing at their true relative heights",
+  },
+  "paper-daisy": {
+    path: "/artwork/crop-heroes/paper-daisy.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Paper daisy garden bed painting — Acroclinium Double Mix, Pierrot, Pierrot White, and Pink & White Everlastings paper daisies growing at their true relative heights",
+  },
+  "anise-hyssop": {
+    path: "/artwork/crop-heroes/anise-hyssop.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Anise hyssop garden bed painting — Alabaster, Anise Hyssop, and Golden Jubilee anise hyssop growing at their true relative heights",
+  },
+  "chinese-forget-me-not": {
+    path: "/artwork/crop-heroes/chinese-forget-me-not.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Chinese forget-me-not garden bed painting — Blue Showers, Ms. Marilyn, and Mystic Pink Chinese forget-me-nots growing at their true relative heights",
+  },
+  "false-sunflower": {
+    path: "/artwork/crop-heroes/false-sunflower.webp",
+    width: 2400,
+    height: 1600,
+    alt: "False sunflower garden bed painting — Bleeding Hearts, False Sunflower, and Summer Sun false sunflowers growing at their true relative heights",
+  },
+  goldenrod: {
+    path: "/artwork/crop-heroes/goldenrod.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Goldenrod garden bed painting — Canada Goldenrod, Golden Baby, and Showy Goldenrod goldenrods growing at their true relative heights",
+  },
+  "lace-flower": {
+    path: "/artwork/crop-heroes/lace-flower.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Lace flower garden bed painting — Lacy Blue, Lacy Pink, and Lacy White lace flowers growing at their true relative heights",
+  },
+  mullein: {
+    path: "/artwork/crop-heroes/mullein.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Mullein garden bed painting — Southern Charm, Violetta, and Wedding Candles mullein growing at their true relative heights",
+  },
 });
 
 /** The hero for a crop slug, or undefined when the crop has none yet. */
