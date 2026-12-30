@@ -42,9 +42,9 @@ describe("image manifest equivalence with v2", () => {
     expect(twins + overrides + identities).toBe(entries.length);
     // Exact count pins (crop-hero Phase 1, 2026-12-29): a manifest tranche
     // updates these deliberately, never silently.
-    expect(entries.length).toBe(1284);
+    expect(entries.length).toBe(1294);
     expect(twins).toBe(881);
-    expect(overrides).toBe(159);
+    expect(overrides).toBe(169);
     expect(identities).toBe(244);
   });
 

@@ -3,7 +3,7 @@
  * Regenerate with `npm run images:data`.
  *
  * Stored image path (media.r2_key / the app's asset tables) → key of the full-quality original in
- * R2 bucket seeds-hues-images, served at images.seeds.hues.flowers. 1284 entries.
+ * R2 bucket seeds-hues-images, served at images.seeds.hues.flowers. 1294 entries.
  * Read through lib/images.ts only.
  */
 export const IMAGE_KEYS: Readonly<Record<string, string>> = Object.freeze({
@@ -241,6 +241,16 @@ export const IMAGE_KEYS: Readonly<Record<string, string>> = Object.freeze({
   "/artwork/crop-heroes/globe-thistle.webp": "artwork/crop-heroes/globe-thistle-v1.webp",
   "/artwork/crop-heroes/lupine.webp": "artwork/crop-heroes/lupine-v1.webp",
   "/artwork/crop-heroes/masterwort.webp": "artwork/crop-heroes/masterwort-v1.webp",
+  "/artwork/crop-heroes/mignonette.webp": "artwork/crop-heroes/mignonette-v1.webp",
+  "/artwork/crop-heroes/perennial-babys-breath.webp": "artwork/crop-heroes/perennial-babys-breath-v1.webp",
+  "/artwork/crop-heroes/queen-annes-lace.webp": "artwork/crop-heroes/queen-annes-lace-v1.webp",
+  "/artwork/crop-heroes/silene.webp": "artwork/crop-heroes/silene-v1.webp",
+  "/artwork/crop-heroes/soapwort.webp": "artwork/crop-heroes/soapwort-v1.webp",
+  "/artwork/crop-heroes/spike-speedwell.webp": "artwork/crop-heroes/spike-speedwell-v1.webp",
+  "/artwork/crop-heroes/annual-babys-breath.webp": "artwork/crop-heroes/annual-babys-breath-v1.webp",
+  "/artwork/crop-heroes/apple-of-peru.webp": "artwork/crop-heroes/apple-of-peru-v1.webp",
+  "/artwork/crop-heroes/argentine-forget-me-not.webp": "artwork/crop-heroes/argentine-forget-me-not-v3.webp",
+  "/artwork/crop-heroes/bees-friend.webp": "artwork/crop-heroes/bees-friend-v1.webp",
   "/artwork/crops/ageratum.webp": "artwork/crops/ageratum-v2.webp",
   "/artwork/crops/amaranth.webp": "artwork/crops/amaranth-v2.webp",
   "/artwork/crops/anise-hyssop.webp": "artwork/crops/anise-hyssop.webp",
