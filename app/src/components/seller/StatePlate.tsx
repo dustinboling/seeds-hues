@@ -12,8 +12,10 @@ import { imageUrl } from "../../lib/images";
  * display (2× DPR, no srcset). width/height 1600 are the real pixel size,
  * reserving the 1:1 box so neither eager nor lazy loading shifts layout.
  * No caption, no title, no aria-label, no link, no hover: identification,
- * not navigation. fetchPriority is never set. The caller decides whether
- * a plate exists; this component assumes a valid table entry.
+ * not navigation. The eager plate (seller page) is that page's largest
+ * paint, so it loads at high priority (2026-12-30); the lazy one (state
+ * page, below the hero) never does. The caller decides whether a plate
+ * exists; this component assumes a valid table entry.
  */
 export function StatePlate({
   code,
@@ -44,6 +46,7 @@ export function StatePlate({
         width={1600}
         height={1600}
         loading={loading}
+        fetchPriority={loading === "eager" ? "high" : undefined}
         decoding="async"
         className="art-frame state-plate-img"
       />

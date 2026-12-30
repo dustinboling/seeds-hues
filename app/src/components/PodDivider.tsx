@@ -1,4 +1,4 @@
-import { imageUrl } from "../lib/images";
+import { imageSrcSet, imageUrl } from "../lib/images";
 
 /**
  * Decorative horizontal seed-pod scene (stored path /ornaments/bundle-<key>.webp,
@@ -18,6 +18,8 @@ export function PodDivider({ bundle, className, transparent }: { bundle: string;
       {/* A plain <img>: sizing is done by the image CDN's transformations. */}
       <img
         src={imageUrl(bundle, transparent ? { width: 1600, format: "png" } : { width: 1600 })}
+        srcSet={imageSrcSet(bundle, [800, 1120, 1600], transparent ? "png" : undefined)}
+        sizes="(min-width: 72rem) 72rem, 100vw"
         alt=""
         width={1600}
         height={400}

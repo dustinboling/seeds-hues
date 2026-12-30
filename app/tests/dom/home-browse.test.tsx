@@ -71,6 +71,22 @@ describe("homepage hero", () => {
     expect(img.getAttribute("fetchpriority")).toBe("high");
   });
 
+  it("serves every screen a sized copy of the painting, never cropping its height", async () => {
+    const ui = await renderHome();
+    const sources = [...ui.container.querySelectorAll(".home-hero picture > source")];
+    expect(sources).toHaveLength(4);
+    for (const s of sources) expect(s.getAttribute("srcset")).toContain("https://images.seeds.hues.flowers/cdn-cgi/image/");
+    // The three crops are wider in shape than the band at the top of their
+    // width range (band min-heights 528/528/560 in templates.css), so
+    // object-fit: cover keeps the full painted height.
+    const bands: [number, number][] = [[480, 528], [639.98, 528], [1023.98, 560]];
+    bands.forEach(([width, height], i) => {
+      const m = /width=(\d+),height=(\d+),/.exec(sources[i]!.getAttribute("srcset")!)!;
+      expect(Number(m[1]) / Number(m[2]), `crop ${i}`).toBeGreaterThanOrEqual(width / height);
+    });
+    expect(sources[3]!.getAttribute("srcset")).toContain("1920w");
+  });
+
   it("gains no second CTA: the hero holds the search form (GET /search) and only the stat-chip links", async () => {
     const ui = await renderHome();
     const hero = ui.container.querySelector(".home-hero")!;

@@ -66,8 +66,11 @@ export interface ImageUrlOptions {
    * resizer (the transparent sunflower divider, 2026-12-20): PNG is a
    * fixed format, never negotiated, and decodes on the Safari 13.1.2
    * baseline — the AVIF incident was a NEGOTIATED format, not a pin.
+   * "webp" is the same kind of pin, only for small alpha artwork whose
+   * original is already served as WebP (the painted tab bar, 2026-12-30):
+   * no client loses anything it could decode before.
    */
-  format?: "jpeg" | "png";
+  format?: "jpeg" | "png" | "webp";
 }
 
 /**
@@ -100,8 +103,8 @@ export function imageUrl(path: string, opts: ImageUrlOptions): string {
  * /cdn-cgi/image/ URL are valid in srcset: a candidate URL runs to the next
  * whitespace. An SVG yields its single plain URL.
  */
-export function imageSrcSet(path: string, widths: readonly number[]): string {
+export function imageSrcSet(path: string, widths: readonly number[], format?: ImageUrlOptions["format"]): string {
   if (widths.length === 0) throw new RangeError("lib/images: imageSrcSet needs at least one width");
   if (isSvg(originalKey(path))) return imageUrl(path, { width: widths[0]! });
-  return widths.map((width) => `${imageUrl(path, { width })} ${width}w`).join(", ");
+  return widths.map((width) => `${imageUrl(path, { width, format })} ${width}w`).join(", ");
 }
