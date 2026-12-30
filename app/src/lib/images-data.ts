@@ -1,7 +1,7 @@
 /**
  * SYNCED by scripts/sync-image-keys.mjs from ../v2/lib/images-data.ts — do not edit by hand.
- * Closed-world encoding of v2's 1254-entry manifest: .webp stored paths whose
- * original is the .png twin (881), plus true key overrides (129).
+ * Closed-world encoding of v2's 1264-entry manifest: .webp stored paths whose
+ * original is the .png twin (881), plus true key overrides (139).
  * Identity entries (244) are omitted — lib/images.ts falls back to identity.
  * Read through lib/images.ts only. Equivalence with v2's table is asserted
  * at sync time (above) and on every run by tests/unit/image-manifest.test.ts.
@@ -894,16 +894,26 @@ export const KEY_OVERRIDES: Readonly<Record<string, string>> = Object.freeze({
   "/artwork/amaranth-mira.webp": "artwork/amaranth-mira-v2.png",
   "/artwork/calendula-zeolights.webp": "artwork/calendula-zeolights-v2.png",
   "/artwork/crop-heroes/amaranth.webp": "artwork/crop-heroes/amaranth-v1.webp",
+  "/artwork/crop-heroes/basil.webp": "artwork/crop-heroes/basil-v1.webp",
   "/artwork/crop-heroes/calendula.webp": "artwork/crop-heroes/calendula-v1.webp",
+  "/artwork/crop-heroes/california-poppy.webp": "artwork/crop-heroes/california-poppy-v2.webp",
+  "/artwork/crop-heroes/canterbury-bells.webp": "artwork/crop-heroes/canterbury-bells-v1.webp",
   "/artwork/crop-heroes/carnation.webp": "artwork/crop-heroes/carnation-v1.webp",
   "/artwork/crop-heroes/cleome.webp": "artwork/crop-heroes/cleome-v1.webp",
+  "/artwork/crop-heroes/cornflower.webp": "artwork/crop-heroes/cornflower-v1.webp",
   "/artwork/crop-heroes/cress.webp": "artwork/crop-heroes/cress-v1.webp",
+  "/artwork/crop-heroes/eryngium.webp": "artwork/crop-heroes/eryngium-v1.webp",
+  "/artwork/crop-heroes/eucalyptus.webp": "artwork/crop-heroes/eucalyptus-v1.webp",
   "/artwork/crop-heroes/flowering-kale.webp": "artwork/crop-heroes/flowering-kale-v1.webp",
   "/artwork/crop-heroes/hollyhock.webp": "artwork/crop-heroes/hollyhock-v1.webp",
   "/artwork/crop-heroes/iceland-poppy.webp": "artwork/crop-heroes/iceland-poppy-v1.webp",
   "/artwork/crop-heroes/milkweed.webp": "artwork/crop-heroes/milkweed-v1.webp",
+  "/artwork/crop-heroes/ornamental-grass.webp": "artwork/crop-heroes/ornamental-grass-v1.webp",
+  "/artwork/crop-heroes/shirley-poppy.webp": "artwork/crop-heroes/shirley-poppy-v1.webp",
   "/artwork/crop-heroes/snapdragon.webp": "artwork/crop-heroes/snapdragon-v2.webp",
   "/artwork/crop-heroes/sweet-pea.webp": "artwork/crop-heroes/sweet-pea-v2.webp",
+  "/artwork/crop-heroes/trachelium.webp": "artwork/crop-heroes/trachelium-v1.webp",
+  "/artwork/crop-heroes/viola.webp": "artwork/crop-heroes/viola-v1.webp",
   "/artwork/crop-heroes/wallflower.webp": "artwork/crop-heroes/wallflower-v1.webp",
   "/artwork/crop-heroes/zinnia.webp": "artwork/crop-heroes/zinnia-v2.webp",
   "/artwork/crop-heroes/lisianthus.webp": "artwork/crop-heroes/lisianthus-v1.webp",
