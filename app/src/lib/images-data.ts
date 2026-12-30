@@ -1,7 +1,7 @@
 /**
  * SYNCED by scripts/sync-image-keys.mjs from ../v2/lib/images-data.ts — do not edit by hand.
- * Closed-world encoding of v2's 1214-entry manifest: .webp stored paths whose
- * original is the .png twin (881), plus true key overrides (89).
+ * Closed-world encoding of v2's 1224-entry manifest: .webp stored paths whose
+ * original is the .png twin (881), plus true key overrides (99).
  * Identity entries (244) are omitted — lib/images.ts falls back to identity.
  * Read through lib/images.ts only. Equivalence with v2's table is asserted
  * at sync time (above) and on every run by tests/unit/image-manifest.test.ts.
@@ -896,6 +896,16 @@ export const KEY_OVERRIDES: Readonly<Record<string, string>> = Object.freeze({
   "/artwork/crop-heroes/snapdragon.webp": "artwork/crop-heroes/snapdragon-v2.webp",
   "/artwork/crop-heroes/sweet-pea.webp": "artwork/crop-heroes/sweet-pea-v2.webp",
   "/artwork/crop-heroes/zinnia.webp": "artwork/crop-heroes/zinnia-v2.webp",
+  "/artwork/crop-heroes/lisianthus.webp": "artwork/crop-heroes/lisianthus-v1.webp",
+  "/artwork/crop-heroes/celosia.webp": "artwork/crop-heroes/celosia-v1.webp",
+  "/artwork/crop-heroes/stock.webp": "artwork/crop-heroes/stock-v1.webp",
+  "/artwork/crop-heroes/delphinium.webp": "artwork/crop-heroes/delphinium-v1.webp",
+  "/artwork/crop-heroes/ornamental-squash.webp": "artwork/crop-heroes/ornamental-squash-v1.webp",
+  "/artwork/crop-heroes/cosmos.webp": "artwork/crop-heroes/cosmos-v1.webp",
+  "/artwork/crop-heroes/larkspur.webp": "artwork/crop-heroes/larkspur-v1.webp",
+  "/artwork/crop-heroes/statice.webp": "artwork/crop-heroes/statice-v1.webp",
+  "/artwork/crop-heroes/gomphrena.webp": "artwork/crop-heroes/gomphrena-v1.webp",
+  "/artwork/crop-heroes/rudbeckia.webp": "artwork/crop-heroes/rudbeckia-v1.webp",
   "/artwork/crops/ageratum.webp": "artwork/crops/ageratum-v2.webp",
   "/artwork/crops/amaranth.webp": "artwork/crops/amaranth-v2.webp",
   "/artwork/crops/annual-babys-breath.webp": "artwork/crops/annual-babys-breath-v2.webp",
