@@ -141,6 +141,8 @@ export function useInPlaceNav<S>(opts: {
   parseHref: (href: string) => S | null;
   /** Full document.title for a committed (state, page) — the title the server renders. */
   titleFor?: (state: S, page: number) => string | null;
+  /** The element a page turn scrolls to (the results count line), so page 2 starts at its first card. */
+  resultsTopId?: string;
   navigateFn?: NavigateFn;
 }): InPlaceNav<S> {
   const hydrated = useHydrated();
@@ -205,6 +207,9 @@ export function useInPlaceNav<S>(opts: {
     const target = focusRef.current === "clear-all" ? clearAllRef.current : firstAllRef.current;
     focusRef.current = null;
     target?.focus();
+    // On a phone the target can sit inside the closed filter panel, where
+    // focus() does nothing: land on the panel's button instead.
+    if (target && document.activeElement !== target) document.querySelector<HTMLElement>(".phone-filters-toggle")?.focus();
   }, []);
 
   // Back/Forward move between filter states in place: Vike navigates to
@@ -240,7 +245,7 @@ export function useInPlaceNav<S>(opts: {
   // with a hard load of the target URL — the server truth — so this path
   // covers only a navigate() that rejects without navigating.)
   const commit = useCallback(
-    async (href: string, id: number): Promise<void> => {
+    async (href: string, id: number, toResultsTop = false): Promise<void> => {
       try {
         await navigateFn(href);
       } catch {
@@ -254,6 +259,8 @@ export function useInPlaceNav<S>(opts: {
       }
       if (id !== requestRef.current) return;
       focusHandoff();
+      const top = toResultsTop && optsRef.current.resultsTopId ? document.getElementById(optsRef.current.resultsTopId) : null;
+      top?.scrollIntoView?.({ block: "start" });
     },
     [navigateFn, focusHandoff],
   );
@@ -279,7 +286,7 @@ export function useInPlaceNav<S>(opts: {
       focusRef.current = null;
       setPending({ href, state: intentRef.current });
       setFailed(false);
-      void commit(href, ++requestRef.current);
+      void commit(href, ++requestRef.current, true);
     },
     [commit, pending],
   );

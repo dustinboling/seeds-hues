@@ -3828,3 +3828,567 @@ p.listing-swap {
 .state-all-link {
   margin: 0.75rem 0 0;
 }
+
+/* ---------- Discovery layer (Dec 30, 2026) ----------
+   Role cards with paintings, the crop finder, the zone finder, the
+   bouquet companions, the design basics page, and the phone filter
+   button. Tokens only. Flex children space with margins, not gap
+   (Safari 13). */
+
+/* The role card's painting: whole, never cropped, in a reserved 3:2 frame. */
+.role-card-picture {
+  position: relative;
+  display: block;
+  padding-top: 66.667%;
+  margin-bottom: 0.75rem;
+}
+
+.role-card-picture img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.home-role-florists {
+  display: block;
+  margin: 0.15rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--sys-color-text-muted);
+}
+
+.home-role-examples {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--sys-color-text);
+}
+
+@media (min-width: 1024px) {
+  .home-role-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  .home-role-grid {
+    gap: 0.5rem;
+  }
+
+  .home-role-card {
+    padding: 0.75rem;
+  }
+}
+
+.home-role-basics {
+  background: var(--sys-color-accent-tint);
+}
+
+/* Shared form controls for the finder and the zone box. 16px text, so iOS
+   never zooms the page on focus; 44px targets. */
+.crop-finder-label,
+.zip-zone-label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--sys-color-text-muted);
+}
+
+.crop-finder-select,
+.zip-zone-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--sys-color-border-field);
+  border-radius: 8px;
+  background-color: var(--sys-color-surface);
+  color: var(--sys-color-text);
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.crop-finder-select:focus-visible,
+.zip-zone-input:focus-visible {
+  outline: 2px solid var(--sys-color-focus);
+  outline-offset: 2px;
+}
+
+.crop-finder {
+  margin-top: 1rem;
+  padding: 1rem;
+}
+
+.crop-finder-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-gap: 0.75rem;
+}
+
+@media (min-width: 1024px) {
+  .crop-finder-fields {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.crop-finder-submit {
+  margin-top: 0.75rem;
+}
+
+.crop-finder-zone {
+  margin-top: 1rem;
+}
+
+.crop-finder-note {
+  margin: 0.75rem 0 0;
+  max-width: 48rem;
+  font-size: 0.9375rem;
+  color: var(--sys-color-text-soft);
+}
+
+.crop-finder-clear {
+  margin: 0.75rem 0 0;
+}
+
+.crop-finder-clear a {
+  display: inline-block;
+  padding: 0.6rem 0;
+}
+
+.crop-card-role,
+.crop-card-zone {
+  margin: 0.15rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--sys-color-text-muted);
+}
+
+.crop-card-zone {
+  font-weight: 600;
+  color: var(--sys-color-accent-strong);
+}
+
+/* ZIP to zone. */
+.zip-zone {
+  margin-top: 1rem;
+  max-width: 24rem;
+}
+
+.zip-zone-row {
+  display: flex;
+  align-items: stretch;
+}
+
+.zip-zone-row .crop-finder-select,
+.zip-zone-row .zip-zone-input {
+  flex: 1 1 0;
+}
+
+.zip-zone-button {
+  flex: none;
+  margin-left: 0.5rem;
+}
+
+.zip-zone-message {
+  margin: 0.35rem 0 0;
+  font-size: 0.875rem;
+  color: var(--sys-color-text-soft);
+}
+
+.zip-zone-message:empty {
+  display: none;
+}
+
+.home-zone {
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+}
+
+.home-zone h2 {
+  margin: 0;
+  font-size: 1.375rem;
+}
+
+.home-zone-text p {
+  margin: 0.5rem 0 1rem;
+  max-width: 32rem;
+  color: var(--sys-color-text-soft);
+}
+
+@media (min-width: 768px) {
+  .home-zone {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-gap: 2rem;
+  }
+}
+
+/* Role page. */
+.role-basics-link {
+  margin: 1rem 0 0;
+}
+
+.role-crops-note {
+  margin: 0.35rem 0 0;
+  color: var(--sys-color-text-soft);
+}
+
+.role-facts > div {
+  padding-block: 0.25rem;
+}
+
+/* Finish the bouquet (crop page). */
+.bouquet-mates {
+  margin-top: 2.5rem;
+}
+
+.bouquet-mates-title {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+
+.bouquet-mates-intro {
+  margin: 0.5rem 0 0;
+  max-width: 42rem;
+  color: var(--sys-color-text-soft);
+}
+
+.bouquet-mates-list {
+  margin: 1rem 0 0;
+}
+
+.bouquet-mates-row {
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--sys-color-border);
+}
+
+@media (min-width: 768px) {
+  .bouquet-mates-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-gap: 1.5rem;
+    align-items: center;
+  }
+}
+
+.bouquet-mates-row dt a {
+  font-weight: 600;
+}
+
+.bouquet-mates-def {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--sys-color-text-muted);
+}
+
+.bouquet-mates-row dd {
+  margin: 0.25rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.bouquet-mates-crop {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: 0.25rem 0.5rem 0.25rem 0;
+  padding: 0 0.9rem;
+  border: 1px solid var(--sys-color-border-field);
+  border-radius: 999px;
+  background: var(--sys-color-surface);
+  color: var(--sys-color-text);
+  text-decoration: none;
+}
+
+.bouquet-mates-crop:hover {
+  background: var(--sys-color-accent-tint);
+  color: var(--sys-color-accent-strong);
+}
+
+/* Filters behind one button on phones; inert from 768px up. */
+.phone-filters-toggle,
+.phone-filters-done {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .phone-filters-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin-top: 0.75rem;
+    scroll-margin-top: 0.75rem;
+  }
+
+  .phone-filters-count {
+    margin-left: 0.5rem;
+    padding: 0.05rem 0.5rem;
+    border-radius: 999px;
+    background: var(--sys-color-accent);
+    color: var(--sys-color-on-accent);
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+
+  .phone-filters-body {
+    display: none;
+  }
+
+  .phone-filters[data-open="true"] .phone-filters-body,
+  .phone-filters:not([data-open]) .phone-filters-body:target {
+    display: block;
+  }
+
+  .phone-filters-done {
+    display: block;
+    width: 100%;
+    margin-top: 1rem;
+  }
+}
+
+/* Floral design basics. */
+.basics h2 {
+  margin: 2.5rem 0 0;
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+.basics h3 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.basics p {
+  margin: 0.75rem 0 0;
+  max-width: 42rem;
+}
+
+.basics-lede {
+  font-size: 1.125rem;
+}
+
+.basics-contents ul {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.basics-contents li {
+  margin: 0 1.25rem 0 0;
+}
+
+.basics-contents a {
+  display: inline-block;
+  padding: 0.6rem 0;
+}
+
+.basics-jobs {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-gap: 0.75rem;
+}
+
+.basics-job {
+  padding: 1rem;
+}
+
+@media (min-width: 640px) {
+  .basics-job {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    grid-gap: 1.25rem;
+    align-items: center;
+  }
+
+  .basics-job .role-card-picture {
+    margin-bottom: 0;
+  }
+}
+
+.basics-job p {
+  margin-top: 0.35rem;
+}
+
+.basics-job-links a:first-child {
+  margin-right: 1rem;
+}
+
+.basics-job-links a:last-child {
+  display: inline-block;
+  padding: 0.4rem 0;
+}
+
+.basics-shares {
+  margin: 1rem 0 0;
+  max-width: 42rem;
+}
+
+.basics-shares > div {
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--sys-color-border);
+}
+
+.basics-shares dt {
+  font-weight: 700;
+  color: var(--sys-color-accent-strong);
+}
+
+.basics-shares dd {
+  margin: 0.15rem 0 0;
+}
+
+.basics-steps {
+  margin: 1rem 0 0;
+  padding-left: 1.5rem;
+  max-width: 42rem;
+}
+
+.basics-steps li {
+  margin-bottom: 0.75rem;
+}
+
+.basics-recipe {
+  margin: 1rem 0 0;
+  width: 100%;
+  max-width: 42rem;
+  border-collapse: collapse;
+}
+
+.basics-recipe th,
+.basics-recipe td {
+  padding: 0.6rem 0.75rem 0.6rem 0;
+  border-bottom: 1px solid var(--sys-color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.basics-recipe th {
+  font-size: 0.875rem;
+  color: var(--sys-color-text-muted);
+}
+
+.basics-sets {
+  margin-top: 1rem;
+  display: grid;
+  grid-gap: 0.75rem;
+}
+
+@media (min-width: 768px) {
+  .basics-sets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.basics-set {
+  padding: 1.25rem;
+}
+
+.basics-set ul {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+}
+
+.basics-set li {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--sys-color-border);
+}
+
+.basics-set li span {
+  color: var(--sys-color-text-muted);
+}
+
+.crop-finder-zip {
+  margin-top: 0.5rem;
+}
+
+.crop-finder-zip summary {
+  padding: 0.6rem 0;
+  cursor: pointer;
+  color: var(--sys-color-link);
+}
+
+.crop-finder-zip .zip-zone {
+  margin-top: 0;
+}
+
+/* Floral design courses. */
+.course-list {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-gap: 0.75rem;
+}
+
+@media (min-width: 768px) {
+  .course-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .home-courses .course-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.course-card {
+  padding: 1rem;
+}
+
+.course-card p,
+.basics .course-card p {
+  margin: 0.35rem 0 0;
+}
+
+.course-card .course-facts,
+.basics .course-card .course-facts {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--sys-color-text-muted);
+}
+
+.course-card .course-facts-free,
+.basics .course-card .course-facts-free {
+  color: var(--sys-color-accent);
+}
+
+.course-name,
+.basics .course-name {
+  margin: 0.25rem 0 0;
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+
+.course-teacher {
+  font-weight: 600;
+}
+
+.course-when {
+  font-size: 0.875rem;
+  color: var(--sys-color-text-muted);
+}
+
+.course-more {
+  margin: 1rem 0 0;
+}
+
+.course-more a {
+  display: inline-block;
+  padding: 0.6rem 0;
+}

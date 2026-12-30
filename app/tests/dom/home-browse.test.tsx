@@ -46,9 +46,11 @@ describe("homepage hero", () => {
     const ui = await renderHome();
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Discover cut flowers, and where to get their seed");
     const lede = ui.container.querySelector(".home-lede")!.textContent!;
-    expect(lede).toContain("directory for discovering cut flower varieties");
+    expect(lede).toContain("what goes into a bouquet");
+    expect(lede).toContain("what grows in your zone");
     expect(lede).toContain("especially for people starting out");
-    expect(lede).toContain("packet sizes they list");
+    // Almost no listing records a packet size, so the page promises none.
+    expect(lede).not.toContain("packet size");
     expect(lede).toContain("stock as last seen");
     expect(lede).toContain("direct link to the seller's shop");
     const chips = [...ui.container.querySelectorAll(".home-stat-chips li")].map((li) => li.textContent);
@@ -98,24 +100,33 @@ describe("homepage hero", () => {
 });
 
 describe("start with the bouquet role cards", () => {
-  it("renders the six real roles in display order with verbatim definitions and live primary counts", async () => {
+  it("renders the seven roles in display order with verbatim definitions and live primary counts", async () => {
     const ui = await renderHome();
     expect(screen.getByRole("heading", { level: 2, name: "Start with the bouquet" })).toBeDefined();
     expect(ui.container.querySelector(".home-roles-intro")!.textContent).toContain("focal flowers");
     const cards = [...ui.container.querySelectorAll(".home-role-card")];
-    expect(cards).toHaveLength(6);
-    expect(cards.map((c) => c.querySelector(".home-role-name")!.textContent)).toEqual(ROLE_ORDER.map((s) => ROLE_LABELS[s]));
+    // The seven roles, then the way in to the design basics page.
+    expect(cards).toHaveLength(8);
+    expect(cards.map((c) => c.querySelector(".home-role-name")!.textContent)).toEqual([
+      ...ROLE_ORDER.map((s) => ROLE_LABELS[s]),
+      "Put it all together",
+    ]);
+    expect(cards[7]!.getAttribute("href")).toBe("/floral-design-basics");
     for (const [i, slug] of ROLE_ORDER.entries()) {
       expect(cards[i]!.textContent).toContain(ROLE_DEFINITIONS[slug]);
     }
-    // Hand-computed from HOME_CROPS_FIXTURE (see home-fixtures.ts): 1/1/2/2/2/1.
+    // The most-cataloged crops of the role, from the live list.
+    expect(cards[2]!.querySelector(".home-role-examples")!.textContent).toBe("Zinnia, cosmos");
+    // Hand-computed from HOME_CROPS_FIXTURE (see home-fixtures.ts): 1/1/2/2/2/0/1.
     expect(cards.map((c) => c.querySelector(".home-role-count")!.textContent)).toEqual([
       "1 crop",
       "1 crop",
       "2 crops",
       "2 crops",
       "2 crops",
+      "0 crops",
       "1 crop",
+      "The basics",
     ]);
   });
 
@@ -145,8 +156,12 @@ describe("start with the bouquet role cards", () => {
   it("renders cards without counts when the API returns null roles", async () => {
     const unclassified = HOME_CROPS_FIXTURE.map((c) => ({ ...c, rolePrimary: null, roleSecondary: null }));
     const ui = await renderHomeWithCrops(unclassified);
-    expect(ui.container.querySelectorAll(".home-role-card")).toHaveLength(6);
-    expect(ui.container.querySelector(".home-role-count")).toBeNull();
+    const cards = [...ui.container.querySelectorAll(".home-role-card")];
+    expect(cards).toHaveLength(8);
+    for (const card of cards.slice(0, 7)) {
+      expect(card.querySelector(".home-role-count")).toBeNull();
+      expect(card.querySelector(".home-role-examples")).toBeNull();
+    }
   });
 });
 
@@ -154,12 +169,12 @@ describe("role tiles link to the role pages (no in-place filtering, no homepage 
   it("renders every tile as a link to its /role/<slug> page, in role order", async () => {
     const ui = await renderHome();
     const tiles = [...ui.container.querySelectorAll(".home-role-card")];
-    expect(tiles).toHaveLength(6);
+    expect(tiles).toHaveLength(8);
     for (const [i, slug] of ROLE_ORDER.entries()) {
       expect(tiles[i]!.tagName).toBe("A");
       expect(tiles[i]!.getAttribute("href")).toBe(`/role/${slug}`);
     }
-    const focal = screen.getByRole("link", { name: /^Focal/ });
+    const focal = screen.getByRole("link", { name: /^Focal ?Florists/ });
     expect(focal.getAttribute("href")).toBe("/role/focal");
   });
 
@@ -171,7 +186,7 @@ describe("role tiles link to the role pages (no in-place filtering, no homepage 
     expect(roles.textContent).not.toContain("All roles");
     expect(roles.querySelector('[aria-live="polite"]')).toBeNull();
     expect(ui.container.textContent).not.toContain("Showing Focal crops.");
-    expect(ui.container.textContent).toContain("Pick a role to see the crops that play it.");
+    expect(ui.container.textContent).toContain("Pick a role to see what it does and every crop that plays it.");
     expect(ui.container.textContent).not.toContain("filter the crops below");
   });
 
@@ -185,12 +200,12 @@ describe("role tiles link to the role pages (no in-place filtering, no homepage 
 });
 
 describe("season panels", () => {
-  it("carries live counts (null-season crops in neither panel) and links to the season-filtered browse", async () => {
+  it("carries live counts (null-season crops in neither panel) and links to the season-filtered crop list", async () => {
     const ui = await renderHome();
     const cool = screen.getByRole("link", { name: "Cool-season (5)" });
-    expect(cool.getAttribute("href")).toBe("/variety?season=cool");
+    expect(cool.getAttribute("href")).toBe("/crop?season=cool");
     const warm = screen.getByRole("link", { name: "Warm-season (3)" });
-    expect(warm.getAttribute("href")).toBe("/variety?season=warm");
+    expect(warm.getAttribute("href")).toBe("/crop?season=warm");
     const panels = ui.container.querySelector(".home-season-grid")!;
     expect(panels.textContent).toContain("Started early and hardy — sweet pea, snapdragon, larkspur");
     expect(panels.textContent).toContain("Tender kinds that start after frost — zinnia, celosia, sunflower");
@@ -202,6 +217,8 @@ describe("bottom row: recent feed, note panel, waiting list", () => {
     const ui = await renderHome();
     expect([...ui.container.querySelectorAll("h2")].map((h) => h.textContent)).toEqual([
       "Start with the bouquet",
+      "Learn to design with what you grow",
+      "What grows where you are?",
       "Browse by season",
       "Recently restocked and newly listed",
       "We don't sell seed.",

@@ -13,12 +13,14 @@ import { JsonLd } from "../../seo/JsonLd";
 import { breadcrumbJsonLd, itemListJsonLd } from "../../seo/jsonld";
 import { SEASON_LABELS, SOWING_METHOD_LABELS } from "../../lib/browse";
 import { formatFriendlyDate, plural, shortCommonName, proseCommonName } from "../../lib/format";
+import { ROLE_LABELS } from "../../lib/roles";
 import { growerGuideTabs, lifeCycleFact } from "../../lib/grower-guide";
 import { imageUrl } from "../../lib/images";
 import { podArtForPlant } from "../../lib/pod-ornaments";
 import { PAGE_SIZE } from "../../site";
 import type { CropRouteResult } from "../../server/shop-route";
 import { CropDetailBrowse } from "./CropDetailBrowse";
+import { BouquetCompanions } from "./BouquetCompanions";
 import { CropHero } from "./CropHero";
 import { GrowerGuide } from "./GrowerGuide";
 
@@ -62,6 +64,16 @@ export function CropView({ resolved }: { resolved: Extract<CropRouteResult, { ki
             {plural(c.varietyCount, "variety", "varieties")} cataloged · {c.varietiesWithSellers} with sellers
             {lastUpdatedFriendly ? ` · last updated ${lastUpdatedFriendly}` : ""}
           </p>
+          {data.bouquet.role ? (
+            <p className="crop-fact" data-testid="crop-role">
+              In a bouquet: <a href={`/role/${data.bouquet.role}`}>{ROLE_LABELS[data.bouquet.role]}</a>
+              {data.bouquet.also ? (
+                <>
+                  , and also <a href={`/role/${data.bouquet.also}`}>{ROLE_LABELS[data.bouquet.also]}</a>
+                </>
+              ) : null}
+            </p>
+          ) : null}
           {c.season_class ? (
             <p className="crop-fact" data-testid="crop-season">
               Season: {SEASON_LABELS[c.season_class]}
@@ -114,6 +126,7 @@ export function CropView({ resolved }: { resolved: Extract<CropRouteResult, { ki
         varietiesWithSellers={c.varietiesWithSellers}
       />
 
+      <BouquetCompanions bouquet={data.bouquet} cropName={common} />
       {pod ? <PodDivider bundle={pod.bundle} /> : null}
       <GrowerGuide tabs={growerGuideTabs(c.grower_guide)} cropName={common.toLowerCase()} />
       {c.series.length ? (

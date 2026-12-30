@@ -3,6 +3,8 @@ import { FooterStem } from "./FooterStem";
 import { HuesLogo } from "./HuesLogo";
 
 const LINKS = [
+  { href: "/floral-design-basics", label: "Floral design basics" },
+  { href: "/floral-design-courses", label: "Floral design courses" },
   { href: "/about", label: "About" },
   { href: "/about/data", label: "About the data" },
   { href: "/about/bot", label: "Our crawler" },

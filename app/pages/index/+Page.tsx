@@ -46,8 +46,8 @@ export default function Page() {
         <div className="home-hero-content">
           <h1 id="hero-title">Discover cut flowers, and where to get their seed</h1>
           <p className="home-lede">
-            A directory for discovering cut flower varieties — especially for people starting out. Every variety page
-            shows who has it, the packet sizes they list, stock as last seen, and a direct link to the seller's shop.
+            Learn what goes into a bouquet, find what grows in your zone, and see who sells the seed — especially for
+            people starting out. Every variety page shows stock as last seen and a direct link to the seller's shop.
           </p>
           <div className="home-search">
             {/* The full placeholder clips mid-word at phone width inside the
@@ -101,7 +101,7 @@ export default function Page() {
               <p className="home-crop-count">Nothing new yet.</p>
             ) : (
               <ul className="recent-list">
-                {recent.map((r) => (
+                {recent.slice(0, 4).map((r) => (
                   <li key={`${r.listing.id}-${r.at}-${r.event}`}>
                     <span>
                       <a href={`/variety/${r.listing.variety.slug}`} className="recent-variety-link">

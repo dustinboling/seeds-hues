@@ -291,7 +291,7 @@ export async function loadCropIndexData(api: CatalogApi = getCatalogApi(), cache
     const { items, total } = await api.listCrops();
     // "/" registers too: the homepage reads this entry (the walked
     // fallback behind loadHomeCrops), so a crop write must purge it for
-    // the homepage as well as for /crop. The six /role/<slug> hubs read
+    // the homepage as well as for /crop. The seven /role/<slug> hubs read
     // the same entry (resolveRoleRoute), so their paths register as well.
     return { value: { items, total }, paths: ["/", "/crop", "/llms.txt", ...ROLE_ORDER.map((r) => `/role/${r}`)] };
   });

@@ -7,6 +7,7 @@
  * fails on any tree where the surface does not exist (it failed on both
  * prior PRs' trees by construction: no routes, no files, no markers).
  */
+import { TEXTURE_CROPS } from "../../src/lib/role-overrides";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -232,10 +233,10 @@ beforeAll(async () => {
   // The homepage's season panels and role counts derive from the whole
   // crop list: page through /crops with the meta cursor to count live.
   {
-    const all: { season_class: string | null; rolePrimary: string | null }[] = [...crops.data];
+    const all: { slug: string; season_class: string | null; rolePrimary: string | null }[] = [...crops.data];
     let cursor = crops.meta.nextCursor;
     while (cursor) {
-      const page = await getJson<{ data: { season_class: string | null; rolePrimary: string | null }[]; meta: { nextCursor: string | null } }>(
+      const page = await getJson<{ data: { slug: string; season_class: string | null; rolePrimary: string | null }[]; meta: { nextCursor: string | null } }>(
         `${API}/crops?limit=100&cursor=${encodeURIComponent(cursor)}`,
       );
       all.push(...page.data);
@@ -243,8 +244,8 @@ beforeAll(async () => {
     }
     liveCoolCount = all.filter((c) => c.season_class === "cool_season_hardy_annual").length;
     liveWarmCount = all.filter((c) => c.season_class === "warm_season_tender_annual").length;
-    liveRoleCounts = ["focal", "spike", "supporting", "filler", "foliage", "airy-trailing"].map(
-      (slug) => all.filter((c) => c.rolePrimary === slug).length,
+    liveRoleCounts = ["focal", "spike", "supporting", "filler", "foliage", "texture", "airy-trailing"].map(
+      (slug) => all.filter((c) => (TEXTURE_CROPS.has(c.slug) ? "texture" : c.rolePrimary) === slug).length,
     );
   }
   openapiPaths = Object.keys(openapi.paths);
@@ -378,7 +379,7 @@ describe("Slice 2 built surface", () => {
       expect(html).not.toContain("divider-home");
       expect(html).toContain("images.seeds.hues.flowers");
       // Cutting Garden sections (live-data counts computed in beforeAll):
-      // six roles with verbatim definitions + primary counts in display order.
+      // seven roles with verbatim definitions + primary counts in display order.
       expect(text).toContain("Start with the bouquet");
       for (const def of [
         "The stars — the big, showy blooms the bouquet is built around.",
@@ -386,17 +387,18 @@ describe("Slice 2 built surface", () => {
         "The round, friendly faces that fill out the middle.",
         "The small clustered blooms that tuck into every gap.",
         "The greenery — the base every bouquet is built on.",
+        "The pods, berries, seed heads and thistles that make people look twice.",
         "The wispy finish — and the spillers that drape over the vase's edge.",
       ]) {
         expect(text, `role definition: ${def}`).toContain(def);
       }
       const roleCounts = [...html.matchAll(/home-role-count">([^<]+)</g)].map((m) => m[1]);
-      expect(roleCounts).toEqual(liveRoleCounts.map((n) => (n === 1 ? "1 crop" : `${n} crops`)));
+      expect(roleCounts).toEqual([...liveRoleCounts.map((n) => (n === 1 ? "1 crop" : `${n} crops`)), "The basics"]);
       expect(text).toContain(`Cool-season (${liveCoolCount})`);
       expect(text).toContain(`Warm-season (${liveWarmCount})`);
       // The role tiles link to the role hubs, and the "Browse the crops"
       // section is gone from the homepage entirely (Dustin, 2026-12-20).
-      for (const slug of ["focal", "spike", "supporting", "filler", "foliage", "airy-trailing"]) {
+      for (const slug of ["focal", "spike", "supporting", "filler", "foliage", "texture", "airy-trailing"]) {
         expect(html).toContain(`href="/role/${slug}"`);
       }
       expect(text).not.toContain("Browse the crops");

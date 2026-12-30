@@ -31,11 +31,13 @@ import {
   type BrowseFilterState,
   type BrowseSortParam,
 } from "../../lib/browse";
+import { plural } from "../../lib/format";
 import { totalPages } from "../../lib/paging";
 import { EMPTY_BROWSE, SMALL_FARM_EMPTY_BROWSE } from "../../lib/small-farm";
 import { AppliedRow } from "../browse/AppliedRow";
 import { BrowseFilters } from "../browse/BrowseFilters";
 import { useInPlaceNav, type NavigateFn } from "../browse/InPlaceNav";
+import { PhoneFilters } from "../browse/PhoneFilters";
 import { Pagination } from "../browse/Pagination";
 import { SortChips } from "../browse/SortChips";
 
@@ -55,6 +57,7 @@ export function VarietyBrowse({ initial, navigateFn }: { initial: VarietyBrowseD
       return url.pathname === BASE_PATH ? browseFiltersFromSearch(url.search, "multi") : null;
     },
     titleFor: (state, page) => varietyDocumentTitle(state, page),
+    resultsTopId: "variety-results-count",
     navigateFn,
   });
   const { hydrated, committed, pending, pendingCue, shown, select } = browse;
@@ -66,13 +69,20 @@ export function VarietyBrowse({ initial, navigateFn }: { initial: VarietyBrowseD
       <p id="variety-results-count" className="browse-count" aria-live="polite" aria-atomic="true">
         {browseCountLine(committed, initial.total, initial.page, pages)}
       </p>
-      <BrowseFilters basePath={BASE_PATH} groups={[...GROUPS]} hueMode="multi" counts={initial.counts} unit="varieties" browse={browse} />
-      <SortChips
-        sort={hydrated ? shown.sort : committed.sort}
-        hrefFor={(sort: BrowseSortParam) => browseHref(BASE_PATH, { ...committed, sort })}
-        onSelect={(sort: BrowseSortParam) => select((s) => (s.sort === sort ? s : { ...s, sort }))}
+      <PhoneFilters
+        id="variety-filters"
         hydrated={hydrated}
-      />
+        activeCount={removersFor(shown).length}
+        doneText={`Show ${plural(initial.total, "variety", "varieties")}`}
+      >
+        <BrowseFilters basePath={BASE_PATH} groups={[...GROUPS]} hueMode="multi" counts={initial.counts} unit="varieties" browse={browse} />
+        <SortChips
+          sort={hydrated ? shown.sort : committed.sort}
+          hrefFor={(sort: BrowseSortParam) => browseHref(BASE_PATH, { ...committed, sort })}
+          onSelect={(sort: BrowseSortParam) => select((s) => (s.sort === sort ? s : { ...s, sort }))}
+          hydrated={hydrated}
+        />
+      </PhoneFilters>
       <AppliedRow
         browse={browse}
         removers={removersFor(shown)}

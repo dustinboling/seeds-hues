@@ -11,13 +11,13 @@ export const cropHead = pageHead({
 });
 
 /**
- * The /crop head tags per mode. Latin is a filtered view of the canonical
+ * The /crop head tags per view. Latin and every finder filter are filtered views of the canonical
  * page (the house pattern for filtered views, cf. seller shops): same
  * title and description, canonical still /crop, robots noindex. Common
  * keeps its existing indexing exactly.
  */
-export function cropIndexHead(sort: CropSortMode): HeadTags {
-  if (sort === "common") return cropHead;
+export function cropIndexHead(sort: CropSortMode, filtered = false): HeadTags {
+  if (sort === "common" && !filtered) return cropHead;
   return pageHead({
     title: CROP_INDEX_TITLE,
     description: CROP_INDEX_DESCRIPTION,

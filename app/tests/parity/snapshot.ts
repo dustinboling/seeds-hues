@@ -171,7 +171,9 @@ function cropDescriptionText(c: {
 
 /* ── Role hubs (2026-12-20; restated from pages/role/@slug/head.ts) ── */
 
-const ROLE_ORDER_TEXT = ["focal", "spike", "supporting", "filler", "foliage", "airy-trailing"] as const;
+const ROLE_ORDER_TEXT = ["focal", "spike", "supporting", "filler", "foliage", "texture", "airy-trailing"] as const;
+/** Crops the app files under Texture ahead of the backend (restated from src/lib/role-overrides.ts). */
+const TEXTURE_CROPS_TEXT = ["amaranth", "chinese-lantern", "craspedia", "cress", "eryngium", "globe-thistle", "honesty", "ornamental-squash", "tomato"];
 
 const ROLE_LABELS_TEXT: Record<string, string> = {
   focal: "Focal",
@@ -179,6 +181,7 @@ const ROLE_LABELS_TEXT: Record<string, string> = {
   supporting: "Supporting",
   filler: "Filler",
   foliage: "Foliage",
+  texture: "Texture",
   "airy-trailing": "Airy & trailing",
 };
 
@@ -188,6 +191,7 @@ const ROLE_DEFINITIONS_TEXT: Record<string, string> = {
   supporting: "The round, friendly faces that fill out the middle.",
   filler: "The small clustered blooms that tuck into every gap.",
   foliage: "The greenery — the base every bouquet is built on.",
+  texture: "The pods, berries, seed heads and thistles that make people look twice.",
   "airy-trailing": "The wispy finish — and the spillers that drape over the vase's edge.",
 };
 
@@ -459,10 +463,10 @@ export function buildSnapshot(state: FakeCatalogState): SnapshotRow[] {
     });
   }
 
-  // Roles (the six hubs ride the crops sitemap segment; membership is the
+  // Roles (the hubs ride the crops sitemap segment; membership is the
   // primary-only rule over the served crop fixtures).
   for (const role of ROLE_ORDER_TEXT) {
-    const matched = state.crops.filter((c) => c.rolePrimary === role);
+    const matched = state.crops.filter((c) => (TEXTURE_CROPS_TEXT.includes(c.slug) ? "texture" : c.rolePrimary) === role);
     const facts = {
       role,
       cropCount: matched.length,
@@ -546,6 +550,22 @@ export function buildSnapshot(state: FakeCatalogState): SnapshotRow[] {
       types: [],
       proof: "live",
     });
+  }
+  for (const page of [
+    {
+      url: "/floral-design-basics",
+      title: "Floral design basics: how to put a bouquet together",
+      description:
+        "The seven jobs every bouquet needs, how much of each to cut, the order they go in the vase, and a first bouquet to copy stem by stem.",
+    },
+    {
+      url: "/floral-design-courses",
+      title: "Floral design courses for flower growers",
+      description:
+        "Who teaches floral design, online and in person: free lessons, courses made for flower farmers, and schools with certificates.",
+    },
+  ]) {
+    hubs.push({ url: page.url, status: 200, canonical: `${SITE}${page.url}`, title: docTitle(page.title), description: page.description, robots: "index, follow", types: ["BreadcrumbList"], proof: "rule" });
   }
   for (const hub of hubs) push(hub);
 

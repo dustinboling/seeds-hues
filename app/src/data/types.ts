@@ -273,7 +273,7 @@ export interface ApiMedia {
 export type ApiSeasonClass = "cool_season_hardy_annual" | "warm_season_tender_annual";
 export type ApiSowingMethod = "direct_sow" | "transplant";
 /** A crop's job in the arrangement, in /crop filter order (Mina §2.1). */
-export type ApiRoleSlug = "focal" | "spike" | "supporting" | "filler" | "foliage" | "airy-trailing";
+export type ApiRoleSlug = "focal" | "spike" | "supporting" | "filler" | "foliage" | "texture" | "airy-trailing";
 export type ApiPollination = "open_pollinated" | "f1_hybrid" | "unknown";
 export type ApiProtection = "pvp_us" | "utility_patent_us" | "pbr" | "none_stated" | "unknown";
 export type ApiContentLevel = "thin" | "factual";
