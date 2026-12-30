@@ -6,7 +6,7 @@
  * back to the public site. Section navigation, identity, and sign-out
  * live in AdminShell (the rail at ≥744px, the tab bar below); this
  * header is the one chrome every /admin/* route shares, flow pages
- * (sign-in, sign-in-code, no-access) included.
+ * (sign-in, no-access) included.
  */
 export function AdminHeader() {
   return (

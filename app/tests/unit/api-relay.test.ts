@@ -49,6 +49,13 @@ describe("forwardHeaders", () => {
   });
 });
 
+describe("forwardHeaders and Cloudflare Access", () => {
+  it("forwards the signed Access token the admin service verifies", () => {
+    const out = forwardHeaders(new Headers({ "cf-access-jwt-assertion": "signed.token.here" }));
+    expect(out["cf-access-jwt-assertion"]).toBe("signed.token.here");
+  });
+});
+
 describe("relayHttp", () => {
   afterEach(() => {
     vi.unstubAllGlobals();

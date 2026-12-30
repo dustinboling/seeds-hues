@@ -36,15 +36,13 @@ import { scrubAdminFalsePositives } from "../src/server/admin-scrub";
 import { DETAIL_PATTERN, detailKey, edgeKey, isPageContextJsonPath, purgeEdge, shouldBypassStaticAsset, type EdgeEntry } from "../src/server/edge-cache";
 import { headersFor, mergeHeaders, routeClassFor } from "../src/server/headers";
 import {
+  ACCESS_HEADER,
   fetchMe,
   gateNoAccess,
   gateProtected,
   gateSignIn,
   handleDecide,
   handleSectionActions,
-  handleSignInRequest,
-  handleSignInVerify,
-  handleSignOut,
   type AdminSection,
   type HandlerResult,
   type ServiceFetch,
@@ -102,7 +100,8 @@ export interface WorkerVikeArgs {
   formOutcome?: unknown;
   turnstileSiteKey: string | null;
   adminApiBase: string;
-  requestCookie: string | null;
+  /** The request's Cloudflare Access token (admin paths only; null elsewhere). */
+  accessToken: string | null;
 }
 
 export interface WorkerVikeResult {
@@ -246,17 +245,17 @@ function serviceFetchFor(apiBase: string): ServiceFetch {
       method: init.method,
       headers: {
         "Content-Type": "application/json",
-        ...(init.cookie ? { Cookie: init.cookie } : {}),
+        ...(init.access ? { [ACCESS_HEADER]: init.access } : {}),
       },
       body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
       redirect: "manual",
     });
     const json = (await r.json().catch(() => ({}))) as Record<string, unknown>;
-    return { status: r.status, json, setCookies: r.headers.getSetCookie() };
+    return { status: r.status, json };
   };
 }
 
-const ADMIN_ACTION_PATTERN = /^\/admin\/(?:sign-in\/(?:request|verify|sign-out)|review\/decide|(sellers|varieties|listings|accounts)\/actions)$/;
+const ADMIN_ACTION_PATTERN = /^\/admin\/(?:review\/decide|(sellers|varieties|listings|accounts)\/actions)$/;
 
 /**
  * Regenerate the machine files after a purge (the revalidate handler's
@@ -374,7 +373,7 @@ export async function handleWorkerRequest(request: Request, deps: WorkerDeps): P
         formOutcome,
         turnstileSiteKey: siteKey,
         adminApiBase: new URL(apiBase).origin,
-        requestCookie: request.headers.get("cookie"),
+        accessToken: null,
       });
       const floorOwn: Record<string, string> = Object.fromEntries(floorRender.headers);
       if (!floorOwn["content-type"] && !floorOwn["Content-Type"]) floorOwn["content-type"] = "text/html; charset=utf-8";
@@ -415,7 +414,7 @@ export async function handleWorkerRequest(request: Request, deps: WorkerDeps): P
       return respond(pathname, 502, { ...GO_NO_STORE, "Content-Type": "text/plain; charset=utf-8" }, "Bad Gateway", { method, preview });
     }
 
-    // The admin handlers (sign-in, decide, section actions). Native form
+    // The admin handlers (decide, section actions). Native form
     // posts 303 back with the status wording; the SPA's JSON posts get
     // v2's sheet-JSON vocabulary. Every write purges the data cache +
     // edge for the service's revalidate paths (v2's revalidatePath on
@@ -440,15 +439,12 @@ export async function handleWorkerRequest(request: Request, deps: WorkerDeps): P
         raw = parseFormBody(rawText, contentType);
       }
       const wantsJson = request.headers.get("accept")?.includes("application/json") ?? false;
-      const cookieHeader = request.headers.get("cookie");
+      const access = request.headers.get(ACCESS_HEADER) ?? undefined;
       const serviceFetch = serviceFetchFor(apiBase);
       let result: HandlerResult;
       try {
-        if (pathname === "/admin/sign-in/request") result = await handleSignInRequest(serviceFetch, { raw, wantsJson });
-        else if (pathname === "/admin/sign-in/verify") result = await handleSignInVerify(serviceFetch, { raw, wantsJson });
-        else if (pathname === "/admin/sign-in/sign-out") result = await handleSignOut(serviceFetch, cookieHeader ?? undefined);
-        else if (pathname === "/admin/review/decide") result = await handleDecide(serviceFetch, { raw, wantsJson, cookie: cookieHeader ?? undefined });
-        else result = await handleSectionActions(serviceFetch, adminAction[1] as AdminSection, { raw, wantsJson, cookie: cookieHeader ?? undefined });
+        if (pathname === "/admin/review/decide") result = await handleDecide(serviceFetch, { raw, wantsJson, access });
+        else result = await handleSectionActions(serviceFetch, adminAction[1] as AdminSection, { raw, wantsJson, access });
       } catch {
         result = wantsJson
           ? { kind: "json", status: 500, body: { ok: false, message: "That didn't go through. Nothing was changed — try again." }, revalidate: [] }
@@ -467,7 +463,7 @@ export async function handleWorkerRequest(request: Request, deps: WorkerDeps): P
         return respond(
           pathname,
           303,
-          { ...ADMIN_NO_STORE, Location: result.location, ...(result.setCookies?.length ? { "Set-Cookie": result.setCookies } : {}) },
+          { ...ADMIN_NO_STORE, Location: result.location },
           null,
           { method, preview },
         );
@@ -476,7 +472,7 @@ export async function handleWorkerRequest(request: Request, deps: WorkerDeps): P
         return respond(
           pathname,
           result.status,
-          { ...ADMIN_NO_STORE, "Content-Type": "application/json; charset=utf-8", ...(result.setCookies?.length ? { "Set-Cookie": result.setCookies } : {}) },
+          { ...ADMIN_NO_STORE, "Content-Type": "application/json; charset=utf-8" },
           jsonBody(result.body),
           { method, preview },
         );
@@ -487,18 +483,16 @@ export async function handleWorkerRequest(request: Request, deps: WorkerDeps): P
     // The admin page gate (GET/HEAD). Vike's abort only speaks 301/302
     // while the admin gate is 303 throughout (v2 parity), so the entry
     // enforces it before renderPage: every /admin/* surface refuses
-    // signed-out (sign-in + return path, expired → the A3 welcome-back)
-    // and unauthorized (no-access).
+    // signed-out (sign-in + return path) and unauthorized (no-access).
     if ((method === "GET" || method === "HEAD") && (pathname === "/admin" || pathname.startsWith("/admin/"))) {
       const isActionPath = ADMIN_ACTION_PATTERN.test(pathname);
       if (!isActionPath) {
-        const cookieHeader = request.headers.get("cookie");
         const gateFetch = serviceFetchFor(apiBase);
         let me;
         try {
-          me = await fetchMe(gateFetch, cookieHeader ?? undefined);
+          me = await fetchMe(gateFetch, request.headers.get(ACCESS_HEADER) ?? undefined);
         } catch {
-          me = { signedIn: false as const, user: null, expired: false as const, email: null };
+          me = { signedIn: false as const, user: null };
         }
         if (pathname === "/admin/sign-in") {
           const next = safeAdminNext(url.searchParams.get("next")) ?? "/admin";
@@ -506,18 +500,8 @@ export async function handleWorkerRequest(request: Request, deps: WorkerDeps): P
           if (gate.kind === "redirect") {
             return respond(pathname, 303, { ...ADMIN_NO_STORE, Location: gate.location }, null, { method, preview });
           }
-        } else if (pathname === "/admin/sign-in/code") {
-          const next = safeAdminNext(url.searchParams.get("next")) ?? "/admin";
-          const gate = gateSignIn(me, next);
-          if (gate.kind === "redirect") {
-            return respond(pathname, 303, { ...ADMIN_NO_STORE, Location: gate.location }, null, { method, preview });
-          }
-          if (!url.searchParams.get("email")) {
-            const to = next === "/admin" ? "/admin/sign-in" : `/admin/sign-in?next=${encodeURIComponent(next)}`;
-            return respond(pathname, 303, { ...ADMIN_NO_STORE, Location: to }, null, { method, preview });
-          }
         } else if (pathname === "/admin/no-access") {
-          const gate = gateNoAccess(me, url.searchParams.get("email"), url.searchParams.get("name"));
+          const gate = gateNoAccess(me);
           if (gate.kind === "redirect") {
             return respond(pathname, 303, { ...ADMIN_NO_STORE, Location: gate.location }, null, { method, preview });
           }
@@ -558,8 +542,14 @@ export async function handleWorkerRequest(request: Request, deps: WorkerDeps): P
     }
 
     if (pathname === "/api/internal/admin" || pathname.startsWith("/api/internal/admin/")) {
-      // The admin service reads (session + role enforced by the service
-      // from the forwarded cookie): relayed verbatim, like /api/v1.
+      // The admin service reads (identity + role enforced by the service
+      // from the forwarded Access token): relayed verbatim, like /api/v1.
+      // The relay drops the browser Origin, so a cross-site write is
+      // refused here, as on the /admin action paths.
+      const adminOrigin = request.headers.get("origin");
+      if (method !== "GET" && method !== "HEAD" && adminOrigin && adminOrigin !== url.origin) {
+        return respond(pathname, 403, { ...ADMIN_NO_STORE, "Content-Type": "text/plain; charset=utf-8" }, "Forbidden", { method, preview });
+      }
       const raw = new Uint8Array(await request.arrayBuffer());
       let out;
       try {
@@ -801,7 +791,7 @@ export async function handleWorkerRequest(request: Request, deps: WorkerDeps): P
       dataCache: cache,
       turnstileSiteKey: siteKey,
       adminApiBase: new URL(apiBase).origin,
-      requestCookie: request.headers.get("cookie"),
+      accessToken: pathname === "/admin" || pathname.startsWith("/admin/") ? request.headers.get(ACCESS_HEADER) : null,
     });
     // Server 5xx capture — a Vike error render reports its redacted
     // failure to the sink (when configured) before serving.

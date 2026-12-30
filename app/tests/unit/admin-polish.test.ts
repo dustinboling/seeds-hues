@@ -259,19 +259,6 @@ describe("sign-in + code (§2.4)", () => {
     expect(body, ".admin-flow-card .btn-primary rule exists").not.toBeNull();
     expect(norm(body!)).toContain("width: 100%");
   });
-
-  it("the code field leaves ui-monospace for Source Sans 3, 600/20px/.35em centred tabular", () => {
-    const body = rule(".admin-code-field");
-    expect(body, ".admin-code-field rule exists").not.toBeNull();
-    expect(body).not.toContain("ui-monospace");
-    expect(body).toContain("Source Sans 3");
-    expect(norm(body!)).toContain("font-weight: 600");
-    expect(norm(body!)).toContain("font-size: 1.25rem");
-    expect(norm(body!)).toContain("letter-spacing: 0.35em");
-    expect(norm(body!)).toContain("text-align: center");
-    expect(body).toContain("tabular-nums");
-    expect(norm(body!)).toContain("max-width: 16rem");
-  });
 });
 
 describe("shell finish (§2.4)", () => {

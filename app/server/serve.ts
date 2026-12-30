@@ -44,15 +44,13 @@ import { scrubAdminFalsePositives } from "../src/server/admin-scrub";
 import { DETAIL_PATTERN, detailKey, edgeKey, isPageContextJsonPath, purgeEdge, shouldBypassStaticAsset, type EdgeEntry } from "../src/server/edge-cache";
 import { headersFor, mergeHeaders, routeClassFor, shouldCompress } from "../src/server/headers";
 import {
+  ACCESS_HEADER,
   fetchMe,
   gateNoAccess,
   gateProtected,
   gateSignIn,
   handleDecide,
   handleSectionActions,
-  handleSignInRequest,
-  handleSignInVerify,
-  handleSignOut,
   type AdminSection,
   type HandlerResult,
   type ServiceFetch,
@@ -175,6 +173,12 @@ function respond(
 /** v2's /go NO_STORE pair, mirrored on every /go answer the app serves. */
 const GO_NO_STORE = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" };
 
+/** The request's Cloudflare Access token (this harness has no Access in front; tests send one). */
+function accessTokenOf(req: IncomingMessage): string | null {
+  const value = req.headers[ACCESS_HEADER];
+  return typeof value === "string" && value ? value : null;
+}
+
 /** v2's admin-handler pair: never cached, never indexed. */
 const ADMIN_NO_STORE = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
 
@@ -273,7 +277,7 @@ async function main(): Promise<void> {
         const formOutcome = isReport
           ? reportFloorOutcome(result, reportValuesFromSubmission(payload))
           : farmFloorOutcome(result, farmValuesFromSubmission(payload));
-        const floorRender = await renderPage({ urlOriginal: req.url ?? "/", catalogApi: api, dataCache: cache, formOutcome, turnstileSiteKey: siteKey, adminApiBase: new URL(apiBaseUrl).origin, requestCookie: req.headers.cookie ?? null });
+        const floorRender = await renderPage({ urlOriginal: req.url ?? "/", catalogApi: api, dataCache: cache, formOutcome, turnstileSiteKey: siteKey, adminApiBase: new URL(apiBaseUrl).origin, accessToken: null });
         const floorBody = await floorRender.httpResponse.getBody();
         const floorHeaders = new Headers(floorRender.httpResponse.headers);
         if (!floorHeaders.has("content-type")) floorHeaders.set("content-type", "text/html; charset=utf-8");
@@ -320,12 +324,12 @@ async function main(): Promise<void> {
         return;
       }
 
-      // Slice 7: the admin handlers (sign-in, decide, section actions).
+      // Slice 7: the admin handlers (decide, section actions).
       // Native form posts 303 back with the status wording; the SPA's
       // JSON posts get v2's sheet-JSON vocabulary. Every write purges the
       // data cache + edge for the service's revalidate paths (v2's
       // revalidatePath on the same funnel).
-      const adminAction = /^\/admin\/(?:sign-in\/(?:request|verify|sign-out)|review\/decide|(sellers|varieties|listings|accounts)\/actions)$/.exec(pathname);
+      const adminAction = /^\/admin\/(?:review\/decide|(sellers|varieties|listings|accounts)\/actions)$/.exec(pathname);
       if (adminAction && req.method === "POST") {
         const origin = req.headers.origin;
         if (typeof origin === "string" && origin !== url.origin) {
@@ -346,28 +350,25 @@ async function main(): Promise<void> {
           raw = parseFormBody(rawBody, contentType);
         }
         const wantsJson = req.headers.accept?.includes("application/json") ?? false;
-        const cookieHeader = req.headers.cookie;
+        const access = accessTokenOf(req) ?? undefined;
         const serviceFetch: ServiceFetch = async (path, init) => {
           const target = `${new URL(apiBaseUrl).origin}${path}`;
           const r = await fetch(target, {
             method: init.method,
             headers: {
               "Content-Type": "application/json",
-              ...(init.cookie ? { Cookie: init.cookie } : {}),
+              ...(init.access ? { [ACCESS_HEADER]: init.access } : {}),
             },
             body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
             redirect: "manual",
           });
           const json = (await r.json().catch(() => ({}))) as Record<string, unknown>;
-          return { status: r.status, json, setCookies: r.headers.getSetCookie() };
+          return { status: r.status, json };
         };
         let result: HandlerResult;
         try {
-          if (pathname === "/admin/sign-in/request") result = await handleSignInRequest(serviceFetch, { raw, wantsJson });
-          else if (pathname === "/admin/sign-in/verify") result = await handleSignInVerify(serviceFetch, { raw, wantsJson });
-          else if (pathname === "/admin/sign-in/sign-out") result = await handleSignOut(serviceFetch, cookieHeader);
-          else if (pathname === "/admin/review/decide") result = await handleDecide(serviceFetch, { raw, wantsJson, cookie: cookieHeader });
-          else result = await handleSectionActions(serviceFetch, adminAction[1] as AdminSection, { raw, wantsJson, cookie: cookieHeader });
+          if (pathname === "/admin/review/decide") result = await handleDecide(serviceFetch, { raw, wantsJson, access });
+          else result = await handleSectionActions(serviceFetch, adminAction[1] as AdminSection, { raw, wantsJson, access });
         } catch {
           result = wantsJson
             ? { kind: "json", status: 500, body: { ok: false, message: "That didn't go through. Nothing was changed — try again." }, revalidate: [] }
@@ -379,11 +380,11 @@ async function main(): Promise<void> {
           for (const p of new Set([...result.revalidate, ...related])) purgeEdge(edge, p);
         }
         if (result.kind === "redirect") {
-          respond(res, req, pathname, 303, { ...ADMIN_NO_STORE, Location: result.location, ...(result.setCookies?.length ? { "Set-Cookie": result.setCookies } : {}) });
+          respond(res, req, pathname, 303, { ...ADMIN_NO_STORE, Location: result.location });
           return;
         }
         if (result.kind === "json") {
-          respond(res, req, pathname, result.status, { ...ADMIN_NO_STORE, "Content-Type": "application/json; charset=utf-8", ...(result.setCookies?.length ? { "Set-Cookie": result.setCookies } : {}) }, JSON.stringify(result.body));
+          respond(res, req, pathname, result.status, { ...ADMIN_NO_STORE, "Content-Type": "application/json; charset=utf-8" }, JSON.stringify(result.body));
           return;
         }
         respond(res, req, pathname, result.status, { ...ADMIN_NO_STORE, "Content-Type": "text/html; charset=utf-8" }, result.body);
@@ -393,31 +394,30 @@ async function main(): Promise<void> {
       // Slice 7: the admin page gate (GET/HEAD). Vike's abort only
       // speaks 301/302 while the admin gate is 303 throughout (v2
       // parity), so the server enforces it before renderPage: every
-      // /admin/* surface refuses signed-out (sign-in + return path,
-      // expired → the A3 welcome-back) and unauthorized (no-access).
+      // /admin/* surface refuses signed-out (sign-in + return path) and
+      // unauthorized (no-access).
       if ((req.method === "GET" || req.method === "HEAD") && (pathname === "/admin" || pathname.startsWith("/admin/"))) {
-        const isActionPath = /^\/admin\/(?:sign-in\/(?:request|verify|sign-out)|review\/decide|(?:sellers|varieties|listings|accounts)\/actions)$/.test(pathname);
+        const isActionPath = /^\/admin\/(?:review\/decide|(?:sellers|varieties|listings|accounts)\/actions)$/.test(pathname);
         if (!isActionPath) {
-          const cookieHeader = req.headers.cookie;
           const gateFetch: ServiceFetch = async (path, init) => {
             const target = `${new URL(apiBaseUrl).origin}${path}`;
             const r = await fetch(target, {
               method: init.method,
               headers: {
                 "Content-Type": "application/json",
-                ...(init.cookie ? { Cookie: init.cookie } : {}),
+                ...(init.access ? { [ACCESS_HEADER]: init.access } : {}),
               },
               body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
               redirect: "manual",
             });
             const json = (await r.json().catch(() => ({}))) as Record<string, unknown>;
-            return { status: r.status, json, setCookies: r.headers.getSetCookie() };
+            return { status: r.status, json };
           };
           let me;
           try {
-            me = await fetchMe(gateFetch, cookieHeader);
+            me = await fetchMe(gateFetch, accessTokenOf(req) ?? undefined);
           } catch {
-            me = { signedIn: false as const, user: null, expired: false as const, email: null };
+            me = { signedIn: false as const, user: null };
           }
           if (pathname === "/admin/sign-in") {
             const next = safeAdminNext(url.searchParams.get("next")) ?? "/admin";
@@ -426,20 +426,8 @@ async function main(): Promise<void> {
               respond(res, req, pathname, 303, { ...ADMIN_NO_STORE, Location: gate.location });
               return;
             }
-          } else if (pathname === "/admin/sign-in/code") {
-            const next = safeAdminNext(url.searchParams.get("next")) ?? "/admin";
-            const gate = gateSignIn(me, next);
-            if (gate.kind === "redirect") {
-              respond(res, req, pathname, 303, { ...ADMIN_NO_STORE, Location: gate.location });
-              return;
-            }
-            if (!url.searchParams.get("email")) {
-              const to = next === "/admin" ? "/admin/sign-in" : `/admin/sign-in?next=${encodeURIComponent(next)}`;
-              respond(res, req, pathname, 303, { ...ADMIN_NO_STORE, Location: to });
-              return;
-            }
           } else if (pathname === "/admin/no-access") {
-            const gate = gateNoAccess(me, url.searchParams.get("email"), url.searchParams.get("name"));
+            const gate = gateNoAccess(me);
             if (gate.kind === "redirect") {
               respond(res, req, pathname, 303, { ...ADMIN_NO_STORE, Location: gate.location });
               return;
@@ -465,8 +453,15 @@ async function main(): Promise<void> {
       }
 
       if (pathname === "/api/internal/admin" || pathname.startsWith("/api/internal/admin/")) {
-        // Slice 7: the admin service reads (session + role enforced by the
-        // service from the forwarded cookie): relayed verbatim, like /api/v1.
+        // Slice 7: the admin service reads (identity + role enforced by the
+        // service from the forwarded Access token): relayed verbatim, like
+        // /api/v1. The relay drops the browser Origin, so a cross-site
+        // write is refused here, as on the /admin action paths.
+        const adminOrigin = req.headers.origin;
+        if (req.method !== "GET" && req.method !== "HEAD" && typeof adminOrigin === "string" && adminOrigin !== url.origin) {
+          respond(res, req, pathname, 403, { ...ADMIN_NO_STORE, "Content-Type": "text/plain; charset=utf-8" }, "Forbidden");
+          return;
+        }
         const raw = await readRawBody(req);
         let out;
         try {
@@ -635,7 +630,7 @@ async function main(): Promise<void> {
         return;
       }
 
-      const pageContext = await renderPage({ urlOriginal: req.url ?? "/", catalogApi: api, dataCache: cache, turnstileSiteKey: siteKey, adminApiBase: new URL(apiBaseUrl).origin, requestCookie: req.headers.cookie ?? null });
+      const pageContext = await renderPage({ urlOriginal: req.url ?? "/", catalogApi: api, dataCache: cache, turnstileSiteKey: siteKey, adminApiBase: new URL(apiBaseUrl).origin, accessToken: pathname === "/admin" || pathname.startsWith("/admin/") ? accessTokenOf(req) : null });
       const { httpResponse } = pageContext;
       // Slice 8: server 5xx capture — a Vike error render reports its
       // redacted failure to the sink (when configured) before serving.

@@ -1,5 +1,5 @@
 /**
- * Slice 7 admin lib: the ported v2 pure functions — roles/sessions/nav/
+ * Slice 7 admin lib: the ported v2 pure functions — roles/sign-out/nav/
  * dates (auth), queue definitions/labels/status wording (review),
  * seller/variety/listing/account status words + lines, and the
  * statistics math + pinned copy. Every expectation is v2's exact
@@ -12,13 +12,8 @@ import { describe, expect, it } from "vitest";
 
 const APP_ROOT = fileURLToPath(new URL("../..", import.meta.url));
 import {
-  ADMIN_CODE_MAX_ATTEMPTS,
-  ADMIN_CODE_TTL_MINUTES,
   ADMIN_MORE,
-  ADMIN_SESSION_COOKIE,
-  ADMIN_SESSION_DAYS,
-  adminSessionCookie,
-  clearAdminSessionCookie,
+  ADMIN_SIGN_OUT_PATH,
   firstParam,
   formatAdminDate,
   formatAdminDateTime,
@@ -130,16 +125,8 @@ describe("admin auth primitives (v2 lib/admin-auth)", () => {
     expect(roleLabel("visitor")).toBe("Visitor");
   });
 
-  it("session cookie shape is v2's (name, Path=/admin, 7-day Max-Age)", () => {
-    expect(ADMIN_SESSION_COOKIE).toBe("sf_admin_session");
-    expect(ADMIN_SESSION_DAYS).toBe(7);
-    expect(adminSessionCookie("tok")).toBe("sf_admin_session=tok; Path=/admin; Max-Age=604800; HttpOnly; Secure; SameSite=Lax");
-    expect(clearAdminSessionCookie()).toBe("sf_admin_session=; Path=/admin; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
-  });
-
-  it("code constants are shared with the account machinery (never hardcoded)", () => {
-    expect(ADMIN_CODE_TTL_MINUTES).toBeGreaterThan(0);
-    expect(ADMIN_CODE_MAX_ATTEMPTS).toBeGreaterThan(0);
+  it("signing out is Cloudflare Access's own path", () => {
+    expect(ADMIN_SIGN_OUT_PATH).toBe("/cdn-cgi/access/logout");
   });
 
   it("navFor applies Act = absent (reviewers never see Accounts)", () => {
@@ -371,8 +358,8 @@ describe("statistics math + pinned copy (v2 lib/admin/statistics)", () => {
   });
 
   it("no idle-timeout behavior exists anywhere in the admin code (Dustin's ruling)", () => {
-    // Sessions expire absolutely (7 days) and die on sign-out/revocation
-    // ONLY. Any idle/last-seen/inactivity tracking in the admin paths
+    // Cloudflare Access sessions expire absolutely (7 days) and die on
+    // sign-out/revocation ONLY. Any idle/last-seen/inactivity tracking in the admin paths
     // would be the forbidden behavior — fail the suite if it appears.
     const roots = ["src/lib/admin", "src/components/admin", "src/server", "server", "pages/admin", "tests/stub/admin-server.ts", "tests/unit/admin-fixtures.ts"];
     const files: string[] = [];

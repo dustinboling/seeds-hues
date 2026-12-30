@@ -8,7 +8,7 @@
  * Sessions (tests/unit/admin-fixtures.ts): Dustin (admin),
  * admin-session-token-7a; Ruth (reviewer), reviewer-session-token-7b;
  * Willa (visitor, unauthorized), visitor-session-token-7c; signed-out (no
- * cookie); aged-admin-session-7d (6.5 days old, still valid — no idle
+ * token); aged-admin-session-7d (6.5 days old, still valid — no idle
  * timeout); expired-admin-session-7e (absolute 7-day expiry only).
  *
  * State hygiene: admin mutations persist in the stub AND the app's caches
@@ -27,11 +27,11 @@ import { findPriceViolations } from "../unit/price-guard";
 const APP_ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const SECRET = "slice7-revalidate-secret";
 
-const ADMIN = "sf_admin_session=admin-session-token-7a";
-const REVIEWER = "sf_admin_session=reviewer-session-token-7b";
-const VISITOR = "sf_admin_session=visitor-session-token-7c";
-const AGED = "sf_admin_session=aged-admin-session-7d";
-const EXPIRED = "sf_admin_session=expired-admin-session-7e";
+const ADMIN = "admin-session-token-7a";
+const REVIEWER = "reviewer-session-token-7b";
+const VISITOR = "visitor-session-token-7c";
+const AGED = "aged-admin-session-7d";
+const EXPIRED = "expired-admin-session-7e";
 
 const NOTE_MARKERS = ["NOTE-BLUERIDGE-7A", "NOTE-PRAIRIE-7B"];
 
@@ -54,40 +54,6 @@ let stub!: StubApi;
 let server!: ChildProcess;
 let BASE = "";
 
-class Jar {
-  private pairs = new Map<string, { value: string; path: string }>();
-  store(res: Response): void {
-    for (const line of res.headers.getSetCookie()) {
-      const parts = line.split(";");
-      const pair = parts[0]!;
-      const eq = pair.indexOf("=");
-      if (eq <= 0) continue;
-      const name = pair.slice(0, eq).trim();
-      const value = pair.slice(eq + 1).trim();
-      // Duplicate attributes resolve last-wins; a Max-Age=0 entry deletes
-      // only its own (name, path) — the legacy Path=/admin clear must
-      // never clobber the live Path=/ session (a browser-faithful jar).
-      let path = "/";
-      let maxAge: string | null = null;
-      for (const attr of parts.slice(1)) {
-        const kv = attr.trim().split("=");
-        if ((kv[0] ?? "").toLowerCase() === "path") path = kv.slice(1).join("=").trim() || "/";
-        else if ((kv[0] ?? "").toLowerCase() === "max-age") maxAge = kv.slice(1).join("=").trim();
-      }
-      const key = `${name}\n${path}`;
-      if (maxAge !== null && maxAge !== "" && Number(maxAge) <= 0) {
-        this.pairs.delete(key);
-        continue;
-      }
-      if (!value) continue;
-      this.pairs.set(key, { value, path });
-    }
-  }
-  get header(): string | undefined {
-    return this.pairs.size > 0 ? [...this.pairs].map(([k, v]) => `${k.split("\n")[0]}=${v.value}`).join("; ") : undefined;
-  }
-}
-
 interface FetchResult {
   status: number;
   headers: Headers;
@@ -95,58 +61,35 @@ interface FetchResult {
   res: Response;
 }
 
-async function get(path: string, cookie?: string, follow = true): Promise<FetchResult> {
+async function get(path: string, access?: string, follow = true): Promise<FetchResult> {
   const res = await fetch(`${BASE}${path}`, {
     redirect: follow ? "follow" : "manual",
-    headers: cookie ? { Cookie: cookie } : {},
+    headers: access ? { "cf-access-jwt-assertion": access } : {},
   });
   return { status: res.status, headers: res.headers, text: await res.text(), res };
 }
 
-async function getJar(path: string, jar: Jar, follow = true): Promise<FetchResult> {
-  const res = await fetch(`${BASE}${path}`, {
-    redirect: follow ? "follow" : "manual",
-    headers: jar.header ? { Cookie: jar.header } : {},
-  });
-  jar.store(res);
-  return { status: res.status, headers: res.headers, text: await res.text(), res };
-}
-
-async function postForm(path: string, fields: Record<string, string>, cookie?: string): Promise<FetchResult> {
+async function postForm(path: string, fields: Record<string, string>, access?: string): Promise<FetchResult> {
   const res = await fetch(`${BASE}${path}`, {
     method: "POST",
     redirect: "manual",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
-      ...(cookie ? { Cookie: cookie } : {}),
+      ...(access ? { "cf-access-jwt-assertion": access } : {}),
     },
     body: new URLSearchParams(fields).toString(),
   });
   return { status: res.status, headers: res.headers, text: await res.text(), res };
 }
 
-async function postFormJar(path: string, fields: Record<string, string>, jar: Jar): Promise<FetchResult> {
-  const res = await fetch(`${BASE}${path}`, {
-    method: "POST",
-    redirect: "manual",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-      ...(jar.header ? { Cookie: jar.header } : {}),
-    },
-    body: new URLSearchParams(fields).toString(),
-  });
-  jar.store(res);
-  return { status: res.status, headers: res.headers, text: await res.text(), res };
-}
-
-async function postJson(path: string, body: unknown, cookie?: string): Promise<FetchResult> {
+async function postJson(path: string, body: unknown, access?: string): Promise<FetchResult> {
   const res = await fetch(`${BASE}${path}`, {
     method: "POST",
     redirect: "manual",
     headers: {
       "Content-Type": "application/json",
       Accept: "application/json",
-      ...(cookie ? { Cookie: cookie } : {}),
+      ...(access ? { "cf-access-jwt-assertion": access } : {}),
     },
     body: JSON.stringify(body),
   });
@@ -234,7 +177,7 @@ afterAll(async () => {
   await stub?.close();
 });
 
-const MODE_KEYS: AdminEndpointKey[] = ["decide", "sellerActions", "varietyActions", "listingActions", "accountActions", "signInRequest", "signInVerify"];
+const MODE_KEYS: AdminEndpointKey[] = ["decide", "sellerActions", "varietyActions", "listingActions", "accountActions"];
 
 beforeEach(async () => {
   resetAdminState(stub.state);
@@ -290,13 +233,10 @@ describe("auth gate: every /admin/* surface refuses signed-out + unauthorized", 
     expect(body.text).not.toContain("Blue Ridge Seeds");
   });
 
-  it("an expired session lands on sign-in with the A3 welcome-back + email prefill", async () => {
+  it("an expired session lands on sign-in with the return path", async () => {
     const res = await get("/admin/review", EXPIRED, false);
     expect(res.status).toBe(303);
-    const location = res.headers.get("location") ?? "";
-    expect(location).toContain("/admin/sign-in");
-    expect(location).toContain("expired=1");
-    expect(location).toContain(`email=${encodeURIComponent("dustin@hues.flowers")}`);
+    expect(res.headers.get("location")).toBe("/admin/sign-in?next=%2Fadmin%2Freview");
   });
 
   it("the aged session (6.5 days) still opens every surface — no idle timeout", async () => {
@@ -331,163 +271,61 @@ describe("no-access landing", () => {
   });
 
   it("an unauthorized account sees the landing with no admin data", async () => {
-    const res = await get("/admin/no-access?email=willa%40example.com&name=Willa+Gardener");
+    const res = await get("/admin/no-access?email=someone%40example.com&name=Someone+Else", VISITOR);
     expect(res.status).toBe(200);
     expect(decodeHtml(res.text)).toContain("This is the admin section");
+    // The account the service resolved, never what the URL says.
     expect(decodeHtml(res.text)).toContain("Willa Gardener (willa@example.com)");
+    expect(res.text).not.toContain("Someone Else");
     expect(res.text).not.toContain("NOTE-BLUERIDGE-7A");
     expect(res.text).not.toContain("Blue Ridge Seeds");
   });
 });
 
-describe("sign-in drive (email → code → session, stub-backed)", () => {
-  it("the email step renders the v2 flow card", async () => {
-    const res = await get("/admin/sign-in");
+describe("sign-in landing (Cloudflare Access signs people in, in front of the app)", () => {
+  it("explains what happened and offers another try at the return path, with no form", async () => {
+    const res = await get("/admin/sign-in?next=%2Fadmin%2Fsellers");
     expect(res.status).toBe(200);
-    expect(decodeHtml(res.text)).toContain("Admin sign-in");
-    expect(res.text).toContain('action="/admin/sign-in/request"');
-    expect(res.text).toContain('id="admin-email"');
+    const html = decodeHtml(res.text);
+    expect(html).toContain("Admin sign-in");
+    expect(html).toContain('href="/admin/sellers"');
+    expect(html).toContain('href="/cdn-cgi/access/logout"');
+    expect(res.text).not.toContain("<form");
   });
 
-  it("a live session skips the flow to the return path", async () => {
+  it("never offers an off-site return path", async () => {
+    const res = await get("/admin/sign-in?next=https%3A%2F%2Fevil.example.com");
+    expect(res.status).toBe(200);
+    expect(res.text).not.toContain("evil.example.com\"");
+    expect(decodeHtml(res.text)).toContain('href="/admin"');
+  });
+
+  it("a confirmed admin skips it to the return path", async () => {
     const res = await get("/admin/sign-in?next=%2Fadmin%2Freview", ADMIN, false);
     expect(res.status).toBe(303);
     expect(res.headers.get("location")).toBe("/admin/review");
   });
 
-  it("full flow by form: request → code step → verify → hub, then sign-out", async () => {
-    const jar = new Jar();
-    const requested = await postFormJar("/admin/sign-in/request", { email: "ruth@example.com", next: "/admin" }, jar);
-    expect(requested.status).toBe(303);
-    expect(requested.headers.get("location")).toBe("/admin/sign-in/code?email=ruth%40example.com&next=%2Fadmin");
-    expect(stub.state.admin.issuedCodes["ruth@example.com"]).toBe("222222");
-
-    const code = await getJar("/admin/sign-in/code?email=ruth%40example.com&next=%2Fadmin", jar);
-    expect(code.status).toBe(200);
-    expect(decodeHtml(code.text)).toContain("Enter your code");
-    expect(decodeHtml(code.text)).toContain("It works for 30 minutes.");
-
-    const verified = await postFormJar("/admin/sign-in/verify", { email: "ruth@example.com", code: "222222", next: "/admin" }, jar);
-    expect(verified.status).toBe(303);
-    expect(verified.headers.get("location")).toBe("/admin");
-    const set = verified.headers.getSetCookie();
-    expect(set).toHaveLength(2);
-    expect(set).toContain("sf_admin_session=; Path=/admin; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
-    expect(set.filter((h) => /^sf_admin_session=[^;]+; Path=\/; Max-Age=604800; HttpOnly; Secure; SameSite=Lax$/.test(h))).toHaveLength(1);
-
-    const hub = await getJar("/admin", jar);
-    expect(hub.status).toBe(200);
-    expect(decodeHtml(hub.text)).toContain("Admin home");
-
-    const out = await postFormJar("/admin/sign-in/sign-out", {}, jar);
-    expect(out.status).toBe(303);
-    expect(out.headers.get("location")).toBe("/admin/sign-in?signedout=1");
-    const after = await getJar("/admin", jar, false);
-    expect(after.status).toBe(303);
+  it("a token the admin service doesn't accept opens nothing", async () => {
+    const page = await get("/admin", "made-up-token", false);
+    expect(page.status).toBe(303);
+    expect(page.headers.get("location")).toBe("/admin/sign-in?next=%2Fadmin");
+    const read = await get("/api/internal/admin/home", "made-up-token");
+    expect(read.status).toBe(401);
   });
 
-  it("a visitor's correct code lands on no-access with no session", async () => {
-    const jar = new Jar();
-    await postFormJar("/admin/sign-in/request", { email: "willa@example.com", next: "/admin" }, jar);
-    const verified = await postFormJar("/admin/sign-in/verify", { email: "willa@example.com", code: "333333", next: "/admin" }, jar);
-    expect(verified.status).toBe(303);
-    expect((verified.headers.get("location") ?? "").startsWith("/admin/no-access")).toBe(true);
-    expect(verified.headers.get("set-cookie")).toBeNull();
-  });
-
-  it("a wrong code returns to the code step with the designed state", async () => {
-    const res = await postForm("/admin/sign-in/verify", { email: "ruth@example.com", code: "000000", next: "/admin" });
+  it("an admin cookie from before the move opens nothing", async () => {
+    const res = await fetch(`${BASE}/admin`, { redirect: "manual", headers: { Cookie: "sf_admin_session=admin-session-token-7a" } });
     expect(res.status).toBe(303);
-    expect(res.headers.get("location")).toContain("error=code_incorrect");
   });
 
-  it("the JSON branch (the SPA's wire): request + verify", async () => {
-    const requested = await postJson("/admin/sign-in/request", { email: "dustin@hues.flowers", next: "/admin/statistics" });
-    expect(requested.status).toBe(200);
-    expect(jsonOf(requested)).toMatchObject({ ok: true });
-    expect(String(jsonOf(requested).redirect)).toContain("/admin/sign-in/code");
-    const verified = await postJson("/admin/sign-in/verify", { email: "dustin@hues.flowers", code: "111111", next: "/admin/statistics" });
-    expect(verified.status).toBe(200);
-    expect(jsonOf(verified)).toMatchObject({ ok: true, redirect: "/admin/statistics" });
-    const verifySet = verified.headers.getSetCookie();
-    expect(verifySet).toHaveLength(2);
-    expect(verifySet).toContain("sf_admin_session=; Path=/admin; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
-    expect(verifySet.filter((h) => /^sf_admin_session=[^;]+; Path=\/; Max-Age=604800; HttpOnly; Secure; SameSite=Lax$/.test(h))).toHaveLength(1);
-    const wrong = await postJson("/admin/sign-in/verify", { email: "dustin@hues.flowers", code: "000000", next: "/admin" });
-    expect(wrong.status).toBe(400);
-    expect(jsonOf(wrong)).toMatchObject({ ok: false });
-  });
-});
-
-describe("session cookie path: the /admin → /api/internal/admin/* hop (RFC 6265 jar)", () => {
-  /**
-   * The 2026-12-02 empty-queue defect's original seam: the session cookie's
-   * Path scope must reach the API reads the page containers drive, or every
-   * admin read 401s behind an all-clear. This jar honors Path exactly like
-   * a browser (RFC 6265 §5.1.4): against the pre-fix Path=/admin
-   * composition it withholds the cookie from /api/internal/admin/home and
-   * this test fails; with the fixed Path=/ composition the cookie is
-   * presented and real (non-zero) totals come back.
-   */
-  class PathJar {
-    private cookies: { name: string; value: string; path: string }[] = [];
-    store(res: Response): void {
-      for (const line of res.headers.getSetCookie()) {
-        const parts = line.split(";");
-        const pair = parts[0] ?? "";
-        const eq = pair.indexOf("=");
-        if (eq <= 0) continue;
-        const name = pair.slice(0, eq).trim();
-        const value = pair.slice(eq + 1).trim();
-        let path = "/";
-        let maxAge: string | null = null;
-        for (const attr of parts.slice(1)) {
-          const kv = attr.trim().split("=");
-          if ((kv[0] ?? "").toLowerCase() === "path") path = kv.slice(1).join("=").trim() || "/";
-          else if ((kv[0] ?? "").toLowerCase() === "max-age") maxAge = kv.slice(1).join("=").trim();
-        }
-        // A Max-Age=0 entry deletes only its own (name, path) — the
-        // legacy Path=/admin clear leaves the Path=/ session untouched.
-        this.cookies = this.cookies.filter((c) => !(c.name === name && c.path === path));
-        if (maxAge !== null && maxAge !== "" && Number(maxAge) <= 0) continue;
-        if (value) this.cookies.push({ name, value, path });
-      }
+  it("the retired emailed-code endpoints issue nothing", async () => {
+    for (const path of ["/admin/sign-in/request", "/admin/sign-in/verify", "/admin/sign-in/sign-out"]) {
+      const res = await postForm(path, { email: "ruth@example.com", code: "222222" });
+      expect(res.headers.getSetCookie(), path).toEqual([]);
+      expect(res.status, path).not.toBe(303);
     }
-    headerFor(pathname: string): string | undefined {
-      const match = this.cookies.filter((c) => pathname === c.path || (pathname.startsWith(c.path) && (c.path.endsWith("/") || pathname[c.path.length] === "/")));
-      return match.length > 0 ? match.map((c) => `${c.name}=${c.value}`).join("; ") : undefined;
-    }
-  }
-
-  it("sign in through the app's verify handler, then the /home read presents the cookie and returns real totals", async () => {
-    const jar = new PathJar();
-    const requested = await fetch(`${BASE}/admin/sign-in/request`, {
-      method: "POST",
-      redirect: "manual",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ email: "ruth@example.com", next: "/admin" }),
-    });
-    expect(requested.status).toBe(200);
-    jar.store(requested);
-    const verified = await fetch(`${BASE}/admin/sign-in/verify`, {
-      method: "POST",
-      redirect: "manual",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ email: "ruth@example.com", code: "222222", next: "/admin" }),
-    });
-    expect(verified.status).toBe(200);
-    jar.store(verified);
-    const pathSet = verified.headers.getSetCookie();
-    expect(pathSet).toHaveLength(2);
-    expect(pathSet).toContain("sf_admin_session=; Path=/admin; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
-    expect(pathSet.filter((h) => /^sf_admin_session=[^;]+; Path=\/; Max-Age=604800; HttpOnly; Secure; SameSite=Lax$/.test(h))).toHaveLength(1);
-    const cookie = jar.headerFor("/api/internal/admin/home");
-    expect(cookie, "the jar presents the session cookie to the API read").toContain("sf_admin_session=");
-    const home = await fetch(`${BASE}/api/internal/admin/home`, { headers: { Cookie: cookie ?? "" } });
-    expect(home.status).toBe(200);
-    const body = ((await home.json()) as { data: { totalWaiting: number; cards: unknown[] } }).data;
-    expect(body.cards.length).toBeGreaterThan(0);
-    expect(body.totalWaiting).toBeGreaterThan(0);
+    expect(stub.state.admin.received).toHaveLength(0);
   });
 });
 
@@ -508,9 +346,9 @@ describe("hub shell (signed-in SPA frame, data loads client-side)", () => {
   });
 
   it("the hub API read carries cards + snapshot (reviewer identical)", async () => {
-    for (const cookie of [ADMIN, REVIEWER]) {
-      const res = await get("/api/internal/admin/home", cookie);
-      expect(res.status, cookie).toBe(200);
+    for (const access of [ADMIN, REVIEWER]) {
+      const res = await get("/api/internal/admin/home", access);
+      expect(res.status, access).toBe(200);
       const body = jsonOf(res).data as { cards: { key: string; count: number }[]; totalWaiting: number; wanted: unknown[]; snapshot: { cards: { key: string }[] } };
       expect(body.cards.map((c) => [c.key, c.count])).toEqual([
         ["duplicates", 1],
@@ -645,10 +483,10 @@ describe("notes-leak drive (public absent, admin present)", () => {
   });
 
   it("the admin sellers surface shows the notes to BOTH roles", async () => {
-    for (const cookie of [ADMIN, REVIEWER]) {
-      const res = await get("/api/internal/admin/sellers/blue-ridge-seeds", cookie);
-      expect(res.status, cookie).toBe(200);
-      expect(res.text, cookie).toContain("NOTE-BLUERIDGE-7A");
+    for (const access of [ADMIN, REVIEWER]) {
+      const res = await get("/api/internal/admin/sellers/blue-ridge-seeds", access);
+      expect(res.status, access).toBe(200);
+      expect(res.text, access).toContain("NOTE-BLUERIDGE-7A");
     }
   });
 });
@@ -791,8 +629,8 @@ describe("BusyForm at the wire: payloads arrive intact, rejections change nothin
       ["/admin/listings/actions", { action: "retire", listing: 501, reason: "Dead link", note: "Gone." }, ADMIN],
       ["/admin/accounts/actions", { action: "role_save", account: 3, role: "reviewer" }, ADMIN],
     ];
-    for (const [path, body, cookie] of sends) {
-      const res = await postJson(path, body, cookie);
+    for (const [path, body, access] of sends) {
+      const res = await postJson(path, body, access);
       expect(res.status, path).toBe(200);
     }
     const received = stub.state.admin.received;
@@ -820,8 +658,7 @@ describe("no price anywhere (admin surfaces + payloads)", () => {
   it("every admin shell greps clean", async () => {
     const shells: [string, string | undefined][] = [
       ["/admin/sign-in", undefined],
-      ["/admin/sign-in/code?email=ruth%40example.com&next=%2Fadmin", undefined],
-      ["/admin/no-access?email=willa%40example.com", undefined],
+      ["/admin/no-access", VISITOR],
       ["/admin", ADMIN],
       ["/admin/review", ADMIN],
       ["/admin/sellers", ADMIN],
@@ -832,8 +669,8 @@ describe("no price anywhere (admin surfaces + payloads)", () => {
       ["/admin/more", ADMIN],
     ];
     expect(Object.keys(stub.state.admin.internalPrices).length).toBeGreaterThan(0);
-    for (const [path, cookie] of shells) {
-      const res = await get(path, cookie);
+    for (const [path, access] of shells) {
+      const res = await get(path, access);
       expect(res.status, path).toBe(200);
       expectNoPrice(res.text);
       expectNoPriceMarkers(res.text);
@@ -877,15 +714,15 @@ describe("waitlist (retired) + more + handler misc", () => {
     const html = decodeHtml(res.text);
     expect(html).toContain("More");
     expect(html).toContain("Dustin");
-    expect(res.text).toContain('action="/admin/sign-in/sign-out"');
+    expect(res.text).toContain('href="/cdn-cgi/access/logout"');
   });
 
   it("a mismatched Origin is refused on every admin POST", async () => {
-    for (const path of ["/admin/review/decide", "/admin/sellers/actions", "/admin/sign-in/request"]) {
+    for (const path of ["/admin/review/decide", "/admin/sellers/actions", "/api/internal/admin/sellers/actions"]) {
       const res = await fetch(`${BASE}${path}`, {
         method: "POST",
         redirect: "manual",
-        headers: { "Content-Type": "application/json", Origin: "https://evil.example.com", Cookie: ADMIN },
+        headers: { "Content-Type": "application/json", Origin: "https://evil.example.com", "cf-access-jwt-assertion": ADMIN },
         body: JSON.stringify({}),
       });
       expect(res.status, path).toBe(403);

@@ -26,3 +26,6 @@ REVALIDATE_TOKEN=change-me-local-only
 # Analytics → Read; production: `wrangler secret put CF_ANALYTICS_API_TOKEN`). Unset →
 # the card keeps its designed no-data state.
 # CF_ANALYTICS_API_TOKEN=
+# Admin (Cloudflare Access): `access email=account id` pairs, comma-separated. Production:
+# `wrangler secret put ADMIN_ACCESS_ACCOUNTS`. Unset → nobody can open the admin.
+# ADMIN_ACCESS_ACCOUNTS=you@example.com=1

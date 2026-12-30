@@ -1,22 +1,18 @@
 /**
  * Route table for /api/internal/admin/* (Slice 9 Phase B) — the admin service the converted
- * app calls at the API origin. Cookie-session auth ONLY (the sf_admin_session layer, absolute
- * 7-day expiry, no idle timeout): no API-key path exists here, so duplicate holds stay
- * decidable ONLY through the session decide path below. Every response is the {data, meta}
+ * app calls at the API origin. Cloudflare Access ONLY (the signed token the app relays, verified
+ * on every request in services/admin-auth.ts): no API-key or cookie path exists here, so
+ * duplicate holds stay decidable ONLY through the decide path below. Every response is the {data, meta}
  * envelope or application/problem+json; every response is no-store.
  *
  * Shapes follow the Slice 7 stub (app/tests/stub/admin-server.ts) and the app's consumers
  * (admin-handlers.ts, the admin +Page views): the gate/gateAdmin matrix (401 signed_out,
- * 403 no_role / forbidden, enforced pre-effect on every call), the A3 expired-session email
- * on /me, and the decide/action status vocabulary. Effects delegate to the existing admin
+ * 403 no_role / forbidden, enforced pre-effect on every call) and the decide/action status
+ * vocabulary. Effects delegate to the existing admin
  * and account services unchanged — this file only gates, maps, and answers.
- *
- * POST /api/internal/admin/sign-in/verify lives in its own route file beside the catch-all
- * (its no_role refusal carries a data payload, which the shared router's problem shape has
- * no slot for); every other endpoint below is served by the catch-all mount.
  */
-import { ADMIN_SESSION_COOKIE, clearAdminSessionCookie, clearLegacyAdminSessionCookie, isPrivilegedRole } from "@/lib/admin-auth";
-import { readCookie } from "@/lib/accounts";
+import { ACCESS_JWT_HEADER } from "@/lib/access-jwt";
+import { isPrivilegedRole } from "@/lib/admin-auth";
 import type { UserRow } from "@/lib/repositories/accounts";
 import { DECIDED_PAGE_SIZE, QUEUE_WINDOW, queueDef } from "@/lib/admin/review-queues";
 import { parseSellerListParams } from "@/lib/admin/sellers";
@@ -36,7 +32,7 @@ const REVIEWER_ACCOUNTS = "Your reviewer role doesn't include account settings."
 type AdminCtx = { role: string; decider: { userId: number; name: string } };
 
 async function sessionUser(ctx: Pick<WriteContext, "req" | "services">): Promise<UserRow | null> {
-  return ctx.services.adminAuth.userForAdminSession(readCookie(ctx.req.headers.get("cookie"), ADMIN_SESSION_COOKIE));
+  return ctx.services.adminAuth.userForAccess(ctx.req.headers.get(ACCESS_JWT_HEADER));
 }
 
 /** The stub's gate: 401 when signed out; 403 no-role when signed in without a role. */
@@ -94,35 +90,8 @@ export const INTERNAL_ADMIN_ROUTES: RouteSpec[] = [
     scope: null,
     bucket: null,
     handler: async (ctx) => {
-      const token = readCookie(ctx.req.headers.get("cookie"), ADMIN_SESSION_COOKIE);
-      const user = await ctx.services.adminAuth.userForAdminSession(token);
-      if (user) return { data: { signed_in: true, user: { id: user.id, name: user.name, email: user.email, role: user.role } } };
-      // The A3 welcome-back: the email the token belonged to, even after expiry.
-      const email = await ctx.services.adminAuth.expiredAdminSessionEmail(token);
-      return { data: email ? { signed_in: false, expired: true, email } : { signed_in: false } };
-    },
-  },
-  {
-    method: "POST",
-    pattern: "sign-in/request",
-    scope: null,
-    bucket: null,
-    handler: async (ctx) => {
-      assertSameOrigin(ctx);
-      const { delivery } = await ctx.services.adminAuth.requestCode(text(bodyOf(ctx).email));
-      return { data: { delivery } };
-    },
-  },
-  {
-    method: "POST",
-    pattern: "sign-out",
-    scope: null,
-    bucket: null,
-    handler: async (ctx) => {
-      assertSameOrigin(ctx);
-      const data = await ctx.services.adminAuth.signOut(readCookie(ctx.req.headers.get("cookie"), ADMIN_SESSION_COOKIE));
-      // A clear only deletes the cookie whose Path matches — drop the pre-fix scope too.
-      return { data, headers: { "Set-Cookie": [clearAdminSessionCookie(), clearLegacyAdminSessionCookie()] } };
+      const user = await sessionUser(ctx);
+      return { data: user ? { signed_in: true, user: { id: user.id, name: user.name, email: user.email, role: user.role } } : { signed_in: false } };
     },
   },
 

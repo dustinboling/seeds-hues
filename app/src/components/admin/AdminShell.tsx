@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ADMIN_MORE, navFor, type AdminNavItem, type AdminSectionKey } from "../../lib/admin/auth";
+import { ADMIN_MORE, ADMIN_SIGN_OUT_PATH, navFor, type AdminNavItem, type AdminSectionKey } from "../../lib/admin/auth";
 import { useAdminViewport } from "./viewport";
 import { RoleChip } from "./Banner";
 
@@ -75,11 +75,11 @@ export function AdminShell({ viewer, section, reviewTotal, children }: { viewer:
             <p className="admin-rail-role">
               <RoleChip role={viewer.role} />
             </p>
-            <form method="post" action="/admin/sign-in/sign-out" className="admin-rail-signout">
-              <button type="submit" className="admin-rail-signout-btn">
+            <div className="admin-rail-signout">
+              <a href={ADMIN_SIGN_OUT_PATH} rel="external" className="admin-rail-signout-btn">
                 Sign out of admin
-              </button>
-            </form>
+              </a>
+            </div>
           </div>
         </nav>
       ) : null}

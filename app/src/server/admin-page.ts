@@ -1,6 +1,6 @@
 /**
  * Shared +data helper for the admin Vike routes: resolves the admin
- * session for the incoming request (the same /me read the POST
+ * for the incoming request (the same /me read the POST
  * handlers gate on) so shells server-render the viewer frame.
  *
  * Redirects are NOT thrown here — Vike's abort only speaks 301/302
@@ -9,22 +9,22 @@
  * only needs the viewer for the frame.
  */
 import { apiBaseUrl, apiOrigin } from "../data/load";
-import { fetchMe, type AdminMe, type ServiceFetch } from "./admin-handlers";
+import { ACCESS_HEADER, fetchMe, type AdminMe, type ServiceFetch } from "./admin-handlers";
 
-export async function adminMeForPage(pageContext: { adminApiBase?: string; requestCookie?: string | null }): Promise<AdminMe> {
+export async function adminMeForPage(pageContext: { adminApiBase?: string; accessToken?: string | null }): Promise<AdminMe> {
   const origin = pageContext.adminApiBase ?? apiOrigin(apiBaseUrl());
-  const cookie = pageContext.requestCookie ?? undefined;
+  const access = pageContext.accessToken ?? undefined;
   const serviceFetch: ServiceFetch = async (path, init) => {
     const res = await fetch(`${origin}${path}`, {
       method: init.method,
       headers: {
         "Content-Type": "application/json",
-        ...(init.cookie ? { Cookie: init.cookie } : {}),
+        ...(init.access ? { [ACCESS_HEADER]: init.access } : {}),
       },
       body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
     });
     const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-    return { status: res.status, json, setCookies: res.headers.getSetCookie() };
+    return { status: res.status, json };
   };
-  return fetchMe(serviceFetch, cookie);
+  return fetchMe(serviceFetch, access);
 }

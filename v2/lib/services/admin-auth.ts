@@ -1,58 +1,24 @@
 /**
- * Admin section service (Slice 0): the email + code sign-in (§7A), the 7-day admin session
- * layer, role reads/writes (writes append the audit trail; the Accounts UI lands in Slice C),
- * and the dashboard home's queue counts + recent decisions.
+ * Admin section service: who the admin is (Cloudflare Access), role reads/writes (writes append
+ * the audit trail), and the dashboard home's queue counts + recent decisions.
  *
- * Sign-in rules:
- *  - Step 1 never reveals whether an email has an account: unknown and known addresses
- *    behave identically (the flow always advances; no code is issued for unknown ones).
- *  - Only reviewer/admin accounts complete sign-in. A visitor-role account that proves its
- *    email gets the designed refusal (no session) — never an admin session.
- *  - The admin session is distinct from the visitor session: separate table, separate
- *    cookie, 7-day lifetime. A visitor session cookie alone never resolves here.
+ * Identity rules:
+ *  - Cloudflare Access is the only way in. Its signed token is verified here on every request
+ *    (lib/access-jwt.ts); there is no admin password, code, cookie or session of our own.
+ *  - The verified identity maps to an account by ID, through ADMIN_ACCESS_ACCOUNTS, never
+ *    by the account's own email.
+ *  - The role still comes from the account row, so demoting an account bites on the next request.
+ *  - A visitor session cookie never resolves here.
  */
 import type { Db } from "@/lib/db/client";
 import * as accountsRepo from "@/lib/repositories/accounts";
 import * as repo from "@/lib/repositories/admin-auth";
 import * as farmRepo from "@/lib/repositories/farm-submissions";
 import { USER_ROLES } from "@/lib/db/schema";
-import {
-  ADMIN_CODE_MAX_ATTEMPTS,
-  ADMIN_CODE_TTL_MINUTES,
-  ADMIN_RESEND_PER_HOUR,
-  ADMIN_RESEND_PER_MINUTE,
-  ADMIN_SESSION_DAYS,
-  isPrivilegedRole,
-  roleLabel,
-} from "@/lib/admin-auth";
-import { hashCode, hashSessionToken, isSessionTokenShape, newSalt, newSessionToken, newVerificationCode, normalizeEmail, sameDigest } from "@/lib/accounts";
+import { roleLabel } from "@/lib/admin-auth";
+import { sharedAccessVerifier, type AccessConfig, type AccessVerifier } from "@/lib/access-jwt";
 import { decisionSentence, farmDecisionSentence } from "@/lib/admin/review-queues";
-import type { Mailer } from "@/lib/mail";
-import { adminCodeEmail } from "./messages";
 import { ServiceError } from "./ingest";
-
-/** Delivery outcome of an issued admin code. */
-export type AdminDeliveryStatus = "sent" | "mail_not_configured" | "send_failed";
-
-export type AdminVerifyCode = "no_code" | "code_expired" | "code_dead" | "code_incorrect" | "no_role";
-
-export type AdminVerifyOutcome =
-  | { ok: true; session: { token: string; expiresAt: string }; name: string; email: string; role: string }
-  | { ok: false; code: Exclude<AdminVerifyCode, "no_role">; attemptsLeft?: number }
-  | { ok: false; code: "no_role"; name: string; email: string };
-
-/** Spec §7A step-2 copy, keyed by outcome (the code field states the real TTL). */
-export const ADMIN_CODE_MESSAGES: Record<Exclude<AdminVerifyCode, "no_role">, string> = {
-  no_code: "There’s no active code for this email — send a new one.",
-  code_expired: "That code has expired. Send a new code.",
-  code_dead: "Too many wrong tries — that code no longer works. Send a new code to try again.",
-  code_incorrect: "That code doesn’t match. Check the email and try again.",
-};
-
-export const ADMIN_RESEND_MESSAGES = {
-  resend_too_soon: "A code was just sent — please wait a minute before asking for another.",
-  resend_limit: "That’s the most codes we can send in an hour — please try again later.",
-} as const;
 
 export interface AdminQueueCard {
   key: "duplicates" | "sellers" | "listings" | "reports";
@@ -64,14 +30,11 @@ export interface AdminQueueCard {
 }
 
 export interface AdminAuthDeps {
-  mailer: Mailer;
-  siteUrl: string;
+  /** Null = Access is not configured: nobody is an admin (fail closed). */
+  access: AccessConfig | null;
+  verifier?: AccessVerifier;
   now?: () => Date;
-  /** Test hook: receives every plaintext admin code at issue time (never set in production). */
-  onAdminCode?: (userId: number, code: string) => void;
 }
-
-
 
 function oldestOf(a: string | null, b: string | null): string | null {
   const both = [a, b].filter((x): x is string => x !== null).sort();
@@ -82,96 +45,21 @@ export function createAdminAuthService(db: Db, deps: AdminAuthDeps) {
   const now = deps.now ?? (() => new Date());
   const iso = () => now().toISOString();
 
-  async function startSession(userId: number): Promise<{ token: string; expiresAt: string }> {
-    const token = newSessionToken();
-    const created = now();
-    const expiresAt = new Date(created.getTime() + ADMIN_SESSION_DAYS * 86_400_000).toISOString();
-    await repo.insertAdminSession(db, { userId, tokenHash: await hashSessionToken(token), createdAt: created.toISOString(), expiresAt, lastSeenAt: created.toISOString() });
-    return { token, expiresAt };
-  }
+  const { access } = deps;
+  const verifier = deps.verifier ?? (access ? sharedAccessVerifier(access) : null);
 
   const svc = {
     /**
-     * Issue a sign-in code to `email`. Always succeeds from the caller's view: unknown
-     * addresses advance the flow without issuing anything (no account enumeration).
-     * Throws 429 resend_too_soon / resend_limit when a known account is over the limits.
+     * The account behind a Cloudflare Access token: null when the token is absent or fails any
+     * check, the identity is not linked to an account, or that account is not active.
      */
-    async requestCode(rawEmail: string): Promise<{ delivery: AdminDeliveryStatus }> {
-      const email = normalizeEmail(rawEmail);
-      const user = await accountsRepo.userByEmail(db, email);
-      if (!user) return { delivery: "sent" };
-      const at = now();
-      if ((await repo.adminCodesIssuedSince(db, user.id, new Date(at.getTime() - 60_000).toISOString())) >= ADMIN_RESEND_PER_MINUTE) {
-        throw new ServiceError(429, "resend_too_soon", ADMIN_RESEND_MESSAGES.resend_too_soon);
-      }
-      if ((await repo.adminCodesIssuedSince(db, user.id, new Date(at.getTime() - 3_600_000).toISOString())) >= ADMIN_RESEND_PER_HOUR) {
-        throw new ServiceError(429, "resend_limit", ADMIN_RESEND_MESSAGES.resend_limit);
-      }
-      const code = newVerificationCode();
-      const salt = newSalt();
-      await repo.replaceAdminCode(db, {
-        userId: user.id,
-        email,
-        codeHash: await hashCode(salt, code),
-        salt,
-        expiresAt: new Date(at.getTime() + ADMIN_CODE_TTL_MINUTES * 60_000).toISOString(),
-        createdAt: at.toISOString(),
-      });
-      deps.onAdminCode?.(user.id, code);
-      const r = await deps.mailer.send(adminCodeEmail({ site: deps.siteUrl, to: email, code, minutes: ADMIN_CODE_TTL_MINUTES }));
-      if (!r.ok && r.status === "mail_not_configured" && typeof process !== "undefined" && process.env.NODE_ENV === "development") {
-        // Local `next dev` only: mail is not configured, so surface the code in the dev console.
-        console.log(`[dev] admin sign-in code for user ${user.id}: ${code}`);
-      }
-      return { delivery: r.ok ? "sent" : r.status };
-    },
-
-    /**
-     * Check a typed code. A correct code for a reviewer/admin account opens the 7-day
-     * session; a correct code for a visitor-role account is refused (no_role, no session).
-     */
-    async verifyCode(rawEmail: string, typed: string): Promise<AdminVerifyOutcome> {
-      const email = normalizeEmail(rawEmail);
-      const user = await accountsRepo.userByEmail(db, email);
-      if (!user || user.status !== "active") return { ok: false, code: "no_code" };
-      const at = now();
-      const live = await repo.liveAdminCode(db, user.id);
-      if (!live) return { ok: false, code: "no_code" };
-      if (live.attempts >= ADMIN_CODE_MAX_ATTEMPTS) return { ok: false, code: "code_dead" };
-      if (Date.parse(live.expiresAt) <= at.getTime()) return { ok: false, code: "code_expired" };
-      const digits = typed.replace(/\s/g, "");
-      if (/^\d{6}$/.test(digits) && sameDigest(await hashCode(live.salt, digits), live.codeHash)) {
-        await repo.consumeAdminCode(db, live.id, at.toISOString());
-        if (!isPrivilegedRole(user.role)) return { ok: false, code: "no_role", name: user.name, email: user.email };
-        const session = await startSession(user.id);
-        return { ok: true, session, name: user.name, email: user.email, role: user.role };
-      }
-      const attempts = await repo.bumpAdminCodeAttempts(db, live.id);
-      if (attempts >= ADMIN_CODE_MAX_ATTEMPTS) return { ok: false, code: "code_dead" };
-      return { ok: false, code: "code_incorrect", attemptsLeft: ADMIN_CODE_MAX_ATTEMPTS - attempts };
-    },
-
-    /** Resolve a raw admin session cookie to its account (null when absent, malformed, expired or banned). */
-    async userForAdminSession(rawToken: string | null | undefined): Promise<accountsRepo.UserRow | null> {
-      if (!isSessionTokenShape(rawToken)) return null;
-      const r = await repo.adminSessionUser(db, await hashSessionToken(rawToken), iso());
-      if (!r) return null;
-      const last = r.session.lastSeenAt ? Date.parse(r.session.lastSeenAt) : 0;
-      if (now().getTime() - last > 3_600_000) await repo.touchAdminSession(db, r.session.id, iso());
-      return r.user;
-    },
-
-    /** The email an admin session token belonged to, even after expiry (the A3 welcome back). */
-    async expiredAdminSessionEmail(rawToken: string | null | undefined): Promise<string | null> {
-      if (!isSessionTokenShape(rawToken)) return null;
-      const r = await repo.adminSessionUserAnytime(db, await hashSessionToken(rawToken));
-      if (!r || Date.parse(r.session.expiresAt) > now().getTime()) return null;
-      return r.user.email;
-    },
-
-    async signOut(rawToken: string | null | undefined) {
-      if (isSessionTokenShape(rawToken)) await repo.deleteAdminSessionByHash(db, await hashSessionToken(rawToken));
-      return { signed_out: true };
+    async userForAccess(token: string | null | undefined): Promise<accountsRepo.UserRow | null> {
+      if (!access || !verifier || !token) return null;
+      const email = await verifier.emailFor(token);
+      const accountId = email ? access.accounts.get(email) : undefined;
+      if (accountId === undefined) return null;
+      const user = await accountsRepo.userById(db, accountId);
+      return user && user.status === "active" ? user : null;
     },
 
     /** Read an account's role (server-side; the only role source the shell trusts). */

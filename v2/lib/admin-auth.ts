@@ -1,10 +1,8 @@
 /**
- * Admin section (Slice 0) shared primitives: roles, the admin session cookie, the sign-in
- * code rules (reusing the account code mechanics), navigation by role, and friendly dates.
+ * Admin section (Slice 0) shared primitives: roles, navigation by role, and friendly dates.
  * Pure functions only — no Drizzle, no Node built-ins — so pages, routes and tests share it.
  * Role is resolved server-side from the account row; it is never trusted from the client.
  */
-import { CODE_MAX_ATTEMPTS, CODE_TTL_MINUTES, RESEND_PER_HOUR, RESEND_PER_MINUTE } from "@/lib/accounts";
 import { USER_ROLES } from "@/lib/db/schema";
 
 type AccountRole = (typeof USER_ROLES)[number];
@@ -19,42 +17,6 @@ export function roleLabel(role: string): string {
   if (role === "reviewer") return "Reviewer";
   return "Visitor";
 }
-
-// ─── Admin session (the elevated layer, distinct from the visitor session) ───
-
-/** Cookie name — distinct from the visitor `sf_session` and the legacy key-paste `sf_admin`. */
-export const ADMIN_SESSION_COOKIE = "sf_admin_session";
-/** Admin sessions last a week (spec §7A/§8.1: "~1 week", designed as 7 days). */
-export const ADMIN_SESSION_DAYS = 7;
-const ADMIN_SESSION_MAX_AGE = ADMIN_SESSION_DAYS * 86_400;
-
-export function adminSessionCookie(token: string): string {
-  return `${ADMIN_SESSION_COOKIE}=${token}; Path=/; Max-Age=${ADMIN_SESSION_MAX_AGE}; HttpOnly; Secure; SameSite=Lax`;
-}
-
-const ADMIN_COOKIE_CLEAR = `${ADMIN_SESSION_COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
-
-export const clearAdminSessionCookie = () => ADMIN_COOKIE_CLEAR;
-
-/**
- * Legacy-scope clear for browsers that signed in while the session cookie was scoped to
- * Path=/admin (pre-2026-12-02): a clear only deletes the cookie whose Path matches, so
- * verify responses send this alongside the new Path=/ cookie and sign-out clears both.
- */
-const ADMIN_COOKIE_LEGACY_CLEAR = `${ADMIN_SESSION_COOKIE}=; Path=/admin; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
-
-export const clearLegacyAdminSessionCookie = () => ADMIN_COOKIE_LEGACY_CLEAR;
-
-// ─── Admin sign-in codes (spec §7A): the account code mechanics, reused ───────
-
-/**
- * Code lifetime, attempt limit and resend limits are the account code values — one
- * machinery, so the sign-in copy states these constants (never a hardcoded figure).
- */
-export const ADMIN_CODE_TTL_MINUTES = CODE_TTL_MINUTES;
-export const ADMIN_CODE_MAX_ATTEMPTS = CODE_MAX_ATTEMPTS;
-export const ADMIN_RESEND_PER_MINUTE = RESEND_PER_MINUTE;
-export const ADMIN_RESEND_PER_HOUR = RESEND_PER_HOUR;
 
 // ─── Navigation (spec §6; Statistics arrives in Slice D) ─────────────────────
 

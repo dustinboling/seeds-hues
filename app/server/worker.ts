@@ -40,7 +40,7 @@ const realRenderVike: WorkerVikeRenderer = async (args: WorkerVikeArgs): Promise
     ...(args.formOutcome !== undefined ? { formOutcome: args.formOutcome } : {}),
     turnstileSiteKey: args.turnstileSiteKey,
     adminApiBase: args.adminApiBase,
-    requestCookie: args.requestCookie,
+    accessToken: args.accessToken,
   });
   const { httpResponse } = pageContext;
   return {

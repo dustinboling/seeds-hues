@@ -422,48 +422,67 @@ describe("GET /go/[id]", () => {
   });
 });
 
+/** The admin fixture's Cloudflare Access token, as the header Access adds. */
+const ADMIN_ACCESS = { "cf-access-jwt-assertion": "admin-session-token-7a" };
+
 describe("the admin POST actions", () => {
-  it("refuses a cross-origin POST without touching the service", async () => {
+  const decide = { action: "skip_hold", kind: "review", id: 103, queue: "duplicates" };
+
+  it("refuses a cross-origin POST without touching the service, on the actions and the relay", async () => {
     const { deps } = testDeps();
     const before = stub.state.admin.received.length;
-    const res = await handleWorkerRequest(
-      req("/admin/sign-in/request", {
-        method: "POST",
-        headers: { origin: "https://evil.test", "content-type": "application/json", accept: "application/json" },
-        body: JSON.stringify({ email: "nobody@example.com" }),
-      }),
-      deps,
-    );
-    expect(res.status).toBe(403);
+    for (const path of ["/admin/review/decide", "/api/internal/admin/review/decide"]) {
+      const res = await handleWorkerRequest(
+        req(path, {
+          method: "POST",
+          headers: { origin: "https://evil.test", "content-type": "application/json", accept: "application/json", ...ADMIN_ACCESS },
+          body: JSON.stringify(decide),
+        }),
+        deps,
+      );
+      expect(res.status, path).toBe(403);
+    }
     expect(stub.state.admin.received.length).toBe(before);
   });
 
   it("serves the SPA's JSON vocabulary and the native 303 floor", async () => {
     const { deps } = testDeps();
     const json = await handleWorkerRequest(
-      req("/admin/sign-in/request", {
+      req("/admin/review/decide", {
         method: "POST",
-        headers: { origin: SITE, "content-type": "application/json", accept: "application/json" },
-        body: JSON.stringify({ email: "nobody@example.com" }),
+        headers: { origin: SITE, "content-type": "application/json", accept: "application/json", ...ADMIN_ACCESS },
+        body: JSON.stringify(decide),
       }),
       deps,
     );
     expect(json.status).toBe(200);
     expect(json.headers.get("content-type")).toContain("application/json");
     expect(json.headers.get("cache-control")).toBe("no-store");
-    const jsonBody = (await jsonOf(json)) as { ok: boolean; redirect: string };
+    const jsonBody = (await jsonOf(json)) as { ok: boolean };
     expect(jsonBody.ok).toBe(true);
-    expect(jsonBody.redirect.startsWith("/admin/sign-in/code?")).toBe(true);
     const native = await handleWorkerRequest(
-      req("/admin/sign-in/request", {
+      req("/admin/review/decide", {
         method: "POST",
-        headers: { origin: SITE, "content-type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({ email: "nobody@example.com" }).toString(),
+        headers: { origin: SITE, "content-type": "application/x-www-form-urlencoded", ...ADMIN_ACCESS },
+        body: new URLSearchParams({ ...decide, id: "103" }).toString(),
       }),
       deps,
     );
     expect(native.status).toBe(303);
-    expect(native.headers.get("location")).toContain("/admin/sign-in/code?");
+    expect(native.headers.get("location")).toContain("/admin/review");
+  });
+
+  it("a cookie alone authorizes nothing", async () => {
+    const { deps } = testDeps();
+    const res = await handleWorkerRequest(
+      req("/admin/review/decide", {
+        method: "POST",
+        headers: { origin: SITE, "content-type": "application/json", accept: "application/json", cookie: "sf_admin_session=admin-session-token-7a" },
+        body: JSON.stringify(decide),
+      }),
+      deps,
+    );
+    expect(res.status).toBe(401);
   });
 });
 
@@ -821,7 +840,7 @@ describe("the edge mock + Vike catch-all", () => {
 
   it("passes the isolate's shared client + cache + request context per render", async () => {
     const { deps, vike, cache } = testDeps();
-    const res = await handleWorkerRequest(req("/about?x=1", { headers: { cookie: "sf_session=tok" } }), deps);
+    const res = await handleWorkerRequest(req("/about?x=1", { headers: { cookie: "sf_session=tok", ...ADMIN_ACCESS } }), deps);
     expect(res.status).toBe(200);
     expect(vike.calls).toHaveLength(1);
     const args = vike.calls[0]!;
@@ -831,7 +850,8 @@ describe("the edge mock + Vike catch-all", () => {
     expect(args.formOutcome).toBeUndefined();
     expect(args.turnstileSiteKey).toBe("test-site-key");
     expect(args.adminApiBase).toBe(stub.url);
-    expect(args.requestCookie).toBe("sf_session=tok");
+    // A public render never carries an Access token, even when one is sent.
+    expect(args.accessToken).toBeNull();
     // Vike's own headers survive over the edge defaults.
     expect(res.headers.get("content-type")).toContain("text/html");
     expect(res.headers.get("strict-transport-security")).toContain("max-age=31536000");
@@ -840,31 +860,7 @@ describe("the edge mock + Vike catch-all", () => {
   it("scrubs the admin HTML false positives on admin pages only", async () => {
     const vike = stubVike(() => ({ statusCode: 200, headers: [["content-type", "text/html; charset=utf-8"]], body: "<p>Review review Product</p>" }));
     const { deps } = testDeps({ renderVike: vike.renderVike });
-    // Sign in for real through the stub service, then pass the gate.
-    await handleWorkerRequest(
-      req("/admin/sign-in/request", {
-        method: "POST",
-        headers: { origin: SITE, "content-type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({ email: "dustin@hues.flowers" }).toString(),
-      }),
-      deps,
-    );
-    const verified = await handleWorkerRequest(
-      req("/admin/sign-in/verify", {
-        method: "POST",
-        headers: { origin: SITE, "content-type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({ email: "dustin@hues.flowers", code: "111111" }).toString(),
-      }),
-      deps,
-    );
-    expect(verified.status).toBe(303);
-    const set = verified.headers.getSetCookie();
-    expect(set).toHaveLength(2);
-    expect(set).toContain("sf_admin_session=; Path=/admin; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
-    const session = set.find((h) => h.includes("Max-Age=604800"))!;
-    expect(session).toMatch(/^sf_admin_session=[^;]+; Path=\/; Max-Age=604800; HttpOnly; Secure; SameSite=Lax$/);
-    const cookie = session.split(";")[0]!;
-    const home = await handleWorkerRequest(req("/admin", { headers: { cookie } }), deps);
+    const home = await handleWorkerRequest(req("/admin", { headers: ADMIN_ACCESS }), deps);
     expect(home.status).toBe(200);
     expect(await textOf(home)).toBe("<p>Rev&#105;ew rev&#105;ew Pro&#100;uct</p>");
     // The public path passes through verbatim.

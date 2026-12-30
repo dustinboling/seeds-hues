@@ -1,17 +1,20 @@
 /**
- * The app server's admin handlers: session-authorized behavior carried
- * over from v2's /admin route handlers (sign-in request/verify/sign-out,
- * review/decide, the per-section actions). Each handler accepts native
- * form posts (303 back with the status wording, v2's behavior) AND the
- * SPA's JSON posts (v2's sheet-JSON vocabulary: {ok, redirect} /
- * {ok:false, message}), resolves the admin session server-side, enforces
- * the role, forwards to the admin service, and returns the revalidate
- * paths the server purges (data cache + edge, v2's revalidatePath).
+ * The app server's admin handlers: behavior carried over from v2's /admin
+ * route handlers (review/decide, the per-section actions). Each handler
+ * accepts native form posts (303 back with the status wording, v2's
+ * behavior) AND the SPA's JSON posts (v2's sheet-JSON vocabulary:
+ * {ok, redirect} / {ok:false, message}), resolves the admin server-side,
+ * enforces the role, forwards to the admin service, and returns the
+ * revalidate paths the server purges (data cache + edge, v2's
+ * revalidatePath).
+ *
+ * Who the admin is: Cloudflare Access signs people in, in front of
+ * /admin and /api/internal/admin. Every call here carries Access's signed
+ * token on to the admin service, which verifies it — this app never
+ * decides from the token itself, and holds no admin session of its own.
  *
  * Pure request/response mapping over an injected service 〈fetch〉 — the
  * Node harness and the Worker mount the same functions (Slice 9 carry).
- * Sessions expire absolutely (7 days) and die on sign-out or revocation
- * ONLY — deliberately no idle timeout (Dustin's ruling 2026-11-23).
  */
 import { composeReason, QUEUE_WINDOW, queueDef, type QueueKey } from "../lib/admin/review";
 import { SELLER_FIELD_LABELS } from "../lib/admin/sellers";
@@ -27,25 +30,23 @@ export interface AdminViewer {
 export interface AdminMe {
   signedIn: boolean;
   user: AdminViewer | null;
-  expired: boolean;
-  email: string | null;
 }
 
-export type ServiceFetch = (path: string, init: { method: "GET" | "POST"; cookie?: string; body?: unknown }) => Promise<{ status: number; json: Record<string, unknown>; setCookies: string[] }>;
+export type ServiceFetch = (path: string, init: { method: "GET" | "POST"; access?: string; body?: unknown }) => Promise<{ status: number; json: Record<string, unknown> }>;
 
 export type HandlerResult =
-  | { kind: "redirect"; location: string; setCookies?: string[]; revalidate: string[] }
-  | { kind: "json"; status: number; body: Record<string, unknown>; setCookies?: string[]; revalidate: string[] }
+  | { kind: "redirect"; location: string; revalidate: string[] }
+  | { kind: "json"; status: number; body: Record<string, unknown>; revalidate: string[] }
   | { kind: "html"; status: number; body: string; revalidate: string[] };
 
-export async function fetchMe(serviceFetch: ServiceFetch, cookie?: string): Promise<AdminMe> {
+export async function fetchMe(serviceFetch: ServiceFetch, access?: string): Promise<AdminMe> {
   try {
-    const r = await serviceFetch("/api/internal/admin/me", { method: "GET", cookie });
-    const data = (r.json.data ?? {}) as { signed_in?: boolean; user?: AdminViewer; expired?: boolean; email?: string };
-    if (data.signed_in && data.user) return { signedIn: true, user: data.user, expired: false, email: null };
-    return { signedIn: false, user: null, expired: data.expired === true, email: typeof data.email === "string" ? data.email : null };
+    const r = await serviceFetch("/api/internal/admin/me", { method: "GET", access });
+    const data = (r.json.data ?? {}) as { signed_in?: boolean; user?: AdminViewer };
+    if (data.signed_in && data.user) return { signedIn: true, user: data.user };
+    return { signedIn: false, user: null };
   } catch {
-    return { signedIn: false, user: null, expired: false, email: null };
+    return { signedIn: false, user: null };
   }
 }
 
@@ -72,86 +73,10 @@ function forbiddenPage(back: string, message: string): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Not included | Flower Seed Directory admin</title></head><body><main><h1>Not included in your role</h1><p>${message}</p><p><a href="${back}">Back</a></p></main></body></html>`;
 }
 
-/* ── Sign-in ── */
+/* ── Sign-in (Cloudflare Access) ── */
 
-const SIGNIN_ERRORS: Record<string, string> = {
-  send_failed: "We couldn’t send the email — check the address and try again.",
-  missing_email: "Enter your email address.",
-  resend_too_soon: "A code was just sent — please wait a minute before asking for another.",
-  resend_limit: "That’s the most codes we can send in an hour — please try again later.",
-};
-
-export async function handleSignInRequest(serviceFetch: ServiceFetch, input: { raw: Record<string, unknown>; wantsJson: boolean }): Promise<HandlerResult> {
-  const email = String(input.raw.email ?? "").trim();
-  const next = safeAdminNext(input.raw.next) ?? "/admin";
-  const resend = input.raw.resend === "1" || input.raw.resend === true;
-  if (!email || !email.includes("@")) {
-    if (input.wantsJson) return { kind: "json", status: 400, body: { ok: false, message: SIGNIN_ERRORS.missing_email }, revalidate: [] };
-    const params = new URLSearchParams({ error: "missing_email", next });
-    if (email) params.set("email", email);
-    return { kind: "redirect", location: `/admin/sign-in?${params.toString()}`, revalidate: [] };
-  }
-  const r = await serviceFetch("/api/internal/admin/sign-in/request", { method: "POST", body: { email } });
-  const delivery = ((r.json.data ?? {}) as { delivery?: string }).delivery;
-  if (r.status === 200 && delivery === "sent") {
-    const params = new URLSearchParams({ email, next });
-    if (resend) params.set("sent", "1");
-    const to = `/admin/sign-in/code?${params.toString()}`;
-    if (input.wantsJson) return { kind: "json", status: 200, body: { ok: true, redirect: to }, revalidate: [] };
-    return { kind: "redirect", location: to, revalidate: [] };
-  }
-  const code = typeof r.json.code === "string" ? r.json.code : "send_failed";
-  if (code === "resend_too_soon" || code === "resend_limit") {
-    const message = SIGNIN_ERRORS[code]!;
-    if (input.wantsJson) return { kind: "json", status: 429, body: { ok: false, message }, revalidate: [] };
-    return { kind: "redirect", location: `/admin/sign-in/code?${new URLSearchParams({ email, next, error: code }).toString()}`, revalidate: [] };
-  }
-  if (input.wantsJson) return { kind: "json", status: 400, body: { ok: false, message: SIGNIN_ERRORS.send_failed }, revalidate: [] };
-  return { kind: "redirect", location: `/admin/sign-in?${new URLSearchParams({ error: "send_failed", email, next }).toString()}`, revalidate: [] };
-}
-
-const CODE_MESSAGES: Record<string, string> = {
-  no_code: "There’s no active code for this email — send a new one.",
-  code_expired: "That code has expired. Send a new code.",
-  code_dead: "Too many wrong tries — that code no longer works. Send a new code to try again.",
-  code_incorrect: "That code doesn’t match. Check the email and try again.",
-};
-
-export async function handleSignInVerify(serviceFetch: ServiceFetch, input: { raw: Record<string, unknown>; wantsJson: boolean }): Promise<HandlerResult> {
-  const email = String(input.raw.email ?? "").trim();
-  const code = String(input.raw.code ?? "").trim();
-  const next = safeAdminNext(input.raw.next) ?? "/admin";
-  if (!email) {
-    if (input.wantsJson) return { kind: "json", status: 400, body: { ok: false, message: "Enter your email address." }, revalidate: [] };
-    return { kind: "redirect", location: `/admin/sign-in?next=${encodeURIComponent(next)}`, revalidate: [] };
-  }
-  if (!code) {
-    if (input.wantsJson) return { kind: "json", status: 400, body: { ok: false, message: "Enter the 6-digit code." }, revalidate: [] };
-    return { kind: "redirect", location: `/admin/sign-in/code?${new URLSearchParams({ email, next, error: "missing_code" }).toString()}`, revalidate: [] };
-  }
-  const r = await serviceFetch("/api/internal/admin/sign-in/verify", { method: "POST", body: { email, code } });
-  if (r.status === 200) {
-    if (input.wantsJson) return { kind: "json", status: 200, body: { ok: true, redirect: next }, setCookies: r.setCookies, revalidate: [] };
-    return { kind: "redirect", location: next, setCookies: r.setCookies, revalidate: [] };
-  }
-  const errCode = typeof r.json.code === "string" ? r.json.code : "code_incorrect";
-  if (errCode === "no_role") {
-    const data = (r.json.data ?? {}) as { name?: string; email?: string };
-    const params = new URLSearchParams({ name: data.name ?? email, email: data.email ?? email });
-    if (input.wantsJson) return { kind: "json", status: 403, body: { ok: false, code: "no_role", message: "This account doesn't have admin access.", redirect: `/admin/no-access?${params.toString()}` }, revalidate: [] };
-    return { kind: "redirect", location: `/admin/no-access?${params.toString()}`, revalidate: [] };
-  }
-  const message = CODE_MESSAGES[errCode] ?? "That code doesn’t match. Check the email and try again.";
-  const status = errCode === "code_incorrect" ? 400 : r.status >= 400 ? r.status : 400;
-  if (input.wantsJson) return { kind: "json", status, body: { ok: false, code: errCode, message }, revalidate: [] };
-  const params = new URLSearchParams({ email, next, error: errCode });
-  return { kind: "redirect", location: `/admin/sign-in/code?${params.toString()}`, revalidate: [] };
-}
-
-export async function handleSignOut(serviceFetch: ServiceFetch, cookie?: string): Promise<HandlerResult> {
-  const r = await serviceFetch("/api/internal/admin/sign-out", { method: "POST", cookie, body: {} });
-  return { kind: "redirect", location: "/admin/sign-in?signedout=1", setCookies: r.setCookies, revalidate: [] };
-}
+/** The header Cloudflare Access puts its signed token in on every request it lets through. */
+export const ACCESS_HEADER = "cf-access-jwt-assertion";
 
 /* ── Review decide ── */
 
@@ -181,7 +106,7 @@ const DECIDE_LABELS: Record<string, string> = {
   listing_retired: "variety_name",
 };
 
-export async function handleDecide(serviceFetch: ServiceFetch, input: { raw: Record<string, unknown>; wantsJson: boolean; cookie?: string }): Promise<HandlerResult> {
+export async function handleDecide(serviceFetch: ServiceFetch, input: { raw: Record<string, unknown>; wantsJson: boolean; access?: string }): Promise<HandlerResult> {
   const raw = input.raw;
   const action = textOf(raw.action);
   const queue = queueParam(raw.queue);
@@ -191,7 +116,7 @@ export async function handleDecide(serviceFetch: ServiceFetch, input: { raw: Rec
   const createdAt = textOf(raw.created_at);
   const failed = decideBackTo(queue, show, { ...(kind && id ? { item: `${kind}-${id}` } : {}), status: "failed" });
 
-  const me = await fetchMe(serviceFetch, input.cookie);
+  const me = await fetchMe(serviceFetch, input.access);
   const deepNext = decideBackTo(queue, show, { ...(kind && id ? { item: `${kind}-${id}` } : {}) });
   if (!me.signedIn || !me.user) {
     if (input.wantsJson) return { kind: "json", status: 401, body: signedOutJson(deepNext), revalidate: [] };
@@ -225,7 +150,7 @@ export async function handleDecide(serviceFetch: ServiceFetch, input: { raw: Rec
     else if (typeof v === "number") forwarded[key] = v;
   }
 
-  const r = await serviceFetch("/api/internal/admin/review/decide", { method: "POST", cookie: input.cookie, body: forwarded });
+  const r = await serviceFetch("/api/internal/admin/review/decide", { method: "POST", access: input.access, body: forwarded });
   const data = (r.json.data ?? {}) as Record<string, unknown>;
   const revalidate = Array.isArray(data.revalidate) ? (data.revalidate as string[]) : [];
   if (r.status === 200 && typeof data.status === "string") {
@@ -333,7 +258,7 @@ const SECTION_SERVICE: Record<AdminSection, string> = {
   accounts: "/api/internal/admin/accounts/actions",
 };
 
-export async function handleSectionActions(serviceFetch: ServiceFetch, section: AdminSection, input: { raw: Record<string, unknown>; wantsJson: boolean; cookie?: string }): Promise<HandlerResult> {
+export async function handleSectionActions(serviceFetch: ServiceFetch, section: AdminSection, input: { raw: Record<string, unknown>; wantsJson: boolean; access?: string }): Promise<HandlerResult> {
   const raw = input.raw;
   const action = textOf(raw.action);
   const refKey = section === "sellers" ? "seller" : section === "varieties" ? "variety" : section === "listings" ? "listing" : "account";
@@ -343,7 +268,7 @@ export async function handleSectionActions(serviceFetch: ServiceFetch, section: 
   const failed = backTo(ctx, { status: "save_failed" });
   const friendly = SECTION_FRIENDLY[section]!;
 
-  const me = await fetchMe(serviceFetch, input.cookie);
+  const me = await fetchMe(serviceFetch, input.access);
   const deepNext = backTo(ctx, {});
   if (!me.signedIn || !me.user) {
     if (input.wantsJson) return { kind: "json", status: 401, body: signedOutJson(deepNext), revalidate: [] };
@@ -364,11 +289,11 @@ export async function handleSectionActions(serviceFetch: ServiceFetch, section: 
   const done = (extra: Record<string, string | null>, hash = "") => backTo(ctx, extra, hash);
 
   const forwarded: Record<string, unknown> = { ...raw, action, [refKey]: refKey === "listing" || refKey === "account" ? (Number(ctx.ref) || ctx.ref) : ctx.ref };
-  const r = await serviceFetch(SECTION_SERVICE[section], { method: "POST", cookie: input.cookie, body: forwarded });
+  const r = await serviceFetch(SECTION_SERVICE[section], { method: "POST", access: input.access, body: forwarded });
   const data = (r.json.data ?? {}) as Record<string, unknown>;
   const revalidate = Array.isArray(data.revalidate) ? (data.revalidate as string[]) : [];
   if (r.status === 200 && typeof data.status === "string") {
-    const to = await successRedirect(serviceFetch, section, ctx, data, done, backTo, input.cookie);
+    const to = await successRedirect(serviceFetch, section, ctx, data, done, backTo, input.access);
     if (input.wantsJson) return { kind: "json", status: 200, body: { ok: true, redirect: to }, revalidate };
     return { kind: "redirect", location: to, revalidate };
   }
@@ -394,7 +319,7 @@ async function successRedirect(
   data: Record<string, unknown>,
   done: (extra: Record<string, string | null>, hash?: string) => string,
   backTo: (c: SectionCtx, extra: Record<string, string | null>, hash?: string) => string,
-  cookie?: string,
+  access?: string,
 ): Promise<string> {
   const status = data.status as string;
   switch (section) {
@@ -406,7 +331,7 @@ async function successRedirect(
         // saved record — honest (v2's read-back).
         if (changed.length === 1 && ctx.ref) {
           try {
-            const detail = await serviceFetch(`/api/internal/admin/sellers/${ctx.ref}`, { method: "GET", cookie });
+            const detail = await serviceFetch(`/api/internal/admin/sellers/${ctx.ref}`, { method: "GET", access });
             const value = ((detail.json.data ?? {}) as Record<string, unknown>)[changed[0]!];
             if (typeof value === "string" && value.trim() && value.length <= 160) extra = { ...extra, updated_to: value };
           } catch {
@@ -452,15 +377,10 @@ async function successRedirect(
 
 export type GateResult = { kind: "pass"; viewer: AdminViewer } | { kind: "redirect"; location: string };
 
-/** Protected surfaces: no session → sign-in (expired → the A3 welcome back); visitor → no-access. */
+/** Protected surfaces: no linked Access identity → sign-in; visitor-role account → no-access. */
 export function gateProtected(me: AdminMe, returnTo: string): GateResult {
   if (!me.signedIn || !me.user) {
-    const params = new URLSearchParams({ next: safeAdminNext(returnTo) ?? "/admin" });
-    if (me.expired && me.email) {
-      params.set("expired", "1");
-      params.set("email", me.email);
-    }
-    return { kind: "redirect", location: `/admin/sign-in?${params.toString()}` };
+    return { kind: "redirect", location: `/admin/sign-in?${new URLSearchParams({ next: safeAdminNext(returnTo) ?? "/admin" }).toString()}` };
   }
   if (!isPrivileged(me.user.role)) return { kind: "redirect", location: "/admin/no-access" };
   return { kind: "pass", viewer: me.user };
@@ -473,11 +393,8 @@ export function gateSignIn(me: AdminMe, next: string): GateResult | { kind: "sho
 }
 
 /** No-access: privileged strays home; a bare visit signs in first. */
-export function gateNoAccess(me: AdminMe, email: string | null, name?: string | null): GateResult | { kind: "show"; name: string; email: string } {
-  if (me.signedIn && me.user) {
-    if (isPrivileged(me.user.role)) return { kind: "redirect", location: "/admin" };
-    return { kind: "show", name: me.user.name, email: me.user.email };
-  }
-  if (!email) return { kind: "redirect", location: "/admin/sign-in" };
-  return { kind: "show", name: name?.trim() ? name.trim() : email, email };
+export function gateNoAccess(me: AdminMe): GateResult | { kind: "show"; name: string; email: string } {
+  if (!me.signedIn || !me.user) return { kind: "redirect", location: "/admin/sign-in" };
+  if (isPrivileged(me.user.role)) return { kind: "redirect", location: "/admin" };
+  return { kind: "show", name: me.user.name, email: me.user.email };
 }

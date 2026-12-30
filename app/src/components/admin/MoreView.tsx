@@ -1,4 +1,4 @@
-import { navFor } from "../../lib/admin/auth";
+import { ADMIN_SIGN_OUT_PATH, navFor } from "../../lib/admin/auth";
 import { RoleChip } from "./Banner";
 
 /**
@@ -25,11 +25,11 @@ export function MoreView({ viewer }: { viewer: { name: string; email: string; ro
         <p>
           <RoleChip role={viewer.role} />
         </p>
-        <form method="post" action="/admin/sign-in/sign-out">
-          <button type="submit" className="btn btn-secondary">
+        <p>
+          <a href={ADMIN_SIGN_OUT_PATH} rel="external" className="btn btn-secondary">
             Sign out of admin
-          </button>
-        </form>
+          </a>
+        </p>
       </section>
     </div>
   );
