@@ -2,7 +2,9 @@
  * The crop hub page (ported from v2/app/crop/[slug]/page.tsx): H1 + Latin
  * line, coverage counts, season/sowing/life-cycle facts, pod artwork, the
  * about section, the filterable variety grid, the grower guide, and the
- * series links. No hero: the page goes straight to the varieties.
+ * series links. Crops with a garden-bed hero painting (lib/crop-heroes.ts)
+ * show it at the top, above the title/facts; hero-less crops render
+ * exactly as before.
  */
 import { Breadcrumbs } from "../Breadcrumbs";
 import { PodDivider } from "../PodDivider";
@@ -17,6 +19,7 @@ import { podArtForPlant } from "../../lib/pod-ornaments";
 import { PAGE_SIZE } from "../../site";
 import type { CropRouteResult } from "../../server/shop-route";
 import { CropDetailBrowse } from "./CropDetailBrowse";
+import { CropHero } from "./CropHero";
 import { GrowerGuide } from "./GrowerGuide";
 
 export function CropView({ resolved }: { resolved: Extract<CropRouteResult, { kind: "ok" }> }) {
@@ -46,6 +49,7 @@ export function CropView({ resolved }: { resolved: Extract<CropRouteResult, { ki
         )}
       />
       <Breadcrumbs items={crumbs} />
+      <CropHero slug={c.slug} />
       <div className="crop-header">
         <div className="crop-heading">
           <h1 className="crop-name">{proseCommonName(c.commonName)} seeds</h1>

@@ -1,7 +1,7 @@
 /**
  * SYNCED by scripts/sync-image-keys.mjs from ../v2/lib/images-data.ts — do not edit by hand.
- * Closed-world encoding of v2's 1211-entry manifest: .webp stored paths whose
- * original is the .png twin (881), plus true key overrides (86).
+ * Closed-world encoding of v2's 1214-entry manifest: .webp stored paths whose
+ * original is the .png twin (881), plus true key overrides (89).
  * Identity entries (244) are omitted — lib/images.ts falls back to identity.
  * Read through lib/images.ts only. Equivalence with v2's table is asserted
  * at sync time (above) and on every run by tests/unit/image-manifest.test.ts.
@@ -893,6 +893,9 @@ export const PNG_TWIN_PATHS: ReadonlySet<string> = new Set([
 export const KEY_OVERRIDES: Readonly<Record<string, string>> = Object.freeze({
   "/artwork/amaranth-mira.webp": "artwork/amaranth-mira-v2.png",
   "/artwork/calendula-zeolights.webp": "artwork/calendula-zeolights-v2.png",
+  "/artwork/crop-heroes/snapdragon.webp": "artwork/crop-heroes/snapdragon-v2.webp",
+  "/artwork/crop-heroes/sweet-pea.webp": "artwork/crop-heroes/sweet-pea-v2.webp",
+  "/artwork/crop-heroes/zinnia.webp": "artwork/crop-heroes/zinnia-v2.webp",
   "/artwork/crops/ageratum.webp": "artwork/crops/ageratum-v2.webp",
   "/artwork/crops/amaranth.webp": "artwork/crops/amaranth-v2.webp",
   "/artwork/crops/annual-babys-breath.webp": "artwork/crops/annual-babys-breath-v2.webp",

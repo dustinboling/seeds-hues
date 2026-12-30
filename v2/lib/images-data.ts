@@ -3,7 +3,7 @@
  * Regenerate with `npm run images:data`.
  *
  * Stored image path (media.r2_key / the app's asset tables) → key of the full-quality original in
- * R2 bucket seeds-hues-images, served at images.seeds.hues.flowers. 1211 entries.
+ * R2 bucket seeds-hues-images, served at images.seeds.hues.flowers. 1214 entries.
  * Read through lib/images.ts only.
  */
 export const IMAGE_KEYS: Readonly<Record<string, string>> = Object.freeze({
@@ -168,6 +168,9 @@ export const IMAGE_KEYS: Readonly<Record<string, string>> = Object.freeze({
   "/artwork/cress-green-dragon.webp": "artwork/cress-green-dragon.png",
   "/artwork/cress-pennycress.webp": "artwork/cress-pennycress.png",
   "/artwork/cress-wrinkled-crinkled.webp": "artwork/cress-wrinkled-crinkled.png",
+  "/artwork/crop-heroes/snapdragon.webp": "artwork/crop-heroes/snapdragon-v2.webp",
+  "/artwork/crop-heroes/sweet-pea.webp": "artwork/crop-heroes/sweet-pea-v2.webp",
+  "/artwork/crop-heroes/zinnia.webp": "artwork/crop-heroes/zinnia-v2.webp",
   "/artwork/crops/ageratum.webp": "artwork/crops/ageratum-v2.webp",
   "/artwork/crops/amaranth.webp": "artwork/crops/amaranth-v2.webp",
   "/artwork/crops/anise-hyssop.webp": "artwork/crops/anise-hyssop.webp",
