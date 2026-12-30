@@ -1,5 +1,5 @@
 /**
- * Crop-page garden-bed hero slot (Phase 1 pilots + Tranches 1–3): approved
+ * Crop-page garden-bed hero slot (Phase 1 pilots + Tranches 1–4): approved
  * paintings render at the top of their crop pages through the image
  * manifest's versioned keys; hero-less crops render nothing at all, so
  * their layout is byte-identical to before the slot existed.
@@ -56,15 +56,28 @@ const TRANCHE_3 = [
   { slug: "tomato", varieties: ["Rapunzel", "Brad's Atomic Grape", "Red Currant", "Indigo Rose"] },
 ] as const;
 
+const TRANCHE_4 = [
+  { slug: "wallflower", varieties: ["Sunset Apricot", "Sunset Purple", "Sunset Primrose", "Sunset Red"] },
+  { slug: "amaranth", varieties: ["Opopeo", "Green Tails", "Coral Fountain", "Hot Biscuits"] },
+  { slug: "calendula", varieties: ["Ivory Princess", "Pacific Beauty Formula Mix", "Bronze Beauty", "Zeolights"] },
+  { slug: "cleome", varieties: ["Violet Queen", "Rose Queen", "White Queen", "Cherry Queen"] },
+  { slug: "flowering-kale", varieties: ["Crane Red", "Crane Pink", "Crane White", "Crane Rose"] },
+  { slug: "hollyhock", varieties: ["Chater's Double White", "Chater's Double Pink", "Chater's Double Red", "Chater's Double Yellow"] },
+  { slug: "iceland-poppy", varieties: ["Colibri Salmonato", "Pastel Meadows", "Champagne Bubbles Pink", "Champagne Bubbles White"] },
+  { slug: "milkweed", varieties: ["Oscar", "Swamp Milkweed", "Soulmate", "Pleurisy Root"] },
+  { slug: "carnation", varieties: ["Chabaud Jeanne Dionis", "Chabaud Benigna", "Chabaud La France", "Chabaud Orange Sherbet"] },
+  { slug: "cress", varieties: ["Attraxa", "Green Dragon", "Emerald Beads", "Pennycress"] },
+] as const;
+
 describe("crop hero manifest data", () => {
-  it("holds exactly the three Phase 1 pilots plus Tranches 1, 2, and 3", () => {
+  it("holds exactly the three Phase 1 pilots plus Tranches 1, 2, 3, and 4", () => {
     expect(Object.keys(CROP_HEROES).sort()).toEqual(
-      [...PILOTS.map((p) => p.slug), ...TRANCHE_1.map((t) => t.slug), ...TRANCHE_2.map((t) => t.slug), ...TRANCHE_3.map((t) => t.slug)].sort(),
+      [...PILOTS.map((p) => p.slug), ...TRANCHE_1.map((t) => t.slug), ...TRANCHE_2.map((t) => t.slug), ...TRANCHE_3.map((t) => t.slug), ...TRANCHE_4.map((t) => t.slug)].sort(),
     );
   });
 
-  it("maps each Tranche 1, 2, and 3 crop to its versioned key, 2400x1600, variety-naming alt", () => {
-    for (const t of [...TRANCHE_1, ...TRANCHE_2, ...TRANCHE_3]) {
+  it("maps each Tranche 1, 2, 3, and 4 crop to its versioned key, 2400x1600, variety-naming alt", () => {
+    for (const t of [...TRANCHE_1, ...TRANCHE_2, ...TRANCHE_3, ...TRANCHE_4]) {
       // Nigella/flowering-tobacco v2: repainted after checker FAILed v1.
       const version = "version" in t ? t.version : 1;
       const hero = cropHeroFor(t.slug);
@@ -97,8 +110,8 @@ describe("crop hero manifest data", () => {
   });
 
   it("has no hero for hero-less or unknown crops", () => {
-    expect(cropHeroFor("wallflower")).toBeUndefined();
-    expect(cropHeroFor("amaranth")).toBeUndefined();
+    expect(cropHeroFor("eucalyptus")).toBeUndefined();
+    expect(cropHeroFor("ornamental-grass")).toBeUndefined();
     expect(cropHeroFor("")).toBeUndefined();
     expect(cropHeroFor("constructor")).toBeUndefined();
   });
@@ -121,6 +134,6 @@ describe("CropHero rendering", () => {
   });
 
   it("renders nothing for a hero-less crop (no placeholder, no hole)", () => {
-    expect(renderToString(<CropHero slug="wallflower" />)).toBe("");
+    expect(renderToString(<CropHero slug="eucalyptus" />)).toBe("");
   });
 });

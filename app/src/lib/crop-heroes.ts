@@ -225,6 +225,66 @@ export const CROP_HEROES: Readonly<Record<string, CropHero>> = Object.freeze({
     height: 1600,
     alt: "Tomato garden bed painting — Rapunzel, Brad's Atomic Grape, Red Currant, and Indigo Rose tomatoes growing staked at their true relative heights",
   },
+  wallflower: {
+    path: "/artwork/crop-heroes/wallflower.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Wallflower garden bed painting — Sunset Apricot, Sunset Purple, Sunset Primrose, and Sunset Red wallflowers growing at their true relative heights",
+  },
+  amaranth: {
+    path: "/artwork/crop-heroes/amaranth.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Amaranth garden bed painting — Opopeo, Green Tails, Coral Fountain, and Hot Biscuits amaranths growing at their true relative heights",
+  },
+  calendula: {
+    path: "/artwork/crop-heroes/calendula.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Calendula garden bed painting — Ivory Princess, Pacific Beauty Formula Mix, Bronze Beauty, and Zeolights calendulas growing at their true relative heights",
+  },
+  cleome: {
+    path: "/artwork/crop-heroes/cleome.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Cleome garden bed painting — Violet Queen, Rose Queen, White Queen, and Cherry Queen cleomes growing at their true relative heights",
+  },
+  "flowering-kale": {
+    path: "/artwork/crop-heroes/flowering-kale.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Flowering kale garden bed painting — Crane Red, Crane Pink, Crane White, and Crane Rose flowering kales growing at their true relative heights",
+  },
+  hollyhock: {
+    path: "/artwork/crop-heroes/hollyhock.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Hollyhock garden bed painting — Chater's Double White, Chater's Double Pink, Chater's Double Red, and Chater's Double Yellow hollyhocks growing at their true relative heights",
+  },
+  "iceland-poppy": {
+    path: "/artwork/crop-heroes/iceland-poppy.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Iceland poppy garden bed painting — Colibri Salmonato, Pastel Meadows, Champagne Bubbles Pink, and Champagne Bubbles White Iceland poppies growing at their true relative heights",
+  },
+  milkweed: {
+    path: "/artwork/crop-heroes/milkweed.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Milkweed garden bed painting — Oscar, Swamp Milkweed, Soulmate, and Pleurisy Root milkweeds growing at their true relative heights",
+  },
+  carnation: {
+    path: "/artwork/crop-heroes/carnation.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Carnation garden bed painting — Chabaud Jeanne Dionis, Chabaud Benigna, Chabaud La France, and Chabaud Orange Sherbet carnations growing at their true relative heights",
+  },
+  cress: {
+    path: "/artwork/crop-heroes/cress.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Cress garden bed painting — Attraxa, Green Dragon, Emerald Beads, and Pennycress cresses growing at their true relative heights",
+  },
 });
 
 /** The hero for a crop slug, or undefined when the crop has none yet. */

@@ -3,7 +3,7 @@
  * Regenerate with `npm run images:data`.
  *
  * Stored image path (media.r2_key / the app's asset tables) → key of the full-quality original in
- * R2 bucket seeds-hues-images, served at images.seeds.hues.flowers. 1244 entries.
+ * R2 bucket seeds-hues-images, served at images.seeds.hues.flowers. 1254 entries.
  * Read through lib/images.ts only.
  */
 export const IMAGE_KEYS: Readonly<Record<string, string>> = Object.freeze({
@@ -168,8 +168,18 @@ export const IMAGE_KEYS: Readonly<Record<string, string>> = Object.freeze({
   "/artwork/cress-green-dragon.webp": "artwork/cress-green-dragon.png",
   "/artwork/cress-pennycress.webp": "artwork/cress-pennycress.png",
   "/artwork/cress-wrinkled-crinkled.webp": "artwork/cress-wrinkled-crinkled.png",
+  "/artwork/crop-heroes/amaranth.webp": "artwork/crop-heroes/amaranth-v1.webp",
+  "/artwork/crop-heroes/calendula.webp": "artwork/crop-heroes/calendula-v1.webp",
+  "/artwork/crop-heroes/carnation.webp": "artwork/crop-heroes/carnation-v1.webp",
+  "/artwork/crop-heroes/cleome.webp": "artwork/crop-heroes/cleome-v1.webp",
+  "/artwork/crop-heroes/cress.webp": "artwork/crop-heroes/cress-v1.webp",
+  "/artwork/crop-heroes/flowering-kale.webp": "artwork/crop-heroes/flowering-kale-v1.webp",
+  "/artwork/crop-heroes/hollyhock.webp": "artwork/crop-heroes/hollyhock-v1.webp",
+  "/artwork/crop-heroes/iceland-poppy.webp": "artwork/crop-heroes/iceland-poppy-v1.webp",
+  "/artwork/crop-heroes/milkweed.webp": "artwork/crop-heroes/milkweed-v1.webp",
   "/artwork/crop-heroes/snapdragon.webp": "artwork/crop-heroes/snapdragon-v2.webp",
   "/artwork/crop-heroes/sweet-pea.webp": "artwork/crop-heroes/sweet-pea-v2.webp",
+  "/artwork/crop-heroes/wallflower.webp": "artwork/crop-heroes/wallflower-v1.webp",
   "/artwork/crop-heroes/zinnia.webp": "artwork/crop-heroes/zinnia-v2.webp",
   "/artwork/crop-heroes/lisianthus.webp": "artwork/crop-heroes/lisianthus-v1.webp",
   "/artwork/crop-heroes/celosia.webp": "artwork/crop-heroes/celosia-v1.webp",
