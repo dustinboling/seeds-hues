@@ -327,7 +327,9 @@ describe("lib/images-data (generated)", () => {
     // top un-illustrated varieties by seller count, painted from
     // breeder references (Evanthia; Asuka-en) and verified
     // plate-by-plate before shipping.
-    expect(entries).toHaveLength(1211);
+    // +3 crop-page garden-bed hero pilots (2026-12-29): snapdragon,
+    // sweet-pea, zinnia at artwork/crop-heroes/<slug>-v2.webp.
+    expect(entries).toHaveLength(1214);
     expect(IMAGE_KEYS["/ornaments/motif-divider-b.webp"]).toBe("ornaments/motif-divider-b.webp");
     for (const [path, key] of entries) {
       expect(path).toMatch(/^\/(?:artwork|theme|ornaments)\/[a-z0-9/._-]+\.(?:webp|svg)$/);
