@@ -404,7 +404,8 @@ export const CROP_HEROES: Readonly<Record<string, CropHero>> = Object.freeze({
     width: 2400,
     height: 1600,
     alt: "Mullein garden bed painting — Southern Charm, Violetta, and Wedding Candles mullein growing at their true relative heights",
-  },  verbena: {
+  },
+  verbena: {
     path: "/artwork/crop-heroes/verbena.webp",
     width: 2400,
     height: 1600,
@@ -463,6 +464,66 @@ export const CROP_HEROES: Readonly<Record<string, CropHero>> = Object.freeze({
     width: 2400,
     height: 1600,
     alt: "Masterwort garden bed painting — Great Masterwort and Rosensinfonie masterwort growing at their true relative heights",
+  },
+  mignonette: {
+    path: "/artwork/crop-heroes/mignonette.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Mignonette garden bed painting — Garden Mignonette and White Mignonette mignonette growing at their true relative heights",
+  },
+  "perennial-babys-breath": {
+    path: "/artwork/crop-heroes/perennial-babys-breath.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Perennial baby's breath garden bed painting — Perennial Baby's Breath and Snowflake perennial baby's breath growing at their true relative heights",
+  },
+  "queen-annes-lace": {
+    path: "/artwork/crop-heroes/queen-annes-lace.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Queen Anne's lace garden bed painting — Green Mist and Queen of Africa queen anne's lace growing at their true relative heights",
+  },
+  silene: {
+    path: "/artwork/crop-heroes/silene.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Silene garden bed painting — Blushing Lanterns and Pink silene growing at their true relative heights",
+  },
+  soapwort: {
+    path: "/artwork/crop-heroes/soapwort.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Soapwort garden bed painting — Beauty Pink and Graciella White soapwort growing at their true relative heights",
+  },
+  "spike-speedwell": {
+    path: "/artwork/crop-heroes/spike-speedwell.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Spike speedwell garden bed painting — Blauteppich and Sightseeing spike speedwell growing at their true relative heights",
+  },
+  "annual-babys-breath": {
+    path: "/artwork/crop-heroes/annual-babys-breath.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Annual baby's breath garden bed painting — Covent Garden annual baby's breath growing at their true relative heights",
+  },
+  "apple-of-peru": {
+    path: "/artwork/crop-heroes/apple-of-peru.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Apple of Peru garden bed painting — Apple of Peru growing at their true relative heights",
+  },
+  "argentine-forget-me-not": {
+    path: "/artwork/crop-heroes/argentine-forget-me-not.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Argentine forget-me-not garden bed painting — Argentine Forget-Me-Not argentine forget-me-not growing at their true relative heights",
+  },
+  "bees-friend": {
+    path: "/artwork/crop-heroes/bees-friend.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Bee's friend garden bed painting — Bee's Friend bee's friend growing at their true relative heights",
   },
 });
 

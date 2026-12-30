@@ -1,7 +1,7 @@
 /**
  * SYNCED by scripts/sync-image-keys.mjs from ../v2/lib/images-data.ts — do not edit by hand.
- * Closed-world encoding of v2's 1284-entry manifest: .webp stored paths whose
- * original is the .png twin (881), plus true key overrides (159).
+ * Closed-world encoding of v2's 1294-entry manifest: .webp stored paths whose
+ * original is the .png twin (881), plus true key overrides (169).
  * Identity entries (244) are omitted — lib/images.ts falls back to identity.
  * Read through lib/images.ts only. Equivalence with v2's table is asserted
  * at sync time (above) and on every run by tests/unit/image-manifest.test.ts.
@@ -966,6 +966,16 @@ export const KEY_OVERRIDES: Readonly<Record<string, string>> = Object.freeze({
   "/artwork/crop-heroes/globe-thistle.webp": "artwork/crop-heroes/globe-thistle-v1.webp",
   "/artwork/crop-heroes/lupine.webp": "artwork/crop-heroes/lupine-v1.webp",
   "/artwork/crop-heroes/masterwort.webp": "artwork/crop-heroes/masterwort-v1.webp",
+  "/artwork/crop-heroes/mignonette.webp": "artwork/crop-heroes/mignonette-v1.webp",
+  "/artwork/crop-heroes/perennial-babys-breath.webp": "artwork/crop-heroes/perennial-babys-breath-v1.webp",
+  "/artwork/crop-heroes/queen-annes-lace.webp": "artwork/crop-heroes/queen-annes-lace-v1.webp",
+  "/artwork/crop-heroes/silene.webp": "artwork/crop-heroes/silene-v1.webp",
+  "/artwork/crop-heroes/soapwort.webp": "artwork/crop-heroes/soapwort-v1.webp",
+  "/artwork/crop-heroes/spike-speedwell.webp": "artwork/crop-heroes/spike-speedwell-v1.webp",
+  "/artwork/crop-heroes/annual-babys-breath.webp": "artwork/crop-heroes/annual-babys-breath-v1.webp",
+  "/artwork/crop-heroes/apple-of-peru.webp": "artwork/crop-heroes/apple-of-peru-v1.webp",
+  "/artwork/crop-heroes/argentine-forget-me-not.webp": "artwork/crop-heroes/argentine-forget-me-not-v1.webp",
+  "/artwork/crop-heroes/bees-friend.webp": "artwork/crop-heroes/bees-friend-v1.webp",
   "/artwork/crops/ageratum.webp": "artwork/crops/ageratum-v2.webp",
   "/artwork/crops/amaranth.webp": "artwork/crops/amaranth-v2.webp",
   "/artwork/crops/annual-babys-breath.webp": "artwork/crops/annual-babys-breath-v2.webp",
