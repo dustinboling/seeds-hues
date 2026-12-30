@@ -3,7 +3,7 @@
  * Regenerate with `npm run images:data`.
  *
  * Stored image path (media.r2_key / the app's asset tables) → key of the full-quality original in
- * R2 bucket seeds-hues-images, served at images.seeds.hues.flowers. 1304 entries.
+ * R2 bucket seeds-hues-images, served at images.seeds.hues.flowers. 1314 entries.
  * Read through lib/images.ts only.
  */
 export const IMAGE_KEYS: Readonly<Record<string, string>> = Object.freeze({
@@ -261,6 +261,16 @@ export const IMAGE_KEYS: Readonly<Record<string, string>> = Object.freeze({
   "/artwork/crop-heroes/dill.webp": "artwork/crop-heroes/dill-v2.webp",
   "/artwork/crop-heroes/euphorbia.webp": "artwork/crop-heroes/euphorbia-v1.webp",
   "/artwork/crop-heroes/false-indigo.webp": "artwork/crop-heroes/false-indigo-v1.webp",
+  "/artwork/crop-heroes/figwort.webp": "artwork/crop-heroes/figwort-v2.webp",
+  "/artwork/crop-heroes/flax.webp": "artwork/crop-heroes/flax-v1.webp",
+  "/artwork/crop-heroes/formosa-lily.webp": "artwork/crop-heroes/formosa-lily-v1.webp",
+  "/artwork/crop-heroes/godetia.webp": "artwork/crop-heroes/godetia-v1.webp",
+  "/artwork/crop-heroes/honeywort.webp": "artwork/crop-heroes/honeywort-v1.webp",
+  "/artwork/crop-heroes/hyacinth-bean.webp": "artwork/crop-heroes/hyacinth-bean-v2.webp",
+  "/artwork/crop-heroes/jewels-of-opar.webp": "artwork/crop-heroes/jewels-of-opar-v2.webp",
+  "/artwork/crop-heroes/kiss-me-over-the-garden-gate.webp": "artwork/crop-heroes/kiss-me-over-the-garden-gate-v5.webp",
+  "/artwork/crop-heroes/lavatera.webp": "artwork/crop-heroes/lavatera-v1.webp",
+  "/artwork/crop-heroes/linaria.webp": "artwork/crop-heroes/linaria-v2.webp",
   "/artwork/crops/ageratum.webp": "artwork/crops/ageratum-v2.webp",
   "/artwork/crops/amaranth.webp": "artwork/crops/amaranth-v2.webp",
   "/artwork/crops/anise-hyssop.webp": "artwork/crops/anise-hyssop.webp",

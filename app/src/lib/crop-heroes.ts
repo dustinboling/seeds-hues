@@ -585,6 +585,66 @@ export const CROP_HEROES: Readonly<Record<string, CropHero>> = Object.freeze({
     height: 1600,
     alt: "False indigo garden bed painting — Blue Wild Indigo false indigo growing at their true relative heights",
   },
+  figwort: {
+    path: "/artwork/crop-heroes/figwort.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Figwort garden bed painting — Figwort figwort growing at their true relative heights",
+  },
+  flax: {
+    path: "/artwork/crop-heroes/flax.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Flax garden bed painting — Bubble Grass flax growing at their true relative heights",
+  },
+  "formosa-lily": {
+    path: "/artwork/crop-heroes/formosa-lily.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Formosa lily garden bed painting — Formosa Lily formosa lily growing at their true relative heights",
+  },
+  godetia: {
+    path: "/artwork/crop-heroes/godetia.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Godetia garden bed painting — Grace Salmon godetia growing at their true relative heights",
+  },
+  honeywort: {
+    path: "/artwork/crop-heroes/honeywort.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Honeywort garden bed painting — Pride of Gibraltar honeywort growing at their true relative heights",
+  },
+  "hyacinth-bean": {
+    path: "/artwork/crop-heroes/hyacinth-bean.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Hyacinth bean garden bed painting — Ruby Moon hyacinth bean growing at their true relative heights",
+  },
+  "jewels-of-opar": {
+    path: "/artwork/crop-heroes/jewels-of-opar.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Jewels of opar garden bed painting — Jewels of Opar jewels of opar growing at their true relative heights",
+  },
+  "kiss-me-over-the-garden-gate": {
+    path: "/artwork/crop-heroes/kiss-me-over-the-garden-gate.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Kiss-me-over-the-garden-gate garden bed painting — Cerise Pearls kiss-me-over-the-garden-gate growing at their true relative heights",
+  },
+  lavatera: {
+    path: "/artwork/crop-heroes/lavatera.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Lavatera garden bed painting — Pink Regis lavatera growing at their true relative heights",
+  },
+  linaria: {
+    path: "/artwork/crop-heroes/linaria.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Linaria garden bed painting — Northern Lights Mix linaria growing at their true relative heights",
+  },
 });
 
 /** The hero for a crop slug, or undefined when the crop has none yet. */
