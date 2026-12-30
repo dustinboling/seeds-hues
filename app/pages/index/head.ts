@@ -1,4 +1,4 @@
-import { IMAGE_ORIGIN, imageSrcSet } from "../../src/lib/images";
+import { IMAGE_ORIGIN, sizedKeySrcSet } from "../../src/lib/image-origin";
 import { pageHead } from "../../src/seo/meta";
 import { SITE_DESCRIPTION, SITE_TITLE } from "../../src/site";
 
@@ -38,7 +38,7 @@ export const HOME_HERO_SOURCES: readonly HeroSource[] = [
   { media: "(min-width: 639.99px) and (max-width: 1023.98px)", srcSet: heroCrop(1700, 912) },
   {
     media: "(min-width: 1023.99px)",
-    srcSet: imageSrcSet(`/${HOME_HERO_KEY}`, [1920, 2736]),
+    srcSet: sizedKeySrcSet(HOME_HERO_KEY, [1920, 2736]),
     sizes: "(min-width: 1776px) 100vw, 1776px",
   },
 ];

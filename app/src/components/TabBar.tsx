@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import type { CSSProperties } from "react";
 import { usePageContext } from "vike-react/usePageContext";
-import { imageUrl } from "../lib/images";
+import { sizedKey } from "../lib/image-origin";
 import { useHideTabBar } from "./useHideTabBar";
 
 /**
@@ -14,9 +14,11 @@ const ART_BASE = "https://media.hues.flowers/seeds/tabbar/v10";
  * Sized copies for the small round paintings (2026-12-30): the originals
  * are 264 and 444 px square for 52 and 74 px circles. Same art, copied to
  * the image bucket. One 3x copy serves every phone (they are all 2x or
- * sharper); src stays the media-hosted original for 1x screens.
+ * sharper); src stays the media-hosted original for 1x screens. WebP, like
+ * the originals: the art has alpha, and no client loses anything it could
+ * decode before.
  */
-const artSrcSet = (file: string, size: number): string => `${imageUrl(`/tabbar/v10/${file}`, { width: size * 3, format: "webp" })} 3x`;
+const artSrcSet = (file: string, size: number): string => `${sizedKey(`tabbar/v10/${file}`, size * 3, "webp")} 3x`;
 
 /** Stitch strokes consume the --tabbar-stitch-* custom properties declared on the svg below. */
 const STITCH_PATH_STYLE: CSSProperties = {

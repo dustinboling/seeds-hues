@@ -13,10 +13,10 @@
  *
  * fit=scale-down ONLY: illustrations always show WHOLE with aspect preserved.
  */
+import { IMAGE_ORIGIN } from "./image-origin";
 import { KEY_OVERRIDES, PNG_TWIN_PATHS } from "./images-data";
 
-/** Public origin of the image bucket (our own zone; read-only public serving). */
-export const IMAGE_ORIGIN = "https://images.seeds.hues.flowers";
+export { IMAGE_ORIGIN };
 
 /** Default transformation quality. */
 export const DEFAULT_IMAGE_QUALITY = 80;
@@ -66,11 +66,8 @@ export interface ImageUrlOptions {
    * resizer (the transparent sunflower divider, 2026-12-20): PNG is a
    * fixed format, never negotiated, and decodes on the Safari 13.1.2
    * baseline — the AVIF incident was a NEGOTIATED format, not a pin.
-   * "webp" is the same kind of pin, only for small alpha artwork whose
-   * original is already served as WebP (the painted tab bar, 2026-12-30):
-   * no client loses anything it could decode before.
    */
-  format?: "jpeg" | "png" | "webp";
+  format?: "jpeg" | "png";
 }
 
 /**
