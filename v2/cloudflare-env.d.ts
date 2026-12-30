@@ -9,6 +9,7 @@ interface __BaseEnv_CloudflareEnv {
 	SEARCH_RATE_LIMITER: RateLimit;
 	REPORTS_RATE_LIMITER: RateLimit;
 	INGEST_RATE_LIMITER: RateLimit;
+	APP_RATE_LIMITER: RateLimit;
 	ASSETS: Fetcher;
 	SITE_URL: "https://seeds.hues.flowers";
 	CORS_ALLOWED_ORIGINS: "https://seeds.hues.flowers";

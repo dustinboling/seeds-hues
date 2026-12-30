@@ -14,6 +14,9 @@
 export const EDGE_CACHE_TTL_SECONDS = 86400;
 export const EDGE_CACHE_CONTROL = "public, max-age=86400";
 
+/** When the copy was stored (epoch ms); internal, never sent on. */
+const STORED_AT_HEADER = "X-Edge-Stored-At";
+
 const SELLER_PAGE_RE = /^\/seller\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SELLER_API_RE = /^\/api\/v1\/sellers\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -84,6 +87,30 @@ export function toStorableResponse<R extends EdgeResponse>(res: R): R {
   return new Response(res.body as BodyInit | null, { status: res.status, statusText: res.statusText, headers }) as unknown as R;
 }
 
+/** The copy that goes into the cache: the storable copy stamped with the time it was stored. */
+function toStampedResponse<R extends EdgeResponse>(res: R, now: number): R {
+  const headers = new Headers();
+  res.headers.forEach((value, key) => headers.append(key, value));
+  headers.set(STORED_AT_HEADER, String(now));
+  return new Response(res.body as BodyInit | null, { status: res.status, statusText: res.statusText, headers }) as unknown as R;
+}
+
+/**
+ * A hit, sent on with only the time it has left. The caches in front of this Worker start their
+ * own count from the Cache-Control they receive, so passing on a full 24h from a 23-hour-old copy
+ * would keep a removed seller up for close to two days. This keeps the whole chain to 24h.
+ */
+function fromStampedResponse<R extends EdgeResponse>(res: R, now: number): R {
+  const stored = Number(res.headers.get(STORED_AT_HEADER) ?? NaN);
+  const age = Number.isFinite(stored) ? Math.max(0, Math.floor((now - stored) / 1000)) : 0;
+  const headers = new Headers();
+  res.headers.forEach((value, key) => headers.append(key, value));
+  headers.delete(STORED_AT_HEADER);
+  headers.delete("Age");
+  headers.set("Cache-Control", `public, max-age=${Math.max(0, EDGE_CACHE_TTL_SECONDS - age)}`);
+  return new Response(res.body as BodyInit | null, { status: res.status, statusText: res.statusText, headers }) as unknown as R;
+}
+
 /**
  * Serve a cacheable GET from the edge cache when present; otherwise run origin, store
  * the response when cacheable, and return it. The put goes through waitUntil when the
@@ -92,16 +119,17 @@ export function toStorableResponse<R extends EdgeResponse>(res: R): R {
 export async function withEdgeCache<R extends EdgeResponse>(
   req: EdgeRequest,
   origin: (req: EdgeRequest) => Promise<R>,
-  opts: { cache: EdgeCacheLike<R>; waitUntil?: (p: Promise<unknown>) => void },
+  opts: { cache: EdgeCacheLike<R>; waitUntil?: (p: Promise<unknown>) => void; now?: () => number },
 ): Promise<R> {
   const key = edgeCacheKey(req);
   if (key === null) return origin(req);
   const hit = await opts.cache.match(key);
-  if (hit) return hit;
+  const now = opts.now ?? Date.now;
+  if (hit) return fromStampedResponse(hit, now());
   const res = await origin(req);
   if (!isCacheableResponse(res)) return res;
   const storable = toStorableResponse(res);
-  const stored = opts.cache.put(key, storable.clone() as R);
+  const stored = opts.cache.put(key, toStampedResponse(storable.clone() as R, now()));
   if (opts.waitUntil) opts.waitUntil(stored);
   else await stored;
   return storable;

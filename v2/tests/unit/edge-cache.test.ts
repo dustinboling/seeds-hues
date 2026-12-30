@@ -131,6 +131,23 @@ describe("withEdgeCache", () => {
     expect(second.headers.get("Cache-Control")).toBe("public, max-age=86400");
   });
 
+  it("a hit carries only the time it has left, so the caches in front cannot stack another 24h on it", async () => {
+    const cache = new FakeCache();
+    const { origin } = countingOrigin(() => new Response("ok", { status: 200, headers: { ETag: '"abc"' } }));
+    const url = "https://og.seeds.hues.flowers/api/v1/sellers/songbird-seed-co";
+    let now = 1_000_000;
+    const first = await withEdgeCache(get(url), origin, { cache, now: () => now });
+    expect(first.headers.get("Cache-Control")).toBe("public, max-age=86400");
+    now += 23 * 3600 * 1000;
+    const late = await withEdgeCache(get(url), origin, { cache, now: () => now });
+    expect(late.headers.get("Cache-Control")).toBe("public, max-age=3600");
+    expect(late.headers.get("ETag")).toBe('"abc"');
+    for (const res of [first, late]) expect(res.headers.has("X-Edge-Stored-At")).toBe(false);
+    now += 2 * 3600 * 1000;
+    const over = await withEdgeCache(get(url), origin, { cache, now: () => now });
+    expect(over.headers.get("Cache-Control")).toBe("public, max-age=0");
+  });
+
   it("keeps ?page=N entries apart from the unpaged entry", async () => {
     const cache = new FakeCache();
     const { origin, calls } = countingOrigin((req) => new Response(`page=${new URL(req.url).searchParams.get("page") ?? "none"}`, { status: 200 }));

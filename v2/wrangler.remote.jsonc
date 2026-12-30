@@ -42,7 +42,9 @@
     { "name": "API_RATE_LIMITER", "namespace_id": "1201", "simple": { "limit": 120, "period": 60 } },
     { "name": "SEARCH_RATE_LIMITER", "namespace_id": "1202", "simple": { "limit": 60, "period": 60 } },
     { "name": "REPORTS_RATE_LIMITER", "namespace_id": "1203", "simple": { "limit": 3, "period": 60 } },
-    { "name": "INGEST_RATE_LIMITER", "namespace_id": "1204", "simple": { "limit": 600, "period": 60 } }
+    { "name": "INGEST_RATE_LIMITER", "namespace_id": "1204", "simple": { "limit": 600, "period": 60 } },
+    // The storefront Worker's own catalogue reads (lib/api/rate-limit.ts, rateIdentity).
+    { "name": "APP_RATE_LIMITER", "namespace_id": "1205", "simple": { "limit": 1200, "period": 60 } }
   ],
   "vars": {
     "SITE_URL": "https://seeds.hues.flowers",
