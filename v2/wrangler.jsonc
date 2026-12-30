@@ -9,6 +9,11 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "account_id": "51080ac04974bef5a30d7ceb5b79e9e2",
   "workers_dev": true,
+  // Run next to the database. D1 lives in eastern North America, and a request makes about eight
+  // queries one after another, so running where the visitor is meant a round trip for each one:
+  // 0.25 s in Ashburn, 0.8 s in Frankfurt, 1.8 s in Mumbai (medians, 2026-12-30). Removing this
+  // line goes back to running near the visitor.
+  "placement": { "region": "aws:us-east-1" },
   // Workers Cache (performance Slice 2, 2026-12-20 audit gap 2): the shared
   // edge cache for cacheable public GET API responses (the public API
   // already sends s-maxage). Authenticated admin/ingest/account responses
@@ -52,7 +57,9 @@
     { "name": "API_RATE_LIMITER", "namespace_id": "1201", "simple": { "limit": 120, "period": 60 } },
     { "name": "SEARCH_RATE_LIMITER", "namespace_id": "1202", "simple": { "limit": 60, "period": 60 } },
     { "name": "REPORTS_RATE_LIMITER", "namespace_id": "1203", "simple": { "limit": 3, "period": 60 } },
-    { "name": "INGEST_RATE_LIMITER", "namespace_id": "1204", "simple": { "limit": 600, "period": 60 } }
+    { "name": "INGEST_RATE_LIMITER", "namespace_id": "1204", "simple": { "limit": 600, "period": 60 } },
+    // The storefront Worker's own catalogue reads (lib/api/rate-limit.ts, rateIdentity).
+    { "name": "APP_RATE_LIMITER", "namespace_id": "1205", "simple": { "limit": 1200, "period": 60 } }
   ],
   "vars": {
     "SITE_URL": "https://seeds.hues.flowers",

@@ -14,7 +14,7 @@ import {
   jsonError,
   jsonWithEtag,
 } from "./http";
-import { allowKeyed, allowRequest, clientKey, RETRY_AFTER_SECONDS } from "./rate-limit";
+import { allowKeyed, allowRequest, rateIdentity, RETRY_AFTER_SECONDS } from "./rate-limit";
 import { getRuntimeEnv, type RuntimeEnv } from "./runtime-env";
 
 export interface ApiContext {
@@ -62,13 +62,13 @@ export function apiRoute(handler: ApiHandler, opts: ApiRouteOptions = {}) {
       return fail(500, "internal", "runtime environment unavailable", {});
     }
     const cors = corsHeaders(req, env.corsOrigins);
-    if (!(await allowRequest(req, env.rateLimiter))) {
+    if (!(await allowRequest(req, env.rateLimiter, env.limiters?.app ?? null))) {
       return fail(429, "rate_limited", "Too many requests — limit is 120 per minute.", {
         ...cors,
         "Retry-After": String(RETRY_AFTER_SECONDS),
       });
     }
-    if (opts.bucket === "search" && !(await allowKeyed(clientKey(req), env.limiters?.search ?? null, "search"))) {
+    if (opts.bucket === "search" && !(await allowKeyed(rateIdentity(req).key, env.limiters?.search ?? null, "search"))) {
       return fail(429, "rate_limited", "Too many requests — search is limited to 60 per minute.", {
         ...cors,
         "Retry-After": String(RETRY_AFTER_SECONDS),
