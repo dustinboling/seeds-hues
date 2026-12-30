@@ -3,7 +3,7 @@
  * Regenerate with `npm run images:data`.
  *
  * Stored image path (media.r2_key / the app's asset tables) → key of the full-quality original in
- * R2 bucket seeds-hues-images, served at images.seeds.hues.flowers. 1314 entries.
+ * R2 bucket seeds-hues-images, served at images.seeds.hues.flowers. 1324 entries.
  * Read through lib/images.ts only.
  */
 export const IMAGE_KEYS: Readonly<Record<string, string>> = Object.freeze({
@@ -271,6 +271,16 @@ export const IMAGE_KEYS: Readonly<Record<string, string>> = Object.freeze({
   "/artwork/crop-heroes/kiss-me-over-the-garden-gate.webp": "artwork/crop-heroes/kiss-me-over-the-garden-gate-v5.webp",
   "/artwork/crop-heroes/lavatera.webp": "artwork/crop-heroes/lavatera-v1.webp",
   "/artwork/crop-heroes/linaria.webp": "artwork/crop-heroes/linaria-v2.webp",
+  "/artwork/crop-heroes/love-in-a-puff.webp": "artwork/crop-heroes/love-in-a-puff-v2.webp",
+  "/artwork/crop-heroes/malope.webp": "artwork/crop-heroes/malope-v1.webp",
+  "/artwork/crop-heroes/orach.webp": "artwork/crop-heroes/orach-v1.webp",
+  "/artwork/crop-heroes/oregano.webp": "artwork/crop-heroes/oregano-v1.webp",
+  "/artwork/crop-heroes/orlaya.webp": "artwork/crop-heroes/orlaya-v1.webp",
+  "/artwork/crop-heroes/painted-tongue.webp": "artwork/crop-heroes/painted-tongue-v2.webp",
+  "/artwork/crop-heroes/poor-mans-orchid.webp": "artwork/crop-heroes/poor-mans-orchid-v4.webp",
+  "/artwork/crop-heroes/quinoa.webp": "artwork/crop-heroes/quinoa-v4.webp",
+  "/artwork/crop-heroes/red-leaf-hibiscus.webp": "artwork/crop-heroes/red-leaf-hibiscus-v1.webp",
+  "/artwork/crop-heroes/safflower.webp": "artwork/crop-heroes/safflower-v1.webp",
   "/artwork/crops/ageratum.webp": "artwork/crops/ageratum-v2.webp",
   "/artwork/crops/amaranth.webp": "artwork/crops/amaranth-v2.webp",
   "/artwork/crops/anise-hyssop.webp": "artwork/crops/anise-hyssop.webp",

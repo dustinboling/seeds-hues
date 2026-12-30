@@ -645,6 +645,66 @@ export const CROP_HEROES: Readonly<Record<string, CropHero>> = Object.freeze({
     height: 1600,
     alt: "Linaria garden bed painting — Northern Lights Mix linaria growing at their true relative heights",
   },
+  "love-in-a-puff": {
+    path: "/artwork/crop-heroes/love-in-a-puff.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Love-in-a-puff garden bed painting — Love-in-a-puff love-in-a-puff growing at their true relative heights",
+  },
+  malope: {
+    path: "/artwork/crop-heroes/malope.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Malope garden bed painting — Queen Pink malope growing at their true relative heights",
+  },
+  orach: {
+    path: "/artwork/crop-heroes/orach.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Orach garden bed painting — Ruby Gold orach growing at their true relative heights",
+  },
+  oregano: {
+    path: "/artwork/crop-heroes/oregano.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Oregano garden bed painting — Greek Oregano oregano growing at their true relative heights",
+  },
+  orlaya: {
+    path: "/artwork/crop-heroes/orlaya.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Orlaya garden bed painting — White Finch orlaya growing at their true relative heights",
+  },
+  "painted-tongue": {
+    path: "/artwork/crop-heroes/painted-tongue.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Painted tongue garden bed painting — Gloomy Rival painted tongue growing at their true relative heights",
+  },
+  "poor-mans-orchid": {
+    path: "/artwork/crop-heroes/poor-mans-orchid.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Poor man's orchid garden bed painting — Angel's Wings Mix poor man's orchid growing at their true relative heights",
+  },
+  quinoa: {
+    path: "/artwork/crop-heroes/quinoa.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Quinoa garden bed painting — Red Head quinoa growing at their true relative heights",
+  },
+  "red-leaf-hibiscus": {
+    path: "/artwork/crop-heroes/red-leaf-hibiscus.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Red-leaf hibiscus garden bed painting — Mahogany Splendor red-leaf hibiscus growing at their true relative heights",
+  },
+  safflower: {
+    path: "/artwork/crop-heroes/safflower.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Safflower garden bed painting — Zanzibar safflower growing at their true relative heights",
+  },
 });
 
 /** The hero for a crop slug, or undefined when the crop has none yet. */
