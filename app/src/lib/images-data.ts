@@ -1,7 +1,7 @@
 /**
  * SYNCED by scripts/sync-image-keys.mjs from ../v2/lib/images-data.ts — do not edit by hand.
- * Closed-world encoding of v2's 1314-entry manifest: .webp stored paths whose
- * original is the .png twin (881), plus true key overrides (189).
+ * Closed-world encoding of v2's 1324-entry manifest: .webp stored paths whose
+ * original is the .png twin (881), plus true key overrides (199).
  * Identity entries (244) are omitted — lib/images.ts falls back to identity.
  * Read through lib/images.ts only. Equivalence with v2's table is asserted
  * at sync time (above) and on every run by tests/unit/image-manifest.test.ts.
@@ -996,6 +996,16 @@ export const KEY_OVERRIDES: Readonly<Record<string, string>> = Object.freeze({
   "/artwork/crop-heroes/kiss-me-over-the-garden-gate.webp": "artwork/crop-heroes/kiss-me-over-the-garden-gate-v5.webp",
   "/artwork/crop-heroes/lavatera.webp": "artwork/crop-heroes/lavatera-v1.webp",
   "/artwork/crop-heroes/linaria.webp": "artwork/crop-heroes/linaria-v2.webp",
+  "/artwork/crop-heroes/love-in-a-puff.webp": "artwork/crop-heroes/love-in-a-puff-v2.webp",
+  "/artwork/crop-heroes/malope.webp": "artwork/crop-heroes/malope-v1.webp",
+  "/artwork/crop-heroes/orach.webp": "artwork/crop-heroes/orach-v1.webp",
+  "/artwork/crop-heroes/oregano.webp": "artwork/crop-heroes/oregano-v1.webp",
+  "/artwork/crop-heroes/orlaya.webp": "artwork/crop-heroes/orlaya-v1.webp",
+  "/artwork/crop-heroes/painted-tongue.webp": "artwork/crop-heroes/painted-tongue-v2.webp",
+  "/artwork/crop-heroes/poor-mans-orchid.webp": "artwork/crop-heroes/poor-mans-orchid-v4.webp",
+  "/artwork/crop-heroes/quinoa.webp": "artwork/crop-heroes/quinoa-v4.webp",
+  "/artwork/crop-heroes/red-leaf-hibiscus.webp": "artwork/crop-heroes/red-leaf-hibiscus-v1.webp",
+  "/artwork/crop-heroes/safflower.webp": "artwork/crop-heroes/safflower-v1.webp",
   "/artwork/crops/ageratum.webp": "artwork/crops/ageratum-v2.webp",
   "/artwork/crops/amaranth.webp": "artwork/crops/amaranth-v2.webp",
   "/artwork/crops/annual-babys-breath.webp": "artwork/crops/annual-babys-breath-v2.webp",
