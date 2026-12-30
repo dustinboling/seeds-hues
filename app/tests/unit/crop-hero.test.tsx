@@ -161,17 +161,17 @@ const TRANCHE_11 = [
 ] as const;
 
 const TRANCHE_12 = [
-  { slug: "salvia", varieties: ["Rose Queen"], version: 2 },
-  { slug: "shiso", varieties: ["Purple Frills"] },
-  { slug: "silver-lace", varieties: ["Silver Lace"] },
-  { slug: "sweet-rocket", varieties: ["Pale Lavender"] },
+  { slug: "salvia", varieties: ["Rose Queen"], version: 3 },
+  { slug: "shiso", varieties: ["Purple Frills"], version: 2 },
+  { slug: "silver-lace", varieties: ["Silver Lace"], version: 2 },
+  { slug: "sweet-rocket", varieties: ["Pale Lavender"], version: 2 },
   { slug: "sweet-sultan", varieties: ["Imperial Bride White"], version: 2 },
-  { slug: "sweet-william", varieties: ["Super Duplex Mix"], version: 3 },
-  { slug: "tickseed", varieties: ["Incredible"], version: 3 },
-  { slug: "virginia-stock", varieties: ["Virginia Stock"], version: 4 },
-  { slug: "winged-everlasting", varieties: ["Winged Everlasting"] },
+  { slug: "sweet-william", varieties: ["Super Duplex Mix"], version: 4 },
+  { slug: "tickseed", varieties: ["Incredible"], version: 4 },
+  { slug: "virginia-stock", varieties: ["Virginia Stock"], version: 5 },
+  { slug: "winged-everlasting", varieties: ["Winged Everlasting"], version: 2 },
   { slug: "xeranthemum", varieties: ["Xeranthemum"] },
-  { slug: "yarrow", varieties: ["Summer Berries"], version: 2 },
+  { slug: "yarrow", varieties: ["Summer Berries"], version: 3 },
 ] as const;
 
 describe("crop hero manifest data", () => {
@@ -188,7 +188,9 @@ describe("crop hero manifest data", () => {
       // Tranche 9 v2s (candytuft/chocolate-lace-flower/clarkia/dill): byte-budget re-encodes.
       // Tranche 10 v2s + kiss-me-over-the-garden-gate v5: byte-budget re-encodes.
       // Tranche 11 v2/v4s (love-in-a-puff/painted-tongue v2, poor-mans-orchid/quinoa v4): byte-budget re-encodes.
-      // Tranche 12 (final) v2/v3/v4s (salvia/sweet-sultan/yarrow v2, sweet-william/tickseed v3, virginia-stock v4): estimated byte-budget re-encodes.
+      // Tranche 12 (final): sweet-sultan v2 estimated byte-budget re-encode (real CDN tiers pass);
+      // salvia v3, shiso/silver-lace/sweet-rocket/winged-everlasting v2, sweet-william/tickseed v4,
+      // virginia-stock v5, yarrow v3: further SMOOTH re-encodes after real CDN tiers bust the byte budget.
       const version = "version" in t ? t.version : 1;
       const hero = cropHeroFor(t.slug);
       expect(hero, t.slug).toBeDefined();
