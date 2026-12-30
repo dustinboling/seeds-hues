@@ -525,6 +525,66 @@ export const CROP_HEROES: Readonly<Record<string, CropHero>> = Object.freeze({
     height: 1600,
     alt: "Bee's friend garden bed painting — Bee's Friend bee's friend growing at their true relative heights",
   },
+  "bells-of-ireland": {
+    path: "/artwork/crop-heroes/bells-of-ireland.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Bells of Ireland garden bed painting — Bells of Ireland bells of ireland growing at their true relative heights",
+  },
+  bupleurum: {
+    path: "/artwork/crop-heroes/bupleurum.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Bupleurum garden bed painting — Griffithi bupleurum growing at their true relative heights",
+  },
+  candytuft: {
+    path: "/artwork/crop-heroes/candytuft.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Candytuft garden bed painting — Pinnacle White candytuft growing at their true relative heights",
+  },
+  "chinese-lantern": {
+    path: "/artwork/crop-heroes/chinese-lantern.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Chinese lantern garden bed painting — Chinese Lantern chinese lantern growing at their true relative heights",
+  },
+  "chocolate-lace-flower": {
+    path: "/artwork/crop-heroes/chocolate-lace-flower.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Chocolate lace flower garden bed painting — Dara chocolate lace flower growing at their true relative heights",
+  },
+  clarkia: {
+    path: "/artwork/crop-heroes/clarkia.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Clarkia garden bed painting — Tower Coral clarkia growing at their true relative heights",
+  },
+  "clary-sage": {
+    path: "/artwork/crop-heroes/clary-sage.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Clary sage garden bed painting — Tricolor Mix clary sage growing at their true relative heights",
+  },
+  dill: {
+    path: "/artwork/crop-heroes/dill.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Dill garden bed painting — Bouquet dill growing at their true relative heights",
+  },
+  euphorbia: {
+    path: "/artwork/crop-heroes/euphorbia.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Euphorbia garden bed painting — Euphorbia euphorbia growing at their true relative heights",
+  },
+  "false-indigo": {
+    path: "/artwork/crop-heroes/false-indigo.webp",
+    width: 2400,
+    height: 1600,
+    alt: "False indigo garden bed painting — Blue Wild Indigo false indigo growing at their true relative heights",
+  },
 });
 
 /** The hero for a crop slug, or undefined when the crop has none yet. */
