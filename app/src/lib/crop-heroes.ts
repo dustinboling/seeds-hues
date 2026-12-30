@@ -104,6 +104,67 @@ export const CROP_HEROES: Readonly<Record<string, CropHero>> = Object.freeze({
     height: 1600,
     alt: "Rudbeckia garden bed painting — Indian Summer, Prairie Sun, Denver Daisy, and Cherry Brandy rudbeckia growing at their true relative heights",
   },
+
+  ranunculus: {
+    path: "/artwork/crop-heroes/ranunculus.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Ranunculus garden bed painting — Elegance Salmone 06, Elegance Pastello 102-14, Maché Vanilla Rose Bicolour, and Magic Mix ranunculus growing at their true relative heights",
+  },
+  marigold: {
+    path: "/artwork/crop-heroes/marigold.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Marigold garden bed painting — Giant Orange, Tangerine Gem, Harlequin, and Fireball marigolds growing at their true relative heights",
+  },
+  "china-aster": {
+    path: "/artwork/crop-heroes/china-aster.webp",
+    width: 2400,
+    height: 1600,
+    alt: "China aster garden bed painting — Tower Chamois Apricot, Harlekin Violet, Lady Coral Lavender, and Valkyrie Yellow china asters growing at their true relative heights",
+  },
+  sunflower: {
+    path: "/artwork/crop-heroes/sunflower.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Sunflower garden bed painting — Ruby Eclipse, ProCut White Nite, ProCut Red, and Sunrich Gold sunflowers growing at their true relative heights",
+  },
+  echinacea: {
+    path: "/artwork/crop-heroes/echinacea.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Echinacea garden bed painting — Paradiso Super Duper, Paradiso Yellow, Cheyenne Spirit, and PowWow Wild Berry echinacea growing at their true relative heights",
+  },
+  pansy: {
+    path: "/artwork/crop-heroes/pansy.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Pansy garden bed painting — Nature Antique Shades, Majestic Giants Sherry, Frizzle Sizzle Raspberry, and Cool Wave Blueberry Swirl pansies growing at their true relative heights",
+  },
+  dahlia: {
+    path: "/artwork/crop-heroes/dahlia.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Dahlia garden bed painting — Bee's Choice, Petite Florets, Shooting Stars, and Cancan Girls dahlias growing at their true relative heights",
+  },
+  strawflower: {
+    path: "/artwork/crop-heroes/strawflower.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Strawflower garden bed painting — Silvery Rose, Copper Red, Vintage White, and Pomegranate strawflowers growing at their true relative heights",
+  },
+  nigella: {
+    path: "/artwork/crop-heroes/nigella.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Nigella garden bed painting — African Bride, Delft Blue, Miss Jekyll Rose, and Transformer nigella growing at their true relative heights",
+  },
+  pea: {
+    path: "/artwork/crop-heroes/pea.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Pea garden bed painting — Magnolia Blossom, Golden Sweet, Blue Podded Blauwschokkers, and Spring Blush peas climbing a trellis at their true relative heights",
+  },
 });
 
 /** The hero for a crop slug, or undefined when the crop has none yet. */
