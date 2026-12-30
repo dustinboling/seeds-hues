@@ -3,7 +3,7 @@
  * Regenerate with `npm run images:data`.
  *
  * Stored image path (media.r2_key / the app's asset tables) → key of the full-quality original in
- * R2 bucket seeds-hues-images, served at images.seeds.hues.flowers. 1224 entries.
+ * R2 bucket seeds-hues-images, served at images.seeds.hues.flowers. 1234 entries.
  * Read through lib/images.ts only.
  */
 export const IMAGE_KEYS: Readonly<Record<string, string>> = Object.freeze({
@@ -181,6 +181,16 @@ export const IMAGE_KEYS: Readonly<Record<string, string>> = Object.freeze({
   "/artwork/crop-heroes/statice.webp": "artwork/crop-heroes/statice-v1.webp",
   "/artwork/crop-heroes/gomphrena.webp": "artwork/crop-heroes/gomphrena-v1.webp",
   "/artwork/crop-heroes/rudbeckia.webp": "artwork/crop-heroes/rudbeckia-v1.webp",
+  "/artwork/crop-heroes/ranunculus.webp": "artwork/crop-heroes/ranunculus-v1.webp",
+  "/artwork/crop-heroes/marigold.webp": "artwork/crop-heroes/marigold-v1.webp",
+  "/artwork/crop-heroes/china-aster.webp": "artwork/crop-heroes/china-aster-v1.webp",
+  "/artwork/crop-heroes/sunflower.webp": "artwork/crop-heroes/sunflower-v1.webp",
+  "/artwork/crop-heroes/echinacea.webp": "artwork/crop-heroes/echinacea-v1.webp",
+  "/artwork/crop-heroes/pansy.webp": "artwork/crop-heroes/pansy-v1.webp",
+  "/artwork/crop-heroes/dahlia.webp": "artwork/crop-heroes/dahlia-v1.webp",
+  "/artwork/crop-heroes/strawflower.webp": "artwork/crop-heroes/strawflower-v1.webp",
+  "/artwork/crop-heroes/nigella.webp": "artwork/crop-heroes/nigella-v1.webp",
+  "/artwork/crop-heroes/pea.webp": "artwork/crop-heroes/pea-v1.webp",
   "/artwork/crops/ageratum.webp": "artwork/crops/ageratum-v2.webp",
   "/artwork/crops/amaranth.webp": "artwork/crops/amaranth-v2.webp",
   "/artwork/crops/anise-hyssop.webp": "artwork/crops/anise-hyssop.webp",
