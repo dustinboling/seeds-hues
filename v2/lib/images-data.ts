@@ -189,7 +189,7 @@ export const IMAGE_KEYS: Readonly<Record<string, string>> = Object.freeze({
   "/artwork/crop-heroes/pansy.webp": "artwork/crop-heroes/pansy-v1.webp",
   "/artwork/crop-heroes/dahlia.webp": "artwork/crop-heroes/dahlia-v1.webp",
   "/artwork/crop-heroes/strawflower.webp": "artwork/crop-heroes/strawflower-v1.webp",
-  "/artwork/crop-heroes/nigella.webp": "artwork/crop-heroes/nigella-v1.webp",
+  "/artwork/crop-heroes/nigella.webp": "artwork/crop-heroes/nigella-v2.webp",
   "/artwork/crop-heroes/pea.webp": "artwork/crop-heroes/pea-v1.webp",
   "/artwork/crops/ageratum.webp": "artwork/crops/ageratum-v2.webp",
   "/artwork/crops/amaranth.webp": "artwork/crops/amaranth-v2.webp",

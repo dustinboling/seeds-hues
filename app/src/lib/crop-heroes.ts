@@ -157,7 +157,7 @@ export const CROP_HEROES: Readonly<Record<string, CropHero>> = Object.freeze({
     path: "/artwork/crop-heroes/nigella.webp",
     width: 2400,
     height: 1600,
-    alt: "Nigella garden bed painting — African Bride, Delft Blue, Transformer, and Miss Jekyll Rose nigella growing at their true relative heights",
+    alt: "Nigella garden bed painting — African Bride, Delft Blue, Miss Jekyll Rose, and Transformer nigella growing at their true relative heights",
   },
   pea: {
     path: "/artwork/crop-heroes/pea.webp",

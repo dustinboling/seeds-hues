@@ -39,7 +39,7 @@ const TRANCHE_2 = [
   { slug: "pansy", varieties: ["Nature Antique Shades", "Majestic Giants Sherry", "Frizzle Sizzle Raspberry", "Cool Wave Blueberry Swirl"] },
   { slug: "dahlia", varieties: ["Bee's Choice", "Petite Florets", "Shooting Stars", "Cancan Girls"] },
   { slug: "strawflower", varieties: ["Silvery Rose", "Copper Red", "Vintage White", "Pomegranate"] },
-  { slug: "nigella", varieties: ["African Bride", "Delft Blue", "Transformer", "Miss Jekyll Rose"] },
+  { slug: "nigella", version: 2, varieties: ["African Bride", "Delft Blue", "Miss Jekyll Rose", "Transformer"] },
   { slug: "pea", varieties: ["Magnolia Blossom", "Golden Sweet", "Blue Podded Blauwschokkers", "Spring Blush"] },
 ] as const;
 
@@ -50,20 +50,22 @@ describe("crop hero manifest data", () => {
     );
   });
 
-  it("maps each Tranche 1 and 2 crop to its versioned v1 key, 2400x1600, variety-naming alt", () => {
+  it("maps each Tranche 1 and 2 crop to its versioned key, 2400x1600, variety-naming alt", () => {
     for (const t of [...TRANCHE_1, ...TRANCHE_2]) {
+      // Nigella v2: repainted after the checker FAILed v1 (low half-height band).
+      const version = "version" in t ? t.version : 1;
       const hero = cropHeroFor(t.slug);
       expect(hero, t.slug).toBeDefined();
       expect(hero!.path).toBe(`/artwork/crop-heroes/${t.slug}.webp`);
-      expect(originalKey(hero!.path)).toBe(`artwork/crop-heroes/${t.slug}-v1.webp`);
-      expect(KEY_OVERRIDES[hero!.path]).toBe(`artwork/crop-heroes/${t.slug}-v1.webp`);
+      expect(originalKey(hero!.path)).toBe(`artwork/crop-heroes/${t.slug}-v${version}.webp`);
+      expect(KEY_OVERRIDES[hero!.path]).toBe(`artwork/crop-heroes/${t.slug}-v${version}.webp`);
       expect(hero!.width).toBe(2400);
       expect(hero!.height).toBe(1600);
       for (const variety of t.varieties) expect(hero!.alt).toContain(variety);
       const html = renderToString(<CropHero slug={t.slug} />);
       expect(html).toContain('data-testid="crop-hero"');
       for (const w of [768, 1200, 1600]) {
-        expect(html).toContain(`width=${w},quality=80,format=jpeg,fit=scale-down/artwork/crop-heroes/${t.slug}-v1.webp ${w}w`);
+        expect(html).toContain(`width=${w},quality=80,format=jpeg,fit=scale-down/artwork/crop-heroes/${t.slug}-v${version}.webp ${w}w`);
       }
     }
   });
