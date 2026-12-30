@@ -3,7 +3,7 @@
  * Regenerate with `npm run images:data`.
  *
  * Stored image path (media.r2_key / the app's asset tables) → key of the full-quality original in
- * R2 bucket seeds-hues-images, served at images.seeds.hues.flowers. 1214 entries.
+ * R2 bucket seeds-hues-images, served at images.seeds.hues.flowers. 1224 entries.
  * Read through lib/images.ts only.
  */
 export const IMAGE_KEYS: Readonly<Record<string, string>> = Object.freeze({
@@ -171,6 +171,16 @@ export const IMAGE_KEYS: Readonly<Record<string, string>> = Object.freeze({
   "/artwork/crop-heroes/snapdragon.webp": "artwork/crop-heroes/snapdragon-v2.webp",
   "/artwork/crop-heroes/sweet-pea.webp": "artwork/crop-heroes/sweet-pea-v2.webp",
   "/artwork/crop-heroes/zinnia.webp": "artwork/crop-heroes/zinnia-v2.webp",
+  "/artwork/crop-heroes/lisianthus.webp": "artwork/crop-heroes/lisianthus-v1.webp",
+  "/artwork/crop-heroes/celosia.webp": "artwork/crop-heroes/celosia-v1.webp",
+  "/artwork/crop-heroes/stock.webp": "artwork/crop-heroes/stock-v1.webp",
+  "/artwork/crop-heroes/delphinium.webp": "artwork/crop-heroes/delphinium-v1.webp",
+  "/artwork/crop-heroes/ornamental-squash.webp": "artwork/crop-heroes/ornamental-squash-v1.webp",
+  "/artwork/crop-heroes/cosmos.webp": "artwork/crop-heroes/cosmos-v1.webp",
+  "/artwork/crop-heroes/larkspur.webp": "artwork/crop-heroes/larkspur-v1.webp",
+  "/artwork/crop-heroes/statice.webp": "artwork/crop-heroes/statice-v1.webp",
+  "/artwork/crop-heroes/gomphrena.webp": "artwork/crop-heroes/gomphrena-v1.webp",
+  "/artwork/crop-heroes/rudbeckia.webp": "artwork/crop-heroes/rudbeckia-v1.webp",
   "/artwork/crops/ageratum.webp": "artwork/crops/ageratum-v2.webp",
   "/artwork/crops/amaranth.webp": "artwork/crops/amaranth-v2.webp",
   "/artwork/crops/anise-hyssop.webp": "artwork/crops/anise-hyssop.webp",

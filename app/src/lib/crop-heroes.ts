@@ -7,7 +7,7 @@
  * edge-cached image request from our own image zone (lib/images.ts pins
  * format=jpeg + fit=scale-down, so it decodes on Safari 13.1.2 and always
  * shows WHOLE). Stored paths resolve through the image manifest to
- * versioned R2 keys (artwork/crop-heroes/<slug>-v2.webp), never overwritten
+ * versioned R2 keys (artwork/crop-heroes/<slug>-vN.webp), never overwritten
  * in place under the zone's 1-year TTL.
  *
  * Adding a tranche = upload versioned masters + manifest entries (v2 table
@@ -43,6 +43,66 @@ export const CROP_HEROES: Readonly<Record<string, CropHero>> = Object.freeze({
     width: 2400,
     height: 1600,
     alt: "Zinnia garden bed painting — Benary's Giant Wine, Benary's Giant Orange, Benary's Giant Lime, and Oklahoma Salmon zinnias growing at their true relative heights",
+  },
+  lisianthus: {
+    path: "/artwork/crop-heroes/lisianthus.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Lisianthus garden bed painting — Viviana Pink, Rosanne 2 Clear Green, Arena III Red, and Voyage 2 Blue lisianthus growing at their true relative heights",
+  },
+  celosia: {
+    path: "/artwork/crop-heroes/celosia.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Celosia garden bed painting — Vintage Rose, Asuka Select Pink, Xantippe, and Rose Gold celosia growing at their true relative heights",
+  },
+  stock: {
+    path: "/artwork/crop-heroes/stock.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Stock garden bed painting — Katz Purple, Pacific Crimson, Antique Pink, and Vintage Brown stock growing at their true relative heights",
+  },
+  delphinium: {
+    path: "/artwork/crop-heroes/delphinium.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Delphinium garden bed painting — Candle Lavender Shades, Bellamosum, Guardian White, and Magic Fountains Sky Blue White Bee delphiniums growing at their true relative heights",
+  },
+  "ornamental-squash": {
+    path: "/artwork/crop-heroes/ornamental-squash.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Ornamental squash garden bed painting — Rouge Vif d'Etampes, Blue Doll, Warty Goblin, and Speckled Hound ornamental squash vines and fruit at their true relative sizes",
+  },
+  cosmos: {
+    path: "/artwork/crop-heroes/cosmos.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Cosmos garden bed painting — Double Click Cranberries, Purity, Apricot Lemonade, and Xanthos cosmos growing at their true relative heights",
+  },
+  larkspur: {
+    path: "/artwork/crop-heroes/larkspur.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Larkspur garden bed painting — Giant Imperial Blue Spire, Earl Grey, Fancy Pink, and White Cloud larkspur growing at their true relative heights",
+  },
+  statice: {
+    path: "/artwork/crop-heroes/statice.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Statice garden bed painting — QIS Dark Blue, QIS Yellow, QIS Rose, and Rat Tail statice growing at their true relative heights",
+  },
+  gomphrena: {
+    path: "/artwork/crop-heroes/gomphrena.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Gomphrena garden bed painting — Audray Pink, Pink, Rose, and White gomphrena growing at their true relative heights",
+  },
+  rudbeckia: {
+    path: "/artwork/crop-heroes/rudbeckia.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Rudbeckia garden bed painting — Indian Summer, Prairie Sun, Denver Daisy, and Cherry Brandy rudbeckia growing at their true relative heights",
   },
 });
 
