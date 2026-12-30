@@ -3,7 +3,7 @@
  * Regenerate with `npm run images:data`.
  *
  * Stored image path (media.r2_key / the app's asset tables) → key of the full-quality original in
- * R2 bucket seeds-hues-images, served at images.seeds.hues.flowers. 1234 entries.
+ * R2 bucket seeds-hues-images, served at images.seeds.hues.flowers. 1244 entries.
  * Read through lib/images.ts only.
  */
 export const IMAGE_KEYS: Readonly<Record<string, string>> = Object.freeze({
@@ -191,6 +191,16 @@ export const IMAGE_KEYS: Readonly<Record<string, string>> = Object.freeze({
   "/artwork/crop-heroes/strawflower.webp": "artwork/crop-heroes/strawflower-v1.webp",
   "/artwork/crop-heroes/nigella.webp": "artwork/crop-heroes/nigella-v2.webp",
   "/artwork/crop-heroes/pea.webp": "artwork/crop-heroes/pea-v1.webp",
+  "/artwork/crop-heroes/balloon-flower.webp": "artwork/crop-heroes/balloon-flower-v1.webp",
+  "/artwork/crop-heroes/breadseed-poppy.webp": "artwork/crop-heroes/breadseed-poppy-v1.webp",
+  "/artwork/crop-heroes/foxglove.webp": "artwork/crop-heroes/foxglove-v1.webp",
+  "/artwork/crop-heroes/phlox.webp": "artwork/crop-heroes/phlox-v1.webp",
+  "/artwork/crop-heroes/coleus.webp": "artwork/crop-heroes/coleus-v1.webp",
+  "/artwork/crop-heroes/columbine.webp": "artwork/crop-heroes/columbine-v1.webp",
+  "/artwork/crop-heroes/flowering-tobacco.webp": "artwork/crop-heroes/flowering-tobacco-v2.webp",
+  "/artwork/crop-heroes/nasturtium.webp": "artwork/crop-heroes/nasturtium-v1.webp",
+  "/artwork/crop-heroes/pincushion-flower.webp": "artwork/crop-heroes/pincushion-flower-v1.webp",
+  "/artwork/crop-heroes/tomato.webp": "artwork/crop-heroes/tomato-v1.webp",
   "/artwork/crops/ageratum.webp": "artwork/crops/ageratum-v2.webp",
   "/artwork/crops/amaranth.webp": "artwork/crops/amaranth-v2.webp",
   "/artwork/crops/anise-hyssop.webp": "artwork/crops/anise-hyssop.webp",

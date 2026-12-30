@@ -165,6 +165,66 @@ export const CROP_HEROES: Readonly<Record<string, CropHero>> = Object.freeze({
     height: 1600,
     alt: "Pea garden bed painting — Magnolia Blossom, Golden Sweet, Blue Podded Blauwschokkers, and Spring Blush peas climbing a trellis at their true relative heights",
   },
+  "balloon-flower": {
+    path: "/artwork/crop-heroes/balloon-flower.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Balloon flower garden bed painting — Astra Semi Double Blue, Astra Blue, Astra Pink, and Astra White balloon flowers growing at their true relative heights",
+  },
+  "breadseed-poppy": {
+    path: "/artwork/crop-heroes/breadseed-poppy.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Breadseed poppy garden bed painting — Black Beauty, Rattle Poppy, Frosted Salmon, and White Frills breadseed poppies growing at their true relative heights",
+  },
+  foxglove: {
+    path: "/artwork/crop-heroes/foxglove.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Foxglove garden bed painting — Excelsior, Pam's Choice, Cafe Creme, and Dalmatian Peach foxgloves growing at their true relative heights",
+  },
+  phlox: {
+    path: "/artwork/crop-heroes/phlox.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Phlox garden bed painting — Cherry Caramel, Creme Brulee, Sugar Stars, and Leopoldii phlox growing at their true relative heights",
+  },
+  coleus: {
+    path: "/artwork/crop-heroes/coleus.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Coleus garden bed painting — Kong Red, Kong Rose, Wizard Golden, and Chocolate Covered Cherry coleus growing at their true relative heights",
+  },
+  columbine: {
+    path: "/artwork/crop-heroes/columbine.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Columbine garden bed painting — Barlow Mix, McKana Giants Mix, Songbird Bluebird, and Songbird Cardinal columbines growing at their true relative heights",
+  },
+  "flowering-tobacco": {
+    path: "/artwork/crop-heroes/flowering-tobacco.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Flowering tobacco garden bed painting — Grandiflora, Tinkerbell, Starlight Dancer, and Bronze Queen flowering tobacco growing at their true relative heights",
+  },
+  nasturtium: {
+    path: "/artwork/crop-heroes/nasturtium.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Nasturtium garden bed painting — Gleam Salmon, Purple Emperor, Ladybird Rose, and Cherry Rose Jewel nasturtiums growing at their true relative heights",
+  },
+  "pincushion-flower": {
+    path: "/artwork/crop-heroes/pincushion-flower.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Pincushion flower garden bed painting — Salmon Queen, Black Knight, Fata Morgana, and Snowmaiden pincushion flowers growing at their true relative heights",
+  },
+  tomato: {
+    path: "/artwork/crop-heroes/tomato.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Tomato garden bed painting — Rapunzel, Brad's Atomic Grape, Red Currant, and Indigo Rose tomatoes growing staked at their true relative heights",
+  },
 });
 
 /** The hero for a crop slug, or undefined when the crop has none yet. */
