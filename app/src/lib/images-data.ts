@@ -974,7 +974,7 @@ export const KEY_OVERRIDES: Readonly<Record<string, string>> = Object.freeze({
   "/artwork/crop-heroes/spike-speedwell.webp": "artwork/crop-heroes/spike-speedwell-v1.webp",
   "/artwork/crop-heroes/annual-babys-breath.webp": "artwork/crop-heroes/annual-babys-breath-v1.webp",
   "/artwork/crop-heroes/apple-of-peru.webp": "artwork/crop-heroes/apple-of-peru-v1.webp",
-  "/artwork/crop-heroes/argentine-forget-me-not.webp": "artwork/crop-heroes/argentine-forget-me-not-v1.webp",
+  "/artwork/crop-heroes/argentine-forget-me-not.webp": "artwork/crop-heroes/argentine-forget-me-not-v3.webp",
   "/artwork/crop-heroes/bees-friend.webp": "artwork/crop-heroes/bees-friend-v1.webp",
   "/artwork/crops/ageratum.webp": "artwork/crops/ageratum-v2.webp",
   "/artwork/crops/amaranth.webp": "artwork/crops/amaranth-v2.webp",

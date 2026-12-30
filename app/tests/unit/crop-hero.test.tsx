@@ -117,7 +117,7 @@ const TRANCHE_8 = [
   { slug: "spike-speedwell", varieties: ["Blauteppich", "Sightseeing"] },
   { slug: "annual-babys-breath", varieties: ["Covent Garden"] },
   { slug: "apple-of-peru", varieties: ["Apple of Peru"] },
-  { slug: "argentine-forget-me-not", varieties: ["Argentine Forget-Me-Not"] },
+  { slug: "argentine-forget-me-not", varieties: ["Argentine Forget-Me-Not"], version: 3 },
   { slug: "bees-friend", varieties: ["Bee's Friend"] },
 ] as const;
 
@@ -131,6 +131,7 @@ describe("crop hero manifest data", () => {
   it("maps each Tranche 1, 2, 3, 4, 5, 6, 7, and 8 crop to its versioned key, 2400x1600, variety-naming alt", () => {
     for (const t of [...TRANCHE_1, ...TRANCHE_2, ...TRANCHE_3, ...TRANCHE_4, ...TRANCHE_5, ...TRANCHE_6, ...TRANCHE_7, ...TRANCHE_8]) {
       // Nigella/flowering-tobacco/california-poppy v2: repainted after checker FAILed v1.
+      // Argentine-forget-me-not v3: v1 sent back by Daisy (border/sky), v2 repaint bust byte budget, v3 re-encode ships.
       const version = "version" in t ? t.version : 1;
       const hero = cropHeroFor(t.slug);
       expect(hero, t.slug).toBeDefined();
