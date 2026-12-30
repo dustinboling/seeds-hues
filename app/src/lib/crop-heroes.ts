@@ -285,6 +285,66 @@ export const CROP_HEROES: Readonly<Record<string, CropHero>> = Object.freeze({
     height: 1600,
     alt: "Cress garden bed painting — Attraxa, Green Dragon, Emerald Beads, and Pennycress cresses growing at their true relative heights",
   },
+  eucalyptus: {
+    path: "/artwork/crop-heroes/eucalyptus.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Eucalyptus garden bed painting — Nichols Willow, Small-Leaved Gum, Silver Dollar, and Round-Leaved Mallee eucalyptus growing at their true relative heights",
+  },
+  "ornamental-grass": {
+    path: "/artwork/crop-heroes/ornamental-grass.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Ornamental grass garden bed painting — Broomcorn Millet, Frosted Explosion, Bunny Tails, and Quaking Grass ornamental grasses growing at their true relative heights",
+  },
+  "shirley-poppy": {
+    path: "/artwork/crop-heroes/shirley-poppy.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Shirley poppy garden bed painting — Amazing Grey, Angels Choir, Pandora, and Supreme Shirley poppies growing at their true relative heights",
+  },
+  trachelium: {
+    path: "/artwork/crop-heroes/trachelium.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Trachelium garden bed painting — Lake Forest Purple, Lake Michigan Blue, Lake Michigan Violet, and Lake Michigan White trachelium growing at their true relative heights",
+  },
+  viola: {
+    path: "/artwork/crop-heroes/viola.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Viola garden bed painting — Brush Strokes, Gem Heavenly Blue, Tiger Eye, and Gem Apricot Antique violas growing at their true relative heights",
+  },
+  basil: {
+    path: "/artwork/crop-heroes/basil.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Basil garden bed painting — Cinnamon, Aromatto, Mrs Burns Lemon, and Dark Opal basils growing at their true relative heights",
+  },
+  "california-poppy": {
+    path: "/artwork/crop-heroes/california-poppy.webp",
+    width: 2400,
+    height: 1600,
+    alt: "California poppy garden bed painting — Thai Silk Appleblossom Chiffon, Thai Silk Apricot Chiffon, Thai Silk Pink Champagne, and Cream Swirl California poppies growing at their true relative heights",
+  },
+  "canterbury-bells": {
+    path: "/artwork/crop-heroes/canterbury-bells.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Canterbury bells garden bed painting — Champion Blue, Champion Lavender, Champion Pink Improved, and Champion White Canterbury bells growing at their true relative heights",
+  },
+  cornflower: {
+    path: "/artwork/crop-heroes/cornflower.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Cornflower garden bed painting — Classic Magic, Classic Romantic, Classic Fantastic, and Frosty Mix cornflowers growing at their true relative heights",
+  },
+  eryngium: {
+    path: "/artwork/crop-heroes/eryngium.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Eryngium garden bed painting — Blue Glitter, White Glitter, Blaukappe, and Blue Hobbit eryngium growing at their true relative heights",
+  },
 });
 
 /** The hero for a crop slug, or undefined when the crop has none yet. */

@@ -297,12 +297,12 @@ describe("overhaul: seed-form registry", () => {
     // master (theme/state-flower-map.png, 2026-12-03); +10 restart-tranche
     // variety plates (2026-12-21: Celosia 'Act Dara Velvet' + 9 Act/Asuka);
     // +3 crop-page hero pilots (2026-12-29: snapdragon/sweet-pea/zinnia).
-    expect(v2).toContain("1254 entries");
+    expect(v2).toContain("1264 entries");
     for (const slug of slugs) {
       expect(v2).toContain(`"/artwork/seed-form/${slug}.webp": "artwork/seed-form/${slug}.webp"`);
     }
     const app = readFileSync(`${APP_ROOT}/src/lib/images-data.ts`, "utf8");
-    expect(app).toContain("1254-entry manifest");
+    expect(app).toContain("1264-entry manifest");
   });
 });
 
