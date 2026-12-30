@@ -8,6 +8,7 @@ import { DEV_CLICK_SALT } from "@/lib/services/clicks";
 import { DEV_UNSUBSCRIBE_KEY } from "@/lib/accounts";
 import type { SendEmailBinding } from "@/lib/mail";
 import type { SmsConfig } from "@/lib/sms";
+import { accessTeamOrigin, parseAccessAccounts, type AccessConfig } from "@/lib/access-jwt";
 
 export interface RuntimeEnv {
   siteUrl: string;
@@ -32,6 +33,8 @@ export interface RuntimeEnv {
   analyticsToken?: string | null;
   /** GOOGLE_PLACES_API_KEY — the weekly Google reviews refresh runs only when set. */
   googlePlacesApiKey?: string | null;
+  /** Cloudflare Access in front of the admin; null (nobody gets in) until every part is set. */
+  access?: AccessConfig | null;
 }
 
 type Env = CloudflareEnv & {
@@ -48,7 +51,16 @@ type Env = CloudflareEnv & {
   ADMIN_NOTIFY_EMAIL?: string;
   CF_ANALYTICS_API_TOKEN?: string;
   GOOGLE_PLACES_API_KEY?: string;
+  ACCESS_TEAM_DOMAIN?: string;
+  ACCESS_ADMIN_AUD?: string;
+  ADMIN_ACCESS_ACCOUNTS?: string;
 };
+
+function accessFrom(e: Env): AccessConfig | null {
+  const teamOrigin = accessTeamOrigin(e.ACCESS_TEAM_DOMAIN);
+  const audience = e.ACCESS_ADMIN_AUD?.trim() || null;
+  return teamOrigin && audience ? { teamOrigin, audience, accounts: parseAccessAccounts(e.ADMIN_ACCESS_ACCOUNTS) } : null;
+}
 
 /** Build the RuntimeEnv from raw Worker bindings (request context or the scheduled handler). */
 export function runtimeEnvFrom(env: unknown): RuntimeEnv {
@@ -82,5 +94,6 @@ export function runtimeEnvFrom(env: unknown): RuntimeEnv {
     adminNotifyEmail: e.ADMIN_NOTIFY_EMAIL?.trim() || null,
     analyticsToken: e.CF_ANALYTICS_API_TOKEN?.trim() || null,
     googlePlacesApiKey: e.GOOGLE_PLACES_API_KEY?.trim() || null,
+    access: accessFrom(e),
   };
 }

@@ -9,7 +9,6 @@
  */
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AdminCodeForm, AdminEmailForm } from "../../src/components/admin/SignIn";
 import { DecideForm, DuplicateDecideForm, ReasonDecideForm } from "../../src/components/admin/DecideForms";
 import { ClassifyForm, NoteComposer, SellerEditForm } from "../../src/components/admin/SellerForms";
 import { AliasAddForm, VarietyRemoveForm } from "../../src/components/admin/VarietyForms";
@@ -46,48 +45,6 @@ const field = (id: string): HTMLElement => {
 const submitForm = (id: string): void => {
   fireEvent.submit(field(id).closest("form")!);
 };
-
-describe("AdminEmailForm payload-intact", () => {
-  it("submits the typed email + return path intact", async () => {
-    const { calls } = mockFetch({ "/admin/sign-in/request": { status: 200, json: { ok: true, redirect: "/admin/sign-in/code?email=ruth%40example.com" } } });
-    const onSent = vi.fn();
-    render(<AdminEmailForm next="/admin/review" onSent={onSent} />);
-    fireEvent.change(field("admin-email"), { target: { value: "ruth@example.com" } });
-    submitForm("admin-email");
-    await act(async () => {});
-    expect(calls).toHaveLength(1);
-    expect(calls[0]).toMatchObject({ url: "/admin/sign-in/request", body: { email: "ruth@example.com", next: "/admin/review" } });
-    expect(onSent).toHaveBeenCalledWith("ruth@example.com");
-  });
-
-  it("a rejection keeps the typed email and shows the message", async () => {
-    mockFetch({ "/admin/sign-in/request": { status: 400, json: { ok: false, message: "Enter your email address." } } });
-    render(<AdminEmailForm next="/admin" onSent={() => {}} />);
-    fireEvent.change(field("admin-email"), { target: { value: "ruth@example.com" } });
-    submitForm("admin-email");
-    await screen.findByText("Enter your email address.");
-    expect((field("admin-email") as HTMLInputElement).value).toBe("ruth@example.com");
-  });
-});
-
-describe("AdminCodeForm payload-intact", () => {
-  it("submits email + code + return path intact", async () => {
-    const { calls } = mockFetch({ "/admin/sign-in/verify": { status: 200, json: { ok: true, redirect: "/admin" } } });
-    const onVerified = vi.fn();
-    render(<AdminCodeForm email="ruth@example.com" next="/admin/review" ttlMinutes={10} onVerified={onVerified} />);
-    fireEvent.change(field("admin-code"), { target: { value: "222222" } });
-    submitForm("admin-code");
-    await act(async () => {});
-    expect(calls).toHaveLength(1);
-    expect(calls[0]).toMatchObject({ url: "/admin/sign-in/verify", body: { email: "ruth@example.com", code: "222222", next: "/admin/review" } });
-    expect(onVerified).toHaveBeenCalledTimes(1);
-  });
-
-  it("states the real code TTL from props (never a hardcoded figure)", () => {
-    render(<AdminCodeForm email="ruth@example.com" next="/admin" ttlMinutes={10} onVerified={() => {}} />);
-    expect(screen.getByText(/It works for 10 minutes\./)).not.toBeNull();
-  });
-});
 
 describe("DecideForm payload-intact (publish)", () => {
   it("publishes with the full hidden context intact", async () => {

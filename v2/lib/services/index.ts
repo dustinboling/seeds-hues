@@ -25,6 +25,7 @@ import { idempotentResponse, storeIdempotentResponse } from "@/lib/repositories/
 import { NO_MAILER, type Mailer } from "@/lib/mail";
 import type { SmsProvider } from "@/lib/sms";
 import { SITE_URL } from "@/lib/config";
+import type { AccessConfig, AccessVerifier } from "@/lib/access-jwt";
 
 export interface ServiceDeps {
   /** SNAPSHOTS R2 bucket (ingest snapshots at fetch/{hash}.txt). */
@@ -58,8 +59,10 @@ export interface ServiceDeps {
   now?: () => Date;
   /** Test hook: plaintext verification codes at issue time. */
   onCode?: (channel: CodeChannel, userId: number, code: string) => void;
-  /** Test hook: plaintext admin sign-in codes at issue time. */
-  onAdminCode?: (userId: number, code: string) => void;
+  /** Cloudflare Access in front of the admin; null = the admin service lets nobody in. */
+  access?: AccessConfig | null;
+  /** Access token verifier override (tests). */
+  accessVerifier?: AccessVerifier;
 }
 
 export function createServices(db: Db, deps: ServiceDeps = {}) {
@@ -83,7 +86,7 @@ export function createServices(db: Db, deps: ServiceDeps = {}) {
     reports: createReportService(db, { turnstileSecret: deps.turnstileSecret ?? null, fetchFn: deps.turnstileFetch }),
     accounts: createAccountService(db, { turnstile, verification, unsubscribeKey: deps.unsubscribeKey ?? null, now }),
     wishlists: createWishlistService(db, { catalog, now }),
-    adminAuth: createAdminAuthService(db, { mailer, siteUrl, now, onAdminCode: deps.onAdminCode }),
+    adminAuth: createAdminAuthService(db, { access: deps.access ?? null, verifier: deps.accessVerifier, now }),
     adminReview: createAdminReviewService(db, { now }),
     adminSellers: createAdminSellerService(db, { now }),
     adminListings: createAdminListingService(db, { now }),

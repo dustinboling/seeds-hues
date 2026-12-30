@@ -61,7 +61,12 @@
     "CORS_ALLOWED_ORIGINS": "https://seeds.hues.flowers,https://seeds-hues.dustin-boling.workers.dev",
     // Phase 3: real Turnstile widget "Seed Directory (seeds.hues.flowers)" (created 2026-11-17).
     // The matching secret is the Worker secret TURNSTILE_SECRET_KEY.
-    "TURNSTILE_SITE_KEY": "0x4AAAAAAGE35WdI5cJcSOVu"
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGE35WdI5cJcSOVu",
+    // Cloudflare Access in front of the admin ("Flower Seed Directory admin"): the team domain
+    // and the application's audience (AUD) tag. Neither is a secret. Who may administer is the
+    // Worker secret ADMIN_ACCESS_ACCOUNTS (README "Admin sign-in"); unset = nobody.
+    "ACCESS_TEAM_DOMAIN": "hues.cloudflareaccess.com",
+    "ACCESS_ADMIN_AUD": "a57f55e35560cff52a3e2de2605d2ddf40d54f12e58bd6b5ff33912918b4a731"
   },
   // Phase 3: drain the waiting-list notification outbox every 15 minutes (lib/jobs/scheduled.ts;
   // same logic as POST /api/v1/internal/notifications/drain).

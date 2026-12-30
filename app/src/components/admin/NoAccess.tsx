@@ -1,3 +1,5 @@
+import { ADMIN_SIGN_OUT_PATH } from "../../lib/admin/auth";
+
 /**
  * Wrong-role landing (spec §7 A4) — ported from v2's NoAccess. No queue
  * counts, no section names, no data of any kind — the page confirms
@@ -33,7 +35,7 @@ export function NoAccess({ variant, name, email }: { variant: "no-role" | "revie
               <a href="/" className="btn btn-primary">
                 Go to The Flower Seed Directory
               </a>
-              <a href="/admin/sign-in" className="btn btn-secondary">
+              <a href={ADMIN_SIGN_OUT_PATH} rel="external" className="btn btn-secondary">
                 Sign in with a different email
               </a>
             </div>

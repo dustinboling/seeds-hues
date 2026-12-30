@@ -15,23 +15,23 @@ import { fakeCatalogState, resetAdminState } from "./fake-catalog";
 let stub!: StubApi;
 let BASE = "";
 
-const ADMIN = "sf_admin_session=admin-session-token-7a";
-const REVIEWER = "sf_admin_session=reviewer-session-token-7b";
-const VISITOR = "sf_admin_session=visitor-session-token-7c";
-const AGED = "sf_admin_session=aged-admin-session-7d";
-const EXPIRED = "sf_admin_session=expired-admin-session-7e";
+const ADMIN = "admin-session-token-7a";
+const REVIEWER = "reviewer-session-token-7b";
+const VISITOR = "visitor-session-token-7c";
+const AGED = "aged-admin-session-7d";
+const EXPIRED = "expired-admin-session-7e";
 
-async function get(path: string, cookie?: string): Promise<{ status: number; json: Record<string, unknown>; headers: Headers }> {
-  const res = await fetch(`${BASE}${path}`, { headers: cookie ? { Cookie: cookie } : {} });
+async function get(path: string, access?: string): Promise<{ status: number; json: Record<string, unknown>; headers: Headers }> {
+  const res = await fetch(`${BASE}${path}`, { headers: access ? { "cf-access-jwt-assertion": access } : {} });
   return { status: res.status, json: (await res.json().catch(() => ({}))) as Record<string, unknown>, headers: res.headers };
 }
 
-async function post(path: string, body: unknown, cookie?: string, key = false): Promise<{ status: number; json: Record<string, unknown>; headers: Headers }> {
+async function post(path: string, body: unknown, access?: string, key = false): Promise<{ status: number; json: Record<string, unknown>; headers: Headers }> {
   const res = await fetch(`${BASE}${path}`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      ...(cookie ? { Cookie: cookie } : {}),
+      ...(access ? { "cf-access-jwt-assertion": access } : {}),
       ...(key ? { "x-admin-key": "test-admin-key-7" } : {}),
     },
     body: JSON.stringify(body),
@@ -86,62 +86,12 @@ describe("admin sessions (fixture i)", () => {
     }
   });
 
-  it("the EXPIRED session is refused, with the welcome-back email", async () => {
+  it("the EXPIRED session is refused", async () => {
     const res = await get("/api/internal/admin/me", EXPIRED);
     expect(res.status).toBe(200);
-    expect(res.json.data).toEqual({ signed_in: false, expired: true, email: "dustin@hues.flowers" });
+    expect(res.json.data).toEqual({ signed_in: false });
     const queue = await get("/api/internal/admin/review/queue?queue=listings", EXPIRED);
     expect(queue.status).toBe(401);
-  });
-
-  it("sign-in completes: request → verify → session cookie → me", async () => {
-    const requested = await post("/api/internal/admin/sign-in/request", { email: "ruth@example.com" });
-    expect(requested.status).toBe(200);
-    expect(data(requested.json)).toEqual({ delivery: "sent" });
-    const verified = await post("/api/internal/admin/sign-in/verify", { email: "ruth@example.com", code: "222222" });
-    expect(verified.status).toBe(200);
-    const set = verified.headers.getSetCookie();
-    expect(set).toHaveLength(2);
-    expect(set).toContain("sf_admin_session=; Path=/admin; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
-    const session = set.find((h) => h.includes("Max-Age=604800"))!;
-    expect(session).toMatch(/^sf_admin_session=[^;]+; Path=\/; Max-Age=604800; HttpOnly; Secure; SameSite=Lax$/);
-    const token = session.split(";")[0]!;
-    const me = await get("/api/internal/admin/me", token);
-    expect(data(me.json)).toMatchObject({ signed_in: true, user: { role: "reviewer" } });
-  });
-
-  it("unknown emails advance identically (no account enumeration)", async () => {
-    const res = await post("/api/internal/admin/sign-in/request", { email: "nobody@example.com" });
-    expect(res.status).toBe(200);
-    expect(data(res.json)).toEqual({ delivery: "sent" });
-    expect(stub.state.admin.issuedCodes["nobody@example.com"]).toBeUndefined();
-  });
-
-  it("a correct code for a visitor account is refused with no session", async () => {
-    await post("/api/internal/admin/sign-in/request", { email: "willa@example.com" });
-    const res = await post("/api/internal/admin/sign-in/verify", { email: "willa@example.com", code: "333333" });
-    expect(res.status).toBe(403);
-    expect(res.json).toMatchObject({ code: "no_role" });
-    expect(res.headers.get("set-cookie")).toBeNull();
-  });
-
-  it("a wrong code is refused and issues no session", async () => {
-    const before = stub.state.admin.sessions.length;
-    const res = await post("/api/internal/admin/sign-in/verify", { email: "ruth@example.com", code: "000000" });
-    expect(res.status).toBe(400);
-    expect(res.json).toMatchObject({ code: "code_incorrect" });
-    expect(stub.state.admin.sessions.length).toBe(before);
-  });
-
-  it("sign-out revokes the session", async () => {
-    const out = await post("/api/internal/admin/sign-out", {}, ADMIN);
-    expect(out.status).toBe(200);
-    const outSet = out.headers.getSetCookie();
-    expect(outSet).toHaveLength(2);
-    expect(outSet).toContain("sf_admin_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
-    expect(outSet).toContain("sf_admin_session=; Path=/admin; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
-    const me = await get("/api/internal/admin/me", ADMIN);
-    expect(me.json.data).toEqual({ signed_in: false });
   });
 });
 

@@ -62,19 +62,17 @@ describe("phone tab bar count dress", () => {
 });
 
 describe("rail sign-out demotion", () => {
-  it("sign-out is a rail row, not a btn-secondary box — still a native POST", () => {
+  it("sign-out is a rail row, not a btn-secondary box — a plain link to Cloudflare Access's sign-out", () => {
     setViewport(1024, 768);
     render(
       <AdminShell viewer={ADMIN} section="home" reviewTotal={0}>
         <p>pane</p>
       </AdminShell>,
     );
-    const button = screen.getByRole("button", { name: "Sign out of admin" });
-    expect(button.classList.contains("admin-rail-signout-btn"), "rail-row class").toBe(true);
-    expect(button.classList.contains("btn-secondary"), "no secondary box").toBe(false);
-    const form = button.closest("form")!;
-    expect(form.getAttribute("method")).toBe("post");
-    expect(form.getAttribute("action")).toBe("/admin/sign-in/sign-out");
+    const link = screen.getByRole("link", { name: "Sign out of admin" });
+    expect(link.classList.contains("admin-rail-signout-btn"), "rail-row class").toBe(true);
+    expect(link.classList.contains("btn-secondary"), "no secondary box").toBe(false);
+    expect(link.getAttribute("href")).toBe("/cdn-cgi/access/logout");
   });
 });
 

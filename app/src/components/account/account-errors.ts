@@ -129,10 +129,14 @@ export function codeFailure(status: number, code: string, detail: string): Mappe
   return field(FALLBACK);
 }
 
+/** Accounts with a reviewer or admin role keep their email and can't be deleted from the public page. */
+const MANAGED_ACCOUNT = "This account helps run the directory, so its email can't be changed and it can't be deleted here.";
+
 /** Map a failed POST /api/v1/account/email response (COPY-3-3 §3.4). */
 export function changeEmailFailure(status: number, code: string, detail: string): MappedFormFailure {
   const FALLBACK = "We couldn't update your email. Please check the form and try again.";
   if (code === "email_taken") return { fields: [{ key: "email", message: "That email already belongs to another account — use a different email address." }], form: null };
+  if (code === "managed_account") return { fields: [], form: MANAGED_ACCOUNT };
   if (code === "validation_error") {
     const fields = validationFields(detail, ["email"]).map((key) => ({ key, message: "Enter a valid email address." }));
     const form = validationFormMessage(detail) ?? (fields.length === 0 ? FALLBACK : null);
@@ -224,6 +228,7 @@ export function deleteAccountFailure(status: number, code: string, detail: strin
     const fields = validationFields(detail, ["confirm"]);
     if (fields.length > 0) return { fields: [{ key: "confirm", message: "That confirmation doesn't match — type DELETE in capitals, exactly as shown, to confirm." }], form: null };
   }
+  if (code === "managed_account") return { fields: [], form: MANAGED_ACCOUNT };
   if (code === "signed_out" || status === 401) return { fields: [], form: SIGNED_OUT_PANEL };
   return { fields: [], form: "We couldn't delete your account. Please try again in a few minutes." };
 }

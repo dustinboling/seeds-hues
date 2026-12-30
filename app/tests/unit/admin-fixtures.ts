@@ -6,8 +6,8 @@
  * data layer from this state; the suite drives the app's admin surfaces
  * and handlers against it and asserts on this state.
  *
- * Fixture (i): sessions — Dustin (full admin), Ruth (reviewer), Willa
- * (signed-in-but-unauthorized visitor), signed-out (no cookie), an AGED but
+ * Fixture (i): Cloudflare Access sessions (by token) — Dustin (full admin), Ruth (reviewer), Willa
+ * (signed-in-but-unauthorized visitor), signed-out (no token), an AGED but
  * still-valid admin session (no idle timeout — valid until expiry), and an
  * EXPIRED admin session (absolute 7-day expiry only).
  *
@@ -49,8 +49,6 @@ export interface AdminAccountFixture {
   email: string;
   role: AdminRole;
   status: "active" | "banned";
-  /** The 6-digit code the stub accepts for this account's email. */
-  code: string;
   isFarmOwner: boolean;
   sellerId: number | null;
   waitlists: number;
@@ -63,7 +61,7 @@ export interface AdminSessionFixture {
   createdAt: string;
   /** Absolute expiry (7 days after creation). Deliberately no idle timeout:
    * no age-based invalidation field exists here — sessions stay valid at
-   * any age until expiry, sign-out, or revocation (Dustin's ruling). */
+   * any age until expiry or revocation (Dustin's ruling). */
   expiresAt: string;
 }
 
@@ -158,9 +156,7 @@ export type AdminEndpointKey =
   | "sellerActions"
   | "varietyActions"
   | "listingActions"
-  | "accountActions"
-  | "signInRequest"
-  | "signInVerify";
+  | "accountActions";
 
 export type AdminMode = "accept" | "reject";
 
@@ -169,8 +165,6 @@ export interface AdminState {
   now: string;
   accounts: AdminAccountFixture[];
   sessions: AdminSessionFixture[];
-  /** Fresh codes issued by sign-in request (email -> code). */
-  issuedCodes: Record<string, string>;
   review: ReviewItemFixture[];
   farmSubmissions: FarmSubmissionFixture[];
   sellers: AdminSellerFixture[];
@@ -204,8 +198,6 @@ export interface AdminStatisticsFixture {
   clicksPrev: number;
 }
 
-export const ADMIN_SIGNIN_CODE_TTL_MINUTES = 10;
-
 /** The stub's fixed clock (2026-11-24 noon UTC — inside every fixture window). */
 export const ADMIN_NOW = "2026-11-24T12:00:00.000Z";
 
@@ -213,10 +205,10 @@ export function fakeAdminState(): AdminState {
   return {
     now: ADMIN_NOW,
     accounts: [
-      { id: 1, name: "Dustin", email: "dustin@hues.flowers", role: "admin", status: "active", code: "111111", isFarmOwner: false, sellerId: null, waitlists: 0, joinedAt: "2026-01-05T00:00:00.000Z" },
-      { id: 2, name: "Ruth Reviewer", email: "ruth@example.com", role: "reviewer", status: "active", code: "222222", isFarmOwner: false, sellerId: null, waitlists: 1, joinedAt: "2026-10-02T00:00:00.000Z" },
-      { id: 3, name: "Willa Gardener", email: "willa@example.com", role: "visitor", status: "active", code: "333333", isFarmOwner: false, sellerId: null, waitlists: 2, joinedAt: "2026-09-01T00:00:00.000Z" },
-      { id: 4, name: "Sam Seedbuyer", email: "sam@example.com", role: "visitor", status: "active", code: "444444", isFarmOwner: true, sellerId: 1, waitlists: 0, joinedAt: "2026-11-01T00:00:00.000Z" },
+      { id: 1, name: "Dustin", email: "dustin@hues.flowers", role: "admin", status: "active", isFarmOwner: false, sellerId: null, waitlists: 0, joinedAt: "2026-01-05T00:00:00.000Z" },
+      { id: 2, name: "Ruth Reviewer", email: "ruth@example.com", role: "reviewer", status: "active", isFarmOwner: false, sellerId: null, waitlists: 1, joinedAt: "2026-10-02T00:00:00.000Z" },
+      { id: 3, name: "Willa Gardener", email: "willa@example.com", role: "visitor", status: "active", isFarmOwner: false, sellerId: null, waitlists: 2, joinedAt: "2026-09-01T00:00:00.000Z" },
+      { id: 4, name: "Sam Seedbuyer", email: "sam@example.com", role: "visitor", status: "active", isFarmOwner: true, sellerId: 1, waitlists: 0, joinedAt: "2026-11-01T00:00:00.000Z" },
     ],
     sessions: [
       // Fresh privileged sessions.
@@ -226,10 +218,9 @@ export function fakeAdminState(): AdminState {
       { token: "visitor-session-token-7c", email: "willa@example.com", createdAt: "2026-11-24T08:00:00.000Z", expiresAt: "2026-12-01T08:00:00.000Z" },
       // AGED but unexpired (6.5 days old): valid — no idle timeout exists.
       { token: "aged-admin-session-7d", email: "dustin@hues.flowers", createdAt: "2026-11-17T23:00:00.000Z", expiresAt: "2026-11-24T23:00:00.000Z" },
-      // EXPIRED (absolute 7-day lifetime only): refused, with the A3 welcome-back.
+      // EXPIRED (absolute 7-day lifetime only): refused.
       { token: "expired-admin-session-7e", email: "dustin@hues.flowers", createdAt: "2026-11-16T12:00:00.000Z", expiresAt: "2026-11-23T12:00:00.000Z" },
     ],
-    issuedCodes: {},
     review: [
       {
         id: 101,
@@ -570,8 +561,6 @@ export function fakeAdminState(): AdminState {
       varietyActions: "accept",
       listingActions: "accept",
       accountActions: "accept",
-      signInRequest: "accept",
-      signInVerify: "accept",
     },
     apiKey: "test-admin-key-7",
     decisionAliases: [],

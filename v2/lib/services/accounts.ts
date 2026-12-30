@@ -39,6 +39,7 @@ import { turnstileOutcome, TURNSTILE_REFUSAL, type TurnstileConfig, type Turnsti
 import { activeFloorRedirect, floorRedirect, joinErrorRedirect, type FloorJoinError } from "@/lib/waitlist-floor";
 import { ServiceError } from "./ingest";
 import { matchWaitlists } from "./waitlist-matcher";
+import { isPrivilegedRole } from "@/lib/admin-auth";
 import { VERIFY_MESSAGES, type DeliveryStatus, type VerificationService } from "./verification";
 
 // ─── request bodies (validated at the route) ────────────────────────────────
@@ -192,6 +193,11 @@ export function createAccountService(db: Db, deps: AccountDeps) {
     const outcome = await turnstileOutcome(t, ip, deps.turnstile);
     if (!outcome) throw new ServiceError(403, "turnstile_failed", TURNSTILE_REFUSAL);
     return outcome;
+  }
+
+  /** Reviewer/admin accounts are run from the admin side: their email and existence stay put here. */
+  function refuseForAdmins(u: repo.UserRow): void {
+    if (isPrivilegedRole(u.role)) throw new ServiceError(403, "managed_account", "This account helps run the directory, so its email can’t be changed and it can’t be deleted here.");
   }
 
   function phoneOr422(raw: string, field = "phone"): string {
@@ -505,6 +511,7 @@ export function createAccountService(db: Db, deps: AccountDeps) {
     async changeEmail(u: repo.UserRow, body: z.infer<typeof ChangeEmailSchema>) {
       const em = normalizeEmail(body.email);
       if (em === u.email) return { email: em, email_verified: u.emailVerified, delivery: null };
+      refuseForAdmins(u);
       if (await repo.userByEmail(db, em)) throw new ServiceError(409, "email_taken", "That email already belongs to another account.");
       const at = iso();
       await repo.updateUser(db, u.id, { email: em, emailVerified: false, emailVerifiedAt: null, updatedAt: at });
@@ -555,6 +562,7 @@ export function createAccountService(db: Db, deps: AccountDeps) {
     },
 
     async deleteAccount(u: repo.UserRow) {
+      refuseForAdmins(u);
       await repo.deleteUserCascade(db, u.id);
       return { deleted: true };
     },

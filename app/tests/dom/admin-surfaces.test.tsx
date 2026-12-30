@@ -104,17 +104,17 @@ describe("AdminShell navigation by role + viewport", () => {
     expect(screen.getByRole("navigation", { name: "Admin sections" }).textContent).not.toContain("Accounts");
   });
 
-  it("sign-out is a native POST to the sign-out handler", () => {
+  it("sign-out is a full navigation to Cloudflare Access's sign-out", () => {
     setViewport(1024, 768);
     render(
       <AdminShell viewer={ADMIN} section="home" reviewTotal={0}>
         <p>pane</p>
       </AdminShell>,
     );
-    const button = screen.getByRole("button", { name: "Sign out of admin" });
-    const form = button.closest("form")!;
-    expect(form.getAttribute("method")).toBe("post");
-    expect(form.getAttribute("action")).toBe("/admin/sign-in/sign-out");
+    const link = screen.getByRole("link", { name: "Sign out of admin" });
+    expect(link.getAttribute("href")).toBe("/cdn-cgi/access/logout");
+    // The client router leaves rel="external" links to the browser.
+    expect(link.getAttribute("rel")).toBe("external");
   });
 });
 

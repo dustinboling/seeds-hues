@@ -225,20 +225,6 @@ ul.admin-stack {
   margin-bottom: 0.25rem;
 }
 
-input.admin-code-field {
-  width: 100%;
-  max-width: 16rem;
-  margin-inline: auto;
-  font-family:
-    "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
-    sans-serif;
-  font-size: 1.25rem;
-  font-weight: 600;
-  letter-spacing: 0.35em;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-
 .admin-alert {
   border-radius: 8px;
   border: 1px solid var(--sys-color-danger);
@@ -614,6 +600,7 @@ input.admin-code-field {
   color: var(--sys-color-text);
   font: inherit;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
 }
 

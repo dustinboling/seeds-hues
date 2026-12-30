@@ -1,13 +1,9 @@
 /**
  * Admin section shared primitives — ported from v2/lib/admin-auth.ts:
- * roles, the admin session cookie, the sign-in code rules, navigation by
- * role, and friendly dates. Pure functions only — pages, handlers, and
- * tests share them. Role is resolved server-side from the account row;
- * it is never trusted from the client.
- *
- * Sessions expire absolutely after 7 days and die on sign-out or
- * revocation ONLY — deliberately no idle timeout (Dustin's ruling
- * 2026-11-23). Nothing here tracks session age beyond that expiry.
+ * roles, navigation by role, and friendly dates. Pure functions only —
+ * pages, handlers, and tests share them. Signing in is Cloudflare
+ * Access's; the role is resolved server-side from the account row and is
+ * never trusted from the client.
  */
 
 /** Short role word for chips and prose ("Admin", "Reviewer", "Visitor"). */
@@ -21,33 +17,10 @@ export function roleLabel(role: string): string {
   return "Visitor";
 }
 
-// ─── Admin session (the elevated layer, distinct from the visitor session) ───
+// ─── Sign-out ────────────────────────────────────────────────────────────
 
-/** Cookie name — distinct from the visitor `sf_session`. */
-export const ADMIN_SESSION_COOKIE = "sf_admin_session";
-/** Admin sessions last a week (spec §7A/§8.1: "~1 week", designed as 7 days). */
-export const ADMIN_SESSION_DAYS = 7;
-const ADMIN_SESSION_MAX_AGE = ADMIN_SESSION_DAYS * 86_400;
-
-export function adminSessionCookie(token: string): string {
-  return `${ADMIN_SESSION_COOKIE}=${token}; Path=/admin; Max-Age=${ADMIN_SESSION_MAX_AGE}; HttpOnly; Secure; SameSite=Lax`;
-}
-
-const ADMIN_COOKIE_CLEAR = `${ADMIN_SESSION_COOKIE}=; Path=/admin; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
-
-export const clearAdminSessionCookie = () => ADMIN_COOKIE_CLEAR;
-
-// ─── Admin sign-in codes (spec §7A): the account code values, ported ───────
-
-/**
- * Code lifetime, attempt limit and resend limits are the account code
- * values (v2/lib/accounts.ts) — one machinery, so the sign-in copy states
- * these constants (never a hardcoded figure).
- */
-export const ADMIN_CODE_TTL_MINUTES = 30;
-export const ADMIN_CODE_MAX_ATTEMPTS = 5;
-export const ADMIN_RESEND_PER_MINUTE = 1;
-export const ADMIN_RESEND_PER_HOUR = 5;
+/** Ends the Cloudflare Access session (Cloudflare serves this path; the app never sees it). */
+export const ADMIN_SIGN_OUT_PATH = "/cdn-cgi/access/logout";
 
 // ─── Navigation (spec §6) ───────────────────────────────────────────────
 

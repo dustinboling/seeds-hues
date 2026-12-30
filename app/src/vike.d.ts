@@ -17,8 +17,8 @@ declare global {
       formOutcome?: unknown;
       /** The admin service origin (the backend's internal admin endpoints), passed per render. */
       adminApiBase?: string;
-      /** The request's Cookie header, passed per render for the admin gate. */
-      requestCookie?: string | null;
+      /** The request's Cloudflare Access token, passed per render for the admin gate. */
+      accessToken?: string | null;
     }
   }
 }

@@ -290,9 +290,25 @@ Design: `USER-ACCOUNTS-DESIGN.md` + `PRODUCT-DESIGN.md` §3. Migration `0008_acc
 - **Add Your Farm** (`/add-your-farm`, `POST /api/v1/farm-submissions`): pending review only.
   Draft summaries: `npm run farm-summaries` (add `--remote --config wrangler.remote.jsonc` for
   production) processes the queued `farm_summary` jobs from your machine or an external cron.
-- **Admin**: `/admin/waitlist` (paste an admin API key; kept in an HttpOnly cookie on `/admin` for
-  8 h) and the JSON routes `/api/v1/admin/waitlist`, `/farm-submissions/{id}/approve|reject`,
-  `/farm-owners/grant|revoke`.
+- **Admin**: `/admin` (see "Admin sign-in" below) and the key-gated JSON routes
+  `/api/v1/admin/waitlist`, `/farm-submissions/{id}/approve|reject`, `/farm-owners/grant|revoke`.
+
+### Admin sign-in (Cloudflare Access)
+
+The Access application "Flower Seed Directory admin" covers `seeds.hues.flowers/admin` and
+`seeds.hues.flowers/api/internal/admin`. The app relays Access's signed token
+(`Cf-Access-Jwt-Assertion`) and this Worker verifies it on every admin request
+(`lib/access-jwt.ts`): signature, issuer (`ACCESS_TEAM_DOMAIN`), audience (`ACCESS_ADMIN_AUD`)
+and expiry. There is no other way in: no password, no emailed code, no admin cookie.
+
+To let someone in, do both:
+
+1. add their email to the Access application's policy, and
+2. link it to their account id in the `ADMIN_ACCESS_ACCOUNTS` Worker secret
+   (`email=accountId`, comma-separated; set the whole list each time). The account's role
+   (`admin` or `reviewer`) decides what they can do.
+
+API keys (`/api/v1/ingest`, `/api/v1/admin/*`) and the cron do not use Access.
 
 Production configuration needed before these forms and alerts work (none of it is in this repo):
 

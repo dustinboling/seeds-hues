@@ -37,6 +37,9 @@ export function forwardHeaders(headers: Headers): Record<string, string> {
     // relay must forward it verbatim or every key client 401s through
     // the apex while og works.
     "x-admin-key",
+    // Cloudflare Access's signed token: the admin service verifies it
+    // itself, so relaying a made-up one gains nothing.
+    "cf-access-jwt-assertion",
     "authorization",
   ]);
   const out: Record<string, string> = {};

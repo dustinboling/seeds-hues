@@ -1,8 +1,9 @@
 /**
  * Slice 7 stub: the admin data layer behind the app's internal admin
  * endpoints. The stub plays the UNCHANGED backend here exactly as it does
- * for the catalog and account surfaces: sessions (absolute 7-day expiry,
- * NO idle timeout — deliberately), role enforcement on every call (403
+ * for the catalog and account surfaces: the Cloudflare Access token on
+ * each request names the account (absolute expiry, NO idle timeout —
+ * deliberately), role enforcement on every call (403
  * pre-effect, never UI-only), review/seller/variety/listing/account
  * effects mirroring v2's admin services, statistics over the fixture
  * signals, and the key-API refusal that keeps duplicate holds decidable
@@ -28,17 +29,8 @@ import type { ApiPublicListing } from "../../src/data/types";
 
 const GENERATED_AT = "2026-11-24T00:00:00.000Z";
 
-export const ADMIN_SESSION_COOKIE = "sf_admin_session";
-const ADMIN_SESSION_MAX_AGE = 7 * 86_400;
-
-function adminSessionCookie(token: string): string {
-  return `${ADMIN_SESSION_COOKIE}=${token}; Path=/; Max-Age=${ADMIN_SESSION_MAX_AGE}; HttpOnly; Secure; SameSite=Lax`;
-}
-
-const clearAdminSessionCookie = `${ADMIN_SESSION_COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
-
-/** Legacy-scope clear (v2's clearLegacyAdminSessionCookie, verbatim): drops the pre-fix Path=/admin cookie. */
-const clearLegacyAdminSessionCookie = `${ADMIN_SESSION_COOKIE}=; Path=/admin; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
+/** Where Cloudflare Access puts its signed token; the stub's tokens are the fixture session tokens. */
+export const ACCESS_HEADER = "cf-access-jwt-assertion";
 
 export type AdminSendJson = (status: number, body: unknown, headers?: Record<string, string | string[]>) => void;
 
@@ -69,24 +61,14 @@ function reject(send: AdminSendJson, status: number, code: string, detail: strin
   send(status, problem(status, code, detail));
 }
 
-function cookieOf(req: IncomingMessage, name: string): string | null {
-  const header = req.headers.cookie;
-  if (!header) return null;
-  for (const part of header.split(";")) {
-    const [k, ...v] = part.trim().split("=");
-    if (k === name) return v.join("=") || null;
-  }
-  return null;
-}
-
 export interface AdminSession {
   account: AdminAccountFixture;
   token: string;
 }
 
 function sessionOf(req: IncomingMessage, state: FakeCatalogState): AdminSession | null {
-  const token = cookieOf(req, ADMIN_SESSION_COOKIE);
-  if (!token) return null;
+  const token = req.headers[ACCESS_HEADER];
+  if (typeof token !== "string" || !token) return null;
   const session = state.admin.sessions.find((s) => s.token === token);
   if (!session) return null;
   // Absolute expiry ONLY — age never invalidates (no idle timeout exists).
@@ -94,15 +76,6 @@ function sessionOf(req: IncomingMessage, state: FakeCatalogState): AdminSession 
   const account = state.admin.accounts.find((a) => a.email === session.email && a.status === "active");
   if (!account) return null;
   return { account, token };
-}
-
-/** The A3 welcome-back: the email a token belonged to, even after expiry. */
-function expiredSessionEmail(req: IncomingMessage, state: FakeCatalogState): string | null {
-  const token = cookieOf(req, ADMIN_SESSION_COOKIE);
-  if (!token) return null;
-  const session = state.admin.sessions.find((s) => s.token === token);
-  if (!session || Date.parse(session.expiresAt) > Date.parse(state.admin.now)) return null;
-  return session.email;
 }
 
 const isPrivileged = (account: AdminAccountFixture): boolean => account.role === "admin" || account.role === "reviewer";
@@ -134,7 +107,6 @@ function modeReject(state: FakeCatalogState, key: AdminEndpointKey): { status: n
 }
 
 const strField = (body: Record<string, unknown>, key: string): string => (typeof body[key] === "string" ? (body[key] as string) : "");
-const normalizeEmail = (email: string): string => email.trim().toLowerCase();
 
 /* ── Public-surface guards (soft removal + alias proof) ── */
 
@@ -636,8 +608,7 @@ export function routeAdminGet(url: URL, req: IncomingMessage, send: AdminSendJso
 
   if (path === "/api/internal/admin/me") {
     if (!session) {
-      const email = expiredSessionEmail(req, state);
-      send(200, ok(email ? { signed_in: false, expired: true, email } : { signed_in: false }));
+      send(200, ok({ signed_in: false }));
       return true;
     }
     send(200, ok({ signed_in: true, user: { id: session.account.id, name: session.account.name, email: session.account.email, role: session.account.role } }));
@@ -1043,65 +1014,6 @@ export function routeAdminPost(
   }
 
   if (!path.startsWith("/api/internal/admin/")) return false;
-
-  if (path === "/api/internal/admin/sign-in/request") {
-    record(state, "admin:signInRequest", body);
-    const mode = modeReject(state, "signInRequest");
-    if (mode) {
-      reject(send, mode.status, mode.code, mode.detail);
-      return true;
-    }
-    const email = normalizeEmail(strField(body, "email"));
-    const account = state.admin.accounts.find((a) => a.email === email);
-    // Unknown emails advance identically (no account enumeration).
-    if (account) state.admin.issuedCodes[email] = account.code;
-    send(200, ok({ delivery: "sent" }));
-    return true;
-  }
-
-  if (path === "/api/internal/admin/sign-in/verify") {
-    record(state, "admin:signInVerify", body);
-    const mode = modeReject(state, "signInVerify");
-    if (mode) {
-      reject(send, mode.status, mode.code, mode.detail);
-      return true;
-    }
-    const email = normalizeEmail(strField(body, "email"));
-    const code = strField(body, "code").replace(/\s/g, "");
-    const account = state.admin.accounts.find((a) => a.email === email && a.status === "active");
-    if (!account) {
-      reject(send, 409, "no_code", "There’s no active code for this email — send a new one.");
-      return true;
-    }
-    const live = state.admin.issuedCodes[email] ?? account.code;
-    if (code !== live) {
-      reject(send, 400, "code_incorrect", "That code doesn’t match. Check the email and try again.");
-      return true;
-    }
-    delete state.admin.issuedCodes[email];
-    if (!isPrivileged(account)) {
-      // v2's verifyCode refusal: the landing names the account (no session).
-      send(403, { data: { name: account.name, email: account.email }, code: "no_role", error: { code: "no_role", message: "This account doesn't have admin access." } });
-      return true;
-    }
-    const token = `stub-admin-session-${state.admin.sessions.length + 1}`;
-    const created = Date.parse(state.admin.now);
-    state.admin.sessions.push({
-      token,
-      email: account.email,
-      createdAt: new Date(created).toISOString(),
-      expiresAt: new Date(created + 7 * 86_400_000).toISOString(),
-    });
-    send(200, ok({ name: account.name, email: account.email, role: account.role }), { "Set-Cookie": [adminSessionCookie(token), clearLegacyAdminSessionCookie] });
-    return true;
-  }
-
-  if (path === "/api/internal/admin/sign-out") {
-    const token = cookieOf(req, ADMIN_SESSION_COOKIE);
-    if (token) state.admin.sessions = state.admin.sessions.filter((s) => s.token !== token);
-    send(200, ok({ signed_out: true }), { "Set-Cookie": [clearAdminSessionCookie, clearLegacyAdminSessionCookie] });
-    return true;
-  }
 
   const session = sessionOf(req, state);
 
