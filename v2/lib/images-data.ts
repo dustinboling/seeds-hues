@@ -3,7 +3,7 @@
  * Regenerate with `npm run images:data`.
  *
  * Stored image path (media.r2_key / the app's asset tables) → key of the full-quality original in
- * R2 bucket seeds-hues-images, served at images.seeds.hues.flowers. 1294 entries.
+ * R2 bucket seeds-hues-images, served at images.seeds.hues.flowers. 1304 entries.
  * Read through lib/images.ts only.
  */
 export const IMAGE_KEYS: Readonly<Record<string, string>> = Object.freeze({
@@ -251,6 +251,16 @@ export const IMAGE_KEYS: Readonly<Record<string, string>> = Object.freeze({
   "/artwork/crop-heroes/apple-of-peru.webp": "artwork/crop-heroes/apple-of-peru-v1.webp",
   "/artwork/crop-heroes/argentine-forget-me-not.webp": "artwork/crop-heroes/argentine-forget-me-not-v3.webp",
   "/artwork/crop-heroes/bees-friend.webp": "artwork/crop-heroes/bees-friend-v1.webp",
+  "/artwork/crop-heroes/bells-of-ireland.webp": "artwork/crop-heroes/bells-of-ireland-v1.webp",
+  "/artwork/crop-heroes/bupleurum.webp": "artwork/crop-heroes/bupleurum-v1.webp",
+  "/artwork/crop-heroes/candytuft.webp": "artwork/crop-heroes/candytuft-v2.webp",
+  "/artwork/crop-heroes/chinese-lantern.webp": "artwork/crop-heroes/chinese-lantern-v1.webp",
+  "/artwork/crop-heroes/chocolate-lace-flower.webp": "artwork/crop-heroes/chocolate-lace-flower-v2.webp",
+  "/artwork/crop-heroes/clarkia.webp": "artwork/crop-heroes/clarkia-v2.webp",
+  "/artwork/crop-heroes/clary-sage.webp": "artwork/crop-heroes/clary-sage-v1.webp",
+  "/artwork/crop-heroes/dill.webp": "artwork/crop-heroes/dill-v2.webp",
+  "/artwork/crop-heroes/euphorbia.webp": "artwork/crop-heroes/euphorbia-v1.webp",
+  "/artwork/crop-heroes/false-indigo.webp": "artwork/crop-heroes/false-indigo-v1.webp",
   "/artwork/crops/ageratum.webp": "artwork/crops/ageratum-v2.webp",
   "/artwork/crops/amaranth.webp": "artwork/crops/amaranth-v2.webp",
   "/artwork/crops/anise-hyssop.webp": "artwork/crops/anise-hyssop.webp",
