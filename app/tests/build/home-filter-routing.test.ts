@@ -152,6 +152,14 @@ afterAll(async () => {
 });
 
 describe("filtered homepage requests bypass the static prerender", () => {
+  it("no preload with a media query comes before the viewport tag (a phone would fetch the tablet hero too)", () => {
+    const viewport = staticHtml.indexOf('<meta name="viewport"');
+    expect(viewport).toBeGreaterThan(0);
+    const early = staticHtml.slice(0, viewport).match(/<link[^>]*rel="preload"[^>]*media=[^>]*>/g) ?? [];
+    expect(early).toEqual([]);
+    expect(staticHtml.indexOf('class="home-hero-img"')).toBeGreaterThan(viewport);
+  });
+
   it("serves GET /?season=cool from the renderer with the notice strip", async () => {
     const filtered = await get("/?season=cool");
     expect(filtered.status).toBe(200);

@@ -1,17 +1,12 @@
 import { SeoHead } from "../../src/seo/SeoHead";
-import { HOME_HERO_SOURCES, homeHead } from "./head";
+import { homeHead } from "./head";
 
-// https://vike.dev/Head — this route's tags render after the global +Head.
-// The hero painting is the page's LCP candidate, so it preloads alongside
-// the shell's font preload: one preload per sized copy, each behind the
-// same media query as its <source>, so exactly one of them downloads.
+// https://vike.dev/Head — this route's tags render with the global +Head.
+// No preload for the hero painting: these tags come before the viewport meta,
+// so a preload's media query is matched against a phone's 980 px default
+// width and the phone fetches the tablet copy as well as its own. The hero
+// <picture> is in the first few KB of the page, where the browser finds it
+// about as early (fetchPriority="high").
 export function Head() {
-  return (
-    <>
-      <SeoHead tags={homeHead} />
-      {HOME_HERO_SOURCES.map((s) => (
-        <link key={s.media} rel="preload" as="image" media={s.media} imageSrcSet={s.srcSet} imageSizes={s.sizes} fetchPriority="high" />
-      ))}
-    </>
-  );
+  return <SeoHead tags={homeHead} />;
 }
