@@ -705,6 +705,72 @@ export const CROP_HEROES: Readonly<Record<string, CropHero>> = Object.freeze({
     height: 1600,
     alt: "Safflower garden bed painting — Zanzibar safflower growing at their true relative heights",
   },
+  salvia: {
+    path: "/artwork/crop-heroes/salvia.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Salvia garden bed painting — Rose Queen salvia growing at their true relative heights",
+  },
+  shiso: {
+    path: "/artwork/crop-heroes/shiso.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Shiso garden bed painting — Purple Frills shiso growing at their true relative heights",
+  },
+  "silver-lace": {
+    path: "/artwork/crop-heroes/silver-lace.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Silver lace garden bed painting — Silver Lace silver lace growing at their true relative heights",
+  },
+  "sweet-rocket": {
+    path: "/artwork/crop-heroes/sweet-rocket.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Sweet rocket garden bed painting — Pale Lavender sweet rocket growing at their true relative heights",
+  },
+  "sweet-sultan": {
+    path: "/artwork/crop-heroes/sweet-sultan.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Sweet sultan garden bed painting — Imperial Bride White sweet sultan growing at their true relative heights",
+  },
+  "sweet-william": {
+    path: "/artwork/crop-heroes/sweet-william.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Sweet william garden bed painting — Super Duplex Mix sweet william growing at their true relative heights",
+  },
+  tickseed: {
+    path: "/artwork/crop-heroes/tickseed.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Tickseed garden bed painting — Incredible tickseed growing at their true relative heights",
+  },
+  "virginia-stock": {
+    path: "/artwork/crop-heroes/virginia-stock.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Virginia stock garden bed painting — Virginia Stock virginia stock growing at their true relative heights",
+  },
+  "winged-everlasting": {
+    path: "/artwork/crop-heroes/winged-everlasting.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Winged everlasting garden bed painting — Winged Everlasting winged everlasting growing at their true relative heights",
+  },
+  xeranthemum: {
+    path: "/artwork/crop-heroes/xeranthemum.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Xeranthemum garden bed painting — Xeranthemum xeranthemum growing at their true relative heights",
+  },
+  yarrow: {
+    path: "/artwork/crop-heroes/yarrow.webp",
+    width: 2400,
+    height: 1600,
+    alt: "Yarrow garden bed painting — Summer Berries yarrow growing at their true relative heights",
+  },
 });
 
 /** The hero for a crop slug, or undefined when the crop has none yet. */

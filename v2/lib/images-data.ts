@@ -3,7 +3,7 @@
  * Regenerate with `npm run images:data`.
  *
  * Stored image path (media.r2_key / the app's asset tables) → key of the full-quality original in
- * R2 bucket seeds-hues-images, served at images.seeds.hues.flowers. 1324 entries.
+ * R2 bucket seeds-hues-images, served at images.seeds.hues.flowers. 1335 entries.
  * Read through lib/images.ts only.
  */
 export const IMAGE_KEYS: Readonly<Record<string, string>> = Object.freeze({
@@ -281,6 +281,17 @@ export const IMAGE_KEYS: Readonly<Record<string, string>> = Object.freeze({
   "/artwork/crop-heroes/quinoa.webp": "artwork/crop-heroes/quinoa-v4.webp",
   "/artwork/crop-heroes/red-leaf-hibiscus.webp": "artwork/crop-heroes/red-leaf-hibiscus-v1.webp",
   "/artwork/crop-heroes/safflower.webp": "artwork/crop-heroes/safflower-v1.webp",
+  "/artwork/crop-heroes/salvia.webp": "artwork/crop-heroes/salvia-v2.webp",
+  "/artwork/crop-heroes/shiso.webp": "artwork/crop-heroes/shiso-v1.webp",
+  "/artwork/crop-heroes/silver-lace.webp": "artwork/crop-heroes/silver-lace-v1.webp",
+  "/artwork/crop-heroes/sweet-rocket.webp": "artwork/crop-heroes/sweet-rocket-v1.webp",
+  "/artwork/crop-heroes/sweet-sultan.webp": "artwork/crop-heroes/sweet-sultan-v2.webp",
+  "/artwork/crop-heroes/sweet-william.webp": "artwork/crop-heroes/sweet-william-v3.webp",
+  "/artwork/crop-heroes/tickseed.webp": "artwork/crop-heroes/tickseed-v3.webp",
+  "/artwork/crop-heroes/virginia-stock.webp": "artwork/crop-heroes/virginia-stock-v4.webp",
+  "/artwork/crop-heroes/winged-everlasting.webp": "artwork/crop-heroes/winged-everlasting-v1.webp",
+  "/artwork/crop-heroes/xeranthemum.webp": "artwork/crop-heroes/xeranthemum-v1.webp",
+  "/artwork/crop-heroes/yarrow.webp": "artwork/crop-heroes/yarrow-v2.webp",
   "/artwork/crops/ageratum.webp": "artwork/crops/ageratum-v2.webp",
   "/artwork/crops/amaranth.webp": "artwork/crops/amaranth-v2.webp",
   "/artwork/crops/anise-hyssop.webp": "artwork/crops/anise-hyssop.webp",
