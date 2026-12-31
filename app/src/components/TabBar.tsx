@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import type { CSSProperties } from "react";
 import { usePageContext } from "vike-react/usePageContext";
+import { sizedKey } from "../lib/image-origin";
 import { useHideTabBar } from "./useHideTabBar";
 
 /**
@@ -8,6 +9,16 @@ import { useHideTabBar } from "./useHideTabBar";
  * site's pattern (self-hosted, never repo-local, never the favicon).
  */
 const ART_BASE = "https://media.hues.flowers/seeds/tabbar/v10";
+
+/**
+ * Sized copies for the small round paintings (2026-12-30): the originals
+ * are 264 and 444 px square for 52 and 74 px circles. Same art, copied to
+ * the image bucket. One 3x copy serves every phone (they are all 2x or
+ * sharper); src stays the media-hosted original for 1x screens. WebP, like
+ * the originals: the art has alpha, and no client loses anything it could
+ * decode before.
+ */
+const artSrcSet = (file: string, size: number): string => `${sizedKey(`tabbar/v10/${file}`, size * 3, "webp")} 3x`;
 
 /** Stitch strokes consume the --tabbar-stitch-* custom properties declared on the svg below. */
 const STITCH_PATH_STYLE: CSSProperties = {
@@ -219,7 +230,8 @@ export function TabBar() {
         {TABS.map((tab) => {
           const active = tab.match(pathname);
           const disc = tab.lit === null;
-          const src = `${ART_BASE}/${active && tab.lit !== null ? tab.lit : tab.art}`;
+          const file = active && tab.lit !== null ? tab.lit : tab.art;
+          const src = `${ART_BASE}/${file}`;
           return (
             <li key={tab.href} className={`tabbar-tab tabbar-tab--${tab.key}`} data-active={active ? "true" : undefined}>
               <a
@@ -232,6 +244,7 @@ export function TabBar() {
                   <img
                     className="tabbar-disc"
                     src={src}
+                    srcSet={artSrcSet(file, 74)}
                     alt=""
                     aria-hidden="true"
                     width={74}
@@ -240,7 +253,7 @@ export function TabBar() {
                     data-flourish={flourish ? "true" : undefined}
                   />
                 ) : (
-                  <img className="tabbar-medallion" src={src} alt="" aria-hidden="true" width={52} height={52} />
+                  <img className="tabbar-medallion" src={src} srcSet={artSrcSet(file, 52)} alt="" aria-hidden="true" width={52} height={52} />
                 )}
                 <span className="tabbar-label">{tab.label}</span>
               </a>
