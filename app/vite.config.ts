@@ -10,17 +10,18 @@ import { machineFilesPlugin } from "./scripts/vite-plugin-machine-files";
  * downloads the whole group and what it imports, so keep each group to
  * modules that are used together.
  */
-const srcModules = (paths: string) => new RegExp(`/src/(?:${paths})\\.tsx?$`);
+const srcModules = (paths: string, dependency = "(?!)") =>
+  new RegExp(`/src/(?:${paths})\\.tsx?$|/node_modules/${dependency}$`);
 const SMALL_MODULE_GROUPS = [
   /** On nearly every browsing page. */
   {
     name: "shared",
-    test: srcModules("lib/(?:crop-facets|format|jsonld-guard|legacy|life-cycle|roles|use-hydrated)|components/(?:AvailabilityBadge|Breadcrumbs)"),
+    test: srcModules("lib/(?:crop-facets|format|jsonld-guard|legacy|life-cycle|roles|use-hydrated)|components/(?:AvailabilityBadge|Breadcrumbs)", "vike-react/dist/hooks/useData\\.js"),
   },
   /** The bouquet, zone and course lessons: the homepage, the crop finder, the role and basics pages. */
   {
     name: "lessons",
-    test: srcModules("lib/(?:courses|crop-finder-href|role-guides|zones)|components/(?:courses/CourseList|role/RoleCard|zone/ZipToZone)"),
+    test: srcModules("lib/(?:courses|crop-finder-href|role-guides|zones)|components/(?:courses/CourseList|role/RoleCard|zone/(?:ZipToZone|ZoneStart))"),
   },
 ];
 
