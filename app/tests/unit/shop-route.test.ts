@@ -71,6 +71,29 @@ describe("resolveShopRoute", () => {
     expect(empty.items).toHaveLength(0);
   });
 
+  it("starts the seller and crop reads together, and a failed crop read never masks a 404", async () => {
+    const { api, cache } = setup();
+    const real = api as unknown as { getSellerDetail: (slug: string) => Promise<unknown>; listCrops: () => Promise<unknown> };
+    const started: string[] = [];
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const spied = {
+      ...real,
+      getSellerDetail: async (slug: string) => (started.push("seller"), await gate, real.getSellerDetail(slug)),
+      listCrops: async () => (started.push("crops"), real.listCrops()),
+    };
+    const pending = resolveShopRoute(spied as never, cache, { slug: "blue-ridge-seeds", search: "" });
+    await Promise.resolve();
+    expect(started.sort()).toEqual(["crops", "seller"]);
+    release();
+    expect((await pending).kind).toBe("ok");
+
+    const failing = { ...real, listCrops: async () => Promise.reject(new Error("crops down")) };
+    const missing = await resolveShopRoute(failing as never, createDataCache(), { slug: "no-such-shop", search: "" });
+    expect(missing.kind).toBe("notFound");
+    await expect(resolveShopRoute(failing as never, createDataCache(), { slug: "blue-ridge-seeds", search: "" })).rejects.toThrow("crops down");
+  });
+
   it("splits gone from missing from malformed", async () => {
     const { api, cache } = setup();
     expect((await resolveShopRoute(api, cache, { slug: "shuttered-seed-co", search: "" })).kind).toBe("gone");

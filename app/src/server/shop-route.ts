@@ -83,6 +83,10 @@ export async function resolveShopRoute(
   const sp: Record<string, RawParam> = searchToParams(request.search);
   const page = parsePageParam(sp.page);
   if (page === null) return { kind: "notFound" };
+  // Both reads start together; the crop list is awaited only once the seller is known to exist,
+  // so a failed crop read never masks a 404 or a 410.
+  const cropIndex = loadCropIndexData(api, cache);
+  cropIndex.catch(() => undefined);
   const seller = await loadSellerDetail(request.slug, api, cache);
   if (!seller) {
     // No detail: the status lookup splits removed (410) from unknown
@@ -95,7 +99,7 @@ export async function resolveShopRoute(
   // (the no-JS floor). Bounds hold against the NARROWED total: an
   // out-of-range page under a filter or query answers a true 404, as the
   // unfiltered shop already does.
-  const { crops } = await loadCropIndexData(api, cache);
+  const { crops } = await cropIndex;
   const vocabulary = crops.map((c) => ({ slug: c.slug }));
   const state = readShopBrowseFilters(sp, vocabulary);
   const view = shopViewListings(seller.listings, state);

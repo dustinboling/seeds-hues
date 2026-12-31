@@ -182,6 +182,23 @@ export interface HeaderContext {
 const EDGE_CACHE = "public, s-maxage=3600, stale-while-revalidate=86400";
 
 /**
+ * The same policy in the form Cloudflare's cache acts on. It will not serve a stale page while
+ * it fetches a new one when s-maxage is present (RFC 9111 §4.2.4), so under EDGE_CACHE alone the
+ * first visitor after each hour waited for a full render. This header is read, and removed, by
+ * Cloudflare only: browsers still get EDGE_CACHE.
+ *
+ * The window is 6 hours, not 24, so removals stay inside the 48 hours the site promises: 24h in
+ * the backend's seller cache, then 1h in the data cache, then 1h fresh and 6h stale here.
+ */
+export const CDN_CACHE_HEADER = "Cloudflare-CDN-Cache-Control";
+export const CDN_CACHE = "public, max-age=3600, stale-while-revalidate=21600, stale-if-error=21600";
+
+/** Add the CDN form to a finished header set, only where the page policy is still in force. */
+export function withCdnCache(status: number, headers: Record<string, string | string[]>): Record<string, string | string[]> {
+  return status === 200 && headers["Cache-Control"] === EDGE_CACHE ? { ...headers, [CDN_CACHE_HEADER]: CDN_CACHE } : headers;
+}
+
+/**
  * The edge header set for a response. Never sets Content-Type (the
  * responder owns it — Vike, the static file's extension, the relayed
  * backend). serve.ts merges this UNDER the response's own headers, then
