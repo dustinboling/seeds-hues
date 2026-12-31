@@ -13,8 +13,11 @@ export interface RuntimeEnv {
   siteUrl: string;
   corsOrigins: string[];
   rateLimiter: RateLimit | null;
-  /** Per-bucket limiters (canonical §3 rate limits): search 60/min, reports 3/min, ingest 600/min. */
-  limiters?: { search: RateLimit | null; reports: RateLimit | null; ingest: RateLimit | null };
+  /**
+   * Per-bucket limiters (canonical §3 rate limits): search 60/min, reports 3/min, ingest 600/min,
+   * and the storefront Worker's own reads 1200/min.
+   */
+  limiters?: { search: RateLimit | null; reports: RateLimit | null; ingest: RateLimit | null; app?: RateLimit | null };
   snapshots: R2Bucket | null;
   revalidateToken: string | null;
   turnstileSecret?: string | null;
@@ -65,6 +68,7 @@ export function runtimeEnvFrom(env: unknown): RuntimeEnv {
       search: e.SEARCH_RATE_LIMITER ?? null,
       reports: e.REPORTS_RATE_LIMITER ?? null,
       ingest: e.INGEST_RATE_LIMITER ?? null,
+      app: e.APP_RATE_LIMITER ?? null,
     },
     snapshots: e.SNAPSHOTS ?? null,
     revalidateToken: e.REVALIDATE_TOKEN?.trim() || null,
