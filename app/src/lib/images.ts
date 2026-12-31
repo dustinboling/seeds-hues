@@ -13,10 +13,10 @@
  *
  * fit=scale-down ONLY: illustrations always show WHOLE with aspect preserved.
  */
+import { IMAGE_ORIGIN } from "./image-origin";
 import { KEY_OVERRIDES, PNG_TWIN_PATHS } from "./images-data";
 
-/** Public origin of the image bucket (our own zone; read-only public serving). */
-export const IMAGE_ORIGIN = "https://images.seeds.hues.flowers";
+export { IMAGE_ORIGIN };
 
 /** Default transformation quality. */
 export const DEFAULT_IMAGE_QUALITY = 80;
@@ -100,8 +100,8 @@ export function imageUrl(path: string, opts: ImageUrlOptions): string {
  * /cdn-cgi/image/ URL are valid in srcset: a candidate URL runs to the next
  * whitespace. An SVG yields its single plain URL.
  */
-export function imageSrcSet(path: string, widths: readonly number[]): string {
+export function imageSrcSet(path: string, widths: readonly number[], format?: ImageUrlOptions["format"]): string {
   if (widths.length === 0) throw new RangeError("lib/images: imageSrcSet needs at least one width");
   if (isSvg(originalKey(path))) return imageUrl(path, { width: widths[0]! });
-  return widths.map((width) => `${imageUrl(path, { width })} ${width}w`).join(", ");
+  return widths.map((width) => `${imageUrl(path, { width, format })} ${width}w`).join(", ");
 }

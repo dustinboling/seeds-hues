@@ -7,7 +7,7 @@ import { formatFriendlyDate, plural, shortCommonName } from "../../src/lib/forma
 import { JsonLd } from "../../src/seo/JsonLd";
 import { siteOrganizationJsonLd, websiteJsonLd } from "../../src/seo/jsonld";
 import type { Data } from "./+data";
-import { HOME_HERO_IMAGE_URL } from "./head";
+import { HOME_HERO_IMAGE_URL, HOME_HERO_SOURCES } from "./head";
 
 // Exhaustive over the listing events (only first_seen/restocked reach this feed).
 const EVENT_LABEL = { first_seen: "Newly listed", restocked: "Restocked", sold_out: "Sold out", gone: "Gone", restored: "Restored" } as const;
@@ -29,19 +29,25 @@ export default function Page() {
       <JsonLd data={websiteJsonLd()} />
       <JsonLd data={siteOrganizationJsonLd()} />
       <section aria-labelledby="hero-title" className="home-hero">
-        {/* The Cutting Garden panorama, direct media URL (never lib/images): the
-            LCP candidate — eager, high priority, intrinsic dimensions, and the
-            section's reserved min-height box means nothing shifts on load. */}
-        <img
-          className="home-hero-img"
-          src={HOME_HERO_IMAGE_URL}
-          alt=""
-          width={2736}
-          height={912}
-          loading="eager"
-          fetchPriority="high"
-          decoding="async"
-        />
+        {/* The Cutting Garden panorama: the LCP candidate — eager, high
+            priority, intrinsic dimensions, and the section's reserved
+            min-height box means nothing shifts on load. Every screen gets
+            a sized copy (HOME_HERO_SOURCES); src is the full original. */}
+        <picture>
+          {HOME_HERO_SOURCES.map((source) => (
+            <source key={source.media} media={source.media} type="image/jpeg" srcSet={source.srcSet} sizes={source.sizes} />
+          ))}
+          <img
+            className="home-hero-img"
+            src={HOME_HERO_IMAGE_URL}
+            alt=""
+            width={2736}
+            height={912}
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+          />
+        </picture>
         <div className="home-hero-overlay" aria-hidden="true" />
         <div className="home-hero-content">
           <h1 id="hero-title">Discover cut flowers, and where to get their seed</h1>
