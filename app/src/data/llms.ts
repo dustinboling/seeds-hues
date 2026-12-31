@@ -42,6 +42,8 @@ export function renderLlmsTxt(input: LlmsInput): string {
     "- Unknown facts are shown as Unknown. Ratings read \"Not yet rated\" until real reviews exist; none are invented.",
     "",
     "## Key pages",
+    `- [Floral design basics](${siteUrl}/floral-design-basics)`,
+    `- [Floral design courses](${siteUrl}/floral-design-courses)`,
     `- [Crops](${siteUrl}/crop)`,
     `- [All varieties](${siteUrl}/variety)`,
     `- [All sellers](${siteUrl}/seller)`,

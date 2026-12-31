@@ -55,6 +55,7 @@ import type {
   ApiSeasonClass,
   ApiSowingMethod,
 } from "./types";
+import { withRoleOverride } from "../lib/role-overrides";
 
 export class ApiRequestError extends Error {
   constructor(
@@ -79,7 +80,7 @@ type FetchImpl = typeof fetch;
 const AVAILABILITY: ReadonlySet<string> = new Set(["in_stock", "sold_out", "preorder", "shop_closed", "unknown"]);
 const SEASON_CLASSES: ReadonlySet<string> = new Set(["cool_season_hardy_annual", "warm_season_tender_annual"]);
 const SOWING_METHODS: ReadonlySet<string> = new Set(["direct_sow", "transplant"]);
-const ROLE_SLUGS: ReadonlySet<string> = new Set(["focal", "spike", "supporting", "filler", "foliage", "airy-trailing"]);
+const ROLE_SLUGS: ReadonlySet<string> = new Set(["focal", "spike", "supporting", "filler", "foliage", "texture", "airy-trailing"]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -141,7 +142,7 @@ function parseSowingMethods(row: Record<string, unknown>, key: string, what: str
 
 function parseCrop(row: unknown): ApiCrop {
   if (!isRecord(row)) throw new ApiShapeError("crop: row must be an object");
-  return {
+  return withRoleOverride({
     slug: reqString(row, "slug", "crop"),
     commonName: reqString(row, "commonName", "crop"),
     latinName: optString(row, "latinName", "crop"),
@@ -157,7 +158,7 @@ function parseCrop(row: unknown): ApiCrop {
       if (!isRecord(m)) throw new ApiShapeError("crop media: row must be an object");
       return { url: reqString(m, "url", "crop media") };
     }),
-  };
+  });
 }
 
 function parseCoverageItem(row: unknown): ApiCoverageItem {

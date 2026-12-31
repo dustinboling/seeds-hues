@@ -102,3 +102,32 @@ describe("RouteAnnouncer", () => {
     expect(liveRegion().textContent).toBe("No main here | seeds.hues.flowers");
   });
 });
+
+describe("query-only changes and data-driven titles", () => {
+  const shell = (urlOriginal: string, data?: object) => (
+    <VikeReactProviderPageContext pageContext={{ urlOriginal, data } as unknown as PageContext}>
+      <main id="main" tabIndex={-1}>
+        <button type="button">Chip</button>
+      </main>
+      <RouteAnnouncer />
+    </VikeReactProviderPageContext>
+  );
+
+  it("leaves focus on the control when only the query changes", () => {
+    const ui = render(shell("/variety"));
+    const chip = ui.getByRole("button", { name: "Chip" });
+    chip.focus();
+    ui.rerender(shell("/variety?season=cool"));
+    expect(document.activeElement).toBe(chip);
+    ui.rerender(shell("/seller"));
+    expect(document.activeElement).toBe(document.getElementById("main"));
+  });
+
+  it("takes a data-driven page's own title, not the last page's", () => {
+    document.title = "Crops | seeds.hues.flowers";
+    const ui = render(shell("/crop"));
+    ui.rerender(shell("/role/focal", { documentTitle: "Focal Role | seeds.hues.flowers" }));
+    expect(document.title).toBe("Focal Role | seeds.hues.flowers");
+    expect(liveRegion().textContent).toBe("Focal Role | seeds.hues.flowers");
+  });
+});

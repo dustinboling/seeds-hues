@@ -2,6 +2,7 @@ import { render } from "vike/abort";
 import type { PageContextServer } from "vike/types";
 import { getCatalogApi, getDataCache } from "../../../src/data/load";
 import { resolveStateRoute } from "../../../src/server/shop-route";
+import { stateHead } from "./head";
 
 // https://vike.dev/data — the state hub's request-time read: slug
 // validation, the visible-seller state lookup (anything else 404s,
@@ -18,7 +19,7 @@ export async function data(pageContext: PageContextServer) {
     search: pageContext.urlParsed.searchOriginal ?? "",
   });
   if (resolved.kind === "notFound") throw render(404);
-  return { hub: resolved.data };
+  return { hub: resolved.data, documentTitle: stateHead(resolved.data.state, resolved.data.page).title };
 }
 
 export type Data = Awaited<ReturnType<typeof data>>;

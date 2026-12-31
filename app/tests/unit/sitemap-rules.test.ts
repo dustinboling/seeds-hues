@@ -57,7 +57,7 @@ describe("buildSitemap rules (Bea §8.2)", () => {
       expect(hub).not.toContain("?");
     }
     expect(HUB_PATHS).toContain("/add-your-farm");
-    expect(HUB_PATHS).toHaveLength(11);
+    expect(HUB_PATHS).toHaveLength(13);
   });
 
   it("separates listed and zero-seller varieties and drops non-indexable rows", () => {
@@ -87,7 +87,7 @@ describe("buildSitemap rules (Bea §8.2)", () => {
     }
   });
 
-  it("appends the six role hubs to the crops segment, in role order, after the crop details", () => {
+  it("appends the role hubs to the crops segment, in role order, after the crop details", () => {
     const build = buildSitemap({ siteUrl: SITE, snapshot: SNAPSHOT, lastmod: LASTMOD });
     const crops = build.manifest["sitemap-crops.xml"].map((u) => u.loc);
     expect(crops).toEqual([
@@ -97,6 +97,7 @@ describe("buildSitemap rules (Bea §8.2)", () => {
       `${SITE}/role/supporting`,
       `${SITE}/role/filler`,
       `${SITE}/role/foliage`,
+      `${SITE}/role/texture`,
       `${SITE}/role/airy-trailing`,
     ]);
   });

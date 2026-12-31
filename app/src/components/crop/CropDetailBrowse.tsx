@@ -19,11 +19,12 @@
 import { VarietyGrid } from "../variety/VarietyCard";
 import { AppliedRow } from "../browse/AppliedRow";
 import { useInPlaceNav, type NavigateFn } from "../browse/InPlaceNav";
+import { PhoneFilters } from "../browse/PhoneFilters";
 import { Pagination } from "../browse/Pagination";
 import { SortChips } from "../browse/SortChips";
 import { CropDetailFilters } from "./CropDetailFilters";
 import type { BrowseSortParam } from "../../lib/browse";
-import { proseCommonName, shortCommonName, titleCaseTag } from "../../lib/format";
+import { plural, proseCommonName, shortCommonName, titleCaseTag } from "../../lib/format";
 import { totalPages } from "../../lib/paging";
 import { zeroSellerSentence } from "../../lib/zero-seller";
 import type { ApiCropDetailCounts, ApiSeriesRef, ApiVarietyListItem } from "../../data/types";
@@ -85,6 +86,7 @@ export function CropDetailBrowse({
     },
     // The crop title names no filters — only the page suffix moves (page reset to 1).
     titleFor: (_state, page) => cropDetailDocumentTitle({ commonName, latinName, varietyCount, varietiesWithSellers }, page),
+    resultsTopId: "crop-results-count",
     navigateFn,
   });
   const { hydrated, pending, pendingCue, shown, select } = browse;
@@ -95,13 +97,20 @@ export function CropDetailBrowse({
 
   return (
     <>
-      <CropDetailFilters basePath={basePath} state={initial.state} counts={initial.counts} hues={hues} series={series} browse={browse} />
-      <SortChips
-        sort={hydrated ? shown.sort : initial.state.sort}
-        hrefFor={(sort: BrowseSortParam) => cropDetailHref(basePath, { ...initial.state, sort })}
-        onSelect={(sort: BrowseSortParam) => select((s) => (s.sort === sort ? s : { ...s, sort }))}
+      <PhoneFilters
+        id="crop-filters"
         hydrated={hydrated}
-      />
+        activeCount={cropRemoversFor(shown, { seriesName }).length}
+        doneText={`Show ${plural(initial.total, "variety", "varieties")}`}
+      >
+        <CropDetailFilters basePath={basePath} state={initial.state} counts={initial.counts} hues={hues} series={series} browse={browse} />
+        <SortChips
+          sort={hydrated ? shown.sort : initial.state.sort}
+          hrefFor={(sort: BrowseSortParam) => cropDetailHref(basePath, { ...initial.state, sort })}
+          onSelect={(sort: BrowseSortParam) => select((s) => (s.sort === sort ? s : { ...s, sort }))}
+          hydrated={hydrated}
+        />
+      </PhoneFilters>
       <AppliedRow
         browse={browse}
         removers={cropRemoversFor(shown, { seriesName })}

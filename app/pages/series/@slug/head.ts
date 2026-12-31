@@ -1,3 +1,4 @@
+import type { ApiSeriesDetail } from "../../../src/data/types";
 import { pageHead, seriesDescription, seriesTitle, type HeadTags } from "../../../src/seo/meta";
 
 export interface SeriesHeadFacts {
@@ -25,5 +26,18 @@ export function seriesHead(facts: SeriesHeadFacts): HeadTags {
     title: seriesTitle(facts),
     description: seriesDescription(facts),
     path: `/series/${facts.slug}`,
+  });
+}
+
+/** The head for a resolved series, as +Head and the client title both need it. */
+export function seriesHeadFor(detail: ApiSeriesDetail): HeadTags {
+  return seriesHead({
+    slug: detail.slug,
+    name: detail.name,
+    cropCommonName: detail.plant.commonName,
+    cropSlug: detail.plant.slug,
+    latinName: detail.plant.latinName,
+    varietyCount: detail.varietyCount,
+    varietiesWithSellers: detail.varietiesWithSellers,
   });
 }

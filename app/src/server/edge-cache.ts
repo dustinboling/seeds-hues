@@ -1,3 +1,5 @@
+import { CROP_FINDER_PARAMS } from "../lib/crop-finder";
+
 /**
  * The in-memory edge mock's keying, shared by the Node harness
  * (server/serve.ts) and the Worker entry (server/worker.ts) — one
@@ -86,9 +88,10 @@ export function isPageContextJsonPath(pathname: string): boolean {
  * Three cases, and only these: a homepage request (`/` or `/index.html`)
  * carrying a `season` or `method` parameter (any value — parsing stays
  * forgiving downstream), a crop-index request (`/crop` or
- * `/crop/index.html`) carrying a `sort` parameter (any value — the Latin
- * filtered view renders server-side; without this the resting Common
- * prerender would answer it and the sort floor would be inert), and any
+ * `/crop/index.html`) carrying a `sort` parameter or any crop-finder
+ * parameter (any value — the Latin and filtered views render server-side;
+ * without this the resting Common prerender would answer them and the
+ * no-JS floor would be inert), and any
  * `.pageContext.json` request carrying a query string (the data varies
  * by the full query — the same principle the edge-cache bypass above
  * applies via isPageContextJsonPath, extended to the asset step).
@@ -103,7 +106,8 @@ export function shouldBypassStaticAsset(pathname: string, search: string): boole
     if (params.has("season") || params.has("method")) return true;
   }
   if (pathname === "/crop" || pathname === "/crop/index.html") {
-    if (new URLSearchParams(search).has("sort")) return true;
+    const params = new URLSearchParams(search);
+    if (params.has("sort") || CROP_FINDER_PARAMS.some((key) => params.has(key))) return true;
   }
   return false;
 }

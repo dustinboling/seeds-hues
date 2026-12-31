@@ -60,7 +60,7 @@ const TABS: Tab[] = [
     label: "Crops",
     art: "crops-disc.webp",
     lit: null,
-    match: (p: string) => p.startsWith("/crop") || p.startsWith("/series"),
+    match: (p: string) => p.startsWith("/crop") || p.startsWith("/series") || p.startsWith("/role"),
   },
   {
     key: "sellers",

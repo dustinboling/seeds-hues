@@ -1,0 +1,38 @@
+# Puts the design-improvements branch on the preview address (Worker
+# `seeds-hues-preview`, workers.dev, noindex) so Dustin can look at it.
+# TEMPORARY: runs only for this branch, never touches production, and is
+# deleted before the branch merges.
+name: Deploy design preview
+
+on:
+  push:
+    branches: [design-improvements]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: design-preview
+  cancel-in-progress: true
+
+jobs:
+  deploy-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - working-directory: app
+        run: npm ci
+      # Builds against the live API (read only), like the production build.
+      - working-directory: app
+        run: npm run build:worker
+      - working-directory: app
+        run: npm run deploy:preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

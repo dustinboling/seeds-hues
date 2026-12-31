@@ -7,5 +7,6 @@ import type { Data } from "./+data";
 
 export default function Page() {
   const { detail, siblings, smallFarmOnly, floor } = useData<Data>();
-  return <VarietyView detail={detail} siblings={siblings} smallFarmOnly={smallFarmOnly} floor={floor} />;
+  // Keyed by variety: a filter set on one variety must not carry to the next.
+  return <VarietyView key={detail.slug} detail={detail} siblings={siblings} smallFarmOnly={smallFarmOnly} floor={floor} />;
 }

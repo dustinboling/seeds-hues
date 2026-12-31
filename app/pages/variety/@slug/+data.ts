@@ -1,3 +1,4 @@
+import { varietyHead } from "./head";
 import { redirect, render } from "vike/abort";
 import type { PageContextServer } from "vike/types";
 import { getCatalogApi, getDataCache } from "../../../src/data/load";
@@ -41,6 +42,8 @@ export async function data(pageContext: PageContextServer) {
     smallFarmOnly: resolved.smallFarmOnly,
     floor,
     floorTransient: params.has(WAITLIST_PARAM),
+    /** For client navigations: +Head runs on the server only. */
+    documentTitle: varietyHead(detail, resolved.smallFarmOnly).title,
   };
 }
 

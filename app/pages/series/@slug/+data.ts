@@ -2,6 +2,7 @@ import { render } from "vike/abort";
 import type { PageContextServer } from "vike/types";
 import { getCatalogApi, getDataCache } from "../../../src/data/load";
 import { resolveSeriesRoute } from "../../../src/server/shop-route";
+import { seriesHeadFor } from "./head";
 
 // https://vike.dev/data — the series hub's request-time read: slug
 // validation, the cached full detail (no pagination on this template),
@@ -14,7 +15,7 @@ export async function data(pageContext: PageContextServer) {
   const cache = pageContext.dataCache ?? getDataCache();
   const resolved = await resolveSeriesRoute(api, cache, { slug: pageContext.routeParams.slug ?? "" });
   if (resolved.kind === "notFound") throw render(404);
-  return { detail: resolved.detail };
+  return { detail: resolved.detail, documentTitle: seriesHeadFor(resolved.detail).title };
 }
 
 export type Data = Awaited<ReturnType<typeof data>>;

@@ -44,6 +44,8 @@ export type SitemapFilename = (typeof SITEMAP_FILENAMES)[number];
 export const HUB_PATHS = [
   "/",
   "/crop",
+  "/floral-design-basics",
+  "/floral-design-courses",
   "/variety",
   "/seller",
   "/about",
@@ -148,7 +150,7 @@ export function buildSitemap(input: SitemapInput): SitemapBuild {
     .sort((a, b) => (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0))
     .map((c) => ({ loc: url(`/crop/${c.slug}`) }));
 
-  // The six role hubs ride the crops segment (Dustin, 2026-12-20): they
+  // The role hubs ride the crops segment (Dustin, 2026-12-20): they
   // are crop-family landings with a fixed, code-defined membership — the
   // role set lives in lib/roles, not in the snapshot — so they append
   // after the slug-sorted crop details, in ROLE_ORDER. Like the crop

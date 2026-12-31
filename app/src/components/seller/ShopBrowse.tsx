@@ -33,6 +33,7 @@ import { AppliedRow } from "../browse/AppliedRow";
 import { SwatchDot } from "../browse/BrowseFilters";
 import { FilterStrip } from "../browse/FilterStrip";
 import { useInPlaceNav, type InPlaceNav, type NavigateFn } from "../browse/InPlaceNav";
+import { PhoneFilters } from "../browse/PhoneFilters";
 import { Pagination } from "../browse/Pagination";
 import { SortChips } from "../browse/SortChips";
 import type { BrowseSortParam, ColorFamily } from "../../lib/browse";
@@ -308,6 +309,7 @@ export function ShopBrowse({
       return url.pathname === basePath ? shopBrowseFiltersFromSearch(url.search, crops) : null;
     },
     titleFor: (_state, page) => shopDocumentTitle(baseTitle, page),
+    resultsTopId: "seller-results-count",
     navigateFn,
   });
   // The committed snapshot's counts/items/total/page ride beside the
@@ -330,29 +332,38 @@ export function ShopBrowse({
         {shopName(sellerName)}
       </h2>
       {showSearch ? <ShopSearch basePath={basePath} sellerName={sellerName} browse={browseBase} snapshot={committed} /> : null}
-      {showTools && groups.length > 0 ? (
-        <ShopFilters basePath={basePath} groups={groups} shopCrops={shopCrops} browse={browseBase} snapshot={committed} />
-      ) : null}
-      {showSort ? (
-        groups.length > 0 ? (
-          <SortChips
-            sort={hydrated ? shown.sort : committed.state.sort}
-            hrefFor={(sort: BrowseSortParam) => shopBrowseHref(basePath, { ...committed.state, sort: sort as ShopSortParam })}
-            onSelect={(sort: BrowseSortParam) => select((s) => (s.sort === sort ? s : { ...s, sort: sort as ShopSortParam }))}
-            hydrated={hydrated}
-            options={SHOP_SORT_OPTIONS}
-          />
-        ) : (
-          <div className="shop-sort-alone">
-            <SortChips
-              sort={hydrated ? shown.sort : committed.state.sort}
-              hrefFor={(sort: BrowseSortParam) => shopBrowseHref(basePath, { ...committed.state, sort: sort as ShopSortParam })}
-              onSelect={(sort: BrowseSortParam) => select((s) => (s.sort === sort ? s : { ...s, sort: sort as ShopSortParam }))}
-              hydrated={hydrated}
-              options={SHOP_SORT_OPTIONS}
-            />
-          </div>
-        )
+      {(showTools && groups.length > 0) || showSort ? (
+        <PhoneFilters
+          id="shop-filters"
+          hydrated={hydrated}
+          activeCount={shopRemoversFor(shown, crops).length}
+          doneText={`Show ${plural(committed.total, "listing")}`}
+        >
+          {showTools && groups.length > 0 ? (
+            <ShopFilters basePath={basePath} groups={groups} shopCrops={shopCrops} browse={browseBase} snapshot={committed} />
+          ) : null}
+          {showSort ? (
+            groups.length > 0 ? (
+              <SortChips
+                sort={hydrated ? shown.sort : committed.state.sort}
+                hrefFor={(sort: BrowseSortParam) => shopBrowseHref(basePath, { ...committed.state, sort: sort as ShopSortParam })}
+                onSelect={(sort: BrowseSortParam) => select((s) => (s.sort === sort ? s : { ...s, sort: sort as ShopSortParam }))}
+                hydrated={hydrated}
+                options={SHOP_SORT_OPTIONS}
+              />
+            ) : (
+              <div className="shop-sort-alone">
+                <SortChips
+                  sort={hydrated ? shown.sort : committed.state.sort}
+                  hrefFor={(sort: BrowseSortParam) => shopBrowseHref(basePath, { ...committed.state, sort: sort as ShopSortParam })}
+                  onSelect={(sort: BrowseSortParam) => select((s) => (s.sort === sort ? s : { ...s, sort: sort as ShopSortParam }))}
+                  hydrated={hydrated}
+                  options={SHOP_SORT_OPTIONS}
+                />
+              </div>
+            )
+          ) : null}
+        </PhoneFilters>
       ) : null}
       <AppliedRow
         browse={browseBase}

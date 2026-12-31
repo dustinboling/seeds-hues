@@ -129,7 +129,7 @@ export function contentSecurityPolicy(routeClass: RouteClass): string {
   }
 }
 
-const PRERENDERED_PATHS = new Set(["/", "/crop", "/about", "/about/data", "/about/bot", "/api-docs", "/privacy", "/terms", "/offline"]);
+const PRERENDERED_PATHS = new Set(["/", "/crop", "/floral-design-basics", "/floral-design-courses", "/about", "/about/data", "/about/bot", "/api-docs", "/privacy", "/terms", "/offline"]);
 
 /** The no-store document class (per-user, per-token, per-session, or form surfaces). */
 const NO_STORE_PATHS = new Set(["/report", "/add-your-farm", "/account", "/unsubscribe"]);

@@ -4,6 +4,8 @@ import { isCurrentSection } from "./HeaderNav";
 import { MenuIcon } from "./icons";
 
 const ITEMS = [
+  { href: "/floral-design-basics", label: "Floral design basics" },
+  { href: "/floral-design-courses", label: "Floral design courses" },
   { href: "/crop", label: "Crops" },
   { href: "/variety", label: "Varieties" },
   { href: "/seller", label: "Sellers" },

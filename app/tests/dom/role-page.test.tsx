@@ -8,6 +8,7 @@
  */
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { coursesForRole } from "../../src/lib/course-picks";
 import { RoleView } from "../../src/components/role/RoleView";
 import { ROLE_DEFINITIONS, ROLE_LABELS, ROLE_ORDER } from "../../src/lib/roles";
 import type { RoleHubData } from "../../src/server/shop-route";
@@ -24,6 +25,7 @@ const FOCAL_DATA: RoleHubData = {
   cropCount: 1,
   varietyCount: 35,
   totalCrops: HOME_CROPS_FIXTURE.length,
+  courses: coursesForRole("focal").slice(0, 4),
 };
 
 describe("role hub page", () => {
@@ -32,10 +34,22 @@ describe("role hub page", () => {
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Focal");
     expect(ui.container.querySelector(".role-lede")!.textContent).toBe(ROLE_DEFINITIONS.focal);
     const facts = ui.container.querySelector(".role-facts")!;
-    expect(facts.textContent).toContain("Crops");
-    expect(facts.textContent).toContain("1");
-    expect(facts.textContent).toContain("Varieties");
-    expect(facts.textContent).toContain("35");
+    for (const label of ["Look for", "How much to use", "When it goes in the vase", "Florists call it"]) {
+      expect(facts.textContent).toContain(label);
+    }
+    expect(facts.textContent).toContain("Focal or form flowers");
+    expect(screen.getByRole("heading", { level: 2, name: "1 crop to grow" })).toBeDefined();
+    expect(ui.container.querySelector(".role-crops-note")!.textContent).toContain("35 varieties");
+    expect(screen.getByRole("link", { name: "Narrow them by zone or season →" }).getAttribute("href")).toBe("/crop?role=focal");
+  });
+
+  it("lists the courses whose own page teaches the role, free ones first", () => {
+    const ui = render(<RoleView resolved={{ kind: "ok", data: FOCAL_DATA }} />);
+    const facts = [...ui.container.querySelectorAll(".course-card .course-facts")].map((p) => p.textContent!);
+    expect(facts.length).toBeGreaterThan(0);
+    expect(facts.length).toBeLessThanOrEqual(4);
+    expect(facts[0]).toMatch(/^Free/);
+    expect(screen.getByRole("link", { name: "See every floral design course →" }).getAttribute("href")).toBe("/floral-design-courses");
   });
 
   it("lists the full matched set as crop cards in resolver order, with meta chips", () => {
@@ -54,20 +68,20 @@ describe("role hub page", () => {
     expect(cards[0]!.querySelector("[data-testid='crop-card-image']")).not.toBeNull();
   });
 
-  it("links onward to the other five roles and the crop index, never to itself", () => {
+  it("links onward to the other roles and the crop index, never to itself", () => {
     render(<RoleView resolved={{ kind: "ok", data: FOCAL_DATA }} />);
     const nav = screen.getByRole("navigation", { name: "Other bouquet roles" });
     const links = within(nav).getAllByRole("link");
     const hrefs = links.map((a) => a.getAttribute("href"));
     expect(hrefs).toEqual([...ROLE_ORDER.filter((r) => r !== "focal").map((r) => `/role/${r}`), "/crop"]);
-    expect(links.map((a) => a.textContent)).toEqual([
-      ...ROLE_ORDER.filter((r) => r !== "focal").map((r) => ROLE_LABELS[r]),
-      "Browse all 9 crops →",
-    ]);
+    expect(links.slice(0, -1).map((a) => a.querySelector(".home-role-name")!.textContent)).toEqual(
+      ROLE_ORDER.filter((r) => r !== "focal").map((r) => ROLE_LABELS[r]),
+    );
+    expect(links[links.length - 1]!.textContent).toBe("Browse all 9 crops →");
   });
 
   it("shows the empty line when the role matches no crop", () => {
-    const empty: RoleHubData = { role: "foliage", crops: [], cropCount: 0, varietyCount: 0, totalCrops: 9 };
+    const empty: RoleHubData = { role: "foliage", crops: [], cropCount: 0, varietyCount: 0, totalCrops: 9, courses: [] };
     const ui = render(<RoleView resolved={{ kind: "ok", data: empty }} />);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Foliage");
     expect(ui.container.querySelector('[data-testid="role-crop-empty"]')!.textContent).toContain("No crops have this role yet.");

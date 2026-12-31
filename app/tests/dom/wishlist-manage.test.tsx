@@ -84,7 +84,8 @@ describe("WL-8 create (lists index)", () => {
 
     const card = await screen.findByRole("link", { name: /Summer/ });
     expect(card.getAttribute("href")).toBe("/account/lists/9");
-    expect(document.activeElement).toBe(card);
+    // The focus moves in an effect, which can run just after the card is in the DOM.
+    await waitFor(() => expect(document.activeElement).toBe(card));
     expect((screen.getByLabelText("Name your list") as HTMLInputElement).value).toBe("");
     expect(calls.filter((c) => c.method === "POST" && c.url === "/api/v1/account/lists")[0]!.body).toEqual({ name: "Summer" });
   });
