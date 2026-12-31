@@ -33,8 +33,8 @@ import type { CatalogApi } from "../src/data/api";
 import type { DataCache } from "../src/data/cache";
 import { buildErrorReport, own500Html, postErrorReport } from "../src/lib/error-report";
 import { scrubAdminFalsePositives } from "../src/server/admin-scrub";
-import { DETAIL_PATTERN, detailKey, edgeKey, isPageContextJsonPath, purgeEdge, shouldBypassStaticAsset, type EdgeEntry } from "../src/server/edge-cache";
-import { headersFor, mergeHeaders, routeClassFor } from "../src/server/headers";
+import { DETAIL_PATTERN, detailKey, edgeKey, isPageContextJsonPath, purgeEdge, readEdge, shouldBypassStaticAsset, storeEdge, type EdgeEntry } from "../src/server/edge-cache";
+import { headersFor, mergeHeaders, routeClassFor, withCdnCache } from "../src/server/headers";
 import {
   fetchMe,
   gateNoAccess,
@@ -189,7 +189,7 @@ function edged(pathname: string, status: number, own: Record<string, string | st
   if (status >= 400) merged["Cache-Control"] = "no-store";
   if (preview) merged["X-Robots-Tag"] = "noindex, nofollow";
   const headers = new Headers();
-  for (const [name, value] of Object.entries(merged)) {
+  for (const [name, value] of Object.entries(withCdnCache(status, merged))) {
     if (Array.isArray(value)) {
       for (const item of value) headers.append(name, item);
     } else {
@@ -789,7 +789,7 @@ export async function handleWorkerRequest(request: Request, deps: WorkerDeps): P
     const cacheable =
       method === "GET" && !floorBypass && !isPageContextJsonPath(pathname) && (pathname.startsWith("/variety/") || DETAIL_PATTERN.test(pathname));
     const key = cacheable ? (pathname.startsWith("/variety/") ? edgeKey(pathname, url.search) : detailKey(pathname, url.search)) : null;
-    const hit = key ? edge.get(key) : undefined;
+    const hit = key ? readEdge(edge, key) : undefined;
     if (key && hit) {
       // Stored raw; re-edged per request (the merge is idempotent).
       return respond(key.split("?")[0]!, hit.status, Object.fromEntries(hit.headers), hit.body, { method, preview });
@@ -824,7 +824,7 @@ export async function handleWorkerRequest(request: Request, deps: WorkerDeps): P
     }
     const headerList = [...headers.entries()] as [string, string][];
     if (key && pageContext.statusCode === 200) {
-      edge.set(key, { status: 200, headers: headerList, body });
+      storeEdge(edge, key, { status: 200, headers: headerList, body });
     }
     return respond(pathname, pageContext.statusCode, Object.fromEntries(headerList), body, { method, preview });
   } catch (error) {

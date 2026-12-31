@@ -41,8 +41,8 @@ import { createCatalogApi } from "../src/data/api";
 import { createDataCache } from "../src/data/cache";
 import { buildErrorReport, own500Html, postErrorReport } from "../src/lib/error-report";
 import { scrubAdminFalsePositives } from "../src/server/admin-scrub";
-import { DETAIL_PATTERN, detailKey, edgeKey, isPageContextJsonPath, purgeEdge, shouldBypassStaticAsset, type EdgeEntry } from "../src/server/edge-cache";
-import { headersFor, mergeHeaders, routeClassFor, shouldCompress } from "../src/server/headers";
+import { DETAIL_PATTERN, detailKey, edgeKey, isPageContextJsonPath, purgeEdge, readEdge, shouldBypassStaticAsset, storeEdge, type EdgeEntry } from "../src/server/edge-cache";
+import { headersFor, mergeHeaders, routeClassFor, shouldCompress, withCdnCache } from "../src/server/headers";
 import {
   fetchMe,
   gateNoAccess,
@@ -131,7 +131,7 @@ function edged(pathname: string, status: number, own: Record<string, string | st
   const contentType = typeof contentTypeValue === "string" ? contentTypeValue : null;
   const merged = mergeHeaders(headersFor(routeClassFor(pathname), { status, contentType, pathname }), own);
   if (status >= 400) merged["Cache-Control"] = "no-store";
-  return merged;
+  return withCdnCache(status, merged);
 }
 
 function acceptsGzip(req: IncomingMessage): boolean {
@@ -628,7 +628,7 @@ async function main(): Promise<void> {
           ? edgeKey(pathname, url.search)
           : detailKey(pathname, url.search)
         : null;
-      const hit = key ? edge.get(key) : undefined;
+      const hit = key ? readEdge(edge, key) : undefined;
       if (key && hit) {
         // Stored raw; re-edged + compressed per request (the merge is idempotent).
         respond(res, req, key.split("?")[0]!, hit.status, Object.fromEntries(hit.headers), hit.body);
@@ -661,7 +661,7 @@ async function main(): Promise<void> {
       }
       const headerList = [...headers.entries()] as [string, string][];
       if (key && httpResponse.statusCode === 200) {
-        edge.set(key, { status: 200, headers: headerList, body });
+        storeEdge(edge, key, { status: 200, headers: headerList, body });
       }
       respond(res, req, pathname, httpResponse.statusCode, Object.fromEntries(headerList), body);
     } catch (error) {

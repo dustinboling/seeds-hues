@@ -8,6 +8,37 @@ export interface EdgeEntry {
   status: number;
   headers: [string, string][];
   body: string;
+  /** When the entry was stored (epoch ms); storeEdge sets it. */
+  storedAt?: number;
+}
+
+/**
+ * How long, and how many, rendered pages one isolate keeps. Without an age limit a page stayed
+ * for the isolate's whole life, so a removed seller could outlast every other cache; without a
+ * size limit every distinct filter URL a crawler invents is held in memory (128 MB at most).
+ */
+export const EDGE_ENTRY_MAX_AGE_MS = 10 * 60 * 1000;
+export const EDGE_MAX_ENTRIES = 200;
+
+/** The stored page for a key, or undefined when there is none or it is too old (then dropped). */
+export function readEdge(edge: Map<string, EdgeEntry>, key: string, now = Date.now()): EdgeEntry | undefined {
+  const entry = edge.get(key);
+  if (entry?.storedAt !== undefined && now - entry.storedAt >= EDGE_ENTRY_MAX_AGE_MS) {
+    edge.delete(key);
+    return undefined;
+  }
+  return entry;
+}
+
+/** Store a page, dropping the oldest ones once the isolate holds its limit. */
+export function storeEdge(edge: Map<string, EdgeEntry>, key: string, entry: EdgeEntry, now = Date.now()): void {
+  edge.delete(key);
+  while (edge.size >= EDGE_MAX_ENTRIES) {
+    const oldest = edge.keys().next().value;
+    if (oldest === undefined) break;
+    edge.delete(oldest);
+  }
+  edge.set(key, { ...entry, storedAt: now });
 }
 
 /**
