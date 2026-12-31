@@ -6,15 +6,23 @@ import { machineFilesPlugin } from "./scripts/vite-plugin-machine-files";
 /**
  * Small modules that several browsing pages share. Left alone, each becomes
  * its own file of a few hundred bytes whose response headers weigh more than
- * it does, so they ship as one file. Keep this to small, widely used modules:
- * every page that needs one of them downloads them all, and what they import,
- * so nothing here may import the picture tables (lib/images.ts).
+ * it does, so they ship in groups. A page that needs one module of a group
+ * downloads the whole group and what it imports, so keep each group to
+ * modules that are used together.
  */
-const SHARED_SMALL_MODULES =
-  /\/src\/(?:lib\/(?:crop-facets|crop-finder-href|courses|format|jsonld-guard|legacy|life-cycle|query-params|role-guides|roles|use-hydrated|zones)|components\/(?:AvailabilityBadge|Breadcrumbs|courses\/CourseList|zone\/ZipToZone))\.tsx?$/;
-
-/** The picture tables, with the small components that only pages with pictures use. */
-const PICTURE_MODULES = /\/src\/(?:lib\/(?:images|images-data)|components\/(?:CropCardImage|PodDivider|role\/RoleCard))\.tsx?$/;
+const srcModules = (paths: string) => new RegExp(`/src/(?:${paths})\\.tsx?$`);
+const SMALL_MODULE_GROUPS = [
+  /** On nearly every browsing page. */
+  {
+    name: "shared",
+    test: srcModules("lib/(?:crop-facets|format|jsonld-guard|legacy|life-cycle|roles|use-hydrated)|components/(?:AvailabilityBadge|Breadcrumbs)"),
+  },
+  /** The bouquet, zone and course lessons: the homepage, the crop finder, the role and basics pages. */
+  {
+    name: "lessons",
+    test: srcModules("lib/(?:courses|crop-finder-href|role-guides|zones)|components/(?:courses/CourseList|role/RoleCard|zone/ZipToZone)"),
+  },
+];
 
 export default defineConfig({
   plugins: [vike(), react(), machineFilesPlugin()],
@@ -35,10 +43,7 @@ export default defineConfig({
             codeSplitting: {
               // Without this a group also swallows its members' imports (React included).
               includeDependenciesRecursively: false,
-              groups: [
-                { name: "shared", test: SHARED_SMALL_MODULES },
-                { name: "pictures", test: PICTURE_MODULES },
-              ],
+              groups: SMALL_MODULE_GROUPS,
             },
           },
         },
